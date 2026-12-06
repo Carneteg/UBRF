@@ -425,6 +425,8 @@ KLIENT = SPEL + [
     ("Naromrade",           "src/client/Naromrade.luau"),
     #[[ #264: Ugnetas ridrad utanfor lektionen. Bara init.client require:ar den. ]]
     ("UgnetaRad",           "src/client/UgnetaRad.luau"),
+    #[[ Batch 0.11: avsittning bara fran halt. Bara init.client require:ar den. ]]
+    ("Avsittning",          "src/client/Avsittning.luau"),
     ("Init",                "src/client/init.client.luau"),
 ]
 
@@ -1011,6 +1013,11 @@ def valjBunt(spec_rel: str):
         moduler, stubbar = BYGGE, "tests/stubs-bygge.luau"
     elif "mark" in spec_rel:
         moduler, stubbar = BYGGE, "tests/stubs-bygge.luau"
+    #[[ Boxdorrarna (2026-11-28): den byggda varlden plus dorrtjansten,
+    #   samma bank som First Playable. Ingen annan spec har "boxdorr" i
+    #   namnet. ]]
+    elif "boxdorr" in spec_rel:
+        moduler, stubbar = FORSTAPLAYABLE, "tests/stubs-bygge.luau"
     elif "forstaplayable" in spec_rel:
         moduler, stubbar = FORSTAPLAYABLE, "tests/stubs-bygge.luau"
     elif "bygge" in spec_rel:

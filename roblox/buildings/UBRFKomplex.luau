@@ -1916,7 +1916,8 @@ return {
 				regelD = 0.04,
 				dorr = {
 					bredd = 1.2,
-					vidSkiljevagg = true,
+					typ = "skjut",
+					ut = 0.08,
 				},
 			},
 			balkong = {
@@ -2492,8 +2493,8 @@ return {
 				b = "H",
 				x = 0,
 				y = 54,
-				bildKalla = "antagande",
-				bild = "hus",
+				bildKalla = "foto",
+				bild = "hast",
 			},
 			{
 				b = "F",

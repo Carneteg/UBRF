@@ -335,9 +335,14 @@ do
 end
 
 do
+	--[[ Reglarna går över frontens FASTA del (2026-11-28): över öppningen
+		sitter skjutdörrens egen ram, som i fotot och på webben. Längden är
+		alltså fronten minus dörren — boxdorr.spec mäter sidan. ]]
 	local r = forstaNamn("Frontregel")
+	local BFD0 = (UBRFKomplex.identitet.stall.boxfront :: any).dorr
+	local fastLangd = UBRFKomplex.stall.boxB - 0.16 - (BFD0 and BFD0.bredd or 0)
 	check("fronten har vågräta reglar med luft emellan, inte en tät skiva",
-		r ~= nil and math.abs(r.Size.Z / M - (UBRFKomplex.stall.boxB - 0.30)) < 0.01
+		r ~= nil and math.abs(r.Size.Z / M - fastLangd) < 0.01
 			and math.abs(r.Size.Y / M - BFI.regelD) < 0.01,
 		r and string.format("%.2f x %.2f m", r.Size.Y / M, r.Size.Z / M) or "saknas")
 	check("antalet reglar per box följer datan",

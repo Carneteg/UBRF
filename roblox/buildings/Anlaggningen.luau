@@ -1744,48 +1744,99 @@ local function byggStallInre(model: Model, base: CFrame)
 					BF.heldel, Enum.Material.Metal)
 			end
 			--[[ Den täta panelen mot gången, kappregeln ovanpå den — och
-				BOXDÖRREN, som fronten saknade.
+				BOXDÖRREN.
 
 				Panelen byggdes förut i ETT stycke över hela fackets bredd.
 				Det gjorde varje box förseglad: hästen kunde fysiskt inte gå
-				ut, och `leda` kunde aldrig bli sann på riktigt. Mätt i
-				Studio på 9b5a570 och rojo-live.
+				ut. Mätt i Studio på 9b5a570 och rojo-live.
 
-				Nu delas panelen och kappregeln så att fackets bortre ände
-				blir en öppning, och i öppningen hänger ett dörrblad som går
-				att svänga upp. Måtten kommer ur `BF.dorr` i den delade
-				datan; se noten där för vad som är verifierat och vad som är
-				antagande. Finns ingen `dorr` i datan byggs fronten hel som
-				förut — en äldre datafil blir inte trasig av det här. ]]
+				Dörren är en SKJUTDÖRR (`BF.dorr.typ`), rättad 2026-11-28
+				efter Tobias besked och stall-inne-06: öppningen sitter till
+				VÄNSTER sett från gången och dörren skjuts åt HÖGER, framför
+				frontens fasta del. Förut byggdes en gångjärnsdörr i fackets
+				ände mot hög y i alla rader — fel ände för W och MB, och för
+				MA och E svängde den in i boxen.
+
+				Sidan räknas ur raden, som på webben: den som står i gången
+				tittar in åt −vetter i x, vänster om det är −vetter i plan-y.
+				Öppningen ligger alltså mot låg y när vetter > 0 och mot hög
+				y när vetter < 0, och dörren öppnas åt +vetter i plan-y.
+				Stängd står bladet i frontens plan, som förut; öppen har det
+				gått `BF.dorr.ut` ut mot gången och skjutits framför den fasta
+				delen (`DorrService`). Finns ingen `dorr` i datan byggs
+				fronten hel som förut. ]]
 			local fx = if rad.vetter > 0 then x0 + rad.djup - 0.06 else x0
 			local frontY0 = o.y + f.y0 + 0.08
 			local frontL = S.boxB - 0.16
 			local dorrB = if BF.dorr then math.min(BF.dorr.bredd, frontL - 0.30) else 0
 			local fastL = frontL - dorrB
+			-- Öppningen mot låg y (vetter > 0) eller hög y (vetter < 0).
+			local dorrY0 = if rad.vetter > 0 then frontY0 else frontY0 + fastL
+			local fastY0 = if rad.vetter > 0 then frontY0 + dorrB else frontY0
 
 			BK.box(model, base, "Boxfront " .. namn,
-				fx, 0, frontY0, 0.06, BF.heldelH, fastL,
+				fx, 0, fastY0, 0.06, BF.heldelH, fastL,
 				BF.heldel, Enum.Material.Metal)
 			BK.box(model, base, "Kappregel " .. namn,
-				fx - 0.02, BF.ramZ, frontY0, 0.10, 0.10, fastL,
+				fx - 0.02, BF.ramZ, fastY0, 0.10, 0.10, fastL,
 				BF.ram, Enum.Material.Metal)
 
 			if dorrB > 0 then
 				--[[ Bladet är lika högt som barriären bredvid — panel plus
 					kappregel — så en stängd box är lika tät som förut.
-					`Langs`/`Bredd`/`Utat` är samma attributform som
-					fasadens dörrblad, så `DorrService` kan svänga det med
-					kod som redan är beprövad. ]]
+					Överdelen (ram, plattstänger, handtag) är dekor utan
+					kollision som följer med bladet (`UBRFDorrDekor`).
+
+					`Skjut` är riktningen i VÄRLDENS Z som dörren öppnas åt.
+					Den öppnas åt +vetter i plan-y, och plan-y blir −Z när
+					modellen vänds till världen (`BK.speglaModell`, norr =
+					−Z), så `Skjut = −vetter`. `UtX` är hur långt (m) bladet
+					går ut mot gången när det öppnas, i världens X: plan-x är
+					världens X (öster = +X) och gången ligger åt +vetter.
+					`boxdorr.spec` mäter båda i plan-koordinater, inte i den
+					här uträkningen. ]]
+				local ut = (BF.dorr.ut or 0.08)
+				local dx = fx
+				local hojd = BF.ramZ + 0.10
 				local blad = BK.box(model, base, "Boxdörr " .. namn,
-					fx, 0, frontY0 + fastL, 0.06, BF.ramZ + 0.10, dorrB,
+					dx, 0, dorrY0, 0.06, hojd, dorrB,
 					BF.heldel, Enum.Material.Metal)
 				blad:SetAttribute("UBRFBoxdorr", true)
 				blad:SetAttribute("Box", namn)
 				blad:SetAttribute("Rad", rad.id)
 				blad:SetAttribute("Langs", "Z")
 				blad:SetAttribute("Bredd", dorrB)
-				blad:SetAttribute("Hojd", BF.ramZ + 0.10)
+				blad:SetAttribute("Hojd", hojd)
 				blad:SetAttribute("Utat", rad.vetter)
+				blad:SetAttribute("Typ", BF.dorr.typ or "skjut")
+				blad:SetAttribute("Skjut", -rad.vetter)
+				blad:SetAttribute("UtX", rad.vetter * ut)
+				--[[ Överdelen, som på webben (v3dBoxfrontMedDorr) och i
+					IMG_0152: en galvad ram upp mot överliggaren med två
+					tätt sittande lodräta plattstänger, och ett vågrätt
+					handtag på panelen. Plattstängerna mäts från dörrens
+					VÄNSTRA kant, som är fackets ände mot −vetter i y. ]]
+				local topp = BF.toppregelZ - 0.10
+				local oH = topp - hojd
+				local vY = if rad.vetter > 0 then dorrY0 else dorrY0 + dorrB
+				local mot = if rad.vetter > 0 then 1 else -1   -- inåt från vänster kant
+				local function dekor(namnet, x, y, z, w, h, d)
+					local del = BK.box(model, base, namnet .. " " .. namn,
+						x, y, z, w, h, d, BF.ram, Enum.Material.Metal)
+					del.CanCollide = false
+					del:SetAttribute("UBRFDorrDekor", true)
+					del.Parent = blad
+				end
+				for _, kant in ipairs({ dorrY0, dorrY0 + dorrB - 0.06 }) do
+					dekor("Dörrram", dx, hojd, kant, 0.05, oH, 0.06)
+				end
+				dekor("Dörrram", dx, topp, dorrY0, 0.05, 0.06, dorrB)
+				for _, t in ipairs({ 0.29, 0.45 }) do
+					dekor("Dörrram", dx, hojd, vY + mot * t * dorrB - 0.02, 0.03, oH, 0.04)
+				end
+				local hx = if rad.vetter > 0 then dx + 0.06 else dx - 0.03
+				dekor("Dörrhandtag", hx, BF.heldelH - 0.18, dorrY0 + 0.075 * dorrB,
+					0.03, 0.03, 0.85 * dorrB)
 			end
 			-- Ändstolparna, upp till överliggaren.
 			for _, zy in ipairs({ f.y0 + 0.08, f.y1 - 0.08 }) do
@@ -1795,12 +1846,13 @@ local function byggStallInre(model: Model, base: CFrame)
 				st.CanCollide = false
 			end
 			-- De vågräta reglarna, jämnt fördelade mellan kappregel och
-			-- överliggare. Antalet står i datan, inte här.
+			-- överliggare, över den FASTA delen — över öppningen sitter
+			-- dörrens egen ram, som i fotot och på webben.
 			for g = 1, BF.reglar do
 				local z = BF.ramZ + (BF.toppregelZ - BF.ramZ) * g / (BF.reglar + 1)
 				local r = BK.box(model, base, "Frontregel " .. namn .. ":" .. g,
-					fx - 0.01, z, o.y + f.y0 + 0.15, BF.regelD, BF.regelD,
-					S.boxB - 0.30, BF.ram, Enum.Material.Metal)
+					fx - 0.01, z, fastY0, BF.regelD, BF.regelD,
+					fastL, BF.ram, Enum.Material.Metal)
 				r.CanCollide = false
 			end
 			--[[ ÖVERLIGGAREN KOLLIDERAR INTE, och det är en rättelse.

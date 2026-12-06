@@ -267,7 +267,8 @@ function stegaVandring(dt){
   [nx,ny]=vandringKollision(nx,ny,GA.radie,VD.px,VD.py);
   VD.px=nx; VD.py=ny; VD.pz=nivaHojd(nx,ny,VD.pz);
   if(VD.fart>0.05){
-    ljudFotsteg(VD.fart*dt,G.scen==="stallinne"?"sten":"grus");
+    /* Underlaget läses ur samma markdata som ritas (ytaVid, src/site.js). */
+    ljudFotsteg(VD.fart*dt,typeof ytaVid==="function"?ytaVid(G.scen,VD.px,VD.py,VD.pz||0):"okand");
     VD.fas=(VD.fas+VD.fart*dt*1.9)%1;
     const sp=VD.spår;
     if(!sp.length||Math.hypot(nx-sp[sp.length-1][0],ny-sp[sp.length-1][1])>0.35)
@@ -815,11 +816,15 @@ function interaktioner(){
     }
     /* Med sadlad häst vid handen kan lektionen ridas utomhus:
        uteridbanan nordost om stallet, eller skogsstigen från grupp 3. */
+    /* Banbyggaren vid utebanans grind (Tobias 2026-12-06). */
+    if(typeof UTEBANA!=="undefined")
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:"Bygg bana på utebanan", gor(){banbyggeOppna("utebana");}});
     if(G.leder&&G.skotselRes&&G.hastId){
       /* Stallet för dit hästen när spelaren sitter upp — ingen ledning. */
-      L.push({pos:[174,126], text:G.tavling&&G.tavling.typ==="dressyr"
-          ?`Sitt upp — Dressyr LC börjar här`
-          :`Sitt upp på uteridbanan — lektion utomhus`,
+      /* Den lilla utebanan vid hagarna (Tobias 2026-12-06): uppsittningen
+         vid dess grind (site.js: grindar), inte i hörnet av den stora ytan.
+         Där rider man fritt; tävlingen och lektionsövningarna är i ridhuset. */
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:`Sitt upp på utebanan — fri ridning`,
         tangent:"KeyE", hall:0.35, gor(){sittUpp("utebana");}});
       const gIdx=GRUPPSTEGE.indexOf(G.grupp);
       L.push({pos:[114,118], text:gIdx>=5
@@ -860,11 +865,15 @@ function interaktioner(){
     L.push({pos:[portX,R.bana.y+R.bana.h], text:G.leder
         ? (G.tavling&&G.tavling.typ==="hoppning"
           ? `Sitt upp — Påskhoppet, ${G.tavling.klass.namn}`
+          : G.tavling&&G.tavling.typ==="dressyr"
+          ? `Sitt upp — Dressyr LC börjar här`
           : `Sitt upp på ${hastNamn()} — lektionen börjar`)
         : "Sargporten",
       tangent:"KeyE", hall:G.leder?0.35:0,
       gor(){ if(G.leder)sittUpp("ridhus");
              else saga("Genom sargporten går man ut på banan. Hästarna kommer in genom hästgången från stallet.",3.5); }});
+    /* Banbyggaren (Tobias 2026-12-06) vid sargporten. */
+    L.push({pos:[portX+2.5,R.bana.y+R.bana.h], text:"Bygg egen bana", gor(){banbyggeOppna("ridhus");}});
   }else{
     const S=STALLINNE;
     for(const d of S.dorrar) L.push({pos:d.pos,
