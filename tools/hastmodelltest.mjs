@@ -116,7 +116,9 @@ try {
   {
     const { page, sidfel } = await vidBoxen("");
     const m2 = await page.evaluate(() => ({ jack: V3D.jack, lasta: Object.keys(GLB_CACHE) }));
-    prova("Jack ritas inte som modell, och ingen modell läses", !m2.jack && m2.lasta.length === 0,
+    /* Personerna (folk-*.glb) läses som standard sedan 2026-12-06; Jacks
+       modell ska fortfarande bara läsas med brytaren. */
+    prova("Jack ritas inte som modell, och hans modell läses inte", !m2.jack && !m2.lasta.includes("hast-jack.glb"),
       `jack: ${JSON.stringify(m2.jack)} · lästa: ${m2.lasta.join(", ") || "inga"}`);
     prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
     await page.close();

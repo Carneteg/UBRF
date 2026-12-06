@@ -1130,6 +1130,65 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     orörda.
   - Roblox rörs inte (Tobias, plattformsundantag).
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Personerna som riggade modeller, som standard (2026-12-06,
+  READY_FOR_REVIEW).** Tobias: ryttaren ska vara realistisk i stället för
+  klossar, med AI-modell, för alla personer och som standard. Se
+  `docs/PRODUCT-CANON.md`. Bara webben.
+  - **Modellerna:** två generiska personer från Tripo3D: ryttare (hjälm,
+    kavaj, ridbyxor, stövlar) och instruktör (utan hjälm). Båda har
+    mixamo-skelett och Tripos `idle` och `walk`. Det kostade 130 krediter
+    (1,30 dollar).
+    - `tools/gor-folkmodell.py` lägger texturen i texturröret och
+      samplar om animationerna (gång 15, vila 10 rutor/s).
+    - Vikter och UV lagras som normaliserade heltal.
+    - Varje hörn får en klädregion: kavaj, byxa, stövel, hy, hjälm eller
+      hår. Regionen kommer ur hörnets dominanta ben och, där det behövs,
+      texturfärgen.
+    - Modellerna är 331 och 336 kB. Bygget är 3,63 MB, 88 % av taket på
+      4 MB.
+  - **Motorn** (`src/modell.js`):
+    - flera instanser av samma modell;
+    - `sikta` riktar en led mot en punkt, `flytta` och `skala` styr
+      enskilda noder;
+    - färger per region, som förhållandet mål/medelfärg;
+    - **varvriktningen vänds** i läsaren. Spelets vy är spegelvänd, och
+      utan vändningen ritades modellernas insida, även Jacks från förra
+      leveransen.
+  - **Ryttaren** (`s3RitaRyttare`): modellens lår, vader, fötter och
+    armar riktas mot samma punkter som klossryttaren ritades mellan (höft,
+    knä, häl, axel, armbåge och hand ur `s3Sits`). Lättridning, lutning
+    och tygeltag följer därmed med. Tyglar och stigbyglar utgår från
+    modellens händer och fötter. Ditt huvud göms i sadelvyn.
+  - **Till fots** (`v3dFigur`): spelaren går i ryttarmodellen med
+    karaktärsskaparens färger, stallfolket i instruktörsmodellen med sin
+    jackfärg. Ugneta vid sargen har instruktörsmodellen med grått hår och
+    är vänd mot dig. En stående person skinnas bara när vilans pose
+    ändras.
+  - **Prov:** nytt `tools/folkmodelltest.mjs` (CI, jobb `ridning`) kräver:
+    - vilopose inom 1 cm, varvriktning, ansiktet framåt;
+    - riktade lår inom 2°;
+    - att en ny kavajfärg bara ändrar kavajen;
+    - att ett gömt huvud ligger under ögonhöjd;
+    - i spelet: att spelaren vänder ryggen mot en kamera bakom sig och att
+      huvudet är gömt i sadelvyn.
+    - `--muter-varv`, `--muter-sikta` och `--muter-farg` ger rött.
+  - **Ändrade prov, med skäl:**
+    - `hastmodelltest` kräver att Jacks modell (inte alla modeller) bara
+      läses med brytaren.
+    - `texturtest` tillåter att personernas texturer (`folk-*`) begärs i
+      standardläget.
+  - **Prestanda** (SwiftShader 960×540, standardläget):
+    - stallgången 32,4 → 29,8 b/s;
+    - ridhuset 38,7 → 33,6 b/s;
+    - +17k respektive +5k trianglar.
+    - `lektion-e2e-test` är grön.
+  - **Inte gjort:**
+    - Publiken på läktaren och tävlingsfolket är kvar som enkla figurer.
+    - Ugneta saknar glasögon.
+    - Hästarna i standardläget är fortfarande klossar, och en realistisk
+      ryttare på en klosshäst är en tydlig stilskillnad.
+    - Den visuella baslinjen ändras och behöver godkännas om.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

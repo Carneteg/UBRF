@@ -326,6 +326,21 @@ dator utan pekskärm spärras inte. Implementation: `src/enhet.js`. Prov:
 `tools/telefonsparrtest.mjs`. Telefonlayouten underhålls inte längre, och
 proven mäter iPad och dator.
 
+### Produktbeslut 2026-12-06: personerna är realistiska modeller, som standard
+
+Tobias 2026-12-06: «Now the rider needs to be more realistic and
+humanized instead of blocks». Han svarade samma dag på tre följdfrågor:
+
+- **Metod:** AI-modeller som Jack (Tripo), riggade och animerade.
+- **Omfattning:** alla personer.
+- **Synlighet:** som standard, inte bakom `?realism=1`.
+
+Ryttaren bär alltid hjälm. Kläderna följer karaktärsskaparen: kavaj,
+byxa, hy och hjälm. Modellerna är generiska personer och föreställer
+ingen verklig person. Gäller webben. Roblox-avatarerna lämnas som de är,
+ett plattformsundantag i linje med att webben är i fokus (Tobias
+2026-12-06).
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

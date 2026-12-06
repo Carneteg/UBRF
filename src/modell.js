@@ -90,9 +90,20 @@ function glbLas(namn){
     led:glbAccessor(g,at.JOINTS_0), vikt:glbAccessor(g,at.WEIGHTS_0),
     idx:glbAccessor(g,pr.indices),
     ibm:glbAccessor(g,skin.inverseBindMatrices), leder:skin.joints,
-    noder:J.nodes.map(n=>({t:n.translation||[0,0,0], r:n.rotation||[0,0,0,1], s:n.scale||[1,1,1], barn:n.children||[]})),
-    anim:[], langd:0, textur:(J.extras&&J.extras.ubrf&&J.extras.ubrf.textur)||null};
+    noder:J.nodes.map(n=>({namn:(n.name||"").replace(/^mixamorig:/,""), t:n.translation||[0,0,0], r:n.rotation||[0,0,0,1], s:n.scale||[1,1,1], barn:n.children||[]})),
+    anim:[], langd:0, textur:(J.extras&&J.extras.ubrf&&J.extras.ubrf.textur)||null,
+    /* Klädregionerna (tools/gor-folkmodell.py): ett nummer per hörn och
+       regionens medelfärg i texturen. Saknas för hästen. */
+    region:at._REGION!==undefined?glbAccessor(g,at._REGION):null,
+    ref:(J.extras&&J.extras.ubrf&&J.extras.ubrf.ref)||null};
+  m.nod={}; m.noder.forEach((n,i)=>{if(n.namn)m.nod[n.namn]=i;});
   m.antal=m.pos.length/3;
+  /* VARVRIKTNINGEN: glTF:s framsidor går moturs. Spelets vy är spegelvänd
+     (gl.js, `vy=skala(-1,1,1)·seFran`), och motorn kullar därför efter
+     den omvända ordningen — utan vändningen ritas modellens INSIDA och
+     den bortre sidan syns genom den närmre (ett ansikte sett bakifrån).
+     Två hörn byts i varje triangel. */
+  for(let i=0;i<m.idx.length;i+=3){const t=m.idx[i+1];m.idx[i+1]=m.idx[i+2];m.idx[i+2]=t;}
   const forald=new Int32Array(J.nodes.length).fill(-1);
   m.noder.forEach((n,i)=>n.barn.forEach(b=>{forald[b]=i;}));
   /* Ordning där en förälder alltid räknas före sina barn. */
@@ -105,10 +116,11 @@ function glbLas(namn){
       if((s.interpolation||"LINEAR")!=="LINEAR")throw new Error("GLB: bara linjär interpolation");
       if(c.target.path!=="translation"&&c.target.path!=="rotation"&&c.target.path!=="scale")throw new Error("GLB: okänd kanal "+c.target.path);
       const tider=glbAccessor(g,s.input);
-      m.langd=Math.max(m.langd,tider[tider.length-1]);
       return {nod:c.target.node, vag:c.target.path, tider, varden:glbAccessor(g,s.output)};
     });
-    m.anim.push({namn:an.name, kan});
+    const langd=Math.max(0,...kan.map(k=>k.tider[k.tider.length-1]));
+    m.langd=Math.max(m.langd,langd);
+    m.anim.push({namn:an.name, kan, langd});
   }
   m.ut={p:new Float32Array(m.pos.length), n:new Float32Array(m.nor.length)};
   m.varld=m.noder.map(()=>new Float32Array(16));
@@ -144,13 +156,26 @@ function glbBlanda(a,b,w){
 /* Skelettets världsmatriser vid tiden t i animation nr `ai` (null = vila,
    alltså nodernas egna värden — bindningsposen för den här modellen).
    `w` (0..1, standard 1) blandar från vilan till animationen, så att en
-   häst kan gå över från att stå till att gå utan hopp i benen. */
-function glbPose(m,t,ai,w){
+   häst kan gå över från att stå till att gå utan hopp i benen.
+
+   `styr` (valfri) böjer skelettet ovanpå animationen:
+     skala  {nod: s}          en nods skala (0 = gömd, t.ex. ditt eget
+                              huvud i sadelvyn);
+     sikta  {nod: [x,y,z]}    nodens ben riktas mot en punkt i modellens
+                              rum — leden står still, benet vrids så att
+                              nästa led pekar dit. Används för ryttarens
+                              sits: lår mot knät, vad mot hälen, överarm
+                              mot armbågen, underarm mot handen. Föräldern
+                              räknas före barnet, så kedjan följer med.
+     flytta {nod: [x,y,z]}    nodens läge i modellens rum (bäckenet i
+                              sadeln). */
+function glbPose(m,t,ai,w,styr){
   if(w===undefined)w=1;
   const trs=m.noder.map(n=>({t:n.t,r:n.r,s:n.s}));
   const an=ai==null?null:m.anim[ai];
   if(an&&w>0){
-    const tt=m.langd>0?((t%m.langd)+m.langd)%m.langd:0;
+    const L=an.langd||m.langd;
+    const tt=L>0?((t%L)+L)%L:0;
     for(const k of an.kan){
       const n=trs[k.nod], v=glbProv(k,tt);
       if(k.vag==="translation")n.t=glbBlanda(n.t,v,w);
@@ -158,19 +183,70 @@ function glbPose(m,t,ai,w){
       else n.s=glbBlanda(n.s,v,w);
     }
   }
-  const lok=new Float32Array(16);
+  const sk=styr&&styr.skala, si=styr&&styr.sikta, fl=styr&&styr.flytta;
+  const lok=new Float32Array(16), V=m.varld;
   for(const i of m.ordning){
-    glbTRS(trs[i].t,trs[i].r,trs[i].s,lok);
-    if(m.forald[i]<0)m.varld[i].set(lok); else glbMul(m.varld[m.forald[i]],lok,m.varld[i]);
+    let sc=trs[i].s;
+    if(sk&&sk[i]!==undefined){const f=sk[i]; sc=[sc[0]*f,sc[1]*f,sc[2]*f];}
+    glbTRS(trs[i].t,trs[i].r,sc,lok);
+    if(m.forald[i]<0)V[i].set(lok); else glbMul(V[m.forald[i]],lok,V[i]);
+    const W=V[i];
+    if(fl&&fl[i]){W[12]=fl[i][0]; W[13]=fl[i][1]; W[14]=fl[i][2];}
+    if(si&&si[i]){
+      const b=m.noder[i].barn[0]; if(b===undefined)continue;
+      const ct=trs[b].t;
+      /* Barnets läge just nu, och riktningen dit från leden. */
+      const px=W[12],py=W[13],pz=W[14];
+      const cx=W[0]*ct[0]+W[4]*ct[1]+W[8]*ct[2], cy=W[1]*ct[0]+W[5]*ct[1]+W[9]*ct[2], cz=W[2]*ct[0]+W[6]*ct[1]+W[10]*ct[2];
+      const mal=si[i], tx=mal[0]-px, ty=mal[1]-py, tz=mal[2]-pz;
+      const q=glbVridMellan([cx,cy,cz],[tx,ty,tz]);
+      if(q){const R=glbTRS([0,0,0],q,[1,1,1]); const tmp=glbMul(R,W);
+        tmp[12]=px; tmp[13]=py; tmp[14]=pz; W.set(tmp);}
+    }
   }
-  for(let j=0;j<m.leder.length;j++)glbMul(m.varld[m.leder[j]],m.ibm.subarray(j*16,j*16+16),m.ledM[j]);
+  for(let j=0;j<m.leder.length;j++)glbMul(V[m.leder[j]],m.ibm.subarray(j*16,j*16+16),m.ledM[j]);
   return m.ledM;
 }
+/* Kvaternionen som vrider riktningen a till riktningen b (kortaste
+   vägen). null om någon av dem saknar längd. */
+function glbVridMellan(a,b){
+  const la=Math.hypot(a[0],a[1],a[2]), lb=Math.hypot(b[0],b[1],b[2]);
+  if(la<1e-9||lb<1e-9)return null;
+  const ax=a[0]/la,ay=a[1]/la,az=a[2]/la, bx=b[0]/lb,by=b[1]/lb,bz=b[2]/lb;
+  const d=ax*bx+ay*by+az*bz;
+  if(d<-0.99999){ // motsatt: vrid ett halvt varv kring en vinkelrät axel
+    const v=Math.abs(ax)<0.9?[0,-az,ay]:[-az,0,ax], l=Math.hypot(...v);
+    return [v[0]/l,v[1]/l,v[2]/l,0];
+  }
+  const x=ay*bz-az*by, y=az*bx-ax*bz, z=ax*by-ay*bx, w=1+d, l=Math.hypot(x,y,z,w);
+  return [x/l,y/l,z/l,w/l];
+}
+/* En nods läge i modellens rum i den senast räknade posen. */
+function glbNodLage(m,namn){
+  const i=m.nod[namn]; if(i===undefined)return null;
+  const W=m.varld[i]; return [W[12],W[13],W[14]];
+}
+/* Nodernas lägen i vilan (bindningsposen), för den som ska placera
+   modellen: bäckenets höjd, axlarnas bredd, vilken sida som är vänster. */
+function glbVila(m){
+  if(m.vila)return m.vila;
+  glbPose(m,0,null,0);
+  const v={}; for(const n in m.nod){const W=m.varld[m.nod[n]]; v[n]=[W[12],W[13],W[14]];}
+  return (m.vila=v);
+}
 
-/* Skinnar alla hörn till m.ut.p / m.ut.n. */
-function glbSkinna(m,t,ai,w){
+/* En egen uppsättning buffertar för en modell, så att flera personer av
+   samma modell kan stå i olika poser i samma bildruta. Modellen själv är
+   standardinstansen (hästen Jack använder den). */
+function glbInstans(m){
+  return {m, ut:{p:new Float32Array(m.pos.length), n:new Float32Array(m.nor.length)}};
+}
+
+/* Skinnar alla hörn till mal.ut (standard: modellen). */
+function glbSkinna(m,t,ai,w,mal,styr){
   if(w===undefined)w=1;
-  const L=glbPose(m,t,ai,w), P=m.pos, N=m.nor, J=m.led, W=m.vikt, op=m.ut.p, on=m.ut.n;
+  mal=mal||m;
+  const L=glbPose(m,t,ai,w,styr), P=m.pos, N=m.nor, J=m.led, W=m.vikt, op=mal.ut.p, on=mal.ut.n;
   const M=new Float32Array(16);
   let minY=Infinity;
   for(let v=0;v<m.antal;v++){
@@ -193,30 +269,64 @@ function glbSkinna(m,t,ai,w){
   /* Lägsta punkten i posen. I skritt står alltid minst en hov i marken,
      så den som ritar lyfter posen med -minY (animationen sjunker annars
      upp till 6 cm genom golvet). */
-  m.minY=minY; m.skinT=t; m.skinA=ai; m.skinW=w;
-  return m.ut;
+  mal.minY=minY; mal.skinT=styr?NaN:t; mal.skinA=ai; mal.skinW=w;
+  return mal.ut;
+}
+
+/* Hörnfärger som färgar om kläderna: förhållandet mål/medelfärg per
+   region, så att texturens skuggor och veck står kvar. `farger` är
+   {kavaj, byxa, stovel, hy, hjalm, har} som "#RRGGBB"; en region utan
+   mål behåller texturen (1). Taket 4 hindrar att brus förstärks när en
+   nästan svart region får en ljus färg. */
+const GLB_REG=["annat","kavaj","byxa","stovel","hy","hjalm","har"];
+function glbFarger(m,farger){
+  const c=new Float32Array(m.antal*3).fill(1);
+  if(!m.region||!m.ref||!farger)return c;
+  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const kvot=GLB_REG.map(r=>{
+    if(!farger[r]||!m.ref[r])return null;
+    const a=hex(farger[r]), b=hex(m.ref[r]);
+    return a.map((v,i)=>Math.min(4,v/Math.max(b[i],8)));
+  });
+  for(let v=0;v<m.antal;v++){
+    const k=kvot[m.region[v]]; if(!k)continue;
+    c[v*3]=k[0]; c[v*3+1]=k[1]; c[v*3+2]=k[2];
+  }
+  return c;
 }
 
 /* Ritar modellen i pose t med matrisen `modell`. Nätet skapas första
-   gången; posen skinnas bara om den inte redan är skinnad för t, och
-   laddas upp bara när den ändrats sedan förra uppladdningen. */
-function glbRita(m,t,ai,modell,opt,w){
+   gången för instansen; posen skinnas bara om den inte redan är skinnad
+   för t (en styrd pose skinnas alltid), och laddas upp bara när den
+   ändrats. `opt.farger` färgar om kläderna (glbFarger). */
+function glbRita(m,t,ai,modell,opt,w,inst,styr){
   const gl=GL.gl;
   if(w===undefined)w=1;
-  if(m.skinT!==t||m.skinA!==ai||m.skinW!==w)glbSkinna(m,t,ai,w);
-  if(!m.nat){
-    const buf=(data,dyn)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
-      gl.bufferData(gl.ARRAY_BUFFER,data,dyn?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return b;};
+  inst=inst||m;
+  if(styr||inst.skinT!==t||inst.skinA!==ai||inst.skinW!==w)glbSkinna(m,t,ai,w,inst,styr);
+  const buf=(data,dyn)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,data,dyn?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return b;};
+  if(!m.delat){
     const stor=m.antal>65535, ib=gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,stor?new Uint32Array(m.idx):new Uint16Array(m.idx),gl.STATIC_DRAW);
-    m.nat={p:buf(m.ut.p,true), n:buf(m.ut.n,true), c:buf(new Float32Array(m.antal*3).fill(1),false),
-      u:buf(m.uv,false), i:ib, antal:m.idx.length, stor};
-    m.uppT=t; m.uppA=ai; m.uppW=w;
-  }else if(m.uppT!==t||m.uppA!==ai||m.uppW!==w){
-    gl.bindBuffer(gl.ARRAY_BUFFER,m.nat.p); gl.bufferSubData(gl.ARRAY_BUFFER,0,m.ut.p);
-    gl.bindBuffer(gl.ARRAY_BUFFER,m.nat.n); gl.bufferSubData(gl.ARRAY_BUFFER,0,m.ut.n);
-    m.uppT=t; m.uppA=ai; m.uppW=w;
+    m.delat={u:buf(m.uv,false), i:ib, stor};
   }
-  GL.rita(m.nat,modell,opt);
+  const fkey=opt&&opt.farger?JSON.stringify(opt.farger):"";
+  if(!inst.nat){
+    inst.nat={p:buf(inst.ut.p,true), n:buf(inst.ut.n,true), c:buf(glbFarger(m,opt&&opt.farger),true),
+      u:m.delat.u, i:m.delat.i, antal:m.idx.length, stor:m.delat.stor};
+    inst.uppT=inst.skinT; inst.uppA=ai; inst.uppW=w; inst.fkey=fkey;
+  }else{
+    if(styr||inst.uppT!==inst.skinT||inst.uppA!==ai||inst.uppW!==w){
+      gl.bindBuffer(gl.ARRAY_BUFFER,inst.nat.p); gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.ut.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER,inst.nat.n); gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.ut.n);
+      inst.uppT=inst.skinT; inst.uppA=ai; inst.uppW=w;
+    }
+    if(inst.fkey!==fkey){
+      gl.bindBuffer(gl.ARRAY_BUFFER,inst.nat.c); gl.bufferSubData(gl.ARRAY_BUFFER,0,glbFarger(m,opt&&opt.farger));
+      inst.fkey=fkey;
+    }
+  }
+  GL.rita(inst.nat,modell,opt);
 }
