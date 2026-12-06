@@ -1290,6 +1290,33 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Fler föremål ur Tripo (2026-12-06 eftermiddag, READY_FOR_REVIEW).**
+  Tobias svarade «Då gör vi det!» på förslaget om fler föremål. Samma väg som
+  inredningen nedan: datan styr läge, mått och kollision, och modellen skalas in i
+  postens låda.
+  - **Rättelse:** fotot av sadelkammaren (`stall-inne-03`, Drive `IMG_0137`) visar
+    inga sadlar och inga träns. Där finns säkerhetsvästar på träpinnar och en
+    stövelhylla. Sadlar ritas inte.
+  - **Fyra nya modeller för sex poster:**
+    - västraden (`sadel_vastkrokar`);
+    - läktarens två orange stolar (`ridhus-inne-40`);
+    - skåpgångens två vita stolar med röd-vit klädsel (`ridhus-klubb-01`);
+    - stövelbänken (`ridhus-klubb-01`, `-14`).
+    - Alla är gjorda ur text som beskriver fotot.
+  - **Stövelhyllan** misslyckades tre gånger hos Tripo: två gånger ur text och en
+    gång ur ett utsnitt av fotot. Den har kvar sin vanliga form.
+  - **Inte gjort:**
+    - Tavlorna: platta ramar, och Tripo kan inte återge motiven.
+    - Läktarens bänkar: byggnadens stomme, som delas med Roblox via `laktarRader`.
+    - `zon_hylla`: underlaget är ett antagande och det finns inget foto.
+  - `tools/gor-inredning.py` tar nu materialets färgbild, eftersom en PBR-export
+    har fler bilder. De gamla modellerna blir byte för byte desamma.
+  - **Prov:** `inredningsmodelltest` ger 19 av 19 poster i stallet och 9 av 9 i
+    ridhuset. Båda mutationerna ger rött.
+  - **Prestanda:** 154 694 trianglar mot taket 160 000. Stallgången går i
+    18,9 b/s utan brytare och 12,2 b/s med. Bygget är 4 373 544 byte.
+  - Inte bedömt på riktig enhet. Baslinjen ändras. Roblox rörs inte.
+    `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Inredningen ur Tripo och fasadskal (2026-12-06, READY_FOR_REVIEW).**
   Tobias: «använd tripo för att [göra] byggnaderna, stallet, ridhuset så
   likt som möjligt fotona … och även interiören». Han valde tre saker:

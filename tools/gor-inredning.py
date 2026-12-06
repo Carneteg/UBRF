@@ -37,7 +37,6 @@ FORMAL = {
     "bord-teori": (128, "Tripo3D 2026-12-06: text till 3D (78858a87), ljust björkbord som i stall-inne-04"),
     "stol-teori": (128, "Tripo3D 2026-12-06: text till 3D (65b0ac69, högst 400 ytor), vit böjträstol som i stall-inne-04"),
     "vastar": (256, "Tripo3D 2026-12-06: text till 3D (443b4e61, högst 1 000 ytor; första försöket 83ebd215 misslyckades hos Tripo), säkerhetsvästar på träpinnar som i stall-inne-03"),
-    "stovelhylla": (256, "Tripo3D 2026-12-06: text till 3D (46a15e21, högst 1 000 ytor; första försöket 14b23607 misslyckades hos Tripo), vit öppen hylla med ridstövlar som i stall-inne-03"),
     "stol-laktare": (128, "Tripo3D 2026-12-06: text till 3D (01033e96, högst 400 ytor), orange plaststol på metallram som i ridhus-inne-40"),
     "bank": (128, "Tripo3D 2026-12-06: text till 3D (9b60bc38, högst 300 ytor), låg bänk i ljust trä som i ridhus-klubb-01 och -14"),
     "stol-klubb": (128, "Tripo3D 2026-12-06: text till 3D (6fb4fc69, högst 600 ytor), vit trästol med röd-vit bladklädsel som i ridhus-klubb-01"),
