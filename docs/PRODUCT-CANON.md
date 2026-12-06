@@ -379,6 +379,25 @@ Inredningen är kvar i `src/inredning.js`: vad som står var, hur stort det
 postens egen låda. Fasadernas fotorutor följer de andra fotomaterialen och
 visas bara med `?realism=1`.
 
+### Produktbeslut 2026-12-06: man rider där man går — det riktiga ridhuset och den lilla utebanan
+
+Tobias, 2026-12-06:
+
+1. **Man rider i samma ridhus som man går i.** Webbens egna ridhall
+   (30 × 72 m, spegelvänd) tas bort. Ridscenen är gångvärldens ridhus,
+   förskjuten till dressyrlayoutens ankare vid A — som i Roblox
+   (`Ridhusplats.luau`).
+2. **Man rider på hela banan**, 20 × 65,53 m, fram till norra sargen, som
+   i Roblox. Dressyrlayouten 20 × 60 och lektionerna ligger kvar
+   förankrade vid A.
+3. **Spelets utebana är den lilla banan vid hagarna** (`NO_LITEN`). Måttet
+   är fortfarande `[REFERENCE GAP]` (ca 18 × 24 m). Där rider man fritt;
+   lektioner och dressyrtävling rids i ridhuset, eftersom volter,
+   serpentiner och dressyrprogram inte ryms på den lilla banan.
+
+Referens: Drive-bilderna av banorna, flyttade till `references/` (de utan
+personer). Roblox rider redan i det byggda ridhuset; webben kommer ikapp.
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

@@ -1581,6 +1581,34 @@ function s3Himmel(centrum){
 function s3ByggPlats(plats){
   for(const s of S3.statiskt)GL.fritt(s.nat);
   S3.statiskt=[];
+  if(S3.ridOppningar){GL.fritt(S3.ridOppningar.nat);S3.ridOppningar=null;}
+  S3.ridOrigo=null;
+  /* RIDA I DET RIKTIGA RIDHUSET (Tobias 2026-12-06: «ja» till att rida i
+     samma ridhus som man går i). Ridscenen bygger inte längre en egen hall
+     på 30 × 72 m — den bygger gångvärldens ridhus (v3dRidhus, husets
+     lokala meter) och ritar det förskjutet med dressyrlayoutens ankare,
+     så att ridramens (px, py) med A i (10, 0) hamnar på husets bana.
+     Samma ankare som Roblox (Ridhusplats.luau: origo i A). Den gamla
+     hallen nedan finns kvar bara som reserv när varld3d.js saknas
+     (proven som kör scen3d.js ensam). */
+  if(plats==="ridhus"&&typeof v3dRidhus==="function"&&typeof RIDHUSINNE!=="undefined"){
+    const R=RIDHUSINNE, D=R.dressyr||R.bana;
+    v3dTexturer(); if(!S3.tex.skyltar)s3Texturer();
+    const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
+    const opp=new Bygge();
+    v3dRidhus(lagg,opp);
+    if(opp.antal)S3.ridOppningar={nat:GL.nat(opp)};
+    S3.ridOrigo=[D.x,D.y];
+    /* Kameran hålls inne i hallen: hela husets bredd, från södra gaveln
+       till norra sargen (entrédelen bortom den är ett eget rum). */
+    const B=R.bana;
+    S3.rum={x0:-D.x+0.3, x1:R.bredd-D.x-0.3, z0:-D.y+0.1, z1:B.y+B.h-D.y+0.6};
+    s3Himmel([10,30]);
+    S3.plats=plats;
+    S3.vaderNyckel=(G.vader&&G.vader.typ)||"sol";
+    if(typeof V3D!=="undefined")V3D.plats=null;
+    return;
+  }
   /* Rummet kameran måste hålla sig inom. Ridhusets golv är 30 × 72 med
      mitten i (10, 30); marginalen håller kameran innanför panelen.
      Utomhus finns inga väggar och boomen får vara fri. */
@@ -2123,8 +2151,31 @@ function rita3D(Gs){
   GL.himmel(L);
   s3RitaMoln(k,plats==="ridhus");
   /* Anläggningen. */
-  for(const s of S3.statiskt)GL.rita(s.nat,M4.ny(),{tex:s.tex, varld:s.varld, platt:s.platt});
-  if(plats==="ridhus"){
+  if(S3.ridOrigo){
+    /* Det riktiga ridhuset, förskjutet till ridramen. Glas och
+       halvgenomskinligt i ett andra pass, som i gångvärlden; granskningens
+       abstraktionsytor ritas inte i sadeln. */
+    const M=M4.translation(-S3.ridOrigo[0],0,-S3.ridOrigo[1]), glas=[];
+    for(const s of S3.statiskt){
+      if(s.abstraktion)continue;
+      if(s.glas){glas.push(s);continue;}
+      GL.rita(s.nat,M,{tex:s.tex,baksidor:s.baksidor,platt:s.platt,varld:s.varld});
+    }
+    for(const s of glas)GL.rita(s.nat,M,{alfa:s.alfa,baksidor:true});
+    if(S3.ridOppningar)GL.rita(S3.ridOppningar.nat,M,{baksidor:true});
+    /* Publiken sitter på läktarens bänkrader (västra långsidan, K–H). */
+    const L=RIDHUSINNE.laktare, rader=(typeof laktarRader==="function")?laktarRader(L):[];
+    if(rader.length){
+      const lE=(RIDHUSINNE.sidor&&RIDHUSINNE.sidor.laktare==="E");
+      const kant=lE?L.x0:L.x0+L.dackDjup, inat=lE?1:-1, rad=rader[Math.min(1,rader.length-1)];
+      const px=kant+inat*(rad.in0+rad.in1)/2-S3.ridOrigo[0];
+      const antal=G.tavling?14:3, steg=G.tavling?2.2:7.5, z0=G.tavling?10:16;
+      const kul=["#8A4A3A","#3E5C74","#6B5E3C","#4E6B4A"];
+      for(let i=0;i<antal;i++)
+        GL.rita(S3.del.person,M4.translation(px,rad.z-0.4,z0+i*steg),{ton:kul[i%4]});
+    }
+  }else for(const s of S3.statiskt)GL.rita(s.nat,M4.ny(),{tex:s.tex, varld:s.varld, platt:s.platt});
+  if(plats==="ridhus"&&!S3.ridOrigo){
     for(const s of (S3.skyltNat||[]))GL.rita(s.nat,M4.ny(),{tex:s.tex,baksidor:true});
     for(const s of (S3.bokstavNat||[]))GL.rita(s.nat,M4.ny(),{tex:s.tex,baksidor:true});
     /* Publiken på läktaren. */

@@ -533,6 +533,22 @@ function ridVisVikter(V){
   return ut;
 }
 
+
+/* BANANS MÅTT DÄR MAN RIDER (Tobias 2026-12-06). I ridhuset rider man på
+   HELA den riktiga banan, 20 × RIDHUSINNE.bana.h (65,53 m) — som i
+   Roblox, där bara sargen stänger. Dressyrlayouten 20 × 60 (RID_KANON,
+   lektionerna, telemetrin) ligger kvar förankrad vid A; bortom C finns
+   5,5 m sand till norra sargen. Ute rider man på den lilla utebanan vid
+   hagarna (UTEBANA). Övriga platser: ridkanonens 20 × 60. */
+function ridBanMatt(KB){
+  const B=KB?KB.BANA_BREDD:20, L=KB?KB.BANA_LANGD:60;
+  if(G.plats==="ridhus"&&typeof RIDHUSINNE!=="undefined"&&RIDHUSINNE.bana){
+    const D=RIDHUSINNE.dressyr||RIDHUSINNE.bana, b=RIDHUSINNE.bana;
+    return {B:b.w, L:b.y+b.h-D.y};
+  }
+  return {B, L};
+}
+
 function stegaRitt(dt){
   G.aids=stegaInput(dt);
   if(G.auto)autopilot(dt);
@@ -676,7 +692,7 @@ function stegaRitt(dt){
      varför den var 0,8 och vad det kostade. */
   const KB=(typeof ridKanon==="function")?ridKanon():null;
   const HB=KB?KB.HAST_HALVBREDD:0.35;
-  const BB=KB?KB.BANA_BREDD:20, BL=KB?KB.BANA_LANGD:60;
+  const {B:BB, L:BL}=ridBanMatt(KB);
   /* D1 (ridmekanik-grind 0.2), "begränsa väggstyrd sväng till gångartens
      egen gräns": en tvingad vägg-/hörnomriktning får aldrig vrida hästen
      snävare än hon själv kan böja sig i den här gångarten — annars känns
