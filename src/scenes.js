@@ -146,7 +146,7 @@ function visaTilldelning(){
       :"Rid som du red senast — fast bättre.");
   const tavMotiv=G.tavling?(G.tavling.typ==="hoppning"
     ?`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`
-    :`Tävlingsdag — dressyr LC på uteridbanan. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`):null;
+    :`Tävlingsdag — dressyr LC i ridhuset. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`):null;
   const minne=hastminne(val);
   const EGENHET={radd_for_spo:"är rädd för spö — det står på hästlistan. Låt bli spöet.",
     blaser_upp_magen:"blåser upp magen när du gjordar. Vänta en stund och dra åt igen innan du sitter upp.",
@@ -540,7 +540,7 @@ function avslutaSkotsel(){
   document.getElementById("bLek").onclick=()=>{overlay(false);
     G.hastPlats="leds";VD.spår.length=0;
     const gIdx=GRUPPSTEGE.indexOf(G.grupp);
-    saga("Led hästen ut. I dag kan ni ta ridhuset eller uteridbanan"+
+    saga("Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan"+
       (gIdx>=5?" — eller sitta upp för uteritt på skogsstigen.":"."),4.5);};
 }
 

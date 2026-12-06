@@ -818,9 +818,10 @@ function interaktioner(){
        uteridbanan nordost om stallet, eller skogsstigen från grupp 3. */
     if(G.leder&&G.skotselRes&&G.hastId){
       /* Stallet för dit hästen när spelaren sitter upp — ingen ledning. */
-      L.push({pos:[174,126], text:G.tavling&&G.tavling.typ==="dressyr"
-          ?`Sitt upp — Dressyr LC börjar här`
-          :`Sitt upp på uteridbanan — lektion utomhus`,
+      /* Den lilla utebanan vid hagarna (Tobias 2026-12-06): uppsittningen
+         vid dess grind (site.js: grindar), inte i hörnet av den stora ytan.
+         Där rider man fritt; tävlingen och lektionsövningarna är i ridhuset. */
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:`Sitt upp på utebanan — fri ridning`,
         tangent:"KeyE", hall:0.35, gor(){sittUpp("utebana");}});
       const gIdx=GRUPPSTEGE.indexOf(G.grupp);
       L.push({pos:[114,118], text:gIdx>=5
@@ -861,6 +862,8 @@ function interaktioner(){
     L.push({pos:[portX,R.bana.y+R.bana.h], text:G.leder
         ? (G.tavling&&G.tavling.typ==="hoppning"
           ? `Sitt upp — Påskhoppet, ${G.tavling.klass.namn}`
+          : G.tavling&&G.tavling.typ==="dressyr"
+          ? `Sitt upp — Dressyr LC börjar här`
           : `Sitt upp på ${hastNamn()} — lektionen börjar`)
         : "Sargporten",
       tangent:"KeyE", hall:G.leder?0.35:0,

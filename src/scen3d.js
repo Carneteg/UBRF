@@ -1609,6 +1609,25 @@ function s3ByggPlats(plats){
     if(typeof V3D!=="undefined")V3D.plats=null;
     return;
   }
+  /* DEN LILLA UTEBANAN VID HAGARNA (Tobias 2026-12-06). Ridscenen ute är
+     gårdens riktiga värld (v3dGard: staket, skjul, master, träd, hagar),
+     förskjuten så att ridramens (0, 0) ligger i UTEBANA:s hörn — samma
+     läsriktning som ridhuset (x längs kortsidan, y längs långsidan).
+     Den generiska banan på 20 × 60 nedan är reserv utan varld3d.js. */
+  if(plats==="utebana"&&typeof v3dGard==="function"&&typeof UTEBANA!=="undefined"){
+    v3dTexturer(); if(!S3.tex.skyltar)s3Texturer();
+    const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
+    const opp=new Bygge();
+    v3dGard(lagg,opp);
+    if(opp.antal)S3.ridOppningar={nat:GL.nat(opp)};
+    S3.ridOrigo=[UTEBANA.x,UTEBANA.y];
+    S3.rum=null;
+    s3Himmel([UTEBANA.w/2,UTEBANA.h/2]);
+    S3.plats=plats;
+    S3.vaderNyckel=(G.vader&&G.vader.typ)||"sol";
+    if(typeof V3D!=="undefined")V3D.plats=null;
+    return;
+  }
   /* Rummet kameran måste hålla sig inom. Ridhusets golv är 30 × 72 med
      mitten i (10, 30); marginalen håller kameran innanför panelen.
      Utomhus finns inga väggar och boomen får vara fri. */
@@ -2164,7 +2183,7 @@ function rita3D(Gs){
     for(const s of glas)GL.rita(s.nat,M,{alfa:s.alfa,baksidor:true});
     if(S3.ridOppningar)GL.rita(S3.ridOppningar.nat,M,{baksidor:true});
     /* Publiken sitter på läktarens bänkrader (västra långsidan, K–H). */
-    const L=RIDHUSINNE.laktare, rader=(typeof laktarRader==="function")?laktarRader(L):[];
+    const L=RIDHUSINNE.laktare, rader=(plats==="ridhus"&&typeof laktarRader==="function")?laktarRader(L):[];
     if(rader.length){
       const lE=(RIDHUSINNE.sidor&&RIDHUSINNE.sidor.laktare==="E");
       const kant=lE?L.x0:L.x0+L.dackDjup, inat=lE?1:-1, rad=rader[Math.min(1,rader.length-1)];
@@ -2190,7 +2209,8 @@ function rita3D(Gs){
      `ugnetaPlats()` ger 2D-kartan, så rendering och logik läser EN
      sanning om var hon står (läktarlärdomen, #114). Personmeshen är
      samma som publiken använder; ingen ny geometri hittas på. */
-  if(typeof ugnetaPlats==="function"&&typeof ugnetaNarvarande==="function"&&ugnetaNarvarande()){
+  /* Ute är det fri ridning — Ugneta står i ridhuset, inte på utebanan. */
+  if(plats==="ridhus"&&typeof ugnetaPlats==="function"&&typeof ugnetaNarvarande==="function"&&ugnetaNarvarande()){
     const u=ugnetaPlats();
     /* Ingen `ton`: meshen bär sina egna färger, annars tonas det grå
        håret och glasögonen bort och hon blir en anonym figur igen. */
