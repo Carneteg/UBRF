@@ -1246,23 +1246,33 @@ function s3ByggPlats(plats){
   s3Himmel([10,30]);
 
   if(plats==="ridhus"){
+    /* Fotomaterialen från ridhuset man går i (varld3d.js, V3D_FOTO) — bara
+       med ?realism=1. Brytaren läses inte här: V3DREAL är varld3d.js egen
+       rad, och den här funktionen körs först när alla skript är laddade. */
+    const FOTO=(typeof V3DREAL!=="undefined")&&V3DREAL&&(typeof v3dFoto==="function");
     /* Golvet: hallens betong och banans fibersand. */
     /* Texturerade ytor får bära sin egen färg — vertexfärgen vit,
        annars mörkas underlaget två gånger. */
     const golv=new Bygge().yta(30,72,"#FFFFFF",M4.translation(10,0,30),9);
     lagg(golv,T.grus);
     const sand=new Bygge().yta(20,60,"#FFFFFF",M4.translation(10,0.02,30),7);
-    lagg(sand,T.sand);
+    if(FOTO)S3.statiskt.push({nat:GL.nat(sand), tex:v3dFoto("ridsand"), varld:V3D_FOTO.ridsand.meter});
+    else lagg(sand,T.sand);
     /* Sargen runt banan: vit panel med mörk sockel. */
     const sarg=new Bygge();
+    const sargS=FOTO?new Bygge():sarg, sargB=FOTO?new Bygge():sarg;
     const vagg=(x0,z0,x1,z1)=>{
       const dx=x1-x0, dz=z1-z0, len=Math.hypot(dx,dz), vin=Math.atan2(dz,dx);
       const mitt=M4.mul(M4.translation((x0+x1)/2,0,(z0+z1)/2),M4.rotY(-vin));
-      sarg.lada(len,0.26,0.14,"#2E2E2C",M4.mul(mitt,M4.translation(0,0.13,0)));
-      sarg.lada(len,1.10,0.12,"#E9E5DC",M4.mul(mitt,M4.translation(0,0.81,0)));
+      sargS.lada(len,0.26,0.14,FOTO?"#FFFFFF":"#2E2E2C",M4.mul(mitt,M4.translation(0,0.13,0)));
+      sargB.lada(len,1.10,0.12,FOTO?"#FFFFFF":"#E9E5DC",M4.mul(mitt,M4.translation(0,0.81,0)));
       sarg.lada(len,0.06,0.16,"#CFC8BC",M4.mul(mitt,M4.translation(0,1.38,0)));
     };
     vagg(0,0,20,0); vagg(20,0,20,60); vagg(20,60,0,60); vagg(0,60,0,0);
+    if(FOTO){
+      S3.statiskt.push({nat:GL.nat(sargS), tex:v3dFoto("sockel"), varld:V3D_FOTO.sockel.meter});
+      S3.statiskt.push({nat:GL.nat(sargB), tex:v3dFoto("sarg"), varld:V3D_FOTO.sarg.meter});
+    }
     lagg(sarg,null);
     /* Hallens väggar och tak med limträbalkar. */
     const hall=new Bygge();
@@ -1770,7 +1780,7 @@ function rita3D(Gs){
   GL.himmel(L);
   s3RitaMoln(k,plats==="ridhus");
   /* Anläggningen. */
-  for(const s of S3.statiskt)GL.rita(s.nat,M4.ny(),{tex:s.tex});
+  for(const s of S3.statiskt)GL.rita(s.nat,M4.ny(),{tex:s.tex, varld:s.varld, platt:s.platt});
   if(plats==="ridhus"){
     for(const s of (S3.skyltNat||[]))GL.rita(s.nat,M4.ny(),{tex:s.tex,baksidor:true});
     for(const s of (S3.bokstavNat||[]))GL.rita(s.nat,M4.ny(),{tex:s.tex,baksidor:true});
