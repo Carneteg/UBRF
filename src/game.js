@@ -306,7 +306,7 @@ const G={
      rider inte vidare bakom en panel hon inte kan se förbi. */
   paus:false,
   betyg:{},npcs:[],
-  hinderAktiva:false,nastaHinder:0,rivna:new Set(),handelser:[],banTid:0,banStart:0,
+  hinderAktiva:false,nastaHinder:0,rivna:new Set(),handelser:[],banTid:0,banStart:0,egenBana:null,egenBanaPending:null,egenResultat:null,
   vagranStopp:0,sisteHopp:0,luft:0,auto:false,
   rngHopp:null,spanningPuls:0,hoppaMoment:false,
   sagaT:0,sagaCd:8,naraRop:0,seed:1,
@@ -921,7 +921,7 @@ function lerpAngle(a,b,t){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.P
    den använder samma hjälper som spelaren, inga genvägar i modellen. */
 function autopilot(dt){
   let mx=10,my=30;
-  const h=G.hinderAktiva?BANA.hinder.find(x=>x.nr===G.nastaHinder):null;
+  const h=G.hinderAktiva?aktivBana().hinder.find(x=>x.nr===G.nastaHinder):null;
   if(h){
     // Tvåfas, som en riktig inridning: först TILL anridningspunkten
     // (12 m ut på hindrets linje), checka in där, och först därefter
@@ -952,6 +952,11 @@ function autopilot(dt){
 }
 
 /* ── Hoppningen ── */
+/* DEN BANA SOM RIDS: spelarens egen (banbyggaren, Tobias 2026-12-06)
+   eller Påskhoppets BANA. Samma bedömning för båda; ett hinder kan bära
+   sin egen höjd (h.hojd), annars gäller banans. */
+function aktivBana(){ return (G.egenBana&&G.egenBana.hinder)?G.egenBana:BANA; }
+function hinderHojd(h){ return (h&&h.hojd>0)?h.hojd:aktivBana().hojd; }
 function startaBana(){
   G.hinderAktiva=true;G.nastaHinder=1;G.rivna.clear();G.handelser=[];
   G.banStart=G.t;G.vagranStopp=0;
@@ -1052,7 +1057,7 @@ function stegaBana(dt){
   protT+=dt; if(protT>0.5){protT=0;uppdateraProt();}
   if(G.t-G.banStart>180){avslutaBana(domaRitt(G.handelser,G.t-G.banStart,true));return;}
   if(G.vagranStopp>0){G.vagranStopp-=dt;return;}
-  const h=BANA.hinder.find(x=>x.nr===G.nastaHinder);
+  const bana=aktivBana(), h=bana.hinder.find(x=>x.nr===G.nastaHinder), hojd=hinderHojd(h);
   if(!h)return;
   const rel=hinderRel(h);
   const avst=rel.fram; // >0 = före hindret
@@ -1060,18 +1065,18 @@ function stegaBana(dt){
   // heading-koll: rider vi mot hindret?
   const riktMot=Math.abs(angDiff(G.rikt,h.rot))<1.1;
   if(avst>0&&avst<26&&Math.abs(angDiff(G.rikt,h.rot))<1.1&&Math.abs(rel.sida)<4&&G.ride.tempo>1.2){
-    const los=Approach.los(avst,Math.max(G.ride.steglangd,0.6),BANA.hojd);
+    const los=Approach.los(avst,Math.max(G.ride.steglangd,0.6),hojd);
     ap.textContent=los.rad;
     G._losning=los;
   } else ap.textContent="";
   // passage av avsprångszonen?
-  const zon=Approach.zon(Math.max(G.ride.steglangd,0.6),BANA.hojd);
+  const zon=Approach.zon(Math.max(G.ride.steglangd,0.6),hojd);
   if(avst<zon&&avst>-1&&riktMot&&Math.abs(rel.sida)<2.6&&G.t-G.sisteHopp>1.2){
     G.sisteHopp=G.t;
-    const los=G._losning||Approach.los(Math.max(avst,zon),Math.max(G.ride.steglangd,0.6),BANA.hojd);
+    const los=G._losning||Approach.los(Math.max(avst,zon),Math.max(G.ride.steglangd,0.6),hojd);
     const q=Approach.kvalitet(los,G.ride.skala,G.ride.spanning,G.dagsform);
     const hh=HORSES[G.hastId];
-    const utfall=Approach.utfall(q,BANA.hojd,hh.hoppkapacitet,hh.hopplust,hh.maxhojd,G.ride.rang,G.rngHopp);
+    const utfall=Approach.utfall(q,hojd,hh.hoppkapacitet,hh.hopplust,hh.maxhojd,G.ride.rang,G.rngHopp);
     if(utfall.resultat==="vagran"){
       G.handelser.push({typ:"olydnad",hinder:h.nr});
       G.ride.tempo=0;G.vagranStopp=1.4;
@@ -1079,7 +1084,7 @@ function stegaBana(dt){
       const dom=domaRitt(G.handelser,G.t-G.banStart,true);
       if(dom.utesluten){avslutaBana(dom);return;}
     }else{
-      ridHoppBegar(h.x,h.y,Math.cos(h.rot),Math.sin(h.rot),BANA.hojd); // språngets bild
+      ridHoppBegar(h.x,h.y,Math.cos(h.rot),Math.sin(h.rot),hojd); // språngets bild
       if(utfall.resultat==="rivning"){G.rivna.add(h.nr);G.handelser.push({typ:"nedslag",hinder:h.nr});
         flash("4 FEL");saga(utfall.kommentar,2.6);
         /* Vägran prövade uteslutning direkt, nedslag gjorde det inte —
@@ -1090,7 +1095,7 @@ function stegaBana(dt){
         if(domR.utesluten){avslutaBana(domR);return;}}
       else if(q>0.8)saga(utfall.kommentar,2.2);
       G.nastaHinder++;
-      if(G.nastaHinder>BANA.hinder.length){
+      if(G.nastaHinder>bana.hinder.length){
         avslutaBana(domaRitt(G.handelser,G.t-G.banStart,true));return;}
     }
     uppdateraProt();
@@ -1102,9 +1107,10 @@ function uppdateraProt(){
   const el=document.getElementById("prot");
   /* Höjden ur banan, inte hårdkodad — Klass 2 och 3 rids på 0,75 och
      0,85 m och protokollet påstod 0,60 hela ritten. */
-  const hojd=((BANA&&BANA.hojd)||0.60).toFixed(2).replace(".",",");
-  let rows=`<div class="lbl" style="margin-bottom:6px">Protokoll · ${hojd} m</div>`;
-  rows+=`<div class="r"><span>Hinder</span><b>${Math.min(G.nastaHinder,6)} / 6</b></div>`;
+  const bana=aktivBana(), n=bana.hinder.length;
+  const hojd=((bana&&bana.hojd)||0.60).toFixed(2).replace(".",",");
+  let rows=`<div class="lbl" style="margin-bottom:6px">Protokoll · ${G.egenBana?"egen bana":hojd+" m"}</div>`;
+  rows+=`<div class="r"><span>Hinder</span><b>${Math.min(G.nastaHinder,n)} / ${n}</b></div>`;
   rows+=`<div class="r ${dom.hinderfel?"bad":""}"><span>Fel</span><b>${dom.hinderfel}</b></div>`;
   rows+=`<div class="r"><span>Olydnader</span><b>${dom.olydnader}</b></div>`;
   rows+=`<div class="r"><span>Tid</span><b>${(G.t-G.banStart).toFixed(0)} s</b></div>`;
@@ -1235,7 +1241,8 @@ function stegaP3(dt){
   G.p3CueTid=cue;G.p3Parad=parad;G.p3Sk=sk;G.p3BromsN=IN.bromsN;G.p3DrivN=IN.drivN;
   /* Över ett av ridhusets stående hinder hoppar hästen — bara bilden
      (samma G.luft som banans hopp). Passagen bedöms av HinderObs, inte här. */
-  ridHinderSprang(G.p3Fore,dt);
+  if(G.egenBana){ if(G.hinderAktiva)stegaBana(dt); }   // egen bana: Påskhoppets bedömning
+  else ridHinderSprang(G.p3Fore,dt);
   G.p3Fore={x:G.px,y:G.py};
   if(!Lektionsmeny.tarOver())FriPass.steg(dt,hjalp);
   if(typeof ridpanelSteg==="function")ridpanelSteg(dt);
@@ -1481,6 +1488,16 @@ function stegaLektion(dt){
   }
 }
 function avslutaBana(dom){
+  /* Egen bana: ritten fortsätter. Resultatet visas, och banan börjar om
+     från hinder 1 — man rider den så många gånger man vill. */
+  if(G.egenBana){
+    const tid=Math.round(G.t-G.banStart);
+    saga(dom.utesluten?`Utesluten — ${dom.olydnader} olydnader. Banan börjar om från hinder 1.`
+      :`Klar! ${dom.hinderfel} fel, ${dom.olydnader} olydnader, ${tid} s. Banan börjar om från hinder 1.`,5);
+    G.egenResultat={fel:dom.hinderfel, olydnader:dom.olydnader, tid, utesluten:!!dom.utesluten};
+    startaBana();
+    return;
+  }
   passSlut();                        // före registreraPass — färdigheterna ska stå still
   if(G.hadeBana)G.betyg.bana=Skala.inverkan(G.ride.skala,G.grupp);
   if(G.tavling){ // tävlingen ger placering och rosett, inte uppflyttning

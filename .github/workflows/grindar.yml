@@ -550,6 +550,12 @@ jobs:
           test -f tools/ridscentest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/ridscentest.mjs (steget 'Ridscenen är den riktiga platsen')" >&2; exit 1; }
           node tools/ridscentest.mjs
 
+      - name: Banbyggaren (egna banor)
+        run: |
+          set -euo pipefail
+          test -f tools/banbyggetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/banbyggetest.mjs (steget 'Banbyggaren (egna banor)')" >&2; exit 1; }
+          node tools/banbyggetest.mjs
+
       - name: Telefonspärren (bara dator och surfplatta)
         run: |
           set -euo pipefail

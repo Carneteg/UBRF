@@ -412,6 +412,8 @@ function s3BygHast(){
   /* P3: ridhusets egna hinder (vita stöd, som gå-lägets ridhus) och
      lektionernas vägvisning — ett platt streck som tonas grönt. */
   D.stodVit=nyNat(new Bygge().lada(0.10,1,0.10,vit));
+  /* Banbyggarens kon (samma form som ridhusets: 0,44 m, orange). */
+  D.kon=nyNat(new Bygge().cyl(0.17,0.035,0.44,"#D4551E",null,S(10,1)));
   D.streck=nyNat(new Bygge().lada(1,0.02,1,vit));
   /* Natur och staket. */
   D.stam=nyNat(new Bygge().cyl(0.16,0.11,1,"#4A3A28",null,S(7,5)));
@@ -1788,30 +1790,51 @@ function s3ByggPlats(plats){
 
 /* ── Hindren ──────────────────────────────────────────────────── */
 function s3RitaHinder(){
-  const D=S3.del;
-  for(const h of BANA.hinder){
+  const D=S3.del, bana=aktivBana(), egen=!!G.egenBana;
+  for(const h of bana.hinder){
     const riven=G.rivna.has(h.nr), nasta=G.nastaHinder===h.nr;
-    const L=2.0, dx=Math.cos(h.rot+Math.PI/2)*L, dz=Math.sin(h.rot+Math.PI/2)*L;
-    const H=BANA.hojd;
+    /* Påskhoppets hinder är 4 m breda; banbyggarens 3,5 m (ridhusets). */
+    const L=egen?1.75:2.0, dx=Math.cos(h.rot+Math.PI/2)*L, dz=Math.sin(h.rot+Math.PI/2)*L;
+    const H=hinderHojd(h);
     for(const s of [-1,1]){        // stöden
       const x=h.x+dx*s, z=h.y+dz*s;
       const m=M4.mul(M4.translation(x,(H+0.35)/2,z),M4.skala(1,H+0.35,1));
-      GL.rita(D.stod,m,{});
+      GL.rita(egen?D.stodVit:D.stod,m,{});
       GL.skugga(D.stod,m,0);
+      if(h.typ==="oxer"){          // oxerns bakre stödpar
+        const bx=Math.cos(h.rot)*0.9, bz=Math.sin(h.rot)*0.9;
+        const m2=M4.mul(M4.translation(x+bx,(H+0.35)/2,z+bz),M4.skala(1,H+0.35,1));
+        GL.rita(egen?D.stodVit:D.stod,m2,{});
+      }
     }
-    const bom=(y,farg,fall)=>{
-      const a=[h.x-dx,y,h.y-dz], b=[h.x+dx,y,h.y+dz];
+    const bom=(y,farg,fall,y2,forsk)=>{
+      const f=forsk||0, fx=Math.cos(h.rot)*f, fz=Math.sin(h.rot)*f;
+      const a=[h.x-dx+fx,y,h.y-dz+fz], b=[h.x+dx+fx,y2===undefined?y:y2,h.y+dz+fz];
       const m=fall
         ? s3Segment([a[0],0.06,a[2]+0.35],[b[0],0.06,b[2]+0.42],1)
         : s3Segment(a,b,1);
       GL.rita(D.bom,m,{ton:farg});
       GL.skugga(D.bom,m,0);
     };
+    const gul=nasta?"#E7C86B":(egen?"#3E7FB8":"#D6AE3C");
     if(riven)bom(0.06,"#7A5A50",true);
-    else{
-      bom(H,nasta?"#E7C86B":"#D6AE3C");
+    else if(h.typ==="kryss"){      // två korslagda bommar, mitten på höjden
+      bom(0.15,gul,false,H*2-0.15); bom(H*2-0.15,"#E6E4DE",false,0.15);
+    }else{
+      bom(H,gul);
       bom(H*0.55,"#E6E4DE");
-      if(h.typ==="oxer")bom(H*0.98,"#E6E4DE");
+      if(h.typ==="oxer")bom(H*1.02,gul,false,undefined,0.9);
+    }
+  }
+  /* Banbyggarens markbommar och koner — bara bild, ingen bedömning. */
+  if(egen)for(const d of (G.egenBana.delar||[])){
+    if(d.typ==="kon"){
+      const m=M4.translation(d.x,0,d.y);
+      GL.rita(D.kon,m,{}); GL.skugga(D.kon,m,0);
+    }else if(d.typ==="bom"){
+      const ex=Math.cos(d.rot+Math.PI/2)*1.6, ez=Math.sin(d.rot+Math.PI/2)*1.6;
+      const m=s3Segment([d.x-ex,0.06,d.y-ez],[d.x+ex,0.06,d.y+ez],1);
+      GL.rita(D.bom,m,{ton:"#3E7FB8"}); GL.skugga(D.bom,m,0);
     }
   }
 }
@@ -2159,7 +2182,7 @@ function rita3D(Gs){
   s3Sist=nu;
   const plats=G.plats||"ridhus";
   const vader=(G.vader&&G.vader.typ)||"sol";
-  if(S3.plats!==plats||S3.vaderNyckel!==vader)s3ByggPlats(plats);
+  if(S3.plats!==plats||S3.vaderNyckel!==vader||S3.egen!==!!G.egenBana){S3.egen=!!G.egenBana;s3ByggPlats(plats);}
   const L=s3Ljus();
   GL.start(CW,CH,DPR,L);
   const k=s3Kamera(dt);
@@ -2221,7 +2244,7 @@ function rita3D(Gs){
       farger:{kavaj:"#2E4638", har:"#B8B2A6"}});
     if(u&&!modell)GL.rita(S3.del.ugneta,M4.mul(M4.translation(u.x,0,u.y),M4.skala(1)),{});
   }
-  if(G.hinderAktiva)s3RitaHinder();
+  if(G.hinderAktiva||G.egenBana)s3RitaHinder();
   if(plats==="ridhus"&&G.p3)s3RitaLektion();
   /* NPC-ekipagen. */
   for(const n of G.npcs)

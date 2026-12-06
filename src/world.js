@@ -816,6 +816,9 @@ function interaktioner(){
     }
     /* Med sadlad häst vid handen kan lektionen ridas utomhus:
        uteridbanan nordost om stallet, eller skogsstigen från grupp 3. */
+    /* Banbyggaren vid utebanans grind (Tobias 2026-12-06). */
+    if(typeof UTEBANA!=="undefined")
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:"Bygg bana på utebanan", gor(){banbyggeOppna("utebana");}});
     if(G.leder&&G.skotselRes&&G.hastId){
       /* Stallet för dit hästen när spelaren sitter upp — ingen ledning. */
       /* Den lilla utebanan vid hagarna (Tobias 2026-12-06): uppsittningen
@@ -869,6 +872,8 @@ function interaktioner(){
       tangent:"KeyE", hall:G.leder?0.35:0,
       gor(){ if(G.leder)sittUpp("ridhus");
              else saga("Genom sargporten går man ut på banan. Hästarna kommer in genom hästgången från stallet.",3.5); }});
+    /* Banbyggaren (Tobias 2026-12-06) vid sargporten. */
+    L.push({pos:[portX+2.5,R.bana.y+R.bana.h], text:"Bygg egen bana", gor(){banbyggeOppna("ridhus");}});
   }else{
     const S=STALLINNE;
     for(const d of S.dorrar) L.push({pos:d.pos,
