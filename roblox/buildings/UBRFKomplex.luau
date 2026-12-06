@@ -1916,7 +1916,8 @@ return {
 				regelD = 0.04,
 				dorr = {
 					bredd = 1.2,
-					vidSkiljevagg = true,
+					typ = "skjut",
+					ut = 0.08,
 				},
 			},
 			balkong = {

@@ -1013,6 +1013,11 @@ def valjBunt(spec_rel: str):
         moduler, stubbar = BYGGE, "tests/stubs-bygge.luau"
     elif "mark" in spec_rel:
         moduler, stubbar = BYGGE, "tests/stubs-bygge.luau"
+    #[[ Boxdorrarna (2026-11-28): den byggda varlden plus dorrtjansten,
+    #   samma bank som First Playable. Ingen annan spec har "boxdorr" i
+    #   namnet. ]]
+    elif "boxdorr" in spec_rel:
+        moduler, stubbar = FORSTAPLAYABLE, "tests/stubs-bygge.luau"
     elif "forstaplayable" in spec_rel:
         moduler, stubbar = FORSTAPLAYABLE, "tests/stubs-bygge.luau"
     elif "bygge" in spec_rel:

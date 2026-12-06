@@ -271,6 +271,10 @@ fel planform.
 - Varje box har sitt dörrslag ritat ut mot gången, och de yttre raderna har ett
   märke på ytterväggen i varje box — rimligen valvfönstret, ett per box, vilket
   stämmer med fönsterrytmen utvändigt.
+  *Not 2026-11-28:* dörren är en **skjutdörr** som hänger i överliggaren, inte
+  en gångjärnsdörr; öppningen sitter till vänster sett från gången och dörren
+  skjuts åt höger (Tobias besked, `stall-inne-06`). «Dörrslaget» på planen är
+  alltså inte ett svängrum. Se INTERIOR-MATRIS § 2.
 - **Klubbdelen ligger i ena änden**, med en **rak trappa** och en **spiraltrappa**,
   och "Här är du"-markeringen sitter vid entrén där. Det stämmer med fasadfotona:
   förstukvisten på långsidan nära gaveln, spiraltrappan på gaveln, och en Plan 2

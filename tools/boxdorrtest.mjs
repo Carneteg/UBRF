@@ -11,11 +11,12 @@
    Provet lyssnar på varje Bygge.lada/Bygge.cyl medan stallet byggs (samma
    metod som tools/stalltaktest.mjs) och mäter:
 
-   1. AV: inga delar utanför frontens plan, en hel panel per box, och
+   1. AV: ingen dörrpanel, en hel panel per box, och
       reglarna går över hela boxen — som förut.
    2. PÅ, per box i båda raderna:
-      · en dörrpanel med den delade datans bredd (boxfront.dorr.bredd),
-        utanför frontens plan, mot gången;
+      · en stängd dörrpanel med den delade datans bredd
+        (boxfront.dorr.bredd) i frontens plan — som i Roblox, så att gången
+        inte blir smalare;
       · den fasta delens reglar slutar vid dörren och överlappar den inte;
       · dörren och den fasta delen fyller tillsammans fronten.
    3. VÄNSTER, mätt i bild: kameran ställs i gången rakt framför en box i
@@ -86,7 +87,7 @@ async function bygg(fraga) {
             if (my + S.boxB / 2 > S.klubbY) break;
             boxar.push({ rad: rad.id, i, fx, ut, my, y0: my - S.boxB / 2, y1: my + S.boxB / 2 }); } }
         return klar({ logg: logg.slice(Math.max(start, 0)), realism: REALISM.pa, tog_slut: n > 400, boxar,
-          BF: { heldelH: BF.heldelH, ramZ: BF.ramZ, toppregelZ: BF.toppregelZ, reglar: BF.reglar, dorr: BF.dorr && BF.dorr.bredd }, boxB: S.boxB });
+          BF: { heldelH: BF.heldelH, ramZ: BF.ramZ, toppregelZ: BF.toppregelZ, reglar: BF.reglar, dorr: BF.dorr && BF.dorr.bredd, ut: BF.dorr && BF.dorr.ut }, boxB: S.boxB });
       }
       requestAnimationFrame(ruta);
     })();
@@ -107,9 +108,11 @@ try {
   const av = await bygg("");
   {
     prova("KONTROLL: stallet byggdes, brytaren av", !av.tog_slut && av.realism === false && av.boxar.length >= 20, `${av.boxar.length} boxar`);
-    const utanfor = av.boxar.filter(b => av.logg.some(x => x[4] && nara(x[4][0], b.fx + b.ut * 0.06, 0.005)
+    /* En dörrpanel är 0,06 m tjock, frontens fasta panel 0,12. */
+    const utanfor = av.boxar.filter(b => av.logg.some(x => x[0] === "lada" && nara(x[1], 0.06, 0.002) && nara(x[2], av.BF.heldelH)
+      && x[4] && nara(x[4][0], b.fx, 0.005)
       && x[4][2] > b.y0 && x[4][2] < b.y1 && x[4][1] < av.BF.toppregelZ));
-    prova("inga delar utanför frontens plan (ingen dörr)", utanfor.length === 0, `${utanfor.length} boxar`);
+    prova("ingen dörrpanel", utanfor.length === 0, `${utanfor.length} boxar`);
     const hel = av.boxar.filter(b => av.logg.some(x => x[0] === "lada" && nara(x[4][0], b.fx) && nara(x[4][2], b.my)
       && nara(x[2], av.BF.heldelH) && nara(x[3], av.boxB - 0.04)));
     prova("en hel panel per box", hel.length === av.boxar.length, `${hel.length} av ${av.boxar.length}`);
@@ -122,11 +125,12 @@ try {
   {
     prova("KONTROLL: stallet byggdes, brytaren på", !pa.tog_slut && pa.realism === true && pa.boxar.length >= 20, `${pa.boxar.length} boxar`);
     const D = pa.BF.dorr;
-    prova("KONTROLL: den delade datan har en dörrbredd", D > 0.5 && D < 2, `${D} m`);
+    prova("KONTROLL: den delade datan har en dörrbredd och ett avstånd utanför fronten", D > 0.5 && D < 2 && pa.BF.ut > 0.02 && pa.BF.ut < 0.3,
+      `${D} m · ut ${pa.BF.ut} m`);
     const res = pa.boxar.map(b => {
       const L = frontdelar(pa, b);
-      const dorr = L.filter(x => x[0] === "lada" && nara(x[4][0], b.fx + b.ut * 0.06, 0.005) && nara(x[2], pa.BF.heldelH));
-      const fast = L.filter(x => x[0] === "lada" && nara(x[4][0], b.fx) && nara(x[2], pa.BF.heldelH));
+      const dorr = L.filter(x => x[0] === "lada" && nara(x[4][0], b.fx, 0.005) && nara(x[1], 0.06, 0.002) && nara(x[2], pa.BF.heldelH));
+      const fast = L.filter(x => x[0] === "lada" && nara(x[4][0], b.fx) && nara(x[1], 0.12, 0.002) && nara(x[2], pa.BF.heldelH));
       const reglar = L.filter(x => x[0] === "cyl" && x[4][1] > pa.BF.ramZ && x[1] < 0.03);
       const d = dorr[0], f = fast[0];
       const dLo = d ? d[4][2] - d[3] / 2 : NaN, dHi = d ? d[4][2] + d[3] / 2 : NaN;
@@ -138,7 +142,7 @@ try {
       return { k: b.rad + ":" + b.i, en: dorr.length === 1 && fast.length === 1, bredd: d ? d[3] : 0, regelOverlapp, fyller, nReglar: reglar.length };
     });
     const ej = res.filter(r => !r.en);
-    prova("varje box har exakt en dörrpanel utanför frontens plan och en fast panel", ej.length === 0,
+    prova("varje box har exakt en stängd dörrpanel i frontens plan och en fast panel", ej.length === 0,
       ej.length ? ej.slice(0, 4).map(r => r.k).join(", ") : `${res.length} boxar`);
     prova("dörrens bredd är den delade datans", res.every(r => nara(r.bredd, D)), [...new Set(res.map(r => r.bredd))].join(", ") + " m");
     prova("den fasta delens reglar slutar vid dörren", res.every(r => !r.regelOverlapp && r.nReglar === pa.BF.reglar),
@@ -150,7 +154,7 @@ try {
     const rader = [...new Set(pa.boxar.map(b => b.rad))];
     for (const radId of rader) {
       const b = pa.boxar.filter(x => x.rad === radId)[Math.min(6, pa.boxar.filter(x => x.rad === radId).length - 1)];
-      const d = frontdelar(pa, b).find(x => x[0] === "lada" && nara(x[4][0], b.fx + b.ut * 0.06, 0.005) && nara(x[2], pa.BF.heldelH));
+      const d = frontdelar(pa, b).find(x => x[0] === "lada" && nara(x[4][0], b.fx, 0.005) && nara(x[1], 0.06, 0.002) && nara(x[2], pa.BF.heldelH));
       const m = await pa.page.evaluate(async ({ b, dy }) => {
         V3D.fast = { x: b.fx + b.ut * 2.2, y: 1.55, z: b.my, tx: b.fx, ty: 1.25, tz: b.my };
         const b0 = V3D.bild || 0;

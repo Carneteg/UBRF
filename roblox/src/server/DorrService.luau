@@ -25,6 +25,13 @@
 	Ingen geometri flyttas. Bladet svänger runt sin egen gångjärnskant och
 	går tillbaka exakt dit det stod — det stängda läget sparas vid start och
 	är det enda som skrivs tillbaka.
+
+	BOXDÖRRARNA SKJUTS (2026-11-28). Ett blad med `Typ = "skjut"` svänger
+	inte: det går först `UtX` m ut mot gången (världens X) och förskjuts
+	sedan sin egen bredd längs `Langs`, åt världsriktningen `Skjut` (+1/−1),
+	utan rotation — så hänger boxdörrarna i stallet
+	(Tobias besked, stall-inne-06). Allt utan `Typ` — fasadens dörrar —
+	svänger exakt som förut.
 ]]
 
 --[[ Språkkatalogen: den svenska STANDARDTEXTEN på prompten kommer ur
@@ -60,12 +67,26 @@ local function gangjarn(blad: BasePart): (CFrame, Vector3)
 	return stangt[blad] * CFrame.new(lokal), lokal
 end
 
+--[[ Skjutdörrens öppna läge: det stängda, förskjutet bladets bredd längs
+	väggens axel åt `Skjut`, i VÄRLDENS ram (förskjutningen läggs till
+	vänster om det stängda läget). Ingen rotation. ]]
+local function skjutet(blad: BasePart): CFrame
+	local langs = blad:GetAttribute("Langs")
+	local mot = (blad:GetAttribute("Skjut") :: number) or 1
+	local steg = ((blad:GetAttribute("Bredd") :: number) or 1) * M * mot
+	local ut = ((blad:GetAttribute("UtX") :: number) or 0) * M
+	local v = if langs == "X" then Vector3.new(steg, 0, 0) else Vector3.new(ut, 0, steg)
+	return CFrame.new(v) * stangt[blad]
+end
+
 local function satt(blad: BasePart, vidoppen: boolean)
-	local gang, lokal = gangjarn(blad)
-	if vidoppen then
-		blad.CFrame = gang * CFrame.Angles(0, math.rad(OPPEN_VINKEL), 0) * CFrame.new(-lokal)
-	else
+	if not vidoppen then
 		blad.CFrame = stangt[blad]
+	elseif blad:GetAttribute("Typ") == "skjut" then
+		blad.CFrame = skjutet(blad)
+	else
+		local gang, lokal = gangjarn(blad)
+		blad.CFrame = gang * CFrame.Angles(0, math.rad(OPPEN_VINKEL), 0) * CFrame.new(-lokal)
 	end
 	for del, lage in pairs(dekor[blad]) do
 		del.CFrame = if vidoppen then blad.CFrame * lage.lokal else lage.stangd
@@ -114,8 +135,9 @@ local function rustaDorr(blad: BasePart)
 
 		Mätt i Studio, och det kostade en runda: `LedService` siktade på
 		dörrens `Position` för att ställa hästen rakt i öppningen — men ett
-		öppet blad har svängt 85 grader ut i gången, och punkten låg då 1,7 m
-		fel. Hästen fick ett delmål inne i gången i stället för i luckan och
+		öppet blad står inte längre i öppningen (en svängd fasaddörr har
+		vridits 85 grader; en skjuten boxdörr har flyttats sin bredd åt
+		sidan), och punkten låg då 1,7 m fel. Hästen fick ett delmål inne i gången i stället för i luckan och
 		stod still 0,98 m därifrån.
 
 		Det STÄNGDA läget är öppningen. Det skrivs en gång, här, och är
