@@ -56,57 +56,70 @@ const byt = (text, fran, till) => {
 let scen = las("src/scen3d.js");
 if (arg.has("--muter-sida")) {
   console.log("MUTATION: vänster och höger byter kedja");
-  scen = byt(scen, `{ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], bojning:[0,0,-1]},
-  {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], bojning:[0,0,-1]},`,
-  `{ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], bojning:[0,0,-1]},
-  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], bojning:[0,0,-1]},`);
+  scen = byt(scen, `{ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], a:0,b:1,c:2, fram:true},
+  {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},`,
+  `{ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},
+  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], a:0,b:1,c:2, fram:true},`);
 }
 if (arg.has("--muter-ik")) {
   console.log("MUTATION: benen löses inte");
-  scen = byt(scen, "sikta[N[ked[bak?1:0]]]=ik.Q; sikta[N[ked[bak?2:1]]]=ik.R;", "");
+  scen = byt(scen, "sikta[N[ked[B.a]]]=ik.Q; sikta[N[ked[B.b]]]=ik.R;", "");
 }
 if (arg.has("--muter-farg")) {
   console.log("MUTATION: bläsen får alltid pälsens färg");
   scen = byt(scen, "blas:tk.blas?vit:h.farg};", "blas:h.farg};");
 }
-const glb = fs.readFileSync(path.join(ROT, "assets/modeller/hast-generisk.glb")).toString("base64");
+const glb = f => fs.readFileSync(path.join(ROT, "assets/modeller/" + f)).toString("base64");
 const ctx = { console, Math, JSON, Float32Array, Uint8Array, Uint16Array, Int8Array, Int16Array, Int32Array, Uint32Array,
-  atob, TextDecoder, window: { MODELL_DATA: { "hast-generisk.glb": glb } },
+  atob, TextDecoder, window: { MODELL_DATA: { "hast-generisk.glb": glb("hast-generisk.glb"), "hast-ponny.glb": glb("hast-ponny.glb") } },
   clamp: (v, a, b) => (v < a ? a : v > b ? b : v) };
 vm.createContext(ctx);
 vm.runInContext(las("src/riding/gangfas.js") + "\n" + las("src/gl.js") + "\n" + las("src/modell.js") + "\n" + scen + `
-  this.X = { glbLas, glbVila, glbPose, glbSkinna, glbFarger, s3HastKropp, s3HastBas, s3HastStyr, s3HmLokal,
-    S3_HASTMODELL, S3_HASTBEN, S3HM, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
+  this.X = { glbLas, glbVila, glbPose, glbSkinna, glbFarger, s3HastKropp, s3HastBas, s3HastStyr, s3HmLokal, s3HmFor, s3Mankhojd,
+    S3HM, S3HM_PONNY, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
 `, ctx);
 const X = ctx.X;
-console.log("1  MODELLEN, UTAN WEBBLÄSARE");
-const m = X.glbLas(X.S3_HASTMODELL);
+const rad = scen.match(/const farger=\{pals:h\.farg[^\n]*\n[^\n]*\n/);
+prova("färgraderna finns i s3RitaHastModell", !!rad);
+const PONNY = { typ: "ponny", kategori: "C", farg: "#7A5230", man: "#2B1E15" };
+prova("en ponny ritas med ponnymodellen, en häst med hästmodellen",
+  X.s3HmFor(PONNY) === X.S3HM_PONNY && X.s3HmFor({ typ: "hast" }) === X.S3HM);
+prova("ponnyerna är mindre efter kategori: B < C < D < häst",
+  X.s3Mankhojd({ typ: "ponny", kategori: "B" }) < X.s3Mankhojd({ typ: "ponny", kategori: "C" }) &&
+  X.s3Mankhojd({ typ: "ponny", kategori: "C" }) < X.s3Mankhojd({ typ: "ponny", kategori: "D" }) &&
+  X.s3Mankhojd({ typ: "ponny", kategori: "D" }) < X.s3Mankhojd({ typ: "hast" }),
+  ["B", "C", "D"].map(k => `${k} ${X.s3Mankhojd({ typ: "ponny", kategori: k })} m`).join(" · ") + ` · häst ${X.s3Mankhojd({ typ: "hast" })} m`);
+
+for (const [rubrik0, C, HAST] of [["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY]]) {
+console.log(`1  ${rubrik0}, UTAN WEBBLÄSARE`);
+const m = X.glbLas(C.fil);
 prova("modellen läses med regioner", !!m && !!m.region,
-  m ? `${m.antal} hörn · ${m.idx.length / 3} trianglar · ${m.leder.length} leder · regioner ${m.regNamn.join(", ")}` : "ingen modell");
-if (!m) process.exit(1);
-const saknas = X.S3_HASTBEN.flatMap(B => B.ked).concat(["Spine_2", "Head_0", "Head_1", "bone_20", "bone_21"]).filter(n => m.nod[n] === undefined);
+  m ? `${m.antal} hörn · ${m.idx.length / 3} trianglar · ${m.leder.length} leder` : "ingen modell");
+if (!m) { fel++; continue; }
+const saknas = C.ben.flatMap(B => B.ked).concat(C.hals, C.huvud, C.svans).filter(n => m.nod[n] === undefined);
 prova("varje led som styrs finns i skelettet", saknas.length === 0, saknas.join(", ") || "alla");
 const vila = Float32Array.from(X.glbSkinna(m, 0, null).p);
 let d0 = 0; for (let i = 0; i < vila.length; i++) d0 = Math.max(d0, Math.abs(vila[i] - m.pos[i]));
 prova("viloposen återger modellens egna hörn (< 0,1 mm)", d0 < 1e-4, `${(d0 * 1000).toFixed(4)} mm`);
 const V = X.glbVila(m);
 
-/* SIDAN: kedjan för spelets ben i ligger på BEN_FASTE[i]:s sida. */
+/* SIDAN: kedjan för spelets ben i ligger på BEN_FASTE[i]:s sida, och
+   frambenen framför bakbenen. */
 {
-  const sidor = X.S3_HASTBEN.map((B, i) => [Math.sign(X.s3HmLokal(V[B.ked[0]])[2]), Math.sign(X.BEN_FASTE[i][2])]);
-  prova("ben 0 och 2 (LF, LH) styr kedjorna på hästens +Z-sida, 1 och 3 på −Z", sidor.every(([a, b]) => a === b),
-    sidor.map(([a, b], i) => `${["LF", "RF", "LH", "RH"][i]}: modell ${a > 0 ? "+" : "−"}Z, BEN_FASTE ${b > 0 ? "+" : "−"}Z`).join(" · "));
+  const sidor = C.ben.map((B, i) => [Math.sign(X.s3HmLokal(V[B.ked[B.c]], C)[2]), Math.sign(X.BEN_FASTE[i][2])]);
+  const fram = X.s3HmLokal(V[C.ben[0].ked[C.ben[0].c]], C)[0] > X.s3HmLokal(V[C.ben[2].ked[C.ben[2].c]], C)[0];
+  prova("ben 0 och 2 (LF, LH) på +Z-sidan, 1 och 3 på −Z, frambenen främst", sidor.every(([a, b]) => a === b) && fram,
+    sidor.map(([a, b], i) => `${["LF", "RF", "LH", "RH"][i]}: ${a > 0 ? "+" : "−"}Z/${b > 0 ? "+" : "−"}Z`).join(" · ") + (fram ? "" : " · frambenen bakom"));
 }
 
 /* HOVARNA i världen: sulan är kotans viloläge på marken, förd genom
    kotans hudmatris, modellens rum och hästens grundmatris. */
-const HAST = { typ: "hast", farg: "#7A5230", man: "#2B1E15" };
 function sulor(o) {
-  const K = X.s3HastKropp(o), bas = X.s3HastBas(o, K), S = X.s3HastStyr(m, V, o, K, bas);
+  const K = X.s3HastKropp(o), bas = X.s3HastBas(o, K), S = X.s3HastStyr(m, V, o, K, bas, C);
   X.glbPose(m, 0, null, 0, S.styr);
-  const M = X.M4.mul(bas, X.S3HM.A);
-  return X.S3_HASTBEN.map(B => {
-    const kn = B.ked[B.ked.length - 1], L = m.ledM[m.leder.indexOf(m.nod[kn])], k = V[kn];
+  const M = X.M4.mul(bas, C.A);
+  return C.ben.map(B => {
+    const kn = B.ked[B.c], L = m.ledM[m.leder.indexOf(m.nod[kn])], k = V[kn];
     const q = [L[0] * k[0] + L[8] * k[2] + L[12], L[1] * k[0] + L[9] * k[2] + L[13], L[2] * k[0] + L[10] * k[2] + L[14]];
     return [M[0] * q[0] + M[4] * q[1] + M[8] * q[2] + M[12], M[1] * q[0] + M[5] * q[1] + M[9] * q[2] + M[13], M[2] * q[0] + M[6] * q[1] + M[10] * q[2] + M[14]];
   });
@@ -137,13 +150,13 @@ for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], 
   prova(`${rubrik}: en bärande hov glider högst 6 cm under stödet`, glid < 0.06, `${(glid * 100).toFixed(1)} cm`);
 }
 
-/* HALSEN: betande mot stående. */
+/* HALSEN: betande mot stående (mulen = huvudbenets spets). */
 {
   const mule = o => {
-    const K = X.s3HastKropp(o), bas = X.s3HastBas(o, K), S = X.s3HastStyr(m, V, o, K, bas);
+    const K = X.s3HastKropp(o), bas = X.s3HastBas(o, K), S = X.s3HastStyr(m, V, o, K, bas, C);
     X.glbPose(m, 0, null, 0, S.styr);
-    const L = m.ledM[m.leder.indexOf(m.nod.Head_1)], h = V.Head_1;
-    return (L[1] * h[0] + L[5] * h[1] + L[9] * h[2] + L[13]) * X.S3HM.s;
+    const n = C.huvud[1], L = m.ledM[m.leder.indexOf(m.nod[n])], h = V[n];
+    return (L[1] * h[0] + L[5] * h[1] + L[9] * h[2] + L[13]) * C.s * K.M;
   };
   const sta = mule({ hast: HAST, x: 0, z: 0, rikt: 0, gangart: "halt", fas: 0 });
   const bet = mule({ hast: HAST, x: 0, z: 0, rikt: 0, gangart: "halt", fas: 0, beta: true, samling: -0.3 });
@@ -152,8 +165,6 @@ for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], 
 
 /* FÄRGERNA: ur samma rader i scen3d som spelet använder. */
 {
-  const rad = scen.match(/const farger=\{pals:h\.farg[^\n]*\n[^\n]*\n/);
-  prova("färgraderna finns i s3RitaHastModell", !!rad);
   if (rad) {
     const farger = Function("h", "tk", "st", "vit", rad[0] + "return farger;");
     const vit = "#F4F1EA", hast = { farg: "#7A5230", man: "#2B1E15" };
@@ -170,12 +181,13 @@ for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], 
   for (let i = 0; i < 4; i++) {
     let sx = 0, sz = 0, n = 0;
     for (let v = 0; v < m.antal; v++) if (R[m.region[v]] === "strumpa" + i) {
-      const l = X.s3HmLokal([m.pos[v * 3], m.pos[v * 3 + 1], m.pos[v * 3 + 2]]); sx += l[0]; sz += l[2]; n++;
+      const l = X.s3HmLokal([m.pos[v * 3], m.pos[v * 3 + 1], m.pos[v * 3 + 2]], C); sx += l[0]; sz += l[2]; n++;
     }
     const f = X.BEN_FASTE[i];
     if (!n || Math.sign(sz) !== Math.sign(f[2]) || Math.sign(sx - 0.1) !== Math.sign(f[0])) fel2.push(`strumpa${i} (${n} hörn, x ${(sx / n).toFixed(2)}, z ${(sz / n).toFixed(2)})`);
   }
   prova("strumpa N sitter på spelets ben N", fel2.length === 0, fel2.join(" · ") || "alla fyra");
+}
 }
 
 /* ── Del 2: i spelet ─────────────────────────────────────────── */
