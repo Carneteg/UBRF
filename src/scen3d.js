@@ -880,6 +880,9 @@ function s3Skuggflack(x,z,r,styrka,golv){
     ringar.push([0.62+t*1.62, 0.30*(1-t)*(1-t)]);
   }
   for(const [k,v] of ringar){
+    /* Den yttersta ringen har alfa 0 (t=1) och syns inte — den ritas inte
+       (prestanda, 2026-12-06; bilden är densamma). */
+    if(!(v>0))continue;
     GL.rita(D.skuggflack,
       M4.mul(M4.translation(x+dx*k*0.4,(golv||0)+0.045,z+dz*k*0.4),
              M4.skala(r*2.3*k,1,r*1.5*k)),
@@ -1747,8 +1750,9 @@ function rita3D(Gs){
     const c=document.getElementById("gl");
     if(!c||!GL.init(c)){S3.trasig=true;return false;}
     S3.canvas=c;
-    try{ s3Texturer(); s3BygHast(); }
+    try{ s3Texturer(); GL.behallCpu=true; s3BygHast(); }
     catch(e){console.warn("3D-uppbyggnad misslyckades:",e);S3.trasig=true;return false;}
+    finally{ GL.behallCpu=false; }
     S3.redo=true;
   }
   const nu=performance.now(), dt=s3Sist?Math.min((nu-s3Sist)/1000,0.1):0.016;

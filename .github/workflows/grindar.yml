@@ -526,6 +526,12 @@ jobs:
           test -f tools/boxdorrtest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/boxdorrtest.mjs (steget 'Stallets skjutdörrar bakom strömbrytaren')" >&2; exit 1; }
           node tools/boxdorrtest.mjs
 
+      - name: Prestandan i stallgången (ritanrop och trianglar)
+        run: |
+          set -euo pipefail
+          test -f tools/prestandatest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/prestandatest.mjs (steget 'Prestandan i stallgången (ritanrop och trianglar)')" >&2; exit 1; }
+          node tools/prestandatest.mjs
+
       - name: P3 — kameran efter en flytt (Kimi Q4)
         run: |
           set -euo pipefail

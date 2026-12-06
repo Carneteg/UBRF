@@ -172,7 +172,7 @@ const tillstand = page => page.evaluate(() => ({ r: REALISM, el: !!document.getE
 {
   const p = await oppna("?fps=1");
   const a = await tillstand(p);
-  prova("?fps=1 visar mätaren", a.el === true && /^\d+ b\/s · sämst \d+ ms\nklippta \d+ av \d+ · realism av$/.test(a.text), JSON.stringify(a.text));
+  prova("?fps=1 visar mätaren", a.el === true && /^\d+ b\/s · sämst \d+ ms\nklippta \d+ av \d+ · realism av\n\d+ ritanrop · \d+k trianglar$/.test(a.text), JSON.stringify(a.text));
   prova("och den mäter riktiga bildrutor", a.v.antal >= 40 && a.v.fps > 0.5 && a.v.fps < 1000, `${a.v.antal} rutor, ${a.v.fps.toFixed(1)} b/s`);
   prova("men brytaren är fortfarande av", a.r.pa === false);
   const stil = await p.evaluate(() => { const e = document.getElementById("bildmatare"); const c = getComputedStyle(e); return { pe: c.pointerEvents, pos: c.position }; });
@@ -182,7 +182,7 @@ const tillstand = page => page.evaluate(() => ({ r: REALISM, el: !!document.getE
 {
   const p = await oppna("?realism=1&fps=1");
   const a = await tillstand(p);
-  prova("?realism=1 slår på brytaren, och mätaren säger det", a.r.pa === true && /realism PÅ$/.test(a.text), JSON.stringify(a.text));
+  prova("?realism=1 slår på brytaren, och mätaren säger det", a.r.pa === true && /realism PÅ\n\d+ ritanrop · \d+k trianglar$/.test(a.text), JSON.stringify(a.text));
   prova("KONTROLL: spelet går likadant (scenen är gården)", a.scen === "gard", a.scen);
   await p.context().close();
 }
