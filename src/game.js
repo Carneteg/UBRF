@@ -546,6 +546,7 @@ function ridBanMatt(KB){
     const D=RIDHUSINNE.dressyr||RIDHUSINNE.bana, b=RIDHUSINNE.bana;
     return {B:b.w, L:b.y+b.h-D.y};
   }
+  if(G.plats==="utebana"&&typeof UTEBANA!=="undefined")return {B:UTEBANA.w, L:UTEBANA.h};
   return {B, L};
 }
 

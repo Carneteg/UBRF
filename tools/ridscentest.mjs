@@ -6,9 +6,15 @@
       ligger på K–H-sidan (ridramens x < 0), och man rider på HELA banan,
       fram till norra sargen (RIDHUSINNE.bana, 65,53 m) — som i Roblox.
 
+   2. Utebanan: den lilla banan vid hagarna (UTEBANA = NO_LITEN). Ridscenen
+      är gårdens värld förskjuten till banans hörn, väggarna är banans
+      mått, man sitter upp vid grinden, och där rider man fritt — ingen
+      lektionsmeny och ingen lektionsgrupp. Dressyrtävlingen rids i ridhuset.
+
    Falsifiering (ska ge RÖTT):
      --muter-hall    ridscenen bygger den gamla hallen
      --muter-langd   väggen står kvar vid dressyrlayoutens 60 m
+     --muter-ute     utebanans väggar är ridkanonens 20 × 60
 
    Kör: python3 tools/build.py && node tools/ridscentest.mjs */
 import { chromium } from "playwright";
@@ -34,6 +40,9 @@ if (arg.has("--muter-hall")) { console.log("MUTATION: den gamla hallen");
   byt('if(plats==="ridhus"&&typeof v3dRidhus==="function"&&typeof RIDHUSINNE!=="undefined"){', 'if(false){'); }
 if (arg.has("--muter-langd")) { console.log("MUTATION: väggen vid 60 m");
   byt('if(G.plats==="ridhus"&&typeof RIDHUSINNE!=="undefined"&&RIDHUSINNE.bana){', 'if(false){'); }
+
+if (arg.has("--muter-ute")) { console.log("MUTATION: utebanan 20 × 60");
+  byt('if(G.plats==="utebana"&&typeof UTEBANA!=="undefined")return {B:UTEBANA.w, L:UTEBANA.h};', ''); }
 
 const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); });
 await new Promise(r => srv.listen(PORT, r));
@@ -72,6 +81,24 @@ try {
     `x ${r.laktarX.map(v => v.toFixed(2)).join("…")}`);
   prova("man rider på hela banan, fram till norra sargen", Math.abs(r.langd - r.bana) < 0.01 && r.langd > 65,
     `väggen vid ${r.langd.toFixed(2)} m (banan ${r.bana.toFixed(2)} m)`);
+
+  console.log("·  utebanan");
+  await sitt("utebana");
+  const u = await page.evaluate(() => {
+    const m = ridBanMatt(ridKanon());
+    const panel = (typeof Lektionsmeny !== "undefined" && Lektionsmeny.panel) ? Lektionsmeny.panel() : null;
+    return { plats: G.plats, origo: S3.ridOrigo, U: [UTEBANA.x, UTEBANA.y, UTEBANA.w, UTEBANA.h], m,
+      start: [G.px, G.py], npc: G.npcs.length, panel: panel === null ? null : "visas",
+      tav: (() => { const f = sittUppDirekt.toString(); return /const ratt="ridhus"/.test(f); })() };
+  });
+  prova("ridscenen ute är gården, förskjuten till den lilla banans hörn",
+    u.plats === "utebana" && !!u.origo && u.origo[0] === u.U[0] && u.origo[1] === u.U[1], `origo ${JSON.stringify(u.origo)} · banan ${u.U.join(", ")}`);
+  prova("väggarna ute är den lilla banans mått", u.m.B === u.U[2] && u.m.L === u.U[3], `${u.m.B} × ${u.m.L} m`);
+  prova("man sitter upp innanför banan, vid grinden", u.start[0] > 0 && u.start[0] < u.U[2] && u.start[1] > 0 && u.start[1] < 3,
+    `(${u.start.map(v => v.toFixed(1)).join(", ")})`);
+  prova("fri ridning ute: ingen lektionsgrupp", u.npc === 0, `${u.npc} ekipage`);
+  prova("fri ridning ute: ingen lektionsmeny", u.panel === null, u.panel || "ingen");
+  prova("dressyrtävlingen rids i ridhuset", u.tav === true);
   prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
   await page.close();
 } catch (e) {

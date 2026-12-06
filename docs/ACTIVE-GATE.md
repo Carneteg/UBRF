@@ -1290,6 +1290,31 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Fri ridning på den lilla utebanan, del B (2026-12-06, READY_FOR_REVIEW).**
+  Tobias: «den lilla vid hagarna» och «fri ridning ute» (`docs/PRODUCT-CANON.md`,
+  `references/site/BANIDENTITET.md`, som nu är LÖST för spelet).
+  - Ridscenen ute är gårdens riktiga värld (`v3dGard`), förskjuten till hörnet
+    av `UTEBANA` (`NO_LITEN`). Den generiska 20 × 60-banan med koner och grönt
+    staket finns kvar bara som reserv.
+  - Väggarna är banans mått, 18 × 24 m (`[REFERENCE GAP]`, inte uppmätt).
+    Man sitter upp vid grinden (förut i hörnet av den stora ytan, `NO_STOR`).
+  - Fri ridning: ingen lektionsmeny, ingen lektionsgrupp och ingen Ugneta ute.
+    Dressyrtävlingen rids i ridhuset, och texterna är ändrade därefter.
+  - **Prov:** `ridscentest` provar också utebanan. `--muter-ute` ger rött.
+    Regressionen är grön: `ridtest`, `kameratest`, `lektion-e2e-test`,
+    `dressyrbokstavertest`, `ljudtakttest`, `gardtest`, `gangtest`,
+    `sprakblandningtest`, `prestandatest`, `inredningsmodelltest`, `laktartest`,
+    `ryttarvytest` och `testa-grindar-workflow`.
+  - **Bildrutetakt i ritten** (SwiftShader): 28,3 b/s ute. I ridhuset varierar
+    mätningen mellan 22,9 och 27,0 b/s.
+  - **Inte gjort:**
+    - Underlagets färg (gul sand i spelet, ljusgrått grus på fotona) och
+      staketets färg. De är delad data som också ändrar Roblox. Det tas som
+      eget steg.
+    - Banans mått är inte uppmätt.
+    - 2D-kartan ritar fortfarande 20 × 60.
+  - **Paritet:** Roblox har ingen ridning ute. Webbens uteridning har alltid
+    varit bara webben. `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Rida i det riktiga ridhuset, del A (2026-12-06, READY_FOR_REVIEW).**
   Tobias: «ja» till att rida i samma ridhus som man går i, och på hela banan
   som i Roblox (`docs/PRODUCT-CANON.md`). Det här är Batch 2.2 i planen.
