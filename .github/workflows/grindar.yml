@@ -544,6 +544,12 @@ jobs:
           test -f tools/inredningsmodelltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/inredningsmodelltest.mjs (steget 'Inredningen som Tripo-modeller')" >&2; exit 1; }
           node tools/inredningsmodelltest.mjs
 
+      - name: Ridscenen är den riktiga platsen
+        run: |
+          set -euo pipefail
+          test -f tools/ridscentest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/ridscentest.mjs (steget 'Ridscenen är den riktiga platsen')" >&2; exit 1; }
+          node tools/ridscentest.mjs
+
       - name: Telefonspärren (bara dator och surfplatta)
         run: |
           set -euo pipefail

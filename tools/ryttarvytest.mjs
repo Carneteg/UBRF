@@ -115,6 +115,7 @@ async function mat() {
       huvud: huvud ? [huvud.x, huvud.y, huvud.z] : null,
       bom, bak: KG.bak,
       hast: [G.px, G.py], rikt: G.rikt, gangart: (G.ride && G.ride.gangart) || "halt",
+      mank: (typeof s3Mankhojd === "function") ? s3Mankhojd(HORSES[G.hastId]) : 1.62,
       lage: S3.kam.lage, vikt: S3.kam.vikt, vinkel: S3.kam.vinkel,
       egetHuvud: S3.kam.egetHuvud,
       sadelFov: KAM_SADEL.FOV, bomFov: 1.02 + KG.fov,
@@ -142,8 +143,11 @@ prova("kameran ritades minst en gång", m !== null);
   const platt = Math.hypot(m.kamera[0] - m.hast[0], m.kamera[2] - m.hast[1]);
   prova("kameran sitter på hästen, inte bakom henne", platt < 0.7,
     `${platt.toFixed(3)} m från hästens mitt i planet`);
-  prova("ögat är i ryttarhöjd över marken", m.kamera[1] > 1.9 && m.kamera[1] < 2.8,
-    `${m.kamera[1].toFixed(2)} m`);
+  /* Ögat räknas från hästens mankhöjd (2026-12-06: ponnyerna är mindre,
+     B 1,19 m — en ryttare på en knatteponny har ögat under 1,9 m). En
+     sittande ryttares öga ligger ungefär 0,5–1,2 m över manken. */
+  prova("ögat är i ryttarhöjd över marken", m.kamera[1] > m.mank + 0.5 && m.kamera[1] < m.mank + 1.2,
+    `${m.kamera[1].toFixed(2)} m · manken ${m.mank.toFixed(2)} m`);
 }
 
 /* 3. HÄSTEN SYNS. Huvudet/öronen — det en ryttare faktiskt siktar mot

@@ -1,0 +1,83 @@
+/* RIDSCENEN ÄR DEN RIKTIGA PLATSEN (Tobias 2026-12-06).
+
+   1. Ridhuset: man rider i samma ridhus som man går i (v3dRidhus), inte
+      i en egen hall på 30 × 72 m. Ridramen (A i (10, 0)) ligger på
+      dressyrlayoutens ankare, som i Roblox (Ridhusplats.luau). Läktaren
+      ligger på K–H-sidan (ridramens x < 0), och man rider på HELA banan,
+      fram till norra sargen (RIDHUSINNE.bana, 65,53 m) — som i Roblox.
+
+   Falsifiering (ska ge RÖTT):
+     --muter-hall    ridscenen bygger den gamla hallen
+     --muter-langd   väggen står kvar vid dressyrlayoutens 60 m
+
+   Kör: python3 tools/build.py && node tools/ridscentest.mjs */
+import { chromium } from "playwright";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const arg = new Set(process.argv.slice(2));
+const PORT = +(process.env.PORT || 8818);
+let fel = 0;
+const prova = (namn, ok, detalj = "") => {
+  console.log(`  ${ok ? "OK  " : "FEL "} ${namn}${detalj ? " — " + detalj : ""}`);
+  if (!ok) fel++;
+};
+let html = fs.readFileSync(path.join(ROT, "dist/ridskolan.html"), "utf8");
+const byt = (fran, till) => {
+  if (html.split(fran).length !== 2) { console.error("FEL  mutationen hittar inte sin rad: " + fran); process.exit(2); }
+  html = html.replace(fran, till);
+};
+if (arg.has("--muter-hall")) { console.log("MUTATION: den gamla hallen");
+  byt('if(plats==="ridhus"&&typeof v3dRidhus==="function"&&typeof RIDHUSINNE!=="undefined"){', 'if(false){'); }
+if (arg.has("--muter-langd")) { console.log("MUTATION: väggen vid 60 m");
+  byt('if(G.plats==="ridhus"&&typeof RIDHUSINNE!=="undefined"&&RIDHUSINNE.bana){', 'if(false){'); }
+
+const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); });
+await new Promise(r => srv.listen(PORT, r));
+const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const browser = await chromium.launch({ executablePath: fs.existsSync(exe) ? exe : undefined,
+  args: ["--use-angle=swiftshader", "--no-sandbox", "--enable-unsafe-swiftshader"] });
+try {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const sidfel = []; page.on("pageerror", e => sidfel.push(e.message));
+  await page.goto(`http://localhost:${PORT}/ridskolan.html`, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const sitt = (plats) => page.evaluate(async (plats) => {
+    overlay(false); SPAR.pass = 3; startaVandring();
+    G.hastId = G.hastId || valbaraHastar()[0];
+    if (typeof Forb !== "undefined") { let p = 1; while (Forb.fyndFor(G.hastId, p + 1)) p++; SPAR.pass = p; sattAktivHast(G.hastId); }
+    if (typeof stegkortRidaNu === "function") stegkortRidaNu();
+    G.hastPlats = "box"; G.ride = nyState(G.dagsform, 0.5, G.sadellage); sittUpp(plats);
+    await new Promise(r => setTimeout(r, 900));
+    if (G.vy !== "3d") vaxlaVy();
+    for (let i = 0; i < 4; i++) { rita3D(G); await new Promise(r => requestAnimationFrame(r)); }
+  }, plats);
+
+  console.log("·  ridhuset");
+  await sitt("ridhus");
+  const r = await page.evaluate(() => {
+    const R = RIDHUSINNE, D = R.dressyr || R.bana;
+    return { plats: G.plats, origo: S3.ridOrigo, D: [D.x, D.y], bankar: (V3D.laktarBankar || []).length,
+      inred: (V3D.inredModeller || []).map(m => m.id),
+      laktarX: [R.laktare.x0 - D.x, R.laktare.x0 + R.laktare.dackDjup - D.x],
+      langd: ridBanMatt(ridKanon()).L, bana: R.bana.y + R.bana.h - D.y, statiska: S3.statiskt.length };
+  });
+  prova("ridscenen är gångvärldens ridhus, förskjutet till dressyrankaret",
+    r.plats === "ridhus" && !!r.origo && r.origo[0] === r.D[0] && r.origo[1] === r.D[1] && r.bankar > 0 && r.inred.includes("laktare_bommar"),
+    `origo ${JSON.stringify(r.origo)} · ${r.bankar} bänksteg · ${r.statiska} nät`);
+  prova("läktaren ligger på K–H-sidan (ridramens x < 0)", r.laktarX[0] < 0 && r.laktarX[1] <= 0.01,
+    `x ${r.laktarX.map(v => v.toFixed(2)).join("…")}`);
+  prova("man rider på hela banan, fram till norra sargen", Math.abs(r.langd - r.bana) < 0.01 && r.langd > 65,
+    `väggen vid ${r.langd.toFixed(2)} m (banan ${r.bana.toFixed(2)} m)`);
+  prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
+  await page.close();
+} catch (e) {
+  console.error(e); fel++;
+} finally {
+  await browser.close(); srv.close();
+}
+console.log(fel ? `\nRÖTT: ${fel} fel` : "\nGRÖNT");
+process.exit(fel ? 1 : 0);

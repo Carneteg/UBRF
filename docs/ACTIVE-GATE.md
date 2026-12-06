@@ -1290,6 +1290,31 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Rida i det riktiga ridhuset, del A (2026-12-06, READY_FOR_REVIEW).**
+  Tobias: «ja» till att rida i samma ridhus som man går i, och på hela banan
+  som i Roblox (`docs/PRODUCT-CANON.md`). Det här är Batch 2.2 i planen.
+  - `s3ByggPlats("ridhus")` bygger gångvärldens ridhus (`v3dRidhus`) och
+    ritar det förskjutet med dressyrlayoutens ankare (4,4; 0,15). Ridramen,
+    lektionerna och hindren är oförändrade. Den gamla hallen (30 × 72 m,
+    läktaren på fel sida) finns kvar bara som reserv när `varld3d.js` saknas.
+  - `rita3D` ritar glas och halvgenomskinligt i ett andra pass och hoppar
+    över granskningsytorna. Publiken sitter på läktarens bänkrader (K–H-sidan).
+  - Väggarna i ridhusritten följer banan, 20 × 65,53 m (`ridBanMatt` i
+    `src/game.js`). `RID_KANON` (20 × 60, som exporteras till Roblox) är
+    orörd, och Ugneta står kvar 1,4 m bortom C, nu på banan.
+  - **Prov:** nytt `tools/ridscentest.mjs` (jobbet `ridning`). `--muter-hall`
+    och `--muter-langd` ger rött. `ridtest`, `kameratest`, `lektion-e2e-test`,
+    `dressyrbokstavertest`, `ljudtakttest`, `kameralagetest`,
+    `control-feel-test`, `avsittningtest`, `uppdragstest`, `gangposetest` och
+    `kullningsgrind` är gröna.
+  - `tools/ryttarvytest.mjs` (inte i CI) var redan rött före ändringen. Ögats
+    gräns på 1,9 m skrevs innan ponnyerna blev mindre, och provet rider en
+    knatteponny (1,35 m i manken, ögat 1,86 m). Gränsen räknas nu från
+    mankhöjden, och provet är grönt.
+  - **Bildrutetakt i ritten** (SwiftShader): 27,0 b/s mot 28,2 b/s med den
+    gamla hallen.
+  - **Paritet:** Roblox rider redan i det byggda ridhuset. Inga Roblox-filer
+    ändras. `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Läktarbänkarna och tavlorna (2026-12-06, READY_FOR_REVIEW).** Tobias:
   «Gör läktarbänkarna och tavlorna också».
   - **Teorisalens två planscher:**
