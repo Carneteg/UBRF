@@ -63,6 +63,7 @@ MODELLER = {
               "ben": {"bone_9": 0, "bone_10": 0, "bone_11": 0, "0_Left_Limb_": 1, "0_Right_Limb_": 2, "1_Left_Limb_": 3},
               "svans": ["bone_20", "Tail_0", "1_Right_Limb_0"], "hals": ["Spine_2", "Head_0", "Head_1"],
               "huvud": ["Head_0", "Head_1"],
+              "svans_form": {"dock_y": 0.46, "smal_x": 0.80, "spets_fran": 0.32, "spets_till": 0.06, "spets_min": 0.28},
               "uppgifter": "Tripo3D 2026-12-06: modell 63db882c (text till 3D, ~8k ytor, atletisk varmblodshäst), fyrbent rigg cabe5c8b (tredje försöket; de två första saknade ben); ingen animation"},
 }
 # `d` är modellens framåt längs Z; `*_f` mäts framåt (d·z). `ben` ger
@@ -216,6 +217,43 @@ def regioner(j, binar, inst):
     return reg
 
 
+def svans_form(j, binar, inst, pos):
+    """Svansen ur Tripo är en jämntjock korv med trubbig ände (Tobias
+    2026-12-06: «fix the tail»). En hästsvans smalnar mot spetsen. Här
+    formas bara HÅRDELEN om — hörn vars dominanta ben är svansens och som
+    ligger under svansroten (dock_y): sidled smalnar den till smal_x, och
+    från spets_fran ner till spets_till dras tvärsnittet mjukt in mot
+    svansens mittlinje till spets_min av sin bredd. Längden, roten,
+    skelettet och vikterna ändras inte; gångarten svänger svansen som
+    förut. Talen är [antagande], avstämda i bild."""
+    f = inst.get("svans_form")
+    if not f:
+        return pos
+    pr = j["meshes"][0]["primitives"][0]["attributes"]
+    led = accessor(j, binar, pr["JOINTS_0"])
+    vikt = accessor(j, binar, pr["WEIGHTS_0"])
+    namn = [j["nodes"][i].get("name", "").replace("tripo::", "") for i in j["skins"][0]["joints"]]
+    svans = {i for i, n in enumerate(namn) if n in inst["svans"]}
+    dom = [l[max(range(4), key=lambda k: w[k])] for l, w in zip(led, vikt)]
+    har = [i for i, (p, d) in enumerate(zip(pos, dom)) if d in svans and p[1] < f["dock_y"]]
+    # Mittlinjen: medelläget i x och z per 2-cm-skiva längs höjden.
+    skivor = {}
+    for i in har:
+        k = int(pos[i][1] / 0.02)
+        skivor.setdefault(k, []).append(pos[i])
+    mitt = {k: (sum(p[0] for p in v) / len(v), sum(p[2] for p in v) / len(v)) for k, v in skivor.items()}
+    ny = [list(p) for p in pos]
+    for i in har:
+        x, y, z = pos[i]
+        mx, mz = mitt[int(y / 0.02)]
+        t = min(1.0, max(0.0, (f["spets_fran"] - y) / (f["spets_fran"] - f["spets_till"])))
+        t = t * t * (3 - 2 * t)                          # mjukt in, mjukt ut
+        k = 1.0 - (1.0 - f["spets_min"]) * t
+        ny[i][0] = mx + (x - mx) * k * f["smal_x"]
+        ny[i][2] = mz + (z - mz) * k
+    return [tuple(p) for p in ny]
+
+
 def gor(namn, inst):
     UT_GLB = ROT / f"assets/modeller/hast-{namn}.glb"
     UT_TEX = ROT / f"assets/textures/hast-{namn}.jpg"
@@ -276,7 +314,9 @@ def gor(namn, inst):
         elif k == "POSITION":
             # Modellen ryms i [-1, 1] (största |koordinat| 0,88): 16 bitar
             # ger 0,03 mm i modellen, under en tiondels millimeter i spelet.
-            attr[k] = kvantisera(i, "VEC3", 5122, "h", 32767)
+            pos = svans_form(j, binar, inst, accessor(j, binar, i))
+            data = struct.pack("<" + "h" * (len(pos) * 3), *[max(-32767, min(32767, round(q * 32767))) for r in pos for q in r])
+            attr[k] = lagg(data, "VEC3", 5122, len(pos), {"normalized": True}, 34962)
         elif k == "NORMAL":
             attr[k] = kvantisera(i, "VEC3", 5120, "b", 127)
         else:
