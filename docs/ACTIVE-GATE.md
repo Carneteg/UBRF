@@ -964,6 +964,57 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     webben bara bakom `?realism=1`. Så har det varit sedan dörren infördes i
     Roblox, och det är ingen ny skillnad.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Webbens prestanda med `?realism=1`, första steget (2026-12-06,
+  READY_FOR_REVIEW).** Tobias 2026-12-06: «skippa roblox delen och fokusera
+  på webben». Roblox-rättningen av boxdörren ligger kvar, men inget mer byggs
+  i Roblox nu (Tobias beslut, ett uttryckligt undantag från paritetsregeln
+  tills vidare). Tobias valde prestandan.
+  - **Mätning först.** `GL.rita` räknar ritanrop och trianglar per bildruta;
+    `?fps=1` visar dem. Nytt `tools/prestandatest.mjs` (CI, jobb `ridning`)
+    mäter stallgången från `STALL-GANG-A`, och med `--ablation` en del i taget.
+  - **Utgångsläge** (SwiftShader, 960×540, molnet):
+
+    | Läge | b/s | Ritanrop | Trianglar |
+    |---|---|---|---|
+    | Utan brytare | 30,3 | 273 | 30k |
+    | Med brytare | 16,9 | 480 | 99k |
+    | med brytare, utan boxhästar | 18,8 | 282 | 68k |
+    | med brytare, utan figurer | 18,8 | 392 | 73k |
+    | med brytare, utan provskuggaren | 22,0 | 480 | 99k |
+
+  - **Gjort, utan synlig ändring:**
+    - De sex hela boxhästarna bakas till ett nät per häst. De ritas en gång
+      genom `s3RitaHast` och cachas per box och häst; skuggskivorna ritas
+      som förut. `GL.nat` sparar en CPU-kopia av hästens delar medan de byggs
+      (`GL.behallCpu`).
+    - Den osynliga nionde skuggringen (alfa 0) ritas inte.
+    - Uniform-platserna i efterbehandlingen slås upp en gång.
+  - **Efter:** med brytaren 332 ritanrop i stället för 480 (+62 mot
+    standardläget, förut +207). Bildrutetakten ändrades inte mätbart här:
+    16,6–16,8 b/s mot 16,1–16,9. I mjukvarurenderingen är det arbetet per
+    bildpunkt som bromsar, inte ritanropen. På en riktig telefon är
+    ritanrop och JavaScript-arbete ofta en större del; det är inte mätt.
+  - **Bildpunktsjämförelse** före och efter (`STALL-GANG-A` och snett
+    ovanifrån in i boxarna): skillnaderna ligger i ströets och kanternas
+    brus, och syns lika mycket mellan två körningar av samma bygge.
+    Hästarna är oförändrade.
+  - **Prov:** `prestandatest` budgeterar ritanropen med brytaren (högst
+    +110 mot standardläget) och trianglarna (högst 115k). `--muter-budget`
+    ritar boxhästarna del för del igen och ger rött (+201).
+    `tools/boxhasttest.mjs` läser nu vilka hela hästar som ritades
+    (`V3D.boxHastar`) i stället för att lyssna på `s3RitaHast`, med samma
+    krav, plus att alla är bakade.
+  - **Inte gjort, och varför:**
+    - Steg 3, att baka de stillastående figurerna: ritanrop kostar lite här.
+      Ablationen visar att figurerna kostar genom trianglar och bildpunkter.
+    - Steg 4, att räkna texturens världsläge vid bygget: grenen kostar ungefär
+      1 b/s (17,7 mot 16,6). Att flytta den riskerar mönstret på de runda
+      rören.
+  - **Det som återstår ändrar utseendet** och är Tobias beslut:
+    - provskuggarens färgkurva (`pow` ×6 per bildpunkt, ungefär 30 % av rutan);
+    - färre trianglar i boxhästar och figurer (lågpoly eller färre hela hästar);
+    - lägre upplösning eller kvalitetsnivåer (Fas 3.0a).
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

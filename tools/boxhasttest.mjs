@@ -60,14 +60,19 @@ async function oppna(fraga) {
   await page.waitForTimeout(800);
   await page.evaluate(() => { overlay(false); SPAR.pass = 3; startaVandring(); });
   await page.waitForFunction(() => typeof GL !== "undefined" && !!GL.gl, null, { timeout: 20000 });
-  /* Lyssna på ritaren: hela hästar (s3RitaHast med fältet `box`) och lösa
-     huvuden (GL.rita med huvudnätet). Båda samlas som mängder, så att det
-     inte spelar någon roll hur många bildrutor som hinner ritas. */
+  /* Lyssna på ritaren: hela hästar (V3D.boxHastar — de hela boxhästar
+     som ritades i bildrutan; sedan 2026-12-06 bakas de till ett nät och
+     ritas inte längre genom s3RitaHast varje ruta) och lösa huvuden
+     (GL.rita med huvudnätet, utanför en hel häst). Båda samlas som
+     mängder, så att det inte spelar någon roll hur många bildrutor som
+     hinner ritas. */
   await page.evaluate(() => {
-    window.__logg = { hast: new Map(), huvud: new Set(), iHast: 0 };
+    window.__logg = { hast: new Map(), huvud: new Set(), iHast: 0, bakade: 0 };
     const gammal = s3RitaHast;
-    s3RitaHast = function (o) { if (o && o.box) __logg.hast.set(o.box, { x: o.x, z: o.z, rikt: o.rikt, farg: o.hast && o.hast.farg, gangart: o.gangart });
-      __logg.iHast++; try { return gammal.apply(this, arguments); } finally { __logg.iHast--; } };
+    s3RitaHast = function (o) { __logg.iHast++; try { return gammal.apply(this, arguments); } finally { __logg.iHast--; } };
+    const samla = () => { for (const h of (V3D.boxHastar || [])) { __logg.hast.set(h.box, h); if (h.bakad) __logg.bakade++; }
+      requestAnimationFrame(samla); };
+    samla();
     const rita = GL.rita;
     /* En hel häst ritar också ett huvud — sitt eget. Bara huvuden som
        ritas UTANFÖR en hel häst är lösa huvuden över en boxdörr. */
@@ -120,6 +125,8 @@ try {
     const helaK = new Set(m.hast.map(h => h.k));
     prova("formspråket är «svept»", m.stil === "svept", m.stil);
     prova("sex hela hästar — inte fler", m.hast.length === 6, `${m.hast.length} st: ${[...helaK].join(", ")}`);
+    prova("varje hel häst är bakad till ett nät (prestanda)", m.hast.length > 0 && m.hast.every(h => h.bakad === true),
+      m.hast.filter(h => !h.bakad).map(h => h.k).join(", ") || "alla");
     prova("varje hel häst står i en bebodd box", m.hast.every(h => B[h.k]), [...helaK].filter(k => !B[k]).join(", ") || "alla");
     const huvudVantade = new Set(m.bebodda.filter(b => !helaK.has(b.k)).map(b => b.huvud));
     prova("aldrig både huvud och häst i samma box; övriga boxar har kvar huvudet",

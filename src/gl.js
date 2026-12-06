@@ -497,6 +497,9 @@ const GL={
        hålls bara när QA-harnessen satt SIKTPROV innan scenen byggdes —
        i spelet finns ingen anledning att bära nätet två gånger. */
     if(typeof SIKTPROV!=="undefined"&&SIKTPROV){nat.pos=bygge.p;nat.idx=bygge.i;}
+    /* En CPU-kopia för den som vill slå ihop nät i efterhand (boxhästarna,
+       se v3dBakaHast). Bara när någon bett om den medan näten byggs. */
+    if(this.behallCpu)nat.cpu={p:bygge.p,n:bygge.n,c:bygge.c,u:bygge.u,i:bygge.i};
     return nat;
   },
   fritt(nat){
@@ -603,6 +606,10 @@ const GL={
   /* Bildrutans start: storlek, rensning och ljussättning. */
   start(bredd,hojd,dpr,ljus){
     const gl=this.gl;
+    /* Räkningen per bildruta (för ?fps=1 och prestandaprovet): förra
+       rutans tal sparas, och räkningen börjar om. Rör ingen ritning. */
+    this.senast={anrop:this.rakna.anrop, tri:this.rakna.tri};
+    this.rakna.anrop=0; this.rakna.tri=0;
     const w=Math.max(1,Math.round(bredd*dpr)), h=Math.max(1,Math.round(hojd*dpr));
     if(this.canvas.width!==w||this.canvas.height!==h){
       this.canvas.width=w;this.canvas.height=h;
@@ -688,10 +695,13 @@ const GL={
                hj[0]*fwd[1]-hj[1]*fwd[0]];
     this.kamBas={fwd, hj, upp, tanF:Math.tan(f/2), asp};
   },
+  /* Ritanrop och trianglar i bildrutan som ritas just nu, och i förra. */
+  rakna:{anrop:0, tri:0}, senast:{anrop:0, tri:0},
   /* Ritar ett nät med given modellmatris. */
   rita(nat,modell,opt){
     if(!nat)return;
     const gl=this.gl, o=opt||{};
+    this.rakna.anrop++; this.rakna.tri+=nat.antal/3;
     gl.uniformMatrix4fv(this.u.uModell,false,modell);
     gl.uniformMatrix3fv(this.u.uNM,false,M4.normalMat(modell,this._nm));
     gl.uniform1f(this.u.uAlfa,o.alfa===undefined?1:o.alfa);
@@ -875,23 +885,27 @@ GL.efter=function(){
   };
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
   gl.activeTexture(gl.TEXTURE0);
+  /* Uniform-platserna slås upp EN gång per program och sparas (prestanda,
+     2026-12-06) — förut slogs de upp med namn varje bildruta. */
+  const U=(prog,namn)=>{ const c=prog.__u||(prog.__u={});
+    return namn in c?c[namn]:(c[namn]=gl.getUniformLocation(prog,namn)); };
 
   /* 1. Plocka ut det ljusa. */
   gl.bindFramebuffer(gl.FRAMEBUFFER,p.ljus1.fb);
   gl.viewport(0,0,p.bw,p.bh);
   gl.useProgram(this.pLjus);
-  gl.uniform1i(gl.getUniformLocation(this.pLjus,"uTex"),0);
-  gl.uniform1f(gl.getUniformLocation(this.pLjus,"uTroskel"),
+  gl.uniform1i(U(this.pLjus,"uTex"),0);
+  gl.uniform1f(U(this.pLjus,"uTroskel"),
     L.bloomTroskel===undefined?0.78:L.bloomTroskel);
   gl.bindTexture(gl.TEXTURE_2D,p.scen.tex); ritaKvad();
 
   /* 2. Sudda i två pass. */
   gl.useProgram(this.pSudd);
-  gl.uniform1i(gl.getUniformLocation(this.pSudd,"uTex"),0);
+  gl.uniform1i(U(this.pSudd,"uTex"),0);
   for(const [fran,till,sx,sy] of
       [[p.ljus1,p.ljus2,1/p.bw,0],[p.ljus2,p.ljus1,0,1/p.bh]]){
     gl.bindFramebuffer(gl.FRAMEBUFFER,till.fb);
-    gl.uniform2f(gl.getUniformLocation(this.pSudd,"uSteg"),sx,sy);
+    gl.uniform2f(U(this.pSudd,"uSteg"),sx,sy);
     gl.bindTexture(gl.TEXTURE_2D,fran.tex); ritaKvad();
   }
 
@@ -899,13 +913,13 @@ GL.efter=function(){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.viewport(0,0,p.w,p.h);
   gl.useProgram(this.pKomp);
-  gl.uniform1i(gl.getUniformLocation(this.pKomp,"uScen"),0);
-  gl.uniform1i(gl.getUniformLocation(this.pKomp,"uGlod"),1);
-  gl.uniform1f(gl.getUniformLocation(this.pKomp,"uBloom"),
+  gl.uniform1i(U(this.pKomp,"uScen"),0);
+  gl.uniform1i(U(this.pKomp,"uGlod"),1);
+  gl.uniform1f(U(this.pKomp,"uBloom"),
     L.bloomStyrka===undefined?0.35:L.bloomStyrka);
-  gl.uniform1f(gl.getUniformLocation(this.pKomp,"uMattnad"),
+  gl.uniform1f(U(this.pKomp,"uMattnad"),
     L.mattnad===undefined?1.2:L.mattnad);
-  gl.uniform1f(gl.getUniformLocation(this.pKomp,"uExponering"),
+  gl.uniform1f(U(this.pKomp,"uExponering"),
     L.exponering===undefined?1.05:L.exponering);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,p.ljus1.tex);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,p.scen.tex);

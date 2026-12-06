@@ -60,14 +60,17 @@ function bildmatareSteg(ra, nu) {
 /* Mätvärdena, också för provet. */
 function bildmatareLas() {
   const B = BILDMATARE, n = B.rutor.length;
-  if (!n) return { fps: 0, samst: 0, klipp: B.klipp, antal: B.antal };
+  /* Ritanrop och trianglar i den senast ritade 3D-rutan (GL.senast). */
+  const g = (typeof GL !== "undefined" && GL.senast) ? GL.senast : { anrop: 0, tri: 0 };
+  if (!n) return { fps: 0, samst: 0, klipp: B.klipp, antal: B.antal, anrop: g.anrop, tri: g.tri };
   let s = 0, m = 0;
   for (const r of B.rutor) { s += r; if (r > m) m = r; }
-  return { fps: n / s, samst: m * 1000, klipp: B.klipp, antal: B.antal };
+  return { fps: n / s, samst: m * 1000, klipp: B.klipp, antal: B.antal, anrop: g.anrop, tri: g.tri };
 }
 function bildmatareText() {
   const v = bildmatareLas();
   return v.fps.toFixed(0) + " b/s · sämst " + v.samst.toFixed(0) + " ms\n"
-    + "klippta " + v.klipp + " av " + v.antal + (REALISM.pa ? " · realism PÅ" : " · realism av");
+    + "klippta " + v.klipp + " av " + v.antal + (REALISM.pa ? " · realism PÅ" : " · realism av")
+    + "\n" + v.anrop + " ritanrop · " + Math.round(v.tri / 1000) + "k trianglar";
 }
 if (typeof window !== "undefined") { window.REALISM = REALISM; window.BILDMATARE = BILDMATARE; }

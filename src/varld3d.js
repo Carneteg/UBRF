@@ -1006,6 +1006,51 @@ const V3D_HELA=6;            // hela hästar åt gången [antagande]
    knappt 2,8 m lång, så hela kroppen — mulen också — ryms innanför
    fronten. Fysisk sanning om var hästen står gäller också här. */
 const V3D_BAKOM=1.35;        // från bakre väggen till hästens mitt [antagande]
+/* ── Boxhästarna bakade (prestanda, 2026-12-06) ──────────────────
+   En hel boxhäst står i halt, fas 0 — samma pose varje bildruta. Att
+   rita henne del för del kostade ett 40-tal ritanrop per häst (mätt med
+   tools/prestandatest.mjs). Här ritas hon EN gång genom s3RitaHast, med
+   GL.rita omdirigerad: varje ogenomskinlig del läggs i ETT nät i
+   världens koordinater (hörnfärg × ton, normal genom delens
+   normalmatris — exakt vad skuggaren annars gjort per del), och
+   skuggskivorna sparas och ritas som förut. Det bakade nätet cachas per
+   box och häst. Går något inte att baka (en del utan CPU-kopia, med
+   textur, plan eller dubbelsidig) blir svaret null och hästen ritas som
+   förut. */
+const V3D_BAKADE=new Map();
+function v3dBakaHast(arg){
+  const logg=[], r=GL.rita;
+  GL.rita=function(nat,m,o){ if(nat)logg.push([nat,Float32Array.from(m),o||{}]); };
+  try{ s3RitaHast(arg); } finally{ GL.rita=r; }
+  const b={p:[],n:[],c:[],u:[],i:[],antal:0}, skuggor=[];
+  for(const [nat,m,o] of logg){
+    if(o.alfa!==undefined&&o.alfa<1){ if(o.alfa>0)skuggor.push([nat,m,o]); continue; }
+    if(!nat.cpu||o.tex||o.platt||o.baksidor)return null;
+    const C=nat.cpu, t=o.ton?glFarg(o.ton):[1,1,1], nm=M4.normalMat(m), bas=b.antal;
+    for(let k=0;k<C.p.length;k+=3){
+      const x=C.p[k],y=C.p[k+1],z=C.p[k+2];
+      b.p.push(m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]);
+      const nx=C.n[k],ny=C.n[k+1],nz=C.n[k+2];
+      const ax=nm[0]*nx+nm[3]*ny+nm[6]*nz, ay=nm[1]*nx+nm[4]*ny+nm[7]*nz, az=nm[2]*nx+nm[5]*ny+nm[8]*nz;
+      const l=Math.hypot(ax,ay,az)||1;
+      b.n.push(ax/l,ay/l,az/l);
+      b.c.push(C.c[k]*t[0],C.c[k+1]*t[1],C.c[k+2]*t[2]);
+    }
+    for(let k=0;k<C.u.length;k++)b.u.push(C.u[k]);
+    for(let k=0;k<C.i.length;k++)b.i.push(bas+C.i[k]);
+    b.antal+=C.p.length/3;
+  }
+  return {nat:GL.nat(b), skuggor};
+}
+const V3D_ID=M4.ny();
+function v3dRitaBakad(bak){
+  GL.rita(bak.nat,V3D_ID);
+  if(!bak.skuggor.length)return;
+  const gl=GL.gl;
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  for(const [nat,m,o] of bak.skuggor)GL.rita(nat,m,o);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
 function v3dBoxHastLage(rad,i){
   const fx=boxFrontX(rad), ut=rad.vetter;
   return {x:fx-ut*(rad.djup-V3D_BAKOM), z:boxY(i,rad.id), rikt:ut>0?0:Math.PI};
@@ -3285,8 +3330,9 @@ function ritaVandring3D(){
     const c=document.getElementById("gl");
     if(!c||!GL.init(c)){S3.trasig=true;return false;}
     S3.canvas=c;
-    try{ s3Texturer(); s3BygHast(); }
+    try{ s3Texturer(); GL.behallCpu=true; s3BygHast(); }
     catch(e){console.warn("3D-uppbyggnad misslyckades:",e);S3.trasig=true;return false;}
+    finally{ GL.behallCpu=false; }
     S3.redo=true;
   }
   try{
@@ -3347,6 +3393,7 @@ function ritaVandring3D(){
          tills den är mätt på en telefon [antagande]. VILKA boxar som har
          en häst avgörs av exakt samma villkor som huvudet nedan. */
       const hela=V3DREAL?v3dNarmasteBoxar(S):null;
+      V3D.boxHastar=[];
       for(const rad2 of S.rader){                  // hästhuvuden över boxdörrarna
         const rad=S.boxar[rad2.id]||[], fx=boxFrontX(rad2);
         for(let i=0;i<antalFack(rad2.id);i++){
@@ -3355,9 +3402,15 @@ function ritaVandring3D(){
           const h=boxHast(rad[i]); if(!h)continue;
           const ut=rad2.vetter;
           if(hela&&hela.has(rad2.id+":"+i)){       // HEL HÄST, INGET HUVUD
-            const lage=v3dBoxHastLage(rad2,i);
-            s3RitaHast({hast:HORSES[rad[i]]||h, x:lage.x, z:lage.z, rikt:lage.rikt,
-              gangart:"halt", fas:0, samling:-0.15, skugga:true, box:rad2.id+":"+i});
+            const lage=v3dBoxHastLage(rad2,i), hh=HORSES[rad[i]]||h;
+            const arg={hast:hh, x:lage.x, z:lage.z, rikt:lage.rikt,
+              gangart:"halt", fas:0, samling:-0.15, skugga:true, box:rad2.id+":"+i};
+            const nyckel=rad2.id+":"+i+":"+rad[i]+":"+hh.farg;
+            let bak=V3D_BAKADE.get(nyckel);
+            if(bak===undefined){ bak=v3dBakaHast(arg); V3D_BAKADE.set(nyckel,bak); }
+            if(bak)v3dRitaBakad(bak); else s3RitaHast(arg);
+            /* För proven: vilka hela hästar som ritades i den här rutan. */
+            V3D.boxHastar.push({box:arg.box, x:arg.x, z:arg.z, rikt:arg.rikt, farg:hh.farg, gangart:arg.gangart, bakad:!!bak});
             continue;
           }
           const nick=Math.sin(VD.tid*0.9+i*1.7+(ut>0?2:0))*0.06;
