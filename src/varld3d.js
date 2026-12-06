@@ -2668,7 +2668,10 @@ function v3dRidhus(lagg,opp){
        M4.translation(bankant+inat*g.djup/2,L.dackZ-0.05,Lmb));
      for(let z=bit.y0;z<=bit.y1;z+=2.5)                            // stomme under däcket
        B.lada(0.12,L.dackZ,0.12,"#A98F68",M4.translation(bankant+inat*(L.dackDjup-0.2),L.dackZ/2,z));
-     const bankModell=v3dLaktarBankKonfig();
+     /* I sadeln (V3D.ridscen, satt av s3ByggPlats) syns läktaren bara på
+        avstånd: där byggs bänkstegen som de enkla lådorna nedan i stället
+        för 81 Tripo-steg (~19 000 trianglar). Raderna är desamma. */
+     const bankModell=V3D.ridscen?null:v3dLaktarBankKonfig();
      for(const rad of rader){
        const xm=bankant+inat*(rad.in0+rad.in1)/2, dj=rad.in1-rad.in0;
        /* LÄKTARBÄNKARNA UR TRIPO (Tobias 2026-12-06: «gör läktarbänkarna

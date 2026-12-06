@@ -75,8 +75,22 @@ try {
       langd: ridBanMatt(ridKanon()).L, bana: R.bana.y + R.bana.h - D.y, statiska: S3.statiskt.length };
   });
   prova("ridscenen är gångvärldens ridhus, förskjutet till dressyrankaret",
-    r.plats === "ridhus" && !!r.origo && r.origo[0] === r.D[0] && r.origo[1] === r.D[1] && r.bankar > 0 && r.inred.includes("laktare_bommar"),
-    `origo ${JSON.stringify(r.origo)} · ${r.bankar} bänksteg · ${r.statiska} nät`);
+    r.plats === "ridhus" && !!r.origo && r.origo[0] === r.D[0] && r.origo[1] === r.D[1] && r.inred.includes("laktare_bommar"),
+    `origo ${JSON.stringify(r.origo)} · ${r.statiska} nät · inredning ${r.inred.length}`);
+  /* I sadeln byggs läktarens bänksteg som enkla lådor i stället för 81
+     Tripo-steg (V3D.ridscen) — läktaren syns bara på avstånd, och de
+     ~19 000 trianglarna gjorde att lektion-e2e-test inte hann fram på CI. */
+  prova("i sadeln är bänkstegen enkla lådor, inte Tripo-steg", r.bankar === 0, `${r.bankar} Tripo-steg`);
+  /* Siktgallringen (GL.isikte): en låda bakom kameran ritas inte, en
+     framför den ritas, och en som kameran står i ritas alltid. */
+  const sikt = await page.evaluate(() => {
+    const o = GL.ogaPos, f = GL.kamBas.fwd, L = (c, r) => ({ min: c.map(v => v - r), max: c.map(v => v + r) });
+    const vid = d => [o[0] + f[0] * d, o[1] + f[1] * d, o[2] + f[2] * d];
+    return { fram: GL.isikte(L(vid(8), 0.5), 0, 0), bak: GL.isikte(L(vid(-8), 0.5), 0, 0), i: GL.isikte(L(o, 2), 0, 0),
+      ritade: GL.senast.anrop, nat: S3.statiskt.filter(s => s.nat.box).length };
+  });
+  prova("siktgallringen: bakom kameran hoppas över, framför och runt ritas", sikt.fram && !sikt.bak && sikt.i,
+    `fram ${sikt.fram} · bak ${sikt.bak} · runt ${sikt.i} · ${sikt.nat} nät med låda`);
   prova("läktaren ligger på K–H-sidan (ridramens x < 0)", r.laktarX[0] < 0 && r.laktarX[1] <= 0.01,
     `x ${r.laktarX.map(v => v.toFixed(2)).join("…")}`);
   prova("man rider på hela banan, fram till norra sargen", Math.abs(r.langd - r.bana) < 0.01 && r.langd > 65,

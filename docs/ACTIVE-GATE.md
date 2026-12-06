@@ -1290,6 +1290,39 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Ridhuset i sadeln blir lättare att rita (2026-12-06, READY_FOR_REVIEW).**
+  `lektion-e2e-test` föll i CI-jobbet `ridning` på `525b276` och `62a7c67`.
+  Hästen hann bara till y 31,8 på 60 s, när målet är X ± 1 m. Den gamla
+  hallen klarade sträckan på 38 s. Orsaken är att det riktiga ridhuset ritade
+  69 000 trianglar mot den gamla hallens 26 000. Under 20 bildrutor/s
+  klipps `dt`, så spelets tid går långsammare på CI:s mjukvarurendering.
+  - **Läktarens bänksteg i sadeln** är de enkla lådorna i stället för 81
+    Tripo-steg (`V3D.ridscen`, satt av `s3ByggPlats`). Det sparar ungefär
+    19 000 trianglar. Till fots står Tripo-stegen kvar, och raderna är
+    desamma.
+  - **Siktgallring i sadeln (`GL.isikte`):** ett nät vars gränslåda ligger
+    helt utanför kamerans synfält ritas inte. Det sparar ytterligare
+    3 000–14 000 trianglar beroende på vinkeln.
+    - Från fem kameror är bilden med och utan gallring densamma: högst
+      några hundra bildpunkter skiljer, i sanden och hos hästen.
+  - **Prövat och förkastat:** att inte rita det som ligger bortom norra
+    sargen. Det syntes, för kortsidan är öppen mot entrén.
+  - **Lokalt:** 22,2 → cirka 26 bildrutor/s. Den gamla hallen ger 28,6.
+    `lektion-e2e-test` går på 45 s.
+  - **Prov:**
+    - `ridscentest` provar nu att bänkstegen i sadeln är lådor, och
+      gallringen: en låda bakom kameran hoppas över, en framför och en runt
+      kameran ritas. Kravet att ridscenen ska ha Tripo-steg är ersatt.
+    - `fototexturtest --muter-ridscen` träffade den gamla hallens reservrad,
+      som inte längre nås. Mutationen sitter nu i `v3dRidhus` och ger rött
+      igen.
+    - Gröna: `ridtest` med och utan `?realism=1`, `kameratest`,
+      `ryttarvytest`, `prestandatest`, `banbyggetest`,
+      `inredningsmodelltest`, `fototexturtest`, `texturtest`, `boxhasttest`,
+      `folkmodelltest`, `stalltaktest`, `gangposetest`, `avsittningtest` och
+      `testa-grindar-workflow`.
+  - Om CI håller kan bara CI visa.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Hästarna, steg 1: liv i stillhet och svansen (2026-12-06, READY_FOR_REVIEW).**
   Tobias ville att hästarna skulle se ut och röra sig som i ett annat
   Roblox-spel. Det kopieras inte: varken modeller eller rörelser läses av.
