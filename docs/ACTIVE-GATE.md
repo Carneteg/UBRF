@@ -1308,8 +1308,16 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     ger rött. `hastmodelltest`, `boxhasttest`, `ryttarvytest`, `ridtest`,
     `gangposetest`, `lektion-e2e-test`, `kameratest`, `folkmodelltest`,
     `prestandatest`, `ridscentest` och `banbyggetest` är gröna.
+  - **Steg 2, glans i pälsen (samma dag):** `tools/gor-hastgenerisk.py`
+    bakar in en glans per triangel ur normalen i vilan, för både hästen och
+    ponnyn. Uppåtvända ytor (rygg, kors, bog och halskam) blir upp till
+    28 % ljusare och buken upp till 15 % mörkare, mjukt övertonat.
+    - Man, hovar och bläs undantas.
+    - Modellfilerna är byte för byte desamma; bara texturerna ändras.
+    - Talen är `[antagande]`.
+    - `texturtest`, `hastmodelltest`, `boxhasttest`, `hastvilatest` och
+      `fototexturtest` är gröna.
   - **Kvar:**
-    - Steg 2: glans i pälsen.
     - Steg 3: en ny, atletisk häst ur Tripo med fylligare man. Den visas för
       Tobias innan den byts in.
     - Öronen kan inte röras, eftersom modellen saknar ben i dem.
