@@ -1060,25 +1060,26 @@ function v3dBoxHastLage(rad,i){
   const fx=boxFrontX(rad), ut=rad.vetter;
   return {x:fx-ut*(rad.djup-V3D_BAKOM), z:boxY(i,rad.id), rikt:ut>0?0:Math.PI};
 }
-/* ── JACK SOM RIGGAD MODELL (2026-12-06, bara med ?realism=1) ─────
+/* ── JACK RÖR SIG I SIN BOX (2026-12-06, bara med ?realism=1) ─────
    Blackrock Jack är spelarens första häst; boxen läses ur datan
-   (STALLINNE.boxar — i dag MB[4]). Med brytaren
-   ritas han där som en riggad modell (src/modell.js, assets/modeller/)
-   i stället för den svepta hästen. Inget i modellen är verifierat mot
-   Jack: färgen är Tobias besked (svart, inga kända tecken), kroppen är
-   Tripos [antagande].
+   (STALLINNE.boxar — i dag MB[4]). Han ritas med samma hästmodell som
+   alla andra (s3RitaHastModell), svart och utan kända tecken (Tobias
+   besked 2026-12-06). Hans egen, tunga Tripo-modell togs bort när alla
+   hästar blev modeller: den kostade 600 kB av byggets tak och 108 000
+   trianglar, och den var inte verifierad mot Jack mer än den gemensamma.
 
    Han går INTE lös i stallgången — en lös häst i gången är fel
    hästhantering, och spelet lär aldrig ut det. Han rör sig i sin egen
    box, som en häst gör: står still en stund, tar sedan några steg och
    vänder en kvarts varv kring boxens mitt. Ett steg varar exakt två
-   skrittcykler, så att posen slutar där den började (inget hopp i benen).
-   Tiderna och radien är [antagande]. */
-const V3D_JACK={id:"blackrock_jack", modell:"hast-jack.glb", sta:10, cykler:2, radie:0.45, blanda:0.5};
-function v3dJackLage(rad,i,tid,langd){
+   skrittcykler, och cykellängden är den sträcka han faktiskt går, så att
+   hovarna står still i strön medan han vänder. Tiderna och radien är
+   [antagande]. */
+const V3D_JACK={id:"blackrock_jack", sta:10, cykler:2, radie:0.45, blanda:0.5, cykelTid:1.3};
+function v3dJackLage(rad,i,tid){
   const fx=boxFrontX(rad), ut=rad.vetter;
   const cx=fx-ut*rad.djup/2, cz=boxY(i,rad.id);
-  const gang=V3D_JACK.cykler*langd, period=V3D_JACK.sta+gang;
+  const gang=V3D_JACK.cykler*V3D_JACK.cykelTid, period=V3D_JACK.sta+gang;
   const n=Math.floor(tid/period), r=tid-n*period;
   const gar=r>V3D_JACK.sta, u=gar?(r-V3D_JACK.sta)/gang:0;
   /* Vinkeln kring boxens mitt: en kvarts varv per steg, mjukt in och ut. */
@@ -1088,21 +1089,16 @@ function v3dJackLage(rad,i,tid,langd){
   return {x, z, rikt:a+Math.PI/2, gar, t:gar?(r-V3D_JACK.sta):0};
 }
 function v3dRitaJack(rad,i){
-  const m=glbLas(V3D_JACK.modell); if(!m||!m.anim.length)return null;
-  if(!S3.tex.jack){
-    const c=document.createElement("canvas"); c.width=c.height=4;
-    const k=c.getContext("2d"); k.fillStyle=(HORSES[V3D_JACK.id]||{}).farg||"#1E1A18"; k.fillRect(0,0,4,4);
-    S3.tex.jack=GL.bildTextur(m.textur||"hast-jack.jpg",c,false);
-  }
-  const L=v3dJackLage(rad,i,VD.tid,m.langd);
-  /* Stillastående: modellens vilopose (svansen hänger). Vid start och
-     stopp blandas den in i skritten över V3D_JACK.blanda sekunder. */
-  const gang=V3D_JACK.cykler*m.langd, b=V3D_JACK.blanda;
-  const t=L.gar?L.t:0, w=L.gar?Math.min(1,L.t/b,(gang-L.t)/b):0;
-  if(m.skinT!==t||m.skinA!==0||m.skinW!==w)glbSkinna(m,t,0,w);
-  const mod=M4.mul(M4.translation(L.x,-m.minY,L.z),M4.rotY(-L.rikt));
-  glbRita(m,t,0,mod,{tex:S3.tex.jack},w);
-  return {box:rad.id+":"+i, x:L.x, z:L.z, rikt:L.rikt, gar:L.gar, t, w, minY:m.minY, tri:m.idx.length/3};
+  const h=HORSES[V3D_JACK.id];
+  if(!h||typeof glbLas!=="function"||!glbLas(S3_HASTMODELL))return null;
+  const L=v3dJackLage(rad,i,VD.tid);
+  const gang=V3D_JACK.cykler*V3D_JACK.cykelTid, b=V3D_JACK.blanda;
+  const w=L.gar?Math.max(0,Math.min(1,L.t/b,(gang-L.t)/b)):0;
+  const cykel=V3D_JACK.radie*Math.PI/2/V3D_JACK.cykler;     // meter per skrittcykel
+  s3RitaHast({hast:h, x:L.x, z:L.z, rikt:L.rikt, gangart:"skritt",
+    gangVikt:{halt:1-w, skritt:w}, fas:(L.t/V3D_JACK.cykelTid)%1, cykel,
+    samling:-0.15, skugga:true});
+  return {box:rad.id+":"+i, x:L.x, z:L.z, rikt:L.rikt, gar:L.gar, t:L.t, w};
 }
 /* De V3D_HELA bebodda boxar som ligger närmast spelaren, som en mängd
    av "rad:fack". Samma villkor som ritningen: facket ligger före
@@ -3513,7 +3509,9 @@ function ritaVandring3D(){
          häst — högst V3D_HELA åt gången, så att kostnaden är begränsad
          tills den är mätt på en telefon [antagande]. VILKA boxar som har
          en häst avgörs av exakt samma villkor som huvudet nedan. */
-      const hela=V3DREAL?v3dNarmasteBoxar(S):null;
+      /* Sedan 2026-12-06 är hästarna modeller som standard: de närmaste
+         boxarna har hela hästar också utan brytaren. */
+      const hela=(V3DREAL||(typeof glbLas==="function"&&glbLas(S3_HASTMODELL)))?v3dNarmasteBoxar(S):null;
       V3D.boxHastar=[]; V3D.jack=null;
       for(const rad2 of S.rader){                  // hästhuvuden över boxdörrarna
         const rad=S.boxar[rad2.id]||[], fx=boxFrontX(rad2);

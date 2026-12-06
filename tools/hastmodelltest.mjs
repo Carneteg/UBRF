@@ -1,26 +1,34 @@
-/* HÄSTMODELL UR GLB — läsare, skinning och Jack i sin box (2026-12-06).
+/* HÄSTARNA SOM RIGGAD MODELL (Tobias 2026-12-06: som standard).
 
-   Del 1, utan webbläsare (node vm, samma src/modell.js som spelet):
-     · modellen läses: hörn, leder och skrittanimationen finns;
-     · VILOPOSEN återger modellens egna hörn (största avvikelse < 0,1 mm)
-       — det visar att skelettets matriser och de inversa
-       bindningsmatriserna räknas rätt;
-     · blandningen w = 0 är exakt viloposen;
-     · skritten rör benen (de nedre hörnen flyttar sig minst 5 cm mellan
-       två lägen i cykeln) och cykeln sluter sig (t = 0 och t = längden
-       ger samma pose, så att två cykler i rad inte hoppar);
-     · ingen pose sjunker mer än 10 cm under golvet före lyftet.
-   Del 2, i webbläsaren (det byggda spelet):
-     · UTAN ?realism=1 läses ingen modell och Jack ritas som förut;
-     · MED brytaren ritas Jack som modell i den box datan ger honom,
-       texturen hast-jack.jpg blir «klar», och inga fel på sidan;
-     · över en hel period (stå, gå, stå …) ligger hela kroppen —
-       nosen, svansroten och båda sidorna — inne i boxen.
+   Alla hästar ritas ur EN modell (assets/modeller/hast-generisk.glb), och
+   benen, halsen och svansen styrs av spelets egen gångart (s3HastStyr i
+   src/scen3d.js). Provet mäter att modellen går som den svepta hästen
+   gjorde — inte att den ser ut som något.
+
+   Del 1, utan webbläsare (node vm, samma källfiler som spelet):
+     · modellen läses: hörn, leder, regioner och kedjorna i S3_HASTBEN;
+     · VILOPOSEN återger modellens egna hörn (< 0,1 mm);
+     · SIDAN: spelets ben 0 och 2 (LF, LH) styr modellens kedjor på
+       hästens +Z-sida — samma sida som BEN_FASTE, alltså samma sida
+       som gångposetestet mäter som hästens vänstra;
+     · HOVARNA, i skritt, trav och galopp åt båda håll, 32 faser: varje
+       ben som enligt GANGFAS bär står med sulan inom 3 cm från golvet,
+       och varje ben mitt i svängen är lyft minst 2 cm. Hoven glider
+       högst 6 cm under ett helt stöd när kroppen färdas fas × cykel;
+     · HALSEN: en betande häst har mulen minst 40 cm lägre än en som
+       står i halt;
+     · FÄRGERNA: bläs och strumpor blir vita bara på de hästar som har
+       dem, och strumpa N sitter på spelets ben N.
+   Del 2, i det byggda spelet (utan brytare):
+     · i stallgången står hela hästar i de sex närmaste boxarna;
+     · din häst i ridhuset ritas som modell, texturen hast-generisk.jpg
+       blir «klar», och inga fel på sidan.
 
    Falsifiering (ska ge RÖTT):
-     --muter-ibm     bindningsmatriserna ignoreras (viloposen spricker)
-     --muter-lacka   modellen ritas utan brytare
-     --muter-radie   Jack går i en cirkel som är större än boxen
+     --muter-sida    vänster och höger byter kedja
+     --muter-ik      benen löses inte (de står kvar i vilan)
+     --muter-farg    bläsen får alltid pälsens färg
+     --muter-box     de hela boxhästarna bara med brytaren (som förut)
 
    Kör: python3 tools/build.py && node tools/hastmodelltest.mjs */
 import { chromium } from "playwright";
@@ -31,6 +39,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const las = f => fs.readFileSync(path.join(ROT, f), "utf8");
 const arg = new Set(process.argv.slice(2));
 const PORT = +(process.env.PORT || 8814);
 let fel = 0;
@@ -43,124 +52,170 @@ const byt = (text, fran, till) => {
   return text.replace(fran, till);
 };
 
-/* ── Del 1: läsaren och skinningen ─────────────────────────────── */
-let kod = fs.readFileSync(path.join(ROT, "src/modell.js"), "utf8");
-if (arg.has("--muter-ibm")) {
-  console.log("MUTATION: bindningsmatriserna ignoreras");
-  kod = byt(kod, "glbMul(m.varld[m.leder[j]],m.ibm.subarray(j*16,j*16+16),m.ledM[j]);", "m.ledM[j].set(m.varld[m.leder[j]]);");
+/* ── Del 1 ─────────────────────────────────────────────────────── */
+let scen = las("src/scen3d.js");
+if (arg.has("--muter-sida")) {
+  console.log("MUTATION: vänster och höger byter kedja");
+  scen = byt(scen, `{ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], bojning:[0,0,-1]},
+  {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], bojning:[0,0,-1]},`,
+  `{ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], bojning:[0,0,-1]},
+  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], bojning:[0,0,-1]},`);
 }
-const glb = fs.readFileSync(path.join(ROT, "assets/modeller/hast-jack.glb")).toString("base64");
-const ctx = { window: { MODELL_DATA: { "hast-jack.glb": glb } }, atob, TextDecoder, Math, Float32Array, console };
+if (arg.has("--muter-ik")) {
+  console.log("MUTATION: benen löses inte");
+  scen = byt(scen, "sikta[N[ked[bak?1:0]]]=ik.Q; sikta[N[ked[bak?2:1]]]=ik.R;", "");
+}
+if (arg.has("--muter-farg")) {
+  console.log("MUTATION: bläsen får alltid pälsens färg");
+  scen = byt(scen, "blas:tk.blas?vit:h.farg};", "blas:h.farg};");
+}
+const glb = fs.readFileSync(path.join(ROT, "assets/modeller/hast-generisk.glb")).toString("base64");
+const ctx = { console, Math, JSON, Float32Array, Uint8Array, Uint16Array, Int8Array, Int16Array, Int32Array, Uint32Array,
+  atob, TextDecoder, window: { MODELL_DATA: { "hast-generisk.glb": glb } },
+  clamp: (v, a, b) => (v < a ? a : v > b ? b : v) };
 vm.createContext(ctx);
-vm.runInContext(kod + ";this.glbLas=glbLas;this.glbSkinna=glbSkinna;", ctx);
+vm.runInContext(las("src/riding/gangfas.js") + "\n" + las("src/gl.js") + "\n" + las("src/modell.js") + "\n" + scen + `
+  this.X = { glbLas, glbVila, glbPose, glbSkinna, glbFarger, s3HastKropp, s3HastBas, s3HastStyr, s3HmLokal,
+    S3_HASTMODELL, S3_HASTBEN, S3HM, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
+`, ctx);
+const X = ctx.X;
+console.log("1  MODELLEN, UTAN WEBBLÄSARE");
+const m = X.glbLas(X.S3_HASTMODELL);
+prova("modellen läses med regioner", !!m && !!m.region,
+  m ? `${m.antal} hörn · ${m.idx.length / 3} trianglar · ${m.leder.length} leder · regioner ${m.regNamn.join(", ")}` : "ingen modell");
+if (!m) process.exit(1);
+const saknas = X.S3_HASTBEN.flatMap(B => B.ked).concat(["Spine_2", "Head_0", "Head_1", "bone_20", "bone_21"]).filter(n => m.nod[n] === undefined);
+prova("varje led som styrs finns i skelettet", saknas.length === 0, saknas.join(", ") || "alla");
+const vila = Float32Array.from(X.glbSkinna(m, 0, null).p);
+let d0 = 0; for (let i = 0; i < vila.length; i++) d0 = Math.max(d0, Math.abs(vila[i] - m.pos[i]));
+prova("viloposen återger modellens egna hörn (< 0,1 mm)", d0 < 1e-4, `${(d0 * 1000).toFixed(4)} mm`);
+const V = X.glbVila(m);
 
-console.log("1  LÄSAREN OCH SKINNINGEN (node)");
-const m = ctx.glbLas("hast-jack.glb");
-prova("modellen läses", !!m && m.antal > 1000 && m.leder.length > 10 && m.anim.length === 1 && m.langd > 0.5,
-  m ? `${m.antal} hörn · ${m.leder.length} leder · ${m.anim.map(a => a.namn).join(", ")} ${m.langd.toFixed(2)} s` : "ingen modell");
-const kopia = u => ({ p: Float32Array.from(u.p), n: Float32Array.from(u.n), minY: m.minY });
-const avvik = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); return d; };
-const vila = kopia(ctx.glbSkinna(m, 0, null));
-prova("viloposen återger modellens egna hörn (< 0,1 mm)", avvik(vila.p, m.pos) < 1e-4, `största avvikelse ${(avvik(vila.p, m.pos) * 1000).toFixed(4)} mm`);
-const w0 = kopia(ctx.glbSkinna(m, 1.1, 0, 0));
-prova("blandningen w = 0 är exakt viloposen", avvik(w0.p, vila.p) < 1e-6, `${avvik(w0.p, vila.p)}`);
-const a0 = kopia(ctx.glbSkinna(m, 0, 0)), aH = kopia(ctx.glbSkinna(m, m.langd / 2, 0)), aL = kopia(ctx.glbSkinna(m, m.langd, 0));
-let ben = 0;
-for (let v = 0; v < m.antal; v++) if (m.pos[v * 3 + 1] < 0.4)
-  ben = Math.max(ben, Math.hypot(a0.p[v * 3] - aH.p[v * 3], a0.p[v * 3 + 1] - aH.p[v * 3 + 1], a0.p[v * 3 + 2] - aH.p[v * 3 + 2]));
-prova("skritten rör benen (minst 5 cm mellan två lägen i cykeln)", ben > 0.05, `${(ben * 100).toFixed(1)} cm`);
-prova("cykeln sluter sig (t = 0 och t = längden, < 1 mm)", avvik(a0.p, aL.p) < 1e-3, `${(avvik(a0.p, aL.p) * 1000).toFixed(3)} mm`);
-let djupast = 0;
-for (let i = 0; i <= 26; i++) { ctx.glbSkinna(m, m.langd * i / 26, 0); djupast = Math.min(djupast, m.minY); }
-prova("ingen pose sjunker mer än 10 cm under golvet före lyftet", djupast > -0.10, `${(djupast * 100).toFixed(1)} cm`);
+/* SIDAN: kedjan för spelets ben i ligger på BEN_FASTE[i]:s sida. */
+{
+  const sidor = X.S3_HASTBEN.map((B, i) => [Math.sign(X.s3HmLokal(V[B.ked[0]])[2]), Math.sign(X.BEN_FASTE[i][2])]);
+  prova("ben 0 och 2 (LF, LH) styr kedjorna på hästens +Z-sida, 1 och 3 på −Z", sidor.every(([a, b]) => a === b),
+    sidor.map(([a, b], i) => `${["LF", "RF", "LH", "RH"][i]}: modell ${a > 0 ? "+" : "−"}Z, BEN_FASTE ${b > 0 ? "+" : "−"}Z`).join(" · "));
+}
+
+/* HOVARNA i världen: sulan är kotans viloläge på marken, förd genom
+   kotans hudmatris, modellens rum och hästens grundmatris. */
+const HAST = { typ: "hast", farg: "#7A5230", man: "#2B1E15" };
+function sulor(o) {
+  const K = X.s3HastKropp(o), bas = X.s3HastBas(o, K), S = X.s3HastStyr(m, V, o, K, bas);
+  X.glbPose(m, 0, null, 0, S.styr);
+  const M = X.M4.mul(bas, X.S3HM.A);
+  return X.S3_HASTBEN.map(B => {
+    const kn = B.ked[B.ked.length - 1], L = m.ledM[m.leder.indexOf(m.nod[kn])], k = V[kn];
+    const q = [L[0] * k[0] + L[8] * k[2] + L[12], L[1] * k[0] + L[9] * k[2] + L[13], L[2] * k[0] + L[10] * k[2] + L[14]];
+    return [M[0] * q[0] + M[4] * q[1] + M[8] * q[2] + M[12], M[1] * q[0] + M[5] * q[1] + M[9] * q[2] + M[13], M[2] * q[0] + M[6] * q[1] + M[10] * q[2] + M[14]];
+  });
+}
+const CYKEL = { skritt: 1.61, trav: 2.21, galopp: 3.50 };
+for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], ["galopp", "vanster"]]) {
+  const namn = X.gangMonsterNamn(g, fatt), monster = X.GANGFAS[namn], L = CYKEL[g], N = 32;
+  let stodMax = 0, svangMin = Infinity, glid = 0;
+  /* Två cykler i följd, med kroppen framflyttad fas × cykel, så att ett
+     stöd som går över cykelns skarv mäts i ett stycke. */
+  const seg = [null, null, null, null];
+  for (let k = 0; k < 2 * N; k++) {
+    const t = k / N, fas = t % 1, s = sulor({ hast: HAST, x: t * L, z: 0, rikt: 0, gangart: g, fattning: fatt, fas, cykel: L });
+    for (let i = 0; i < 4; i++) {
+      const { u, stod } = X.gangBen(monster, X.GANGBEN[i], fas);
+      if (u < stod - 0.04 && u > 0.04) {
+        stodMax = Math.max(stodMax, Math.abs(s[i][1]));
+        seg[i] = seg[i] || [Infinity, -Infinity];
+        seg[i][0] = Math.min(seg[i][0], s[i][0]); seg[i][1] = Math.max(seg[i][1], s[i][0]);
+      } else if (seg[i]) { glid = Math.max(glid, seg[i][1] - seg[i][0]); seg[i] = null; }
+      const q = (u - stod) / (1 - stod);
+      if (u >= stod && q > 0.35 && q < 0.65) svangMin = Math.min(svangMin, s[i][1]);
+    }
+  }
+  const rubrik = g + (fatt ? ` (${fatt})` : "");
+  prova(`${rubrik}: bärande hovar står på golvet (inom 3 cm)`, stodMax < 0.03, `största avstånd ${(stodMax * 100).toFixed(1)} cm`);
+  prova(`${rubrik}: hovar mitt i svängen är lyfta (minst 2 cm)`, svangMin > 0.02, `lägsta ${(svangMin * 100).toFixed(1)} cm`);
+  prova(`${rubrik}: en bärande hov glider högst 6 cm under stödet`, glid < 0.06, `${(glid * 100).toFixed(1)} cm`);
+}
+
+/* HALSEN: betande mot stående. */
+{
+  const mule = o => {
+    const K = X.s3HastKropp(o), bas = X.s3HastBas(o, K), S = X.s3HastStyr(m, V, o, K, bas);
+    X.glbPose(m, 0, null, 0, S.styr);
+    const L = m.ledM[m.leder.indexOf(m.nod.Head_1)], h = V.Head_1;
+    return (L[1] * h[0] + L[5] * h[1] + L[9] * h[2] + L[13]) * X.S3HM.s;
+  };
+  const sta = mule({ hast: HAST, x: 0, z: 0, rikt: 0, gangart: "halt", fas: 0 });
+  const bet = mule({ hast: HAST, x: 0, z: 0, rikt: 0, gangart: "halt", fas: 0, beta: true, samling: -0.3 });
+  prova("en betande häst har mulen minst 40 cm lägre", sta - bet > 0.40, `stående ${sta.toFixed(2)} m · betande ${bet.toFixed(2)} m`);
+}
+
+/* FÄRGERNA: ur samma rader i scen3d som spelet använder. */
+{
+  const rad = scen.match(/const farger=\{pals:h\.farg[^\n]*\n[^\n]*\n/);
+  prova("färgraderna finns i s3RitaHastModell", !!rad);
+  if (rad) {
+    const farger = Function("h", "tk", "st", "vit", rad[0] + "return farger;");
+    const vit = "#F4F1EA", hast = { farg: "#7A5230", man: "#2B1E15" };
+    const med = farger(hast, { blas: true }, [1, 0, 0, 1], vit), utan = farger(hast, {}, [], vit);
+    const c = X.glbFarger(m, med), c0 = X.glbFarger(m, utan), R = m.regNamn;
+    const medel = (cc, namn) => { let s = 0, n = 0; for (let v = 0; v < m.antal; v++) if (R[m.region[v]] === namn) { s += cc[v * 3]; n++; } return n ? s / n : NaN; };
+    prova("bläsen är vit på en häst med bläs, pälsfärgad utan", medel(c, "blas") > 1.0 && medel(c0, "blas") < 0.7,
+      `${medel(c, "blas").toFixed(2)} mot ${medel(c0, "blas").toFixed(2)}`);
+    prova("strumpa 0 och 3 vita, 1 och 2 pälsfärgade", medel(c, "strumpa0") > 1.0 && medel(c, "strumpa3") > 1.0 && medel(c, "strumpa1") < 0.7 && medel(c, "strumpa2") < 0.7,
+      [0, 1, 2, 3].map(i => medel(c, "strumpa" + i).toFixed(2)).join(" "));
+  }
+  /* Strumpa N sitter på spelets ben N: på rätt sida och i rätt ände. */
+  const R = m.regNamn, fel2 = [];
+  for (let i = 0; i < 4; i++) {
+    let sx = 0, sz = 0, n = 0;
+    for (let v = 0; v < m.antal; v++) if (R[m.region[v]] === "strumpa" + i) {
+      const l = X.s3HmLokal([m.pos[v * 3], m.pos[v * 3 + 1], m.pos[v * 3 + 2]]); sx += l[0]; sz += l[2]; n++;
+    }
+    const f = X.BEN_FASTE[i];
+    if (!n || Math.sign(sz) !== Math.sign(f[2]) || Math.sign(sx - 0.1) !== Math.sign(f[0])) fel2.push(`strumpa${i} (${n} hörn, x ${(sx / n).toFixed(2)}, z ${(sz / n).toFixed(2)})`);
+  }
+  prova("strumpa N sitter på spelets ben N", fel2.length === 0, fel2.join(" · ") || "alla fyra");
+}
 
 /* ── Del 2: i spelet ─────────────────────────────────────────── */
 let html = fs.readFileSync(path.join(ROT, "dist/ridskolan.html"), "utf8");
-if (arg.has("--muter-lacka")) {
-  console.log("MUTATION: modellen ritas utan brytare");
-  html = byt(html, "if(V3DREAL&&rad[i]===V3D_JACK.id){", "if(rad[i]===V3D_JACK.id){");
-}
-if (arg.has("--muter-radie")) {
-  console.log("MUTATION: Jack går i en cirkel som är större än boxen");
-  html = byt(html, "cykler:2, radie:0.45,", "cykler:2, radie:1.6,");
+if (arg.has("--muter-box")) {
+  console.log("MUTATION: hela boxhästar bara med brytaren");
+  html = byt(html, "const hela=(V3DREAL||(typeof glbLas===\"function\"&&glbLas(S3_HASTMODELL)))?", "const hela=V3DREAL?");
 }
 const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); });
 await new Promise(r => srv.listen(PORT, r));
 const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const browser = await chromium.launch({ executablePath: fs.existsSync(exe) ? exe : undefined,
   args: ["--use-angle=swiftshader", "--no-sandbox", "--enable-unsafe-swiftshader"] });
-
-async function vidBoxen(fraga) {
+try {
+  console.log("2  I SPELET, UTAN BRYTARE");
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const sidfel = []; page.on("pageerror", e => sidfel.push(e.message));
-  await page.goto(`http://localhost:${PORT}/ridskolan.html${fraga}`, { waitUntil: "load" });
+  await page.goto(`http://localhost:${PORT}/ridskolan.html`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   await page.evaluate(() => { overlay(false); SPAR.pass = 3; startaVandring(); });
-  /* Ställ spelaren i gången framför Jacks box, ur samma data som ritar den. */
-  const box = await page.evaluate(() => {
-    const S = STALLINNE, rid = Object.keys(S.boxar).find(k => S.boxar[k].includes("blackrock_jack"));
-    const rad = S.rader.find(r => r.id === rid), i = S.boxar[rid].indexOf("blackrock_jack");
-    const fx = boxFrontX(rad), my = boxY(i, rid);
-    V3D.fast = null;
-    gaTill("stallinne", { x: fx + rad.vetter * 1.3, y: my, rikt: 0 });
-    V3D.fast = { x: fx + rad.vetter * 0.9, y: 3.6, z: my + 1.6, tx: fx - rad.vetter * 1.7, ty: 0.5, tz: my };
-    return { rid, i, x0: rad.x0, x1: rad.x0 + rad.djup, z0: my - S.boxB / 2, z1: my + S.boxB / 2 };
-  });
+  await page.evaluate(() => { V3D.fast = null; gaTill("stallinne", { x: (STALLINNE.gangar.A.x0 + STALLINNE.gangar.A.x1) / 2, y: STALLINNE.boxStartY + 6, rikt: Math.PI / 2 }); });
   await page.waitForFunction(() => V3D.plats === "stallinne" && (V3D.bild || 0) > 3, null, { timeout: 60000, polling: 50 });
-  await page.waitForTimeout(600);
-  return { page, sidfel, box };
-}
-
-try {
-  console.log("2  UTAN BRYTARE");
-  {
-    const { page, sidfel } = await vidBoxen("");
-    const m2 = await page.evaluate(() => ({ jack: V3D.jack, lasta: Object.keys(GLB_CACHE) }));
-    /* Personerna (folk-*.glb) läses som standard sedan 2026-12-06; Jacks
-       modell ska fortfarande bara läsas med brytaren. */
-    prova("Jack ritas inte som modell, och hans modell läses inte", !m2.jack && !m2.lasta.includes("hast-jack.glb"),
-      `jack: ${JSON.stringify(m2.jack)} · lästa: ${m2.lasta.join(", ") || "inga"}`);
-    prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
-    await page.close();
-  }
-  console.log("3  MED ?realism=1, vid Jacks box");
-  {
-    const { page, sidfel, box } = await vidBoxen("?realism=1");
-    await page.waitForFunction(() => GL.texturLage()["hast-jack.jpg"] === "klar", null, { timeout: 30000 }).catch(() => {});
-    const j = await page.evaluate(() => ({ jack: V3D.jack, tex: GL.texturLage()["hast-jack.jpg"] }));
-    prova("Jack ritas som modell i boxen ur datan", !!j.jack && j.jack.box === `${box.rid}:${box.i}`,
-      j.jack ? `${j.jack.box} (datan: ${box.rid}:${box.i}) · ${j.jack.tri} trianglar` : "ritades inte");
-    prova("texturen hast-jack.jpg är «klar»", j.tex === "klar", j.tex || "aldrig begärd");
-    /* Hela kroppen i boxen över en hel period: nos/svansrot (±halva
-       längden längs riktningen) och båda sidorna (±halva bredden). */
-    const svep = await page.evaluate(() => {
-      const m = glbLas(V3D_JACK.modell), S = STALLINNE;
-      const rid = Object.keys(S.boxar).find(k => S.boxar[k].includes("blackrock_jack"));
-      const rad = S.rader.find(r => r.id === rid), i = S.boxar[rid].indexOf("blackrock_jack");
-      let mx = [Infinity, -Infinity, Infinity, -Infinity], gick = 0;
-      const per = V3D_JACK.sta + V3D_JACK.cykler * m.langd;
-      for (let k = 0; k <= 400; k++) {
-        const L = v3dJackLage(rad, i, per * 4 * k / 400, m.langd); if (L.gar) gick++;
-        const c = Math.cos(L.rikt), s = Math.sin(L.rikt);
-        for (const [f, sd] of [[1.0, 0.42], [1.0, -0.42], [-1.0, 0.42], [-1.0, -0.42]]) {
-          const x = L.x + f * c - sd * s, z = L.z + f * s + sd * c;
-          mx = [Math.min(mx[0], x), Math.max(mx[1], x), Math.min(mx[2], z), Math.max(mx[3], z)];
-        }
-      }
-      return { mx, gick };
-    });
-    const [ax0, ax1, az0, az1] = svep.mx;
-    const inne = ax0 >= box.x0 && ax1 <= box.x1 && az0 >= box.z0 && az1 <= box.z1;
-    prova("hela kroppen ligger inne i boxen under fyra perioder", inne,
-      `kropp x ${ax0.toFixed(2)}–${ax1.toFixed(2)} (box ${box.x0.toFixed(2)}–${box.x1.toFixed(2)}) · z ${az0.toFixed(2)}–${az1.toFixed(2)} (box ${box.z0.toFixed(2)}–${box.z1.toFixed(2)})`);
-    prova("KONTROLL: han går en del av tiden och står en del", svep.gick > 20 && svep.gick < 380, `${svep.gick} av 401 lägen går`);
-    prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
-    await page.close();
-  }
+  await page.waitForTimeout(500);
+  const box = await page.evaluate(() => (V3D.boxHastar || []).map(b => b.box));
+  prova("hela hästar i de sex närmaste boxarna", box.length === 6, box.join(" ") || "inga");
+  await page.evaluate(() => { G.hastId = G.hastId || valbaraHastar()[0]; if (!G.forb && typeof forbStart === "function") forbStart(); });
+  await page.evaluate(() => { SPAR.pass = 0; if (typeof forstaRitten === "function") forstaRitten(); });
+  await page.waitForFunction(() => G.scen === "lektion" && typeof S3 !== "undefined" && S3.plats === "ridhus", null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  await page.waitForFunction(() => GL.texturLage()["hast-generisk.jpg"] === "klar", null, { timeout: 30000 }).catch(() => {});
+  const r = await page.evaluate(() => ({ modell: !!(S3.hastModell && S3.hastModell.o && S3.hastModell.o.hast === HORSES[G.hastId]),
+    tex: GL.texturLage()["hast-generisk.jpg"] }));
+  prova("din häst ritas som modell i ridhuset", r.modell);
+  prova("texturen hast-generisk.jpg är «klar»", r.tex === "klar", r.tex || "aldrig begärd");
+  prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
+  await page.close();
 } catch (e) {
-  prova("provet kördes till slut", false, String(e && e.message || e).slice(0, 300));
+  console.error(e); fel++;
 } finally {
   await browser.close(); srv.close();
 }
-if (fel) { console.log(`${fel} FEL`); process.exit(1); }
-console.log("ALLA OK");
+console.log(fel ? `\nRÖTT: ${fel} fel` : "\nGRÖNT");
+process.exit(fel ? 1 : 0);

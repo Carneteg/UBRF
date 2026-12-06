@@ -1,0 +1,244 @@
+"""Gör spelets gemensamma hästmodell ur en Tripo-GLB (2026-12-06).
+
+Tobias 2026-12-06: hästarna ska vara AI-modeller som standard, som
+personerna. EN modell bär alla skolhästar: en ljusgrå varmblodshäst ur
+Tripo3D (text till 3D med ~12 000 trianglar, sedan fyrbent rigg). Varje
+häst får sin egen päls, man, bläs och sina strumpor genom hörnfärger —
+samma sätt som personernas kläder (tools/gor-folkmodell.py).
+
+Modellen har INGEN animation. Benen, halsen och svansen styrs i spelet
+av den procedurella gångarten (src/scen3d.js, s3BenPunkter och
+s3HuvudLokal), så att fotföljden i skritt, trav och galopp fortsatt är
+GANGFAS-tabellens och inte en animations [antagande].
+
+Ut kommer:
+
+  assets/modeller/hast-generisk.glb   geometri och skelett, plus en egen
+      hörnattribut `_REGION` (päls, man, hov, bläs, strumpa per ben);
+  assets/textures/hast-generisk.jpg   en NEUTRAL bild: gråskala, och
+      delad med sin egen suddade kopia så att bara den fina strukturen
+      står kvar (hårens riktning, ögon, näsborrar). Den genererade
+      hästens äppelmönster och mörka ben tas därmed bort — annars hade
+      varje häst i stallet fått dem.
+
+REGIONERNA, ur hörnets dominanta ben och läge i vilan (modellens rum:
+Y upp, hästen vänd mot −Z, marken y = 0):
+  hov       ett benhörn under HOV_Y;
+  strumpaN  ett benhörn under STRUMPA_Y — N är spelets benindex
+            (GANGBEN: 0 LF, 1 RF, 2 LH, 3 RH). Spelet lägger modellens
+            +X på sin +Z-sida, där LF och LH står (BEN_FASTE);
+  man       svansens ben, och halsens/huvudets hörn längs mittlinjen
+            ovanför halsens överlinje (manen och pannluggen);
+  blas      ansiktets framsida längs mittlinjen;
+  pals      resten.
+Gränserna är uppmätta i modellen och är [antagande] i förhållande till
+en verklig häst.
+
+Kör: <venv med Pillow>/python tools/gor-hastgenerisk.py
+"""
+import io
+import json
+import struct
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageFilter, ImageOps
+
+ROT = Path(__file__).resolve().parent.parent
+KALLA = ROT / "assets/modeller/kalla/hast-generisk-tripo.glb"
+UT_GLB = ROT / "assets/modeller/hast-generisk.glb"
+UT_TEX = ROT / "assets/textures/hast-generisk.jpg"
+UPPGIFTER = "Tripo3D 2026-12-06: modell 01333066 (text till 3D, ~12k trianglar), fyrbent rigg e1822184; ingen animation"
+SIDA = 512
+REGIONER = ["annat", "pals", "man", "hov", "blas", "strumpa0", "strumpa1", "strumpa2", "strumpa3"]
+REG = {n: i for i, n in enumerate(REGIONER)}
+HOV_Y = 0.034          # hovens överkant i modellen
+STRUMPA_Y = 0.13       # strumpans överkant (mitt på skenbenet)
+
+KOMP = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
+ANTAL = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+
+
+def las_glb(rå):
+    n = struct.unpack("<I", rå[12:16])[0]
+    j = json.loads(rå[20:20 + n])
+    p = 20 + n
+    bn = struct.unpack("<I", rå[p:p + 4])[0]
+    return j, rå[p + 8:p + 8 + bn]
+
+
+def skriv_glb(j, binar):
+    js = json.dumps(j, separators=(",", ":")).encode("utf-8")
+    js += b" " * (-len(js) % 4)
+    binar += b"\0" * (-len(binar) % 4)
+    total = 12 + 8 + len(js) + 8 + len(binar)
+    return (struct.pack("<III", 0x46546C67, 2, total)
+            + struct.pack("<II", len(js), 0x4E4F534A) + js
+            + struct.pack("<II", len(binar), 0x004E4942) + binar)
+
+
+def accessor(j, binar, i):
+    a = j["accessors"][i]
+    bv = j["bufferViews"][a["bufferView"]]
+    k = ANTAL[a["type"]]
+    f = KOMP[a["componentType"]]
+    el = struct.calcsize(f)
+    steg = bv.get("byteStride") or k * el
+    start = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+    return [struct.unpack_from("<" + f * k, binar, start + n * steg) for n in range(a["count"])]
+
+
+def neutral_bild(bild, uv, idx):
+    """Gråskala delad med sin suddade kopia: storskaliga fläckar och
+    färgfält försvinner, fin struktur står kvar. Medelvärdet ~0,8.
+
+    Suddningen räknas BARA inom UV-öarna (en mask ritad ur trianglarna):
+    utfyllnaden mellan öarna är mörk, och tas den med blir varje söm en
+    mörk linje på hästen. Kontrasten mjukas till 60 % och allt utanför
+    öarna sätts till medelnivån."""
+    from PIL import ImageDraw
+    g = ImageOps.grayscale(bild).resize((SIDA, SIDA), Image.LANCZOS)
+    mask = Image.new("L", (SIDA, SIDA), 0)
+    d = ImageDraw.Draw(mask)
+    for t in range(0, len(idx), 3):
+        d.polygon([(uv[idx[t + k]][0] * SIDA, uv[idx[t + k]][1] * SIDA) for k in range(3)], fill=255)
+    mask = mask.filter(ImageFilter.MaxFilter(3))
+    gm = Image.composite(g, Image.new("L", (SIDA, SIDA), 0), mask)
+    R = 14
+    sg = gm.filter(ImageFilter.GaussianBlur(R)).load()
+    sm = mask.filter(ImageFilter.GaussianBlur(R)).load()
+    gp, mp = g.load(), mask.load()
+    ut = Image.new("L", (SIDA, SIDA), 204)
+    op = ut.load()
+    for y in range(SIDA):
+        for x in range(SIDA):
+            if not mp[x, y]:
+                continue
+            medel = sg[x, y] * 255 / sm[x, y] if sm[x, y] else gp[x, y]
+            k = gp[x, y] / max(medel, 12)
+            op[x, y] = max(0, min(255, round(204 * (1 + 0.6 * (k - 1)))))
+    return ut.convert("RGB")
+
+
+def regioner(j, binar):
+    pr = j["meshes"][0]["primitives"][0]["attributes"]
+    pos = accessor(j, binar, pr["POSITION"])
+    nor = accessor(j, binar, pr["NORMAL"])
+    led = accessor(j, binar, pr["JOINTS_0"])
+    vikt = accessor(j, binar, pr["WEIGHTS_0"])
+    skal = 255.0 if j["accessors"][pr["WEIGHTS_0"]]["componentType"] == 5121 else 1.0
+    namn = [j["nodes"][i].get("name", "").replace("tripo::", "") for i in j["skins"][0]["joints"]]
+    ben = {i for i, n in enumerate(namn) if "_Limb_" in n}
+    svans = {i for i, n in enumerate(namn) if n in ("bone_20", "bone_21")}
+    hals = {i for i, n in enumerate(namn) if n in ("Spine_2", "Head_0", "Head_1")}
+    huvud = {i for i, n in enumerate(namn) if n in ("Head_0", "Head_1")}
+    dom = [l[max(range(4), key=lambda k: w[k])] for l, w in zip(led, vikt)]
+    # Halsens överlinje: högsta punkten per 1-cm-skiva längs Z.
+    topp = {}
+    for p, d in zip(pos, dom):
+        if d in hals:
+            s = round(p[2] * 100)
+            topp[s] = max(topp.get(s, -1), p[1])
+    reg = []
+    for p, n, d in zip(pos, nor, dom):
+        x, y, z = p
+        if d in ben:
+            if y < HOV_Y:
+                r = "hov"
+            elif y < STRUMPA_Y:
+                fram = "_Limb_" in namn[d] and namn[d].startswith("0_")
+                r = "strumpa%d" % ((0 if fram else 2) + (0 if x > 0 else 1))
+            else:
+                r = "pals"
+        elif d in svans:
+            r = "man"
+        elif d in hals and abs(x) < 0.03 and y > topp.get(round(z * 100), 9) - 0.035 and z > -0.40:
+            r = "man"
+        elif d in huvud and abs(x) < 0.016 and z < -0.40 and (n[2] < -0.25 or n[1] > 0.35) and y > 0.60:
+            r = "blas"
+        else:
+            r = "pals"
+        reg.append(REG[r])
+    return reg
+
+
+def main():
+    j, binar = las_glb(KALLA.read_bytes())
+    bild_bv = j["images"][0]["bufferView"]
+    bv = j["bufferViews"][bild_bv]
+    o = bv.get("byteOffset", 0)
+    bild = Image.open(io.BytesIO(binar[o:o + bv["byteLength"]])).convert("RGB")
+    pr0 = j["meshes"][0]["primitives"][0]
+    uv = accessor(j, binar, pr0["attributes"]["TEXCOORD_0"])
+    if j["accessors"][pr0["attributes"]["TEXCOORD_0"]]["componentType"] != 5126:
+        sys.exit("väntade UV som flyttal i källan")
+    idx = [i[0] for i in accessor(j, binar, pr0["indices"])]
+    neutral_bild(bild, uv, idx).save(UT_TEX, quality=82, optimize=True)
+    reg = regioner(j, binar)
+    antal = {n: reg.count(i) for n, i in REG.items()}
+
+    pr = j["meshes"][0]["primitives"][0]
+    ny = bytearray()
+    vyer, acc = [], []
+
+    def lagg(data, typ, komp, antal_el, extra=None, mal=None):
+        ny.extend(b"\0" * (-len(ny) % 4))
+        vyer.append({"buffer": 0, "byteOffset": len(ny), "byteLength": len(data), **({"target": mal} if mal else {})})
+        ny.extend(data)
+        a = {"bufferView": len(vyer) - 1, "componentType": komp, "count": antal_el, "type": typ}
+        if extra:
+            a.update(extra)
+        acc.append(a)
+        return len(acc) - 1
+
+    def kopiera(i):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        s = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        el = struct.calcsize(KOMP[a["componentType"]]) * ANTAL[a["type"]]
+        if v.get("byteStride") and v["byteStride"] != el:
+            sys.exit("GLB med stride stöds inte här")
+        extra = {k: a[k] for k in ("min", "max", "normalized") if k in a}
+        return lagg(binar[s:s + el * a["count"]], a["type"], a["componentType"], a["count"], extra, v.get("target"))
+
+    def kvantisera(i, typ, komp, fmt, skala):
+        v = accessor(j, binar, i)
+        if j["accessors"][i]["componentType"] != 5126:
+            return kopiera(i)
+        k = ANTAL[typ]
+        lag = -skala if fmt in "bh" else 0
+        data = struct.pack("<" + fmt * (len(v) * k), *[max(lag, min(skala, round(q * skala))) for r in v for q in r])
+        return lagg(data, typ, komp, len(v), {"normalized": True}, 34962)
+
+    attr = {}
+    for k, i in pr["attributes"].items():
+        if k == "WEIGHTS_0":
+            attr[k] = kvantisera(i, "VEC4", 5121, "B", 255)
+        elif k == "TEXCOORD_0":
+            attr[k] = kvantisera(i, "VEC2", 5123, "H", 65535)
+        elif k == "POSITION":
+            # Modellen ryms i [-1, 1] (största |koordinat| 0,88): 16 bitar
+            # ger 0,03 mm i modellen, under en tiondels millimeter i spelet.
+            attr[k] = kvantisera(i, "VEC3", 5122, "h", 32767)
+        elif k == "NORMAL":
+            attr[k] = kvantisera(i, "VEC3", 5120, "b", 127)
+        else:
+            attr[k] = kopiera(i)
+    attr["_REGION"] = lagg(bytes(reg), "SCALAR", 5121, len(reg))
+    index = kopiera(pr["indices"])
+    ibm = kopiera(j["skins"][0]["inverseBindMatrices"])
+    # Referensfärgen är bildens medelnivå (204): spelet färgar med mål/ref.
+    ref = {n: "#CCCCCC" for n in REGIONER if n != "annat"}
+    j2 = {"asset": {"version": "2.0", "generator": "UBRF tools/gor-hastgenerisk.py"},
+          "scene": 0, "scenes": j["scenes"], "nodes": j["nodes"],
+          "meshes": [{"primitives": [{"attributes": attr, "indices": index}]}],
+          "skins": [dict(j["skins"][0], inverseBindMatrices=ibm)],
+          "accessors": acc, "bufferViews": vyer, "buffers": [{"byteLength": len(ny)}],
+          "extras": {"ubrf": {"textur": UT_TEX.name, "ref": ref, "regioner": REGIONER, "kalla": UPPGIFTER}}}
+    UT_GLB.write_bytes(skriv_glb(j2, bytes(ny)))
+    print(f"  {UT_GLB.relative_to(ROT)}: {UT_GLB.stat().st_size} byte · regioner {antal}")
+    print(f"  {UT_TEX.relative_to(ROT)}: {UT_TEX.stat().st_size} byte")
+
+
+if __name__ == "__main__":
+    main()
