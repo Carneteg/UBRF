@@ -1255,6 +1255,41 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Prestandan är inte mätt på telefon eller iPad.
     - Den visuella baslinjen ändras och behöver godkännas om.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Ponnyerna mindre och ponnylika (2026-12-06, READY_FOR_REVIEW).**
+  Tobias: «gör ponnyerna mindre och mer ponnylika också». Bara webben.
+  - **Egen ponnymodell** (`hast-ponny.glb`): Tripo, text till 3D med
+    ~10 000 trianglar, fyrbent rigg, 45 krediter. Kortare ben, rundare
+    bål, tjockare hals och man. Den är 210 kB och bilden 47 kB. Bygget är
+    3,76 MB, 89 % av taket.
+  - **Riggen skiljer sig från hästens**, så modellerna har egen
+    konfiguration (`S3HM`, `S3HM_PONNY`):
+    - framåt längs +Z i stället för −Z;
+    - egna benkedjor (högra bakbenet `Spine_4`/`bone_6–8`, frambenen
+      utan knäled);
+    - halsen i två ben;
+    - svansen `1_Right_Limb_*`.
+    - `tools/gor-hastgenerisk.py` tar båda modellerna; hästens utdata är
+      byte för byte oförändrad.
+  - **Storleken följer kategorin** (`s3Mankhojd`, hästdatans `kategori`):
+    B 1,19 m, C 1,355 m, D 1,445 m, mitten av SvRF:s spann.
+    - Ingen ponnys mankhöjd finns i källan, så talen är `[antagande]` ur
+      kategorin.
+    - Hästarna är kvar på 1,62 m.
+    - Ryttaren och kameran följer hästens skala som förut. På Marabou (B)
+      sitter alltså en mindre ryttare.
+  - **Prov:** `hastmodelltest` prövar nu båda modellerna med samma krav:
+    sida, hovar i alla gångarter (ponnyn 0,0–1,6 cm från golvet, glid
+    0,0–0,8 cm), betning och färger. Nya kontroller:
+    - ponnyn får ponnymodellen;
+    - B < C < D < häst.
+    - `texturtest` tillåter `hast-ponny.jpg` i standardläget.
+  - **Prestanda** (stallgången): 21,7 b/s utan brytaren och 14,5 med.
+  - **Inte verifierat:**
+    - Tränset på ponnyn är bara avstämt i bild. Nosgrimman ser lodrät ut
+      från sidan.
+    - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
+      som Connemaran.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

@@ -356,6 +356,13 @@ oförändrad. Modellens proportioner är Tripos `[antagande]` och inte
 uppmätta på någon UBRF-häst. Gäller webben; Roblox lämnas som det är
 (Tobias 2026-12-06).
 
+### Produktbeslut 2026-12-06: ponnyerna är mindre och ponnylika
+
+Tobias 2026-12-06: «gör ponnyerna mindre och mer ponnylika också».
+Ponnyerna har en egen modell och ritas i sin kategoris mankhöjd. Talen
+är mitten av kategorins spann (B, C eller D), eftersom källan saknar
+ponnyernas mankhöjd.
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

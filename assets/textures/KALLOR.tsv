@@ -11,3 +11,4 @@ ridhus-panel.jpg	references/buildings/ridhus/ridhus-inne-26-panelvaggen-narbild.
 folk-ryttare.jpg	Tripo3D-genererad textur till ryttarmodellen (assets/modeller/kalla/ryttare-tripo.glb, nerskalad av tools/gor-folkmodell.py); generisk person	tripo-genererad	
 folk-instruktor.jpg	Tripo3D-genererad textur till instruktörsmodellen (assets/modeller/kalla/instruktor-tripo.glb, nerskalad av tools/gor-folkmodell.py); generisk person	tripo-genererad	
 hast-generisk.jpg	Tripo3D-genererad textur till den gemensamma hästmodellen (assets/modeller/kalla/hast-generisk-tripo.glb), gjord neutral (gråskala, storskaliga fläckar borttagna) av tools/gor-hastgenerisk.py; färgen kommer ur spelets hästdata	tripo-genererad	
+hast-ponny.jpg	Tripo3D-genererad textur till ponnymodellen (assets/modeller/kalla/hast-ponny-tripo.glb), gjord neutral av tools/gor-hastgenerisk.py; färgen kommer ur spelets hästdata	tripo-genererad	

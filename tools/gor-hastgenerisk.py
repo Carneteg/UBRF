@@ -34,7 +34,7 @@ Y upp, hästen vänd mot −Z, marken y = 0):
 Gränserna är uppmätta i modellen och är [antagande] i förhållande till
 en verklig häst.
 
-Kör: <venv med Pillow>/python tools/gor-hastgenerisk.py
+Kör: <venv med Pillow>/python tools/gor-hastgenerisk.py [generisk] [ponny]
 """
 import io
 import json
@@ -45,15 +45,27 @@ from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
 
 ROT = Path(__file__).resolve().parent.parent
-KALLA = ROT / "assets/modeller/kalla/hast-generisk-tripo.glb"
-UT_GLB = ROT / "assets/modeller/hast-generisk.glb"
-UT_TEX = ROT / "assets/textures/hast-generisk.jpg"
-UPPGIFTER = "Tripo3D 2026-12-06: modell 01333066 (text till 3D, ~12k trianglar), fyrbent rigg e1822184; ingen animation"
+# En post per modell. Gränserna är uppmätta i respektive modell (modellens
+# rum: Y upp, vänd mot −Z, marken y = 0) och är [antagande] mot en verklig
+# häst. `blas_z`/`blas_y`: ansiktets framsida; `man_z`: manens främre gräns.
+MODELLER = {
+    "generisk": {"kalla": "hast-generisk-tripo.glb", "d": -1, "hov_y": 0.034, "strumpa_y": 0.13,
+                 "blas_f": 0.40, "blas_y": 0.60, "man_f": 0.40, "man_x": 0.03,
+                 "ben": {"0_Right_Limb_": 0, "0_Left_Limb_": 1, "1_Right_Limb_": 2, "1_Left_Limb_": 3},
+                 "svans": ["bone_20", "bone_21"], "hals": ["Spine_2", "Head_0", "Head_1"], "huvud": ["Head_0", "Head_1"],
+                 "uppgifter": "Tripo3D 2026-12-06: modell 01333066 (text till 3D, ~12k trianglar), fyrbent rigg e1822184; ingen animation"},
+    "ponny": {"kalla": "hast-ponny-tripo.glb", "d": 1, "hov_y": 0.034, "strumpa_y": 0.11,
+              "blas_f": 0.41, "blas_y": 0.60, "man_f": 0.36, "man_x": 0.045,
+              "ben": {"0_Right_Limb_": 0, "0_Left_Limb_": 1, "Spine_4": 2, "bone_6": 2, "bone_7": 2, "bone_8": 2, "1_Left_Limb_": 3},
+              "svans": ["1_Right_Limb_0", "1_Right_Limb_1"], "hals": ["bone_23", "Head_0", "Head_1", "Head_2"],
+              "huvud": ["Head_1", "Head_2"],
+              "uppgifter": "Tripo3D 2026-12-06: modell c15abc7b (text till 3D, ~10k trianglar, ponny), fyrbent rigg d849d63b; ingen animation"},
+}
+# `d` är modellens framåt längs Z; `*_f` mäts framåt (d·z). `ben` ger
+# spelets benindex (GANGBEN) per bennamn eller namnprefix.
 SIDA = 512
 REGIONER = ["annat", "pals", "man", "hov", "blas", "strumpa0", "strumpa1", "strumpa2", "strumpa3"]
 REG = {n: i for i, n in enumerate(REGIONER)}
-HOV_Y = 0.034          # hovens överkant i modellen
-STRUMPA_Y = 0.13       # strumpans överkant (mitt på skenbenet)
 
 KOMP = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
 ANTAL = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -120,7 +132,7 @@ def neutral_bild(bild, uv, idx):
     return ut.convert("RGB")
 
 
-def regioner(j, binar):
+def regioner(j, binar, inst):
     pr = j["meshes"][0]["primitives"][0]["attributes"]
     pos = accessor(j, binar, pr["POSITION"])
     nor = accessor(j, binar, pr["NORMAL"])
@@ -128,10 +140,16 @@ def regioner(j, binar):
     vikt = accessor(j, binar, pr["WEIGHTS_0"])
     skal = 255.0 if j["accessors"][pr["WEIGHTS_0"]]["componentType"] == 5121 else 1.0
     namn = [j["nodes"][i].get("name", "").replace("tripo::", "") for i in j["skins"][0]["joints"]]
-    ben = {i for i, n in enumerate(namn) if "_Limb_" in n}
-    svans = {i for i, n in enumerate(namn) if n in ("bone_20", "bone_21")}
-    hals = {i for i, n in enumerate(namn) if n in ("Spine_2", "Head_0", "Head_1")}
-    huvud = {i for i, n in enumerate(namn) if n in ("Head_0", "Head_1")}
+    def benindex(n):
+        for k, v in inst["ben"].items():
+            if n == k or (k.endswith("_") and n.startswith(k)):
+                return v
+        return None
+    ben = {i: benindex(n) for i, n in enumerate(namn) if benindex(n) is not None}
+    svans = {i for i, n in enumerate(namn) if n in inst["svans"]}
+    hals = {i for i, n in enumerate(namn) if n in inst["hals"]}
+    huvud = {i for i, n in enumerate(namn) if n in inst["huvud"]}
+    D = inst["d"]
     dom = [l[max(range(4), key=lambda k: w[k])] for l, w in zip(led, vikt)]
     # Halsens överlinje: högsta punkten per 1-cm-skiva längs Z.
     topp = {}
@@ -142,19 +160,19 @@ def regioner(j, binar):
     reg = []
     for p, n, d in zip(pos, nor, dom):
         x, y, z = p
+        f = D * z                      # hur långt fram, längs modellens framåt
         if d in ben:
-            if y < HOV_Y:
+            if y < inst["hov_y"]:
                 r = "hov"
-            elif y < STRUMPA_Y:
-                fram = "_Limb_" in namn[d] and namn[d].startswith("0_")
-                r = "strumpa%d" % ((0 if fram else 2) + (0 if x > 0 else 1))
+            elif y < inst["strumpa_y"]:
+                r = "strumpa%d" % ben[d]
             else:
                 r = "pals"
         elif d in svans:
             r = "man"
-        elif d in hals and abs(x) < 0.03 and y > topp.get(round(z * 100), 9) - 0.035 and z > -0.40:
+        elif d in hals and abs(x) < inst["man_x"] and y > topp.get(round(z * 100), 9) - 0.035 and f < inst["man_f"]:
             r = "man"
-        elif d in huvud and abs(x) < 0.016 and z < -0.40 and (n[2] < -0.25 or n[1] > 0.35) and y > 0.60:
+        elif d in huvud and abs(x) < 0.016 and f > inst["blas_f"] and (D * n[2] > 0.25 or n[1] > 0.35) and y > inst["blas_y"]:
             r = "blas"
         else:
             r = "pals"
@@ -162,8 +180,10 @@ def regioner(j, binar):
     return reg
 
 
-def main():
-    j, binar = las_glb(KALLA.read_bytes())
+def gor(namn, inst):
+    UT_GLB = ROT / f"assets/modeller/hast-{namn}.glb"
+    UT_TEX = ROT / f"assets/textures/hast-{namn}.jpg"
+    j, binar = las_glb((ROT / "assets/modeller/kalla" / inst["kalla"]).read_bytes())
     bild_bv = j["images"][0]["bufferView"]
     bv = j["bufferViews"][bild_bv]
     o = bv.get("byteOffset", 0)
@@ -174,7 +194,7 @@ def main():
         sys.exit("väntade UV som flyttal i källan")
     idx = [i[0] for i in accessor(j, binar, pr0["indices"])]
     neutral_bild(bild, uv, idx).save(UT_TEX, quality=82, optimize=True)
-    reg = regioner(j, binar)
+    reg = regioner(j, binar, inst)
     antal = {n: reg.count(i) for n, i in REG.items()}
 
     pr = j["meshes"][0]["primitives"][0]
@@ -234,11 +254,13 @@ def main():
           "meshes": [{"primitives": [{"attributes": attr, "indices": index}]}],
           "skins": [dict(j["skins"][0], inverseBindMatrices=ibm)],
           "accessors": acc, "bufferViews": vyer, "buffers": [{"byteLength": len(ny)}],
-          "extras": {"ubrf": {"textur": UT_TEX.name, "ref": ref, "regioner": REGIONER, "kalla": UPPGIFTER}}}
+          "extras": {"ubrf": {"textur": UT_TEX.name, "ref": ref, "regioner": REGIONER, "kalla": inst["uppgifter"]}}}
     UT_GLB.write_bytes(skriv_glb(j2, bytes(ny)))
     print(f"  {UT_GLB.relative_to(ROT)}: {UT_GLB.stat().st_size} byte · regioner {antal}")
     print(f"  {UT_TEX.relative_to(ROT)}: {UT_TEX.stat().st_size} byte")
 
 
 if __name__ == "__main__":
-    main()
+    val = sys.argv[1:] or list(MODELLER)
+    for namn in val:
+        gor(namn, MODELLER[namn])
