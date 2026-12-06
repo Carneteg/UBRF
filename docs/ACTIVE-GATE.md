@@ -1290,6 +1290,65 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Inredningen ur Tripo och fasadskal (2026-12-06, READY_FOR_REVIEW).**
+  Tobias: «använd tripo för att [göra] byggnaderna, stallet, ridhuset så
+  likt som möjligt fotona … och även interiören». Han valde tre saker:
+  inredning och fasadskal, taket 8 MB, bara webben. Se
+  `docs/PRODUCT-CANON.md`.
+  - **Vad och var står kvar i datan.** `src/inredning.js` är oförändrad:
+    läge, mått, källfoto och klass per post, samma lista som Roblox bygger
+    ur.
+    - En Tripo-modell byter bara formen. Den skalas in i postens låda
+      (bredd b, djup d, höjd h) på postens golvmitt och i dess riktning
+      (`V3D_INRED`, `v3dInredNat` i `src/varld3d.js`).
+    - Kollisionen ändras inte.
+    - Saknas modellen ritas den vanliga formen.
+  - **Nio föremål, 22 poster:**
+    - uppehållsrummets två soffor, två bord och träponny;
+    - teorisalens tre bord och tio stolar;
+    - läktarens bommar, hinderstöd och returtunna;
+    - ridhusets gröna skåp.
+    - De gröna skåpen är gjorda ur ett beskuret foto
+      (`ridhus-klubb-20`, utan personer). Texturen är Tripos projektion
+      av fotot och märkt `ubrf-foto`.
+    - Övriga är gjorda ur text som beskriver det fotot visar.
+    - `stall-inne-01` har en person och används inte som bildkälla:
+      träponnyn och soffan gjordes om ur text. Den första bildbaserade
+      soffan fick dessutom med bråte ur fotot.
+    - Växten misslyckades två gånger hos Tripo och har kvar sin vanliga
+      form.
+    - `tools/gor-inredning.py` gör modellerna: positioner som 16-bitars
+      och normaler som 8-bitars heltal, bilden till texturröret.
+  - **Fasadskalen** (`tools/gor-stalltexturer.py`, bara med
+    `?realism=1`): stallets liggande panel ur `stall-entre-16` och
+    ridhusets korrugerade plåt ur `ridhus-langsida-01`, båda utan
+    personer och skyltar.
+    - Rutorna är neutrala. Väggens färg står kvar, och rutan ger
+      strukturen.
+    - Taken har inget rent foto (det enda har registreringsskyltar) och
+      behåller den målade plåten.
+  - **Taket 8 MB** (`tools/build.py`, `tools/testa-texturbygge.py`).
+    Bygget är 4 265 960 byte (50 % av taket).
+  - **Prov:** nytt `tools/inredningsmodelltest.mjs` (CI, jobb `ridning`):
+    - varje post med en modell ritas med den;
+    - varje modells gränslåda är postens låda inom 2 cm;
+    - varje modell används;
+    - texturerna blir «klara».
+    - `--muter-matt` och `--muter-lage` ger rött.
+  - **Prestanda** (stallgången, SwiftShader): 20,9 b/s utan brytaren och 13,5
+    med. Med brytaren ritas 153 926 trianglar. Taket i `tools/prestandatest.mjs`
+    höjs från 150 000 till 160 000, med skälet skrivet i provet: stallets 18
+    modeller lägger till cirka 13 000 trianglar. Stolen är omgjord med högst
+    400 ytor (350 trianglar mot 1 328).
+  - **Inte gjort och inte verifierat:**
+    - Hela byggnader ur Tripo (Tobias valde bort det).
+    - Takens fotoruta.
+    - Växten.
+    - Bokstavsstället och skyltarna, eftersom Tripo inte kan återge text.
+    - Övrig inredning (skåp, hyllor, tavlor) har kvar sin form.
+    - Utseendet är inte bedömt på riktig enhet.
+    - Den visuella baslinjen ändras och behöver godkännas om.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

@@ -41,8 +41,13 @@ const BUDGET_ANROP = +(process.env.BUDGET_ANROP || 110);
    plus de andra. Uppmätt 144k med brytaren (101k före); bildrutorna
    14,6 → 12,6 b/s med brytaren och 21,1 → 20,1 utan (SwiftShader).
    Taket fångar fortfarande att en tung modell eller fler hela hästar
-   smyger in. */
-const BUDGET_TRI = +(process.env.BUDGET_TRI || 150000);
+   smyger in.
+   2026-12-06 (inredningen ur Tripo): 150 000 → 160 000. Stallets 18
+   föremål med modeller (soffor, bord, träponny, teorisalens bord och tio
+   stolar) lägger till ungefär 13 000 trianglar i båda lägena; stolen är
+   redan omgjord med högst 400 ytor. Med brytaren 153 926, 13,5 b/s, och
+   utan 20,9 b/s (SwiftShader). */
+const BUDGET_TRI = +(process.env.BUDGET_TRI || 160000);
 let fel = 0;
 const prova = (namn, ok, detalj = "") => {
   console.log(`  ${ok ? "OK  " : "FEL "} ${namn}${detalj ? " — " + detalj : ""}`);

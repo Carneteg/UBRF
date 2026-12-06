@@ -393,7 +393,14 @@ function v3dGard(lagg,opp){
     if(bg.detalj==="ridhus")v3dRidhusYttre(bg,husD,opp);
     else if(bg.detalj==="stall")v3dStallYttre(bg,husD,opp);
   }
-  lagg(husV,T.falu); lagg(husP,T.ridhusplat); lagg(husT,T.takplat); lagg(husD,null);
+  /* Med ?realism=1 får fasaderna fotorutor i meter (fasadskalen); utan
+     brytaren de målade som förut. Taken har inget rent foto (det enda
+     takfotot har registreringsskyltar) och behåller den målade plåten. */
+  if(V3DREAL){
+    S3.statiskt.push({nat:GL.nat(husV), tex:v3dFoto("stallfasad"), varld:V3D_FOTO.stallfasad.meter});
+    S3.statiskt.push({nat:GL.nat(husP), tex:v3dFoto("ridhusfasad"), varld:V3D_FOTO.ridhusfasad.meter});
+    lagg(husT,T.takplat); lagg(husD,null);
+  }else{ lagg(husV,T.falu); lagg(husP,T.ridhusplat); lagg(husT,T.takplat); lagg(husD,null); }
 
   /* Staketen. */
   const stak=new Bygge();
@@ -851,6 +858,10 @@ const V3D_FOTO={
   sarg:    {fil:"ridhus-sarg.jpg",    kort:"#E9E5DC", meter:[1.2,0.9]},
   sockel:  {fil:"ridhus-sockel.jpg",  kort:"#2E2E2C", meter:[2.4,0.3]},
   panel:   {fil:"ridhus-panel.jpg",   kort:"#765B59", meter:[1.4,0.3]},
+  /* FASADSKALEN (Tobias 2026-12-06: «inredning + fasadskal»). Neutrala
+     strukturrutor — väggens och takets färg står kvar som hörnfärg. */
+  stallfasad: {fil:"stall-fasad.jpg",  kort:"#EDEDED", meter:[1.0,0.8]},
+  ridhusfasad:{fil:"ridhus-fasad.jpg", kort:"#EDEDED", meter:[1.0,1.5]},
 };
 /* Texturen för ett fotomaterial. Reserven — det som syns tills fotot är
    avkodat, eller om det saknas — är kortets färg rakt av. */
@@ -1397,10 +1408,96 @@ function v3dDorrarInifran(bygge,hus,bredd,langd,ut){
    `rikt` vrider ramen så att lokal +z pekar dit fronten vänder. Det som
    ritas per typ är en förenkling av bilden objektet kommer ur; det som
    INTE står i listan ritas inte. */
+/* ── INREDNINGEN SOM TRIPO-MODELLER (Tobias 2026-12-06) ─────────────
+   «använd tripo för att [göra] byggnaderna … och även interiören så
+   likt som möjligt fotona». Tobias valde samma dag: inredning och
+   fasadskal, inte hela byggnader; bara webben.
+
+   VAD och VAR står kvar i datan (src/inredning.js, med källa och klass
+   per post, samma lista som Roblox bygger ur). Modellen byter bara
+   FORMEN: den skalas in i postens egen låda — bredd b längs fronten,
+   djup d, höjd h — på postens golvmitt, i postens riktning. Ingen
+   modell kan alltså flytta, förstora eller lägga till något; kollisionen
+   är oförändrad.
+
+   Modellerna (assets/modeller/inred-*.glb, tools/gor-inredning.py) är
+   gjorda ur beskurna foton (bild till 3D) där föremålet syns tydligt,
+   annars ur text som beskriver det fotot visar. `vrid` vrider modellen
+   kring Y så att dess framsida pekar mot +z i postens ram (uppmätt per
+   modell). Saknas modellen ritas den vanliga formen. */
+const V3D_INRED=[
+  {id:/^uppehall_soffa_/, fil:"inred-soffa.glb", vrid:Math.PI/2},
+  {id:/^uppehall_bord_/, fil:"inred-bord-svart.glb", vrid:0},
+  {id:/^uppehall_ponny$/, fil:"inred-traponny.glb", vrid:0},
+  {id:/^teori_bord_/, fil:"inred-bord-teori.glb", vrid:Math.PI/2},
+  {id:/^teori_stol_/, fil:"inred-stol-teori.glb", vrid:0},
+  {id:/^laktare_hinderstod$/, fil:"inred-hinderstod.glb", vrid:0},
+  {id:/^laktare_bommar$/, fil:"inred-bommar.glb", vrid:Math.PI/2},
+  {id:/^laktare_returtunna$/, fil:"inred-tunna.glb", vrid:0},
+  {id:/^skap_grona$/, fil:"inred-skap-grona.glb", vrid:-Math.PI/2}];
+function v3dInredKonfig(o){
+  if(typeof glbLasStatisk!=="function")return null;
+  const k=V3D_INRED.find(k=>k.id.test(o.id));
+  if(!k)return null;
+  const m=glbLasStatisk(k.fil);
+  return m?{k,m}:null;
+}
+/* Modellens hörn i världen: vriden, sedan inpassad i postens låda och
+   ställd som den vanliga formen (samma matris `mat`). */
+function v3dInredNat(o,km,mat){
+  const {k,m}=km, {b,d,h}=o.matt;
+  const c=Math.cos(k.vrid), sn=Math.sin(k.vrid);
+  const rot=(x,z)=>[x*c+z*sn, -x*sn+z*c];
+  /* Gränslådan efter vridningen. */
+  const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<m.pos.length;i+=3){
+    const [x,z]=rot(m.pos[i],m.pos[i+2]), q=[x,m.pos[i+1],z];
+    for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],q[a]);hi[a]=Math.max(hi[a],q[a]);}
+  }
+  const sx=b/((hi[0]-lo[0])||1), sy=h/((hi[1]-lo[1])||1), sz=d/((hi[2]-lo[2])||1);
+  const nm=M4.normalMat(mat), B={p:[],n:[],c:[],u:[],i:[],antal:m.antal};
+  for(let i=0;i<m.pos.length;i+=3){
+    const [x,z]=rot(m.pos[i],m.pos[i+2]);
+    const lx=(x-(lo[0]+hi[0])/2)*sx, ly=(m.pos[i+1]-lo[1])*sy, lz=(z-(lo[2]+hi[2])/2)*sz;
+    B.p.push(mat[0]*lx+mat[4]*ly+mat[8]*lz+mat[12], mat[1]*lx+mat[5]*ly+mat[9]*lz+mat[13], mat[2]*lx+mat[6]*ly+mat[10]*lz+mat[14]);
+    const [nx0,nz0]=rot(m.nor[i],m.nor[i+2]);
+    const nx=nx0/sx, ny=m.nor[i+1]/sy, nz=nz0/sz;
+    const ax=nm[0]*nx+nm[3]*ny+nm[6]*nz, ay=nm[1]*nx+nm[4]*ny+nm[7]*nz, az=nm[2]*nx+nm[5]*ny+nm[8]*nz;
+    const l=Math.hypot(ax,ay,az)||1;
+    B.n.push(ax/l,ay/l,az/l); B.c.push(1,1,1);
+  }
+  for(let i=0;i<m.uv.length;i++)B.u.push(m.uv[i]);
+  for(let i=0;i<m.idx.length;i++)B.i.push(m.idx[i]);
+  return B;
+}
+function v3dInredTextur(m){
+  S3.tex.inred=S3.tex.inred||{};
+  if(!S3.tex.inred[m.namn]){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle="#9A9A9A"; k.fillRect(0,0,4,4);
+    S3.tex.inred[m.namn]=GL.bildTextur(m.textur,c,false);
+  }
+  return S3.tex.inred[m.namn];
+}
+
 function v3dInredning(scen,lagg){
   const gemensamt=new Bygge(), glas=new Bygge();
+  V3D.inredModeller=[];
   for(const o of inredningFor(scen)){
     const {b,d,h}=o.matt, z0=o.z0||0;
+    const km=v3dInredKonfig(o);
+    if(km){
+      const mat=M4.mul(M4.translation(o.pos[0],z0,o.pos[1]),M4.rotY(Math.PI/2-o.rikt));
+      const B=v3dInredNat(o,km,mat), nat=GL.nat(B);
+      const post={nat, tex:v3dInredTextur(km.m)};
+      if(inredningHog(o))post.tona3d=v3dBox(B);
+      S3.statiskt.push(post);
+      /* För proven: modellens gränslåda i världen. */
+      const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<B.p.length;i+=3)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],B.p[i+c]);hi[c]=Math.max(hi[c],B.p[i+c]);}
+      V3D.inredModeller.push({id:o.id, fil:km.k.fil, tri:km.m.idx.length/3, lo, hi});
+      continue;
+    }
     /* HÖG inredning (skåpbankar, hyllor, träponnyn …) skymmer figuren
        precis som en vägg när kameran hamnar bakom den — siktgrinden
        (#78) fann det för skåpraden i entrédelen. Den får därför ett eget

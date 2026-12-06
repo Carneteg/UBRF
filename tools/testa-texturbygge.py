@@ -9,7 +9,7 @@ Det som provas:
      med ett bygge utan flaggor;
   2. en bild bakas in med rätt mått och en data-URI som avkodas till samma byte;
   3. måtten läses rätt ur PNG, JPEG och WebP (tre varianter);
-  4. bygget AVBRYTS — och skriver ingen fil — för: fil över taket 4 MB,
+  4. bygget AVBRYTS — och skriver ingen fil — för: fil över taket 8 MB,
      sidor som inte är tvåpotenser, en textur över 256 kB, textur utan rad i
      KALLOR.tsv, okänd rättighet, kvarglömd rad, oläsbart filhuvud, och en
      ruta ur ett UBRF-foto utan klubbens sparade svar (utkastet räknas inte);
@@ -173,7 +173,7 @@ def main():
                                                     if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")),
           "%d byte · %s" % (a.stat().st_size if a.exists() else -1,
                             (pa.stdout.strip().splitlines() or [pa.stderr[:100]])[1 if pa.stdout else 0].strip()))
-    prova("och det riktiga spelet ligger under taket 4 MB", a.exists() and a.stat().st_size <= 4 * 1024 * 1024,
+    prova("och det riktiga spelet ligger under taket 8 MB", a.exists() and a.stat().st_size <= 8 * 1024 * 1024,
           "%d byte" % (a.stat().st_size if a.exists() else -1))
 
     # ── 2. En bild bakas in ───────────────────────────────────────
@@ -202,11 +202,11 @@ def main():
                                                            "e.webp": "data:image/webp"}, str(sorted(set(mime.values()))))
 
     # ── 4. Bygget avbryts ─────────────────────────────────────────
-    stora = {"s%02d.png" % i: brus(256, 256, i) for i in range(22)}       # 22 × ~197 kB → över 4 MB som base64
+    stora = {"s%02d.png" % i: brus(256, 256, i) for i in range(44)}       # 44 × ~197 kB → över 8 MB som base64
     storlek = sum(len(v) for v in stora.values())
     assert all(len(v) <= 256 * 1024 for v in stora.values()), "provbilderna ska klara gränsen per fil"
     p, ut = fall(stora, [n + egen for n in stora])
-    prova("över taket 4 MB: bygget avbryts och skriver ingen fil",
+    prova("över taket 8 MB: bygget avbryts och skriver ingen fil",
           p.returncode != 0 and "taket är" in p.stderr and not ut.exists(),
           "%d byte texturer i %d filer · avslutskod %d · fil skriven: %s" % (storlek, len(stora), p.returncode, ut.exists()))
     ska_falla("sidor som inte är tvåpotenser (100×64) avbryter bygget", {"n.png": fyrfalt(100, 64)}, ["n.png" + egen], "tvåpotenser")
