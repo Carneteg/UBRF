@@ -875,7 +875,10 @@ function s3HastStyr(m,V,o,K,bas,C){
       const dk=s3v(b.kota,b.f), r=s3HmLokal(rot0,C);
       T=s3HmModell([r[0]+dk[0]*lm/lp, r[1]+dk[1]*lm/lp, r[2]],C);
     }else{
-      const {x,lyft}=s3BenForskjut(o,K,i,vikt);
+      let {x,lyft}=s3BenForskjut(o,K,i,vikt);
+      /* Vilande bakben: ett i taget, bytt var fjortonde sekund, hoven
+         lyft på tån och lite framflyttad. */
+      if(o.idle>0&&bak&&i===2+(Math.floor((o.idleT||0)/14)%2)){lyft+=0.045*o.idle; x+=0.07*o.idle;}
       const vila=s3HmLokal([kota[0],0,kota[2]],C);
       const kx=vila[0]+x, kz=vila[2];
       const ySula=(golv-bas[13]-bas[1]*kx-bas[9]*kz)/bas[5];
@@ -914,7 +917,9 @@ function s3HastStyr(m,V,o,K,bas,C){
      sedan kring nacken. Resningen är kring modellens X, med tecknet efter
      modellens framåt (C.d). */
   const HL=s3HuvudLokal(o);
-  const dH=-C.d*(HL.halsVin-S3_HAST_GRUND.hals), dN=-C.d*(HL.nick-S3_HAST_GRUND.nick), g=HL.gir;
+  /* Nosar: huvudet sänks långsamt då och då när hon vilar. */
+  const nosa=o.idle>0?o.idle*Math.pow(Math.max(0,Math.sin(2*Math.PI*(o.idleT||0)/11)),2):0;
+  const dH=-C.d*(HL.halsVin-S3_HAST_GRUND.hals-0.30*nosa), dN=-C.d*(HL.nick-S3_HAST_GRUND.nick-0.15*nosa), g=HL.gir;
   const hl=C.hals.map(n=>V[n]), hv=C.huvud.map(n=>V[n]);
   if(hl.every(Boolean)&&hv.every(Boolean)){
     const p0=hl[0], vr=(v,t)=>s3RotY(s3RotX(v,t),g), ny=hl.map(p=>s3p(p0,vr(s3v(p,p0),dH),1));
@@ -925,9 +930,14 @@ function s3HastStyr(m,V,o,K,bas,C){
   /* Svansen svänger med takten, som den svepta (svSv). */
   const t0=V[C.svans[0]], t1=V[C.svans[1]];
   if(t0&&t1){
-    const sv=Math.sin((K.fas||0)*Math.PI*2)*0.09*(K.gangart==="halt"?0.2:1);
+    /* Takten svänger svansen (starkare i galopp, där den också bärs
+       högre); vilar hon slår den då och då mot flugorna. */
+    const vk=s3Vikter(o), ga=vk.galopp||0;
+    let sv=Math.sin((K.fas||0)*Math.PI*2)*(0.09+0.07*ga)*(K.gangart==="halt"?0.2:1);
+    if(o.idle>0){const t=o.idleT||0;
+      sv+=o.idle*0.45*Math.sin(2*Math.PI*1.7*t)*Math.pow(Math.max(0,Math.sin(2*Math.PI*t/7)),4);}
     const d=s3v(t1,t0), l=s3Len(d);
-    sikta[N[C.svans[0]]]=[t1[0]+sv*1.2*l, t1[1], t1[2]];
+    sikta[N[C.svans[0]]]=[t1[0]+sv*1.2*l, t1[1]+0.35*ga*l, t1[2]];
   }
   return {styr:{sikta,flytta,behall}, mal};
 }
@@ -1349,7 +1359,22 @@ function s3MittEkipage(){
        att benen inte byter sida i övergången. */
     gangVikt:G.visGang?ridVisVikter(G.visGang):undefined, cykel:G.visCykel||0,
     fattning:G.fattning||G.visFattning||null, varv:G.varv||null, bojning:G.kappa||0,
-    samling:G.ride?clamp(G.ride.skala.samling*0.6+G.ride.skala.kontakt*0.4,0,1):0.4};
+    samling:G.ride?clamp(G.ride.skala.samling*0.6+G.ride.skala.kontakt*0.4,0,1):0.4,
+    ...s3Vila()};
+}
+/* LIV I STILLHET (Tobias 2026-12-06: «mer liv i stillhet»). Står din
+   häst still börjar hon efter några sekunder vila som en riktig häst:
+   byter vilande bakben, sänker huvudet och nosar, slår med svansen.
+   `idle` är 0…1 (tonas in), `idleT` sekunder sedan hon stannade.
+   Talen är [antagande], valda för att synas utan att störa. */
+const S3_VILA_START=3, S3_VILA_TONA=1.5;
+function s3Vila(){
+  const nu=(typeof G!=="undefined"&&G.t)||0;
+  const still=!G.ride||(G.ride.gangart==="halt"&&(G.ride.tempo||0)<0.05);
+  if(!still){S3.stillSedan=null;return {idle:0,idleT:0};}
+  if(S3.stillSedan==null)S3.stillSedan=nu;
+  const t=nu-S3.stillSedan;
+  return {idle:Math.max(0,Math.min(1,(t-S3_VILA_START)/S3_VILA_TONA)), idleT:t};
 }
 
 /* Din egen ögonpunkt, byggd ur exakt de tillstånd renderaren ritar
