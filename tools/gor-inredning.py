@@ -36,6 +36,11 @@ FORMAL = {
     "bord-svart": (128, "Tripo3D 2026-12-06: text till 3D (aa70dc6c), lågt svart bord som i stall-inne-01"),
     "bord-teori": (128, "Tripo3D 2026-12-06: text till 3D (78858a87), ljust björkbord som i stall-inne-04"),
     "stol-teori": (128, "Tripo3D 2026-12-06: text till 3D (65b0ac69, högst 400 ytor), vit böjträstol som i stall-inne-04"),
+    "vastar": (256, "Tripo3D 2026-12-06: text till 3D (443b4e61, högst 1 000 ytor; första försöket 83ebd215 misslyckades hos Tripo), säkerhetsvästar på träpinnar som i stall-inne-03"),
+    "stovelhylla": (256, "Tripo3D 2026-12-06: text till 3D (46a15e21, högst 1 000 ytor; första försöket 14b23607 misslyckades hos Tripo), vit öppen hylla med ridstövlar som i stall-inne-03"),
+    "stol-laktare": (128, "Tripo3D 2026-12-06: text till 3D (01033e96, högst 400 ytor), orange plaststol på metallram som i ridhus-inne-40"),
+    "bank": (128, "Tripo3D 2026-12-06: text till 3D (9b60bc38, högst 300 ytor), låg bänk i ljust trä som i ridhus-klubb-01 och -14"),
+    "stol-klubb": (128, "Tripo3D 2026-12-06: text till 3D (6fb4fc69, högst 600 ytor), vit trästol med röd-vit bladklädsel som i ridhus-klubb-01"),
     "tunna": (128, "Tripo3D 2026-12-06: text till 3D (b1e4072d), grå returtunna med rött lock som i ridhus-inne-43"),
 }
 KOMP = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
@@ -79,7 +84,11 @@ def gor(namn, sida, uppgift):
     if any(k in n for n in j["nodes"] for k in ("matrix", "rotation", "scale", "translation")):
         sys.exit(f"{namn}: noden har en transform — läsaren bakar inte in den")
     pr = j["meshes"][0]["primitives"][0]
-    bv = j["bufferViews"][j["images"][0]["bufferView"]]
+    # Färgbilden ur materialet (en PBR-export har fler bilder än färgen).
+    mat = j["materials"][pr["material"]] if "material" in pr else {}
+    tex = mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+    bild_i = j["textures"][tex["index"]]["source"] if tex else 0
+    bv = j["bufferViews"][j["images"][bild_i]["bufferView"]]
     o = bv.get("byteOffset", 0)
     bild = Image.open(io.BytesIO(binar[o:o + bv["byteLength"]])).convert("RGB")
     ut_tex = ROT / f"assets/textures/inred-{namn}.jpg"
