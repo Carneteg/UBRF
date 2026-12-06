@@ -1,8 +1,11 @@
 """Gör spelets gemensamma hästmodell ur en Tripo-GLB (2026-12-06).
 
 Tobias 2026-12-06: hästarna ska vara AI-modeller som standard, som
-personerna. EN modell bär alla skolhästar: en ljusgrå varmblodshäst ur
-Tripo3D (text till 3D med ~12 000 trianglar, sedan fyrbent rigg). Varje
+personerna. EN modell bär alla skolhästar: en atletisk varmblodshäst ur
+Tripo3D (text till 3D med ~8 000 ytor, sedan fyrbent rigg; posten
+`sport`). Ponnyerna har en egen (`ponny`). Den tidigare, tyngre
+hästmodellen (`generisk`) togs bort 2026-12-06 (Tobias: den atletiska
+ersätter den). Varje
 häst får sin egen päls, man, bläs och sina strumpor genom hörnfärger —
 samma sätt som personernas kläder (tools/gor-folkmodell.py).
 
@@ -13,9 +16,9 @@ GANGFAS-tabellens och inte en animations [antagande].
 
 Ut kommer:
 
-  assets/modeller/hast-generisk.glb   geometri och skelett, plus en egen
+  assets/modeller/hast-{namn}.glb     geometri och skelett, plus en egen
       hörnattribut `_REGION` (päls, man, hov, bläs, strumpa per ben);
-  assets/textures/hast-generisk.jpg   en NEUTRAL bild: gråskala, och
+  assets/textures/hast-{namn}.jpg     en NEUTRAL bild: gråskala, och
       delad med sin egen suddade kopia så att bara den fina strukturen
       står kvar (hårens riktning, ögon, näsborrar). Den genererade
       hästens äppelmönster och mörka ben tas därmed bort — annars hade
@@ -34,7 +37,7 @@ Y upp, hästen vänd mot −Z, marken y = 0):
 Gränserna är uppmätta i modellen och är [antagande] i förhållande till
 en verklig häst.
 
-Kör: <venv med Pillow>/python tools/gor-hastgenerisk.py [generisk] [ponny]
+Kör: <venv med Pillow>/python tools/gor-hastgenerisk.py [sport] [ponny]
 """
 import io
 import json
@@ -49,11 +52,6 @@ ROT = Path(__file__).resolve().parent.parent
 # rum: Y upp, vänd mot −Z, marken y = 0) och är [antagande] mot en verklig
 # häst. `blas_z`/`blas_y`: ansiktets framsida; `man_z`: manens främre gräns.
 MODELLER = {
-    "generisk": {"kalla": "hast-generisk-tripo.glb", "d": -1, "hov_y": 0.034, "strumpa_y": 0.13,
-                 "blas_f": 0.40, "blas_y": 0.60, "man_f": 0.40, "man_x": 0.03,
-                 "ben": {"0_Right_Limb_": 0, "0_Left_Limb_": 1, "1_Right_Limb_": 2, "1_Left_Limb_": 3},
-                 "svans": ["bone_20", "bone_21"], "hals": ["Spine_2", "Head_0", "Head_1"], "huvud": ["Head_0", "Head_1"],
-                 "uppgifter": "Tripo3D 2026-12-06: modell 01333066 (text till 3D, ~12k trianglar), fyrbent rigg e1822184; ingen animation"},
     "ponny": {"kalla": "hast-ponny-tripo.glb", "d": 1, "hov_y": 0.034, "strumpa_y": 0.11,
               "blas_f": 0.41, "blas_y": 0.60, "man_f": 0.36, "man_x": 0.045,
               "ben": {"0_Right_Limb_": 0, "0_Left_Limb_": 1, "Spine_4": 2, "bone_6": 2, "bone_7": 2, "bone_8": 2, "1_Left_Limb_": 3},

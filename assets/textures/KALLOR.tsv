@@ -1,7 +1,6 @@
 fil	kalla	rattighet	samtycke
 folk-ryttare.jpg	Tripo3D-genererad textur till ryttarmodellen (assets/modeller/kalla/ryttare-tripo.glb, nerskalad av tools/gor-folkmodell.py); generisk person	tripo-genererad	
 folk-instruktor.jpg	Tripo3D-genererad textur till instruktörsmodellen (assets/modeller/kalla/instruktor-tripo.glb, nerskalad av tools/gor-folkmodell.py); generisk person	tripo-genererad	
-hast-generisk.jpg	Tripo3D-genererad textur till den gemensamma hästmodellen (assets/modeller/kalla/hast-generisk-tripo.glb), gjord neutral (gråskala, storskaliga fläckar borttagna) av tools/gor-hastgenerisk.py; färgen kommer ur spelets hästdata	tripo-genererad	
 hast-ponny.jpg	Tripo3D-genererad textur till ponnymodellen (assets/modeller/kalla/hast-ponny-tripo.glb), gjord neutral av tools/gor-hastgenerisk.py; färgen kommer ur spelets hästdata	tripo-genererad	
 inred-skap-grona.jpg	references/buildings/ridhus/ridhus-klubb-20-grona-skapen.jpg, Tripos projektion av ett beskuret utsnitt (bild till 3D 17a53599) på modellen inred-skap-grona.glb, alltså fotopixlar; nerskalad av tools/gor-inredning.py	ubrf-foto	references/licenses/SAMTYCKE-UBRF-2026-11-28.md
 inred-hinderstod.jpg	Tripo3D-genererad textur till inred-hinderstod.glb (Tripo3D 2026-12-06: text till 3D (4fafdc2a), vita hinderstöd som i ridhus-inne-21), nerskalad av tools/gor-inredning.py	tripo-genererad	
@@ -30,4 +29,4 @@ ridhus-fasad.jpg	references/buildings/ridhus/ridhus-langsida-01-skylten.jpg, fyr
 plansch-1.jpg	references/buildings/stall/stall-inne-04-teorisalen.jpg, fyrhörning 1365,438 1505,392 1501,762 1365,702; teorisalens vänstra plansch med ramen (muskelhästen)	ubrf-foto	references/licenses/SAMTYCKE-UBRF-2026-11-28.md
 plansch-2.jpg	references/buildings/stall/stall-inne-04-teorisalen.jpg, fyrhörning 1522,392 1843,350 1823,912 1521,782; teorisalens högra plansch med ramen («Hästens förutsättningar för arbete»)	ubrf-foto	references/licenses/SAMTYCKE-UBRF-2026-11-28.md
 inred-laktarbank.jpg	Tripo3D-genererad textur till inred-laktarbank.glb (Tripo3D 2026-12-06: text till 3D (8ab1a2ff, högst 300 ytor, detaljerad textur; första försöket 669ac118 gav en fläckig textur), ett steg i läktarens bänkrader: furuplank med röd kantlist som i ridhus-inne-04 och -14), nerskalad av tools/gor-inredning.py	tripo-genererad	
-hast-sport.jpg	Tripo3D-genererad textur till den atletiska provhästen (assets/modeller/kalla/hast-sport-tripo.glb), gjord neutral av tools/gor-hastgenerisk.py; färgen kommer ur spelets hästdata	tripo-genererad	
+hast-sport.jpg	Tripo3D-genererad textur till spelets atletiska häst (assets/modeller/kalla/hast-sport-tripo.glb), gjord neutral av tools/gor-hastgenerisk.py; färgen kommer ur spelets hästdata	tripo-genererad	

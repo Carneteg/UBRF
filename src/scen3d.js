@@ -761,9 +761,11 @@ function s3HastBas(o,K){
 }
 
 /* ── HÄSTEN SOM RIGGAD MODELL (Tobias 2026-12-06: som standard) ────
-   Alla hästar ritas ur EN modell (assets/modeller/hast-generisk.glb,
-   tools/gor-hastgenerisk.py): en Tripo-häst med fyrbent skelett och
-   ingen animation. Varje häst får sin päls, man, bläs och sina strumpor
+   Alla hästar ritas ur EN modell (assets/modeller/hast-sport.glb,
+   tools/gor-hastgenerisk.py): en atletisk Tripo-varmblodshäst med
+   fyrbent skelett och ingen animation — längre och smalare ben, längre
+   välvd hals, finare huvud (Tobias 2026-12-06: «yes it replaces»; den
+   tidigare, tyngre modellen hast-generisk.glb är borttagen). Varje häst får sin päls, man, bläs och sina strumpor
    som hörnfärger.
 
    RÖRELSEN ÄR SPELETS EGEN, inte en animations. Benen sätts i med
@@ -775,39 +777,42 @@ function s3HastBas(o,K){
    samma ordning, i samma takt och på samma golv som förut; bara formen
    är ny.
 
-   MODELLENS RUM → HÄSTENS RUM (s3HastBas): modellen står vänd mot −Z
-   med Y upp och marken i y = 0. Hästen är byggd mot +X. Skalan 2,22
-   lägger modellens rygg i sadelläget (x 0,10) på den svepta hästens
-   rygghöjd, 1,48 m [uppmätt i modellen; proportionerna i övrigt är
-   Tripos antagande]. Modellens +X blir hästens +Z — där LF och LH står
-   (BEN_FASTE), så benindex och strumpor följer samma sida som förut.
+   MODELLENS RUM → HÄSTENS RUM (s3HastBas): modellen står vänd mot +Z
+   med Y upp och marken i y = 0. Hästen är byggd mot +X. Skalan 2,36
+   lägger sadelläget (modellens z −0,075, ryggens lägsta punkt) på den
+   svepta hästens rygghöjd, 1,48 m; storleken sätts sedan av mankhöjden
+   [uppmätt i modellen; proportionerna i övrigt är Tripos antagande].
+   Modellens −X blir hästens +Z — där LF och LH står (BEN_FASTE). Riggen
+   heter oregelbundet: vänster framben bone_9–11, vänster bakben
+   0_Right_Limb_0–3, höger bakben 1_Left_Limb_0–3, svansen bone_20 →
+   Tail_0 → 1_Right_Limb_0.
 
    Saknas modellen i bygget ritas den svepta hästen. */
 /* Modellerna, en per typ. `s` är skalan från modellens rum, `X0`/`Z0`
    lägger modellens punkt (Z0 längs modellens längd) på hästens x = X0.
    Värdena är uppmätta i respektive modell (se rubriken ovan). Saknas
    ponnymodellen i bygget ritas ponnyerna med hästmodellen. */
-const S3_HASTMODELL="hast-generisk.glb";
+const S3_HASTMODELL="hast-sport.glb";
 /* Benkedjorna per modell, i spelets benordning (GANGBEN: LF, RF, LH, RH).
    `a`, `b`, `c` är tvåledskedjans rot, mittled och kota (index i `ked`);
    `lar` betyder att kedjans första led (höften) riktas först, som ett
    lår. `fram`: mittleden sticker ut framåt när benet böjs (knät), annars
    bakåt (hasen). Leder efter kotan (hoven) följer kotan. */
 const S3_HASTBEN=[
-  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], a:0,b:1,c:2, fram:true},
+  {ked:["bone_9","bone_10","bone_11"], a:0,b:1,c:2, fram:true},
   {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},
-  {ked:["1_Right_Limb_0","1_Right_Limb_1","1_Right_Limb_2","1_Right_Limb_3"], lar:true, a:1,b:2,c:3, fram:false},
+  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2","0_Right_Limb_3"], lar:true, a:1,b:2,c:3, fram:false},
   {ked:["1_Left_Limb_0","1_Left_Limb_1","1_Left_Limb_2","1_Left_Limb_3"], lar:true, a:1,b:2,c:3, fram:false}];
 /* Tränsets punkter i modellens vila (huvudets rum) [uppmätta på modellen,
    avstämda i bild]. */
 const S3_TRANS={
-  bett:[0.050,0.600,-0.460], nos:[0.072,0.665,-0.445], nosTopp:[0,0.712,-0.455],
-  kind:[0.070,0.640,-0.425], nacke:[0.062,0.840,-0.360], panna:[0.060,0.812,-0.385], pannaMitt:[0,0.832,-0.395]};
-/* `d` är modellens framåt längs Z: −1 (hästen) eller +1 (ponnyn). */
+  bett:[0.045,0.600,0.450], nos:[0.060,0.650,0.435], nosTopp:[0,0.700,0.445],
+  kind:[0.062,0.640,0.410], nacke:[0.055,0.830,0.345], panna:[0.055,0.805,0.370], pannaMitt:[0,0.825,0.380]};
+/* `d` är modellens framåt längs Z: −1 eller +1 (båda dagens modeller +1). */
 function s3HmKonfig(c){const d=c.d;
   c.A=[0,0,-d*c.s,0, 0,c.s,0,0, d*c.s,0,0,0, c.X0-d*c.s*c.Z0,0,0,1]; return c;}
-const S3HM=s3HmKonfig({fil:S3_HASTMODELL, d:-1, s:2.22, X0:0.10, Z0:0.05, ben:S3_HASTBEN, trans:S3_TRANS,
-  hals:["Spine_2","Head_0"], huvud:["Head_0","Head_1"], svans:["bone_20","bone_21"]});
+const S3HM=s3HmKonfig({fil:S3_HASTMODELL, d:1, s:2.36, X0:0.10, Z0:-0.075, ben:S3_HASTBEN, trans:S3_TRANS,
+  hals:["Spine_2","Head_0"], huvud:["Head_0","Head_1"], svans:["bone_20","Tail_0"]});
 /* PONNYN (Tobias 2026-12-06: «gör ponnyerna mindre och mer ponnylika»):
    en egen Tripo-ponny — kortare ben, rundare bål, tjockare hals och man.
    Riggen skiljer sig från hästens: den står vänd mot +Z, högra bakbenet
@@ -828,28 +833,8 @@ function s3HmModell(p,c){c=c||S3HM; return [-p[2]/(c.d*c.s), p[1]/c.s, c.Z0+(p[0
 function s3HmLokal(q,c){c=c||S3HM; return [c.X0+c.d*c.s*(q[2]-c.Z0), c.s*q[1], -c.d*c.s*q[0]];}
 /* Vilken modell en häst ritas med: ponnyer med ponnymodellen när den
    finns i bygget, allt annat med hästmodellen. */
-/* PROVHÄSTEN (Tobias 2026-12-06: «ädlare proportioner»): en atletisk
-   Tripo-varmblodshäst — längre och smalare ben, längre välvd hals,
-   finare huvud. Den visas bara med ?hast=sport, så att den kan jämföras
-   med dagens häst innan något byts. Riggen står vänd mot +Z; vänster
-   framben heter bone_9–11, vänster bakben 0_Right_Limb_0–3, höger bakben
-   1_Left_Limb_0–3, och svansen bone_20 → Tail_0 → 1_Right_Limb_0.
-   Skalan lägger sadelläget (modellens z −0,075, ryggens lägsta punkt)
-   på samma rygghöjd som hästens; storleken sätts sedan av mankhöjden.
-   [Uppmätt i modellen; proportionerna är Tripos antagande.] */
-const S3HM_SPORT=s3HmKonfig({fil:"hast-sport.glb", d:1, s:2.36, X0:0.10, Z0:-0.075,
-  ben:[
-    {ked:["bone_9","bone_10","bone_11"], a:0,b:1,c:2, fram:true},
-    {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},
-    {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2","0_Right_Limb_3"], lar:true, a:1,b:2,c:3, fram:false},
-    {ked:["1_Left_Limb_0","1_Left_Limb_1","1_Left_Limb_2","1_Left_Limb_3"], lar:true, a:1,b:2,c:3, fram:false}],
-  trans:{bett:[0.045,0.600,0.450], nos:[0.060,0.650,0.435], nosTopp:[0,0.700,0.445],
-    kind:[0.062,0.640,0.410], nacke:[0.055,0.830,0.345], panna:[0.055,0.805,0.370], pannaMitt:[0,0.825,0.380]},
-  hals:["Spine_2","Head_0"], huvud:["Head_0","Head_1"], svans:["bone_20","Tail_0"]});
-const S3_HAST_PROV=typeof location!=="undefined"&&/[?&]hast=sport(&|$)/.test(location.search||"");
 function s3HmFor(h){
   if(h&&h.typ==="ponny"&&typeof glbLas==="function"&&glbLas(S3HM_PONNY.fil))return S3HM_PONNY;
-  if(S3_HAST_PROV&&typeof glbLas==="function"&&glbLas(S3HM_SPORT.fil))return S3HM_SPORT;
   return S3HM;
 }
 const S3_HAST_GRUND={hals:0.77, nick:-0.28};   // s3HuvudLokal vid samling 0,4 i halt
