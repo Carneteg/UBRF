@@ -1509,6 +1509,10 @@ function v3dPlanschModell(o){
   m.antal=m.pos.length/3;
   return {k:{vrid:0, fil}, m};
 }
+/* Avstånd mellan två ytor som annars hade legat i samma plan (z-fighting,
+   «flimmer»). Under en centimeter syns det inte, men djupbufferten
+   skiljer dem åt även på 16-bitarsdjup på nära håll. [antagande] */
+const V3D_ZF=0.006;
 function v3dLaktarBankKonfig(){
   const m=typeof glbLasStatisk==="function"?glbLasStatisk("inred-laktarbank.glb"):null;
   return m?{k:{vrid:Math.PI/2, fil:"inred-laktarbank.glb"}, m}:null;
@@ -2664,8 +2668,8 @@ function v3dRidhus(lagg,opp){
    const bitar=norrN ? [{y0:L.y0,y1:L.y1-norrN,B:lak},{y0:L.y1-norrN,y1:L.y1,B:lakN}] : [{y0:L.y0,y1:L.y1,B:lak}];
    for(const bit of bitar){
      const B=bit.B, LLb=bit.y1-bit.y0, Lmb=(bit.y0+bit.y1)/2;
-     B.lada(g.djup,0.10,LLb,g.farg,                                // gångbrädan
-       M4.translation(bankant+inat*g.djup/2,L.dackZ-0.05,Lmb));
+     B.lada(g.djup-2*V3D_ZF,0.10,LLb-2*V3D_ZF,g.farg,              // gångbrädan (ZF, se raderna nedan)
+       M4.translation(bankant+inat*g.djup/2,L.dackZ-0.05+V3D_ZF,Lmb));
      for(let z=bit.y0;z<=bit.y1;z+=2.5)                            // stomme under däcket
        B.lada(0.12,L.dackZ,0.12,"#A98F68",M4.translation(bankant+inat*(L.dackDjup-0.2),L.dackZ/2,z));
      /* I sadeln (V3D.ridscen, satt av s3ByggPlats) syns läktaren bara på
@@ -2694,12 +2698,17 @@ function v3dRidhus(lagg,opp){
          }
          continue;
        }
-       B.lada(dj,rr.sittTjock,LLb,rr.farg,                          // sittplankan
-         M4.translation(xm,rad.z-rr.sittTjock/2,Lmb));
-       B.lada(0.04,rad.z-L.dackZ,LLb,rr.farg,                       // sättsteget mot banan
-         M4.translation(bankant+inat*rad.in0+inat*0.02,(rad.z+L.dackZ)/2-rr.sittTjock/2,Lmb));
-       B.lada(0.06,0.04,LLb,rr.kantFarg,                            // röd kantlist (-04)
-         M4.translation(bankant+inat*rad.in0+inat*0.03,rad.z+0.02,Lmb));
+       /* ZF: varje låda ligger V3D_ZF (6 mm) från läktarstegens egna
+          ytor (SPELABSTRAKTIONER.ridhus.laktarSteg, samma rader). I
+          samma plan kämpade de om djupet och flimrade längs hela
+          långsidan på riktiga skärmar (Tobias 2026-12-06: «rid nu så
+          flimrar spelet»). 6 mm syns inte. */
+       B.lada(dj-2*V3D_ZF,rr.sittTjock,LLb-2*V3D_ZF,rr.farg,        // sittplankan
+         M4.translation(xm,rad.z-rr.sittTjock/2+V3D_ZF,Lmb));
+       B.lada(0.04,rad.z-L.dackZ-2*V3D_ZF,LLb-2*V3D_ZF,rr.farg,     // sättsteget mot banan
+         M4.translation(bankant+inat*rad.in0+inat*(0.02-V3D_ZF),(rad.z+L.dackZ)/2-rr.sittTjock/2,Lmb));
+       B.lada(0.06,0.04,LLb-2*V3D_ZF,rr.kantFarg,                   // röd kantlist (-04)
+         M4.translation(bankant+inat*rad.in0+inat*(0.03-V3D_ZF),rad.z+0.02+V3D_ZF,Lmb));
      }
    }
    /* Elon-dynorna ligger på ÖVERSTA raden (-07), inte på ett däck. */
