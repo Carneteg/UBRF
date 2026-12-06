@@ -609,6 +609,7 @@ const GL={
     /* Räkningen per bildruta (för ?fps=1 och prestandaprovet): förra
        rutans tal sparas, och räkningen börjar om. Rör ingen ritning. */
     this.senast={anrop:this.rakna.anrop, tri:this.rakna.tri};
+    this.bildNr=(this.bildNr||0)+1;      // personpoolen (varld3d.js) börjar om per ruta
     this.rakna.anrop=0; this.rakna.tri=0;
     const w=Math.max(1,Math.round(bredd*dpr)), h=Math.max(1,Math.round(hojd*dpr));
     if(this.canvas.width!==w||this.canvas.height!==h){

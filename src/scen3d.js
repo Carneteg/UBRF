@@ -1117,7 +1117,87 @@ function s3MinHuvudPunkt(){
 }
 
 /* ── Ryttaren: sits, lättridning, lätt sits och tyglarna ──────── */
+/* ── RYTTAREN SOM RIGGAD MODELL (Tobias 2026-12-06, som standard) ──
+   «ryttaren ska vara mer realistisk och mänsklig i stället för klossar»
+   — en AI-modell (Tripo, assets/modeller/folk-ryttare.glb) för alla
+   personer. Sitsen är spelets egen: samma punkter som klossryttaren
+   ritades mellan (höft, knä, häl, axel, armbåge, hand ur s3Sits och
+   tygeln) blir mål som modellens ben och armar RIKTAS mot
+   (glbPose → sikta). Lättridning, lutning, tröghet och tygeltag följer
+   därmed med utan egen animation. Hjälmen sitter alltid på.
+
+   Färgerna: du får karaktärsskaparens kavaj, byxa, hy och hjälm
+   (jagFarg), övriga elever normaluppsättningen. Saknas modellen i bygget
+   ritas klossryttaren som förut. */
+const S3_RYTTARMODELL="folk-ryttare.glb";
+function s3RyttarFarger(o){
+  const J=(o.jag&&typeof jagFarg==="function")?jagFarg():RYTTARE_NORM;
+  return {kavaj:J.kavaj, byxa:J.byxa, hy:J.hy, hjalm:J.hjalm};
+}
+function s3RitaRyttareModell(bas,o,S){
+  const m=typeof glbLas==="function"&&glbLas(S3_RYTTARMODELL);
+  if(!m)return false;
+  S3.ryttarInst=S3.ryttarInst||new Map();
+  const nyckel=o.jag?"jag":((o.hast&&o.hast.namn)||"elev");
+  let inst=S3.ryttarInst.get(nyckel);
+  if(!inst){inst=glbInstans(m); S3.ryttarInst.set(nyckel,inst);}
+  if(!S3.tex.ryttare){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle="#4A4F57"; k.fillRect(0,0,4,4);
+    S3.tex.ryttare=GL.bildTextur(m.textur||"folk-ryttare.jpg",c,false);
+  }
+  const vila=glbVila(m);
+  /* Vilken sida som är modellens vänstra (−z eller +z i sitt rum). */
+  const VS=Math.sign(vila.LeftUpLeg[2])||-1;
+  const {a,lutning,troghet,balans,satX,satY}=S;
+  const sadY=satY-S.latt-S.rytm;
+  const N=m.nod, sikta={}, flytta={}, skala={};
+  flytta[N.Hips]=[satX+0.03,satY-0.02,0];
+  /* Överkroppen: framåt med lutning och tröghet, åt sidan med balansen. */
+  const A=lutning+troghet, B=balans;
+  const upp=[Math.sin(A),Math.cos(A)*Math.cos(B),Math.cos(A)*Math.sin(B)];
+  const pa=(p,d,l)=>[p[0]+d[0]*l,p[1]+d[1]*l,p[2]+d[2]*l];
+  const hoft=flytta[N.Hips];
+  sikta[N.Spine]=pa(hoft,upp,1); sikta[N.Spine1]=pa(hoft,upp,2); sikta[N.Spine2]=pa(hoft,upp,3);
+  sikta[N.Neck]=pa(hoft,[upp[0]+0.05,upp[1],upp[2]],4);
+  /* Benen: lår mot knät, vad mot hälen, foten framåt med hälen ner. */
+  for(const s of [-1,1]){
+    const sida=s===VS?"Left":"Right";
+    const kna=[satX-0.02+0.30,sadY-0.02-0.26,s*0.30];
+    const hal=[kna[0]-0.05,kna[1]-0.42,s*0.30];
+    sikta[N[sida+"UpLeg"]]=kna; sikta[N[sida+"Leg"]]=hal;
+    sikta[N[sida+"Foot"]]=[hal[0]+0.25,hal[1]-0.02,s*0.30];
+  }
+  /* Armarna: armbågen vid sidan, händerna framför manken på tygeln. */
+  const drag=clamp(a.tygel,0,1);
+  const hand=[satX+0.44-drag*0.06, satY+0.06-lutning*0.10, 0];
+  for(const s of [-1,1]){
+    const sida=s===VS?"Left":"Right";
+    const bage=[satX+0.10,(satY+0.44+hand[1])/2+0.05,s*0.19];
+    sikta[N[sida+"Arm"]]=bage;
+    sikta[N[sida+"ForeArm"]]=[hand[0],hand[1],s*0.10];
+    sikta[N[sida+"Hand"]]=[hand[0]+0.3,hand[1]-0.02,s*0.10];
+  }
+  /* Sadelvyn: ditt eget huvud göms (samma vikt som kameran flyttas med). */
+  const huvAlfa=o.jag&&S3.kam&&S3.kam.egetHuvud!==undefined?S3.kam.egetHuvud:1;
+  if(huvAlfa<0.5)skala[N.Head]=0.001;
+  glbRita(m,0,null,bas,{tex:S3.tex.ryttare, farger:s3RyttarFarger(o)},0,inst,{sikta,flytta,skala});
+  /* Tygeln från modellens egna händer till bettet. */
+  if(o.huvudPos)for(const s of [-1,1]){
+    const p=glbNodLage(m,(s===VS?"Left":"Right")+"Hand"); if(!p)continue;
+    GL.rita(S3.del.rem,M4.mul(bas,s3Segment(p,
+      [o.huvudPos[0],o.huvudPos[1],(o.huvudPos[2]||0)+s*0.075],1)),{ton:"#3A2E20"});
+  }
+  /* Stigbyglarna hänger i sadeln, under hälen. */
+  for(const s of [-1,1]){
+    const p=glbNodLage(m,(s===VS?"Left":"Right")+"Foot"); if(!p)continue;
+    GL.rita(S3.del.rem,M4.mul(bas,s3Segment([satX+0.02,sadY-0.06,s*0.26],p,1)),{ton:"#9A9AA0"});
+  }
+  return true;
+}
+
 function s3RitaRyttare(bas,o){
+  if(s3RitaRyttareModell(bas,o,s3Sits(o)))return;
   /* o.jag sant = du. Övriga elever ritas ur normaluppsättningen. */
   const D=(o.jag&&S3.del.jag&&S3.del.jag.torso)?S3.del.jag:S3.del, gl=GL;
   const rita=(nat,mat,ton,alfa)=>{ gl.rita(nat,M4.mul(bas,mat),
@@ -1800,7 +1880,12 @@ function rita3D(Gs){
     const u=ugnetaPlats();
     /* Ingen `ton`: meshen bär sina egna färger, annars tonas det grå
        håret och glasögonen bort och hon blir en anonym figur igen. */
-    if(u)GL.rita(S3.del.ugneta,M4.mul(M4.translation(u.x,0,u.y),M4.skala(1)),{});
+    /* Som riggad modell (2026-12-06): instruktörsmodellen vänd mot dig,
+       med grått hår. Glasögonen finns inte i modellen [känd brist]. */
+    const modell=u&&typeof v3dRitaPerson==="function"&&v3dRitaPerson({x:u.x, z:u.y,
+      rikt:Math.atan2(G.py-u.y,G.px-u.x), golv:0, rorlig:false, modell:"instruktor",
+      farger:{kavaj:"#2E4638", har:"#B8B2A6"}});
+    if(u&&!modell)GL.rita(S3.del.ugneta,M4.mul(M4.translation(u.x,0,u.y),M4.skala(1)),{});
   }
   if(G.hinderAktiva)s3RitaHinder();
   if(plats==="ridhus"&&G.p3)s3RitaLektion();

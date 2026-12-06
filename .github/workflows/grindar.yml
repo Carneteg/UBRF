@@ -544,6 +544,12 @@ jobs:
           test -f tools/telefonsparrtest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/telefonsparrtest.mjs (steget 'Telefonspärren (bara dator och surfplatta)')" >&2; exit 1; }
           node tools/telefonsparrtest.mjs
 
+      - name: Personerna som riggade modeller (ryttare och folk)
+        run: |
+          set -euo pipefail
+          test -f tools/folkmodelltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/folkmodelltest.mjs (steget 'Personerna som riggade modeller (ryttare och folk)')" >&2; exit 1; }
+          node tools/folkmodelltest.mjs
+
       - name: P3 — kameran efter en flytt (Kimi Q4)
         run: |
           set -euo pipefail

@@ -3326,7 +3326,63 @@ function v3dFigurGolv(o){
   return golv;
 }
 
+/* ── PERSONER SOM RIGGADE MODELLER (Tobias 2026-12-06, som standard) ──
+   Alla personer till fots ritas som AI-modeller (assets/modeller/):
+   med hjälm folk-ryttare (spelaren), utan hjälm folk-instruktor (Ugneta
+   och stallfolket). Går figuren spelas Tripos gång i takt med spelets
+   egen stegfas (o.fas), står den spelas vilan. Kläderna färgas om efter
+   karaktärsskaparen (spelaren) eller figurens jackfärg (o.jacka).
+   Instanserna lånas ur en pool som börjar om varje bildruta, så flera
+   personer av samma modell kan stå i olika poser. Saknas modellerna i
+   bygget ritas de gamla figurerna. */
+const V3D_FOLK={ryttare:"folk-ryttare.glb", instruktor:"folk-instruktor.glb"};
+const V3D_FOLKPOOL={bild:-1, nr:{}};
+function v3dFolkInstans(m){
+  if(V3D_FOLKPOOL.bild!==GL.bildNr){V3D_FOLKPOOL.bild=GL.bildNr; V3D_FOLKPOOL.nr={};}
+  const n=V3D_FOLKPOOL.nr[m.namn]=(V3D_FOLKPOOL.nr[m.namn]||0)+1;
+  m.pool=m.pool||[];
+  while(m.pool.length<n)m.pool.push(glbInstans(m));
+  return m.pool[n-1];
+}
+function v3dFolkTextur(m){
+  S3.tex.folk=S3.tex.folk||{};
+  if(!S3.tex.folk[m.namn]){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle="#4A4F57"; k.fillRect(0,0,4,4);
+    S3.tex.folk[m.namn]=GL.bildTextur(m.textur,c,false);
+  }
+  return S3.tex.folk[m.namn];
+}
+/* Ritar en person. `o`: x, z, rikt, golv (y), fas, rorlig, farger,
+   modell ("ryttare" | "instruktor"). Sant om modellen fanns. */
+function v3dRitaPerson(o){
+  const m=typeof glbLas==="function"&&glbLas(V3D_FOLK[o.modell]);
+  if(!m||!m.anim.length)return false;
+  const iv=m.anim.findIndex(a=>a.namn==="idle"), ig=m.anim.findIndex(a=>a.namn==="walk");
+  const gar=o.rorlig!==false&&ig>=0;
+  const ai=gar?ig:(iv>=0?iv:0), an=m.anim[ai];
+  /* Vilan ska inte gå i takt hos alla: en förskjutning ur platsen. */
+  const nu=(typeof performance!=="undefined"?performance.now():0)/1000;
+  let t=gar?((o.fas||0)%1)*an.langd:(nu+((o.x*7.3+o.z*3.1)%an.langd+an.langd))%an.langd;
+  /* Vilan är samplad i 10 rutor/s (tools/gor-folkmodell.py): en stående
+     person skinnas bara när posen faktiskt ändrats, inte varje ruta. */
+  if(!gar)t=Math.floor(t*10)/10;
+  const inst=v3dFolkInstans(m);
+  if(inst.skinT!==t||inst.skinA!==ai||inst.skinW!==1)glbSkinna(m,t,ai,1,inst);
+  const mod=M4.mul(M4.translation(o.x,(o.golv||0)-inst.minY,o.z),M4.rotY(-o.rikt));
+  glbRita(m,t,ai,mod,{tex:v3dFolkTextur(m), farger:o.farger},1,inst);
+  if(typeof s3Skuggflack==="function")s3Skuggflack(o.x,o.z,0.36,0.8,o.golv||0);
+  V3D.personer=(V3D.personer||0)+1;
+  return true;
+}
+
 function v3dFigur(o){
+  {
+    const J=o.spelare&&typeof jagFarg==="function"?jagFarg():null;
+    const farger=J?{kavaj:J.kavaj, byxa:J.byxa, hy:J.hy, hjalm:J.hjalm}:(o.jacka?{kavaj:o.jacka}:null);
+    if(v3dRitaPerson({x:o.x, z:o.z, rikt:o.rikt, golv:v3dFigurGolv(o), fas:o.fas, rorlig:o.rorlig,
+      modell:o.hjalm===false?"instruktor":"ryttare", farger}))return;
+  }
   if(STIL==="kloss")return v3dFigurKloss(o);
   v3dBygFigur();
   const D=S3.del;
