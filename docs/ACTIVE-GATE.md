@@ -1290,6 +1290,30 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Hästarna, steg 1: liv i stillhet och svansen (2026-12-06, READY_FOR_REVIEW).**
+  Tobias ville att hästarna skulle se ut och röra sig som i ett annat
+  Roblox-spel. Det kopieras inte: varken modeller eller rörelser läses av.
+  Han valde fyra saker att förbättra med riktiga hästar som förebild:
+  mjukare rörelser, snyggare päls och man, ädlare proportioner och mer
+  liv i stillhet. Det här är steg 1.
+  - Står din häst still börjar hon vila efter 3 s, tonat in under 1,5 s
+    (`s3Vila` i `src/scen3d.js`):
+    - ett bakben vilar på tån, och benet byts var 14:e sekund;
+    - huvudet sänks och hon nosar ungefär var 11:e sekund;
+    - svansen slår mot flugorna i skurar ungefär var 7:e sekund.
+  - Svansen svänger starkare och bärs högre i galopp.
+  - Alla tal är `[antagande]`, valda för att synas utan att störa.
+  - Boxhästarna är bakade och står stilla som förut, av prestandaskäl.
+  - **Prov:** nytt `tools/hastvilatest.mjs` (jobbet `ridning`). `--muter-vila`
+    ger rött. `hastmodelltest`, `boxhasttest`, `ryttarvytest`, `ridtest`,
+    `gangposetest`, `lektion-e2e-test`, `kameratest`, `folkmodelltest`,
+    `prestandatest`, `ridscentest` och `banbyggetest` är gröna.
+  - **Kvar:**
+    - Steg 2: glans i pälsen.
+    - Steg 3: en ny, atletisk häst ur Tripo med fylligare man. Den visas för
+      Tobias innan den byts in.
+    - Öronen kan inte röras, eftersom modellen saknar ben i dem.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Banbyggaren (2026-12-06, READY_FOR_REVIEW).** Tobias: egna banor med
   hinder och koner, i ridhuset och på utebanan, bara webben, sparat lokalt
   (`docs/PRODUCT-CANON.md`, plattformsundantag).

@@ -556,6 +556,12 @@ jobs:
           test -f tools/banbyggetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/banbyggetest.mjs (steget 'Banbyggaren (egna banor)')" >&2; exit 1; }
           node tools/banbyggetest.mjs
 
+      - name: Hästens liv i stillhet och svansen
+        run: |
+          set -euo pipefail
+          test -f tools/hastvilatest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/hastvilatest.mjs (steget 'Hästens liv i stillhet och svansen')" >&2; exit 1; }
+          node tools/hastvilatest.mjs
+
       - name: Telefonspärren (bara dator och surfplatta)
         run: |
           set -euo pipefail
