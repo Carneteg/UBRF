@@ -1,6 +1,7 @@
 /* HÄSTARNA SOM RIGGAD MODELL (Tobias 2026-12-06: som standard).
 
-   Alla hästar ritas ur EN modell (assets/modeller/hast-generisk.glb), och
+   Alla hästar ritas ur EN modell (assets/modeller/hast-sport.glb, den atletiska
+   hästen; ponnyerna har hast-ponny.glb), och
    benen, halsen och svansen styrs av spelets egen gångart (s3HastStyr i
    src/scen3d.js). Provet mäter att modellen går som den svepta hästen
    gjorde — inte att den ser ut som något.
@@ -21,7 +22,7 @@
        dem, och strumpa N sitter på spelets ben N.
    Del 2, i det byggda spelet (utan brytare):
      · i stallgången står hela hästar i de sex närmaste boxarna;
-     · din häst i ridhuset ritas som modell, texturen hast-generisk.jpg
+     · din häst i ridhuset ritas som modell, texturen hast-sport.jpg
        blir «klar», och inga fel på sidan.
 
    Falsifiering (ska ge RÖTT):
@@ -56,10 +57,10 @@ const byt = (text, fran, till) => {
 let scen = las("src/scen3d.js");
 if (arg.has("--muter-sida")) {
   console.log("MUTATION: vänster och höger byter kedja");
-  scen = byt(scen, `{ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], a:0,b:1,c:2, fram:true},
+  scen = byt(scen, `{ked:["bone_9","bone_10","bone_11"], a:0,b:1,c:2, fram:true},
   {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},`,
   `{ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},
-  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], a:0,b:1,c:2, fram:true},`);
+  {ked:["bone_9","bone_10","bone_11"], a:0,b:1,c:2, fram:true},`);
 }
 if (arg.has("--muter-ik")) {
   console.log("MUTATION: benen löses inte");
@@ -71,12 +72,12 @@ if (arg.has("--muter-farg")) {
 }
 const glb = f => fs.readFileSync(path.join(ROT, "assets/modeller/" + f)).toString("base64");
 const ctx = { console, Math, JSON, Float32Array, Uint8Array, Uint16Array, Int8Array, Int16Array, Int32Array, Uint32Array,
-  atob, TextDecoder, window: { MODELL_DATA: { "hast-generisk.glb": glb("hast-generisk.glb"), "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb") } },
+  atob, TextDecoder, window: { MODELL_DATA: { "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb") } },
   clamp: (v, a, b) => (v < a ? a : v > b ? b : v) };
 vm.createContext(ctx);
 vm.runInContext(las("src/riding/gangfas.js") + "\n" + las("src/gl.js") + "\n" + las("src/modell.js") + "\n" + scen + `
   this.X = { glbLas, glbVila, glbPose, glbSkinna, glbFarger, s3HastKropp, s3HastBas, s3HastStyr, s3HmLokal, s3HmFor, s3Mankhojd,
-    S3HM, S3HM_PONNY, S3HM_SPORT, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
+    S3HM, S3HM_PONNY, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
 `, ctx);
 const X = ctx.X;
 const rad = scen.match(/const farger=\{pals:h\.farg[^\n]*\n[^\n]*\n/);
@@ -90,7 +91,7 @@ prova("ponnyerna är mindre efter kategori: B < C < D < häst",
   X.s3Mankhojd({ typ: "ponny", kategori: "D" }) < X.s3Mankhojd({ typ: "hast" }),
   ["B", "C", "D"].map(k => `${k} ${X.s3Mankhojd({ typ: "ponny", kategori: k })} m`).join(" · ") + ` · häst ${X.s3Mankhojd({ typ: "hast" })} m`);
 
-for (const [rubrik0, C, HAST] of [["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY], ["PROVHÄSTEN (?hast=sport)", X.S3HM_SPORT, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }]]) {
+for (const [rubrik0, C, HAST] of [["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY]] ) {
 console.log(`1  ${rubrik0}, UTAN WEBBLÄSARE`);
 const m = X.glbLas(C.fil);
 prova("modellen läses med regioner", !!m && !!m.region,
@@ -217,11 +218,11 @@ try {
   await page.evaluate(() => { SPAR.pass = 0; if (typeof forstaRitten === "function") forstaRitten(); });
   await page.waitForFunction(() => G.scen === "lektion" && typeof S3 !== "undefined" && S3.plats === "ridhus", null, { timeout: 30000 });
   await page.waitForTimeout(800);
-  await page.waitForFunction(() => GL.texturLage()["hast-generisk.jpg"] === "klar", null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => GL.texturLage()["hast-sport.jpg"] === "klar", null, { timeout: 30000 }).catch(() => {});
   const r = await page.evaluate(() => ({ modell: !!(S3.hastModell && S3.hastModell.o && S3.hastModell.o.hast === HORSES[G.hastId]),
-    tex: GL.texturLage()["hast-generisk.jpg"] }));
+    tex: GL.texturLage()["hast-sport.jpg"] }));
   prova("din häst ritas som modell i ridhuset", r.modell);
-  prova("texturen hast-generisk.jpg är «klar»", r.tex === "klar", r.tex || "aldrig begärd");
+  prova("texturen hast-sport.jpg är «klar»", r.tex === "klar", r.tex || "aldrig begärd");
   prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
   await page.close();
 } catch (e) {

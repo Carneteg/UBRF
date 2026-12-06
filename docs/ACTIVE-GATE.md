@@ -1367,8 +1367,28 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
       häst till vänster och provhästen till höger, i halt, skritt, trav
       och galopp.
     - Tränsets punkter är `[antagande]`, avstämda i bild.
+  - **Den atletiska hästen är standard (samma kväll).** Tobias svarade
+    2026-12-06: «yes it replaces».
+    - `S3_HASTMODELL` är nu `hast-sport.glb`, och `S3HM`, `S3_HASTBEN` och
+      `S3_TRANS` beskriver sportriggen. Flaggan `?hast=sport` är borttagen.
+    - `hast-generisk.glb`, `hast-generisk.jpg` och deras källfil är
+      borttagna. Bygget blev ungefär 380 kB mindre.
+    - Ponnyerna har kvar sin egen modell.
+    - Boxhästarna i stallgången: `audits/bilder/hast-sport-stallgangen.png`.
+    - Prov:
+      - `hastmodelltest` provar hästen och ponnyn. `--muter-sida`, som nu
+        byter sportriggens framben, ger rött, liksom `--muter-ik` och
+        `--muter-farg`.
+      - Gröna: `hastvilatest`, `boxhasttest`, `folkmodelltest`,
+        `texturtest`, `ryttarvytest`, `gangposetest`, `ridscentest`,
+        `lektion-e2e-test`, `prestandatest`, `kameratest`, `ridtest`,
+        `fototexturtest`, `avsittningtest`, `stalltaktest`,
+        `testa-texturbygge` och `testa-grindar-workflow`.
+  - **Den visuella baslinjen är godkänd av Tobias 2026-12-06:** «Approved».
+  - **Inte provat på riktig enhet.** Tobias har inte provat på iPad eller
+    iPhone (2026-12-06). Prestanda och känsla på surfplatta och telefon är
+    fortsatt omätta.
   - **Kvar:**
-    - Tobias avgör om provhästen ska ersätta dagens häst.
     - Svanstofsen ser klumpig ut.
     - Öronen kan inte röras, eftersom modellen saknar ben i dem.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
