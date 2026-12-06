@@ -1435,6 +1435,7 @@ const V3D_INRED=[
   {id:/^laktare_bommar$/, fil:"inred-bommar.glb", vrid:Math.PI/2},
   {id:/^laktare_returtunna$/, fil:"inred-tunna.glb", vrid:0},
   {id:/^skap_grona$/, fil:"inred-skap-grona.glb", vrid:-Math.PI/2},
+  {id:/^sadel_vastkrokar$/, fil:"inred-vastar.glb", vrid:0},
   {id:/^laktare_stol_/, fil:"inred-stol-laktare.glb", vrid:0},
   {id:/^skap_stovelbank$/, fil:"inred-bank.glb", vrid:0},
   {id:/^skap_stol_/, fil:"inred-stol-klubb.glb", vrid:0}];
