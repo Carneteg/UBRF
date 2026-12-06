@@ -52,9 +52,9 @@ const browser = await chromium.launch({
 console.log(`\nGolvet läst ur src/mobil.js: ${GOLV} px`);
 prova("golvet gick att läsa ur mobil.js", GOLV === 44, `${GOLV}`);
 
+/* Telefoner stöds inte i webbspelet (Tobias 2026-12-06, src/enhet.js,
+   tools/telefonsparrtest.mjs): telefonvyerna är borttagna. */
 const vyer = [
-  { namn: "iPhone SE 320", width: 320, height: 568 },
-  { namn: "telefon 390", width: 390, height: 844 },
   { namn: "iPad landscape 1024", width: 1024, height: 768 },
 ];
 

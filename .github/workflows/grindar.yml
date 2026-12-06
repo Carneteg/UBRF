@@ -538,6 +538,12 @@ jobs:
           test -f tools/hastmodelltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/hastmodelltest.mjs (steget 'Hästmodell ur GLB (Jack, bakom strömbrytaren)')" >&2; exit 1; }
           node tools/hastmodelltest.mjs
 
+      - name: Telefonspärren (bara dator och surfplatta)
+        run: |
+          set -euo pipefail
+          test -f tools/telefonsparrtest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/telefonsparrtest.mjs (steget 'Telefonspärren (bara dator och surfplatta)')" >&2; exit 1; }
+          node tools/telefonsparrtest.mjs
+
       - name: P3 — kameran efter en flytt (Kimi Q4)
         run: |
           set -euo pipefail

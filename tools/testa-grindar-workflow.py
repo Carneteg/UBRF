@@ -124,6 +124,7 @@ INVENTARIE = [
     ('ridning', 'tools/boxdorrtest.mjs', ['node tools/boxdorrtest.mjs']),
     ('ridning', 'tools/prestandatest.mjs', ['node tools/prestandatest.mjs']),
     ('ridning', 'tools/hastmodelltest.mjs', ['node tools/hastmodelltest.mjs']),
+    ('ridning', 'tools/telefonsparrtest.mjs', ['node tools/telefonsparrtest.mjs']),
     ('ridning', 'tools/kameratest.mjs', ['node tools/kameratest.mjs']),
     ('ridning', 'tools/lektion-e2e-test.mjs', ['node tools/lektion-e2e-test.mjs']),
     ('ridning', 'tools/simplifytest.mjs', ['node tools/simplifytest.mjs']),
