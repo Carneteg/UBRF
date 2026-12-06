@@ -60,6 +60,12 @@ MODELLER = {
               "svans": ["1_Right_Limb_0", "1_Right_Limb_1"], "hals": ["bone_23", "Head_0", "Head_1", "Head_2"],
               "huvud": ["Head_1", "Head_2"],
               "uppgifter": "Tripo3D 2026-12-06: modell c15abc7b (text till 3D, ~10k trianglar, ponny), fyrbent rigg d849d63b; ingen animation"},
+    "sport": {"kalla": "hast-sport-tripo.glb", "d": 1, "hov_y": 0.034, "strumpa_y": 0.13,
+              "blas_f": 0.40, "blas_y": 0.60, "man_f": 0.40, "man_x": 0.03,
+              "ben": {"bone_9": 0, "bone_10": 0, "bone_11": 0, "0_Left_Limb_": 1, "0_Right_Limb_": 2, "1_Left_Limb_": 3},
+              "svans": ["bone_20", "Tail_0", "1_Right_Limb_0"], "hals": ["Spine_2", "Head_0", "Head_1"],
+              "huvud": ["Head_0", "Head_1"],
+              "uppgifter": "Tripo3D 2026-12-06: modell 63db882c (text till 3D, ~8k ytor, atletisk varmblodshäst), fyrbent rigg cabe5c8b (tredje försöket; de två första saknade ben); ingen animation"},
 }
 # `d` är modellens framåt längs Z; `*_f` mäts framåt (d·z). `ben` ger
 # spelets benindex (GANGBEN) per bennamn eller namnprefix.
