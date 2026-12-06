@@ -132,6 +132,38 @@ def neutral_bild(bild, uv, idx):
     return ut.convert("RGB")
 
 
+def glans_bild(bild, uv, idx, nor, reg):
+    """PÄLSENS GLANS (Tobias 2026-12-06: «snyggare päls och man»). En
+    välskött häst glänser där ljuset faller uppifrån — rygg, kors, bog,
+    halskam — och är mörkare under buken. Det bakas in som en ljushet per
+    triangel ur dess normal i vilan (modellens Y upp): +28 % rakt uppåt,
+    −15 % rakt nedåt, mjukt övertonat. Man, svans, hovar och bläs rörs
+    inte. Spelet färgar bilden med pälsfärgen, så glansen blir pälsens
+    egen ljusare ton. Talen är [antagande]."""
+    from PIL import ImageDraw
+    karta = Image.new("L", (SIDA, SIDA), 128)
+    d = ImageDraw.Draw(karta)
+    utan = {REG["man"], REG["hov"], REG["blas"]}
+    for t in range(0, len(idx), 3):
+        tri = [idx[t + k] for k in range(3)]
+        if any(reg[v] in utan for v in tri):
+            continue
+        ny = sum(nor[v][1] for v in tri) / 3
+        upp = max(0.0, min(1.0, (ny - 0.25) / 0.75)) ** 1.3
+        ned = max(0.0, min(1.0, (-ny - 0.35) / 0.65))
+        v = round(128 * (1 + 0.28 * upp - 0.15 * ned))
+        d.polygon([(uv[k][0] * SIDA, uv[k][1] * SIDA) for k in tri], fill=v)
+    karta = karta.filter(ImageFilter.GaussianBlur(5))
+    kp, bp = karta.load(), bild.load()
+    for y in range(SIDA):
+        for x in range(SIDA):
+            f = kp[x, y] / 128
+            if f != 1:
+                r, g, b_ = bp[x, y]
+                bp[x, y] = (min(255, round(r * f)), min(255, round(g * f)), min(255, round(b_ * f)))
+    return bild
+
+
 def regioner(j, binar, inst):
     pr = j["meshes"][0]["primitives"][0]["attributes"]
     pos = accessor(j, binar, pr["POSITION"])
@@ -193,8 +225,9 @@ def gor(namn, inst):
     if j["accessors"][pr0["attributes"]["TEXCOORD_0"]]["componentType"] != 5126:
         sys.exit("väntade UV som flyttal i källan")
     idx = [i[0] for i in accessor(j, binar, pr0["indices"])]
-    neutral_bild(bild, uv, idx).save(UT_TEX, quality=82, optimize=True)
     reg = regioner(j, binar, inst)
+    nor = accessor(j, binar, pr0["attributes"]["NORMAL"])
+    glans_bild(neutral_bild(bild, uv, idx), uv, idx, nor, reg).save(UT_TEX, quality=82, optimize=True)
     antal = {n: reg.count(i) for n, i in REG.items()}
 
     pr = j["meshes"][0]["primitives"][0]
