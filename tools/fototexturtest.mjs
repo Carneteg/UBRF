@@ -20,8 +20,15 @@
        och som Drive-manifestet säger är utan personer, registreringsskyltar
        och läsbara namn, och samtyckesfilen finns.
 
+   RIDHUSET (samma regler, fyra rutor ur ridhus-inne-26): banans underlag,
+   sargens bräder, sargens sockel och väggpanelen. Mäts både i ridhuset man
+   går i (kamera ARENA-A) och i ridscenen från sadeln: AV begärs ingen av
+   dem; PÅ blir alla «klar» och sitter på sina ytor med sin storlek i meter,
+   och rutans medelfärg är kortets.
+
    Falsifiering (ska ge RÖTT): --muter-lacka (fotorutorna utan brytare),
-   --muter-kalla (en källrad pekar på ett foto med en person).
+   --muter-kalla (en källrad pekar på ett foto med en person),
+   --muter-ridscen (ridscenen tar fotorutorna utan brytare).
 
    Kör: python3 tools/build.py && node tools/fototexturtest.mjs */
 import { chromium } from "playwright";
@@ -53,6 +60,12 @@ const MANIFEST = /<script>window\.TEXTUR_DATA=\{.*?\};<\/script>/s;
 if (!MANIFEST.test(html)) { console.error("FEL  hittar inte texturmanifestet i dist/ridskolan.html"); process.exit(2); }
 const htmlReserv = html.replace(MANIFEST, "<script>window.TEXTUR_DATA={};</script>");
 
+if (arg.has("--muter-ridscen")) { console.log("MUTATION: ridscenen tar fotorutorna utan brytare");
+  byt('const FOTO=(typeof V3DREAL!=="undefined")&&V3DREAL&&(typeof v3dFoto==="function");',
+    'const FOTO=(typeof v3dFoto==="function");'); }
+
+const RIDFILER = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg", panel: "ridhus-panel.jpg" };
+const RIDSCEN = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg" };
 const FILER = { marksten: "stall-marksten.jpg", boxpanel: "stall-boxpanel.jpg", galv: "stall-galv.jpg",
   takplat: "stall-takplat.jpg", limtra: "stall-limtra.jpg" };
 
@@ -71,6 +84,8 @@ console.log("0  KÄLLOR: varje ruta ur ett foto utan personer");
     console.log(`MUTATION: ${k[0]} pekar på ${med.drive_sokvag} (personer: ja)`);
     k[1] = (med.repo_sokvag || med.drive_sokvag) + ", " + k[1].split(", ").slice(1).join(", ");
   }
+  prova("varje fotomaterial i ridhuset har en källrad", Object.values(RIDFILER).every(f => kallor.some(r => r[0] === f)),
+    Object.values(RIDFILER).filter(f => !kallor.some(r => r[0] === f)).join(", ") || "alla fyra");
   prova("varje fotomaterial i koden har en källrad", Object.values(FILER).every(f => kallor.some(r => r[0] === f)),
     Object.values(FILER).filter(f => !kallor.some(r => r[0] === f)).join(", ") || "alla fem");
   for (const r of kallor) {
@@ -202,6 +217,72 @@ try {
     }
     prova("inga fel på sidan (utan manifest)", f2.length === 0, f2.join(" | ") || "inga");
     await p2.close();
+  }
+
+  /* Mät fotorutorna i den scen som visas: begärda, laddade, på vilka ytor. */
+  const matYtor = (page, F) => page.evaluate(async F => {
+    const ut = { begard: __begard.filter(n => Object.values(F).includes(n)), lage: GL.texturLage(), ytor: {}, medel: {} };
+    for (const [namn, fil] of Object.entries(F)) {
+      const t = S3.tex && S3.tex.foto && S3.tex.foto[namn];
+      const ytor = S3.statiskt.filter(s => t && s.tex === t);
+      ut.ytor[namn] = { antal: ytor.length, varld: ytor.map(s => s.varld && s.varld.join("×")), meter: V3D_FOTO[namn].meter.join("×"),
+        kort: V3D_FOTO[namn].kort };
+      if (!TEXTUR_DATA[fil]) continue;
+      const img = new Image(); img.src = TEXTUR_DATA[fil].uri; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const k = c.getContext("2d"); k.drawImage(img, 0, 0);
+      const d = k.getImageData(0, 0, c.width, c.height).data, n = d.length / 4, s = [0, 0, 0];
+      for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i + j] / n;
+      ut.medel[namn] = s.map(Math.round);
+    }
+    return ut;
+  }, F);
+  const provaPa = (var_, m, F) => {
+    for (const [namn, fil] of Object.entries(F)) {
+      const y = m.ytor[namn];
+      prova(`${var_}: ${fil} är «klar»`, m.lage[fil] === "klar", m.lage[fil] || "aldrig begärd");
+      prova(`${var_}: ${namn} sitter på sin yta med ${y.meter} m per ruta`, y.antal >= 1 && y.varld.every(v => v === y.meter),
+        `${y.antal} ytor · ${y.varld.join(", ") || "inga"}`);
+      const kort = [1, 3, 5].map(i => parseInt(y.kort.slice(i, i + 2), 16));
+      const avvik = Math.max(...kort.map((v, i) => Math.abs(v - m.medel[namn][i])));
+      prova(`${var_}: ${namn}-rutans medelfärg är kortets (${y.kort})`, avvik <= 3, `${m.medel[namn].join("/")} · största avvikelse ${avvik}`);
+    }
+  };
+  const ARENA = lasKameror().find(k => k.id === "ARENA-A");
+  const vantaKlar = (page, F) => page.waitForFunction(F => Object.values(F).every(n => GL.texturLage()[n] === "klar"), F,
+    { timeout: 30000, polling: 100 }).catch(() => {});
+
+  console.log("3  RIDHUSET TILL FOTS, kamera ARENA-A");
+  for (const fraga of ["", "?realism=1"]) {
+    const { page, sidfel } = await oppna("/a", fraga);
+    await stallKamera(page, ARENA, 600);
+    if (fraga) await vantaKlar(page, RIDFILER);
+    const m = await matYtor(page, RIDFILER);
+    const plats = await page.evaluate(() => V3D.plats);
+    prova(`KONTROLL ${fraga || "AV"}: kameran står i ridhuset`, plats === "ridhusinne", plats);
+    if (!fraga) prova("AV: ingen av ridhusets fyra rutor begärs", m.begard.length === 0, m.begard.join(", ") || "inga");
+    else provaPa("PÅ", m, RIDFILER);
+    prova(`inga fel på sidan (${fraga || "AV"})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
+    await page.close();
+  }
+
+  console.log("4  RIDSCENEN, från sadeln");
+  for (const fraga of ["", "?realism=1"]) {
+    const { page, sidfel } = await oppna("/a", fraga);
+    await page.evaluate(() => { G.hastId = G.hastId || valbaraHastar()[0]; if (!G.forb && typeof forbStart === "function") forbStart(); });
+    await page.evaluate(() => { SPAR.pass = 0; if (typeof forstaRitten === "function") forstaRitten(); });
+    await page.waitForFunction(() => G.scen === "lektion" && G.vy === "3d" && S3.plats === "ridhus", null, { timeout: 20000 }).catch(() => {});
+    if (fraga) await vantaKlar(page, RIDSCEN);
+    const m = await matYtor(page, RIDSCEN);
+    const st = await page.evaluate(() => ({ scen: G.scen, plats: S3.plats }));
+    prova(`KONTROLL ${fraga || "AV"}: ridscenen i ridhuset visas`, st.scen === "lektion" && st.plats === "ridhus", `${st.scen} · ${st.plats}`);
+    if (!fraga) {
+      const tex = await page.evaluate(F => Object.keys(F).filter(n => S3.tex && S3.tex.foto && S3.tex.foto[n]), RIDSCEN);
+      prova("AV: ridscenen begär ingen fotoruta och lagrar ingen", m.begard.length === 0 && tex.length === 0,
+        [...m.begard, ...tex].join(", ") || "inga");
+    } else provaPa("PÅ, ridscen", m, RIDSCEN);
+    prova(`inga fel på sidan (ridscen ${fraga || "AV"})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
+    await page.close();
   }
 } catch (e) {
   prova("provet kördes till slut", false, String(e && e.message || e).slice(0, 300));

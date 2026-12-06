@@ -846,6 +846,11 @@ const V3D_FOTO={
   galv:    {fil:"stall-galv.jpg",     kort:"#9A9B93", meter:[0.12,0.48]},
   takplat: {fil:"stall-takplat.jpg",  kort:"#70716E", meter:[3.0,3.0]},
   limtra:  {fil:"stall-limtra.jpg",   kort:"#AD8A70", meter:[1.6,0.4]},
+  /* Ridhuset (2026-12-06), ur ridhus-inne-26 — se tools/gor-stalltexturer.py. */
+  ridsand: {fil:"ridhus-sand.jpg",    kort:"#6F5D4D", meter:[1.6,1.6]},
+  sarg:    {fil:"ridhus-sarg.jpg",    kort:"#E9E5DC", meter:[1.2,0.9]},
+  sockel:  {fil:"ridhus-sockel.jpg",  kort:"#2E2E2C", meter:[2.4,0.3]},
+  panel:   {fil:"ridhus-panel.jpg",   kort:"#765B59", meter:[1.4,0.3]},
 };
 /* Texturen för ett fotomaterial. Reserven — det som syns tills fotot är
    avkodat, eller om det saknas — är kortets färg rakt av. */
@@ -2278,17 +2283,25 @@ function v3dRidhus(lagg,opp){
    const sandBas="#"+[1,3,5].map((i,k)=>
      Math.min(255,Math.round(parseInt(R.sandFarg.substr(i,2),16)/SK[k]))
        .toString(16).padStart(2,"0")).join("");
-   lagg(new Bygge().yta(ba.w,ba.h,sandBas,
+   /* Med ?realism=1 bär fotot färgen (kortets #6F5D4D, satt när rutan
+      gjordes), och ytan ritas vit — ingen kanalvis kompensation behövs. */
+   if(V3DREAL)S3.statiskt.push({nat:GL.nat(new Bygge().yta(ba.w,ba.h,"#FFFFFF",
+     M4.translation(ba.x+ba.w/2,0.03,ba.y+ba.h/2),9)), tex:v3dFoto("ridsand"), varld:V3D_FOTO.ridsand.meter});
+   else lagg(new Bygge().yta(ba.w,ba.h,sandBas,
      M4.translation(ba.x+ba.w/2,0.03,ba.y+ba.h/2),9),T.sand);}
   /* Sargen med svart sockel — porten vid A lämnas öppen. */
   const sarg=new Bygge();
+  /* Med ?realism=1 får sockeln och brädorna var sitt foto och egna nät
+     (vita — fotot bär färgen). Utan brytaren hamnar allt i `sarg` i samma
+     ordning som förut. */
+  const sargS=V3DREAL?new Bygge():sarg, sargB=V3DREAL?new Bygge():sarg;
   const bit=(x0,z0,x1,z1)=>{
     const dx=x1-x0, dz=z1-z0, len=Math.hypot(dx,dz);
     if(len<0.05)return;
     const vin=Math.atan2(dz,dx);
     const m=M4.mul(M4.translation((x0+x1)/2,0,(z0+z1)/2),M4.rotY(-vin));
-    sarg.lada(len,0.26,0.16,"#2E2E2C",M4.mul(m,M4.translation(0,0.13,0)));
-    sarg.lada(len,R.sargH-0.26,0.14,"#E9E5DC",M4.mul(m,M4.translation(0,0.26+(R.sargH-0.26)/2,0)));
+    sargS.lada(len,0.26,0.16,V3DREAL?"#FFFFFF":"#2E2E2C",M4.mul(m,M4.translation(0,0.13,0)));
+    sargB.lada(len,R.sargH-0.26,0.14,V3DREAL?"#FFFFFF":"#E9E5DC",M4.mul(m,M4.translation(0,0.26+(R.sargH-0.26)/2,0)));
     sarg.lada(len,0.07,0.18,"#CFC8BC",M4.mul(m,M4.translation(0,R.sargH+0.03,0)));
   };
   /* Gapet i norra sargen är SPELABSTRAKTIONEN sargport (src/site.js), inte
@@ -2303,6 +2316,10 @@ function v3dRidhus(lagg,opp){
    if(gr){ bit(ba.x+ba.w,ba.y,ba.x+ba.w,gr.y0);
            bit(ba.x+ba.w,gr.y1,ba.x+ba.w,ba.y+ba.h); }
    else bit(ba.x+ba.w,ba.y,ba.x+ba.w,ba.y+ba.h);}
+  if(V3DREAL){
+    S3.statiskt.push({nat:GL.nat(sargS), tex:v3dFoto("sockel"), varld:V3D_FOTO.sockel.meter});
+    S3.statiskt.push({nat:GL.nat(sargB), tex:v3dFoto("sarg"), varld:V3D_FOTO.sarg.meter});
+  }
   lagg(sarg,null);
   /* Ytterväggar, sadeltak och limträstolar. */
   const hall=new Bygge();
@@ -2385,7 +2402,11 @@ function v3dRidhus(lagg,opp){
       Förut målades båda långsidorna i hela sin längd, vilket fotot motsäger. */
    {const x=(O.sida==="W") ? 0.16 : R.bredd-0.16, vand=(O.sida==="W")?1:-1;
     const L=O.y1-O.y0, Lm=(O.y0+O.y1)/2;
-    pan.lada(O.tjocklek,y1-y0,L,R.panel,M4.translation(x,mitt,Lm));
+    /* Med ?realism=1 får panelen fotot (vit yta, eget nät); listerna
+       och resten av `pan` är som förut. */
+    if(V3DREAL)S3.statiskt.push({nat:GL.nat(new Bygge().lada(O.tjocklek,y1-y0,L,"#FFFFFF",M4.translation(x,mitt,Lm))),
+      tex:v3dFoto("panel"), varld:V3D_FOTO.panel.meter});
+    else pan.lada(O.tjocklek,y1-y0,L,R.panel,M4.translation(x,mitt,Lm));
     for(let i=0;i<O.listar;i++){
       const yy=y0+0.25+(y1-y0-0.5)*(O.listar>1?i/(O.listar-1):0.5);
       pan.lada(0.10,0.07,L,R.panelList,M4.translation(x+vand*0.02,yy,Lm));

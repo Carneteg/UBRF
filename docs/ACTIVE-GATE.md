@@ -1015,6 +1015,46 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - färre trianglar i boxhästar och figurer (lågpoly eller färre hela hästar);
     - lägre upplösning eller kvalitetsnivåer (Fas 3.0a).
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Ridhusets fotomaterial bakom `?realism=1` (2026-12-06,
+  READY_FOR_REVIEW).** Tobias valde «Fotomaterial i ridhuset». Bara
+  webben (Tobias 2026-12-06, se posten ovan).
+  - **Fyra rutor, alla ur `ridhus-inne-26-panelvaggen-narbild.jpg`** (rakt
+    mot F-långsidan, utan personer, skyltar eller läsbara namn):
+    banans underlag, sargens vita brädor, sargens svarta sockel och den
+    rödbruna panelen på sponsorsidan. Gjorda med samma skript som
+    stallets (`tools/gor-stalltexturer.py`), med medelfärgen satt till
+    kortets färg i `src/site.js` (`RIDHUSINNE.sandFarg`, `vagg`, `sockel`,
+    `IDENTITET.ridhus.ovreVagg.panel`). Stallets fem rutor genereras om
+    byte för byte lika.
+  - **Inte med:** takplåten. `ridhus-inne-14` är fotad snett underifrån,
+    och varje utsnitt får med balkar och kablar på tvären. Taket behåller
+    sin målade yta.
+  - **Var:** ridhuset man går i (`v3dRidhus`: underlaget, sargen och
+    panelen) och ridscenen (`s3ByggPlats("ridhus")`: underlaget och
+    sargen). Ridscenen läser inte brytaren själv utan `V3DREAL`.
+    `rita3D` skickar nu `varld`/`platt` vidare för de statiska ytorna, som
+    vandringsritaren redan gör.
+  - **Utan brytaren oförändrat, bevisat på näten:** varje nät som laddas
+    upp hashades i standardläget, före och efter. Ridscenen har 27 av 27
+    identiska nät. Ridhuset till fots (ARENA-A) har alla 122 nät som är
+    stabila mellan två körningar av det gamla bygget, och inga nya. En
+    bildpunktsjämförelse går inte här: figurerna rör sig, och två
+    körningar av samma bygge skiljer sig lika mycket som före och efter.
+  - **Prov:** `tools/fototexturtest.mjs` har två nya delar. Ridhuset till
+    fots (ARENA-A) och ridscenen från sadeln. AV begärs ingen ruta. PÅ är
+    alla «klar», sitter på sina ytor med sin storlek i meter, och rutans
+    medelfärg är kortets. `--muter-ridscen` (ridscenen tar rutorna utan
+    brytare) och `--muter-lacka` ger rött. Bygget ligger på 47 % av taket
+    4 MB.
+  - **Prestanda i ridhuset** (ARENA-A, 960×540, SwiftShader), med brytaren:
+    28,6 b/s före och 28,8 efter, 85 → 88 ritanrop. Utan brytaren 35–38 b/s
+    i båda byggena (brus). Hela regressionen grön, `prestandatest`
+    oförändrat (+62 ritanrop i stallgången).
+  - **Känt och inte rättat:** ridscenen är fortfarande den egna hallen
+    30×72 m med läktaren på fel sida (Batch 2.2, kräver Tobias beslut).
+    Fotorutorna gör den bara mer lik i ytan.
+  - Jämförelsebild: `audits/bilder/fas2-ridhuset-av-pa-foto.jpg`.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

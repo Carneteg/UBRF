@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gör stallgångens fototexturer (Batch 1.4) ur fotona i references/.
+"""Gör stallgångens (Batch 1.4) och ridhusets fototexturer ur fotona i references/.
 
 Varje material tas ur ETT foto i repot, ur ett parti som ligger så nära rakt
 framifrån som möjligt, och görs till en sömlös ruta:
@@ -64,6 +64,37 @@ MATERIAL = [
      "quad": [(1367, 111), (1622, 211), (1622, 283), (1367, 194)],
      "storlek": (512, 128), "meter": (1.6, 0.4), "kort": "#AD8A70",
      "vad": "limträsparrarna (IDENTITET.stall.stallgang.limtra)"},
+]
+
+# RIDHUSET (2026-12-06, webben bakom ?realism=1). Samma metod. Alla fyra
+# rutor kommer ur ridhus-inne-26 (rakt mot F-långsidan, utan personer,
+# skyltar eller läsbara namn). Kortets färger ur src/site.js (RIDHUSINNE,
+# IDENTITET.ridhus) — samma som spelet bygger med. ridhus-inne-14 (mot
+# läktaren) granskades för takplåten men gav ingen ruta: plåten är fotad
+# snett underifrån och varje utsnitt får med balkar och kablar på tvären.
+RIDHUS = "references/buildings/ridhus/"
+MATERIAL += [
+    {"fil": "ridhus-sand.jpg", "kalla": RIDHUS + "ridhus-inne-26-panelvaggen-narbild.jpg",
+     # Underlaget i närfältet, under sockeln. Bilden är tagen snett nedåt,
+     # så rutan sträcks i höjdled för att ta igen förkortningen [antagande].
+     "quad": [(200, 1200), (1800, 1200), (1800, 1490), (200, 1490)],
+     "storlek": (512, 512), "meter": (1.6, 1.6), "kort": "#6F5D4D",
+     "vad": "ridbanans underlag (RIDHUSINNE.sandFarg)"},
+    {"fil": "ridhus-sarg.jpg", "kalla": RIDHUS + "ridhus-inne-26-panelvaggen-narbild.jpg",
+     # De vita liggande brädorna mellan F-skylten och ventilen till höger.
+     "quad": [(990, 712), (1270, 712), (1270, 925), (990, 925)],
+     "storlek": (256, 256), "meter": (1.2, 0.9), "kort": "#E9E5DC",
+     "vad": "sargens vita brädor"},
+    {"fil": "ridhus-sockel.jpg", "kalla": RIDHUS + "ridhus-inne-26-panelvaggen-narbild.jpg",
+     # Den svarta, slitna sockeln under brädorna.
+     "quad": [(990, 948), (1630, 948), (1630, 1030), (990, 1030)],
+     "storlek": (512, 64), "meter": (2.4, 0.3), "kort": "#2E2E2C",
+     "vad": "sargens svarta sockel"},
+    {"fil": "ridhus-panel.jpg", "kalla": RIDHUS + "ridhus-inne-26-panelvaggen-narbild.jpg",
+     # Den rödbruna panelen mellan två vita lister (listerna är egen geometri).
+     "quad": [(262, 318), (548, 316), (548, 370), (262, 372)],
+     "storlek": (256, 64), "meter": (1.4, 0.3), "kort": "#765B59",
+     "vad": "sponsorsidans övre panel (IDENTITET.ridhus.ovreVagg)"},
 ]
 
 
