@@ -1133,7 +1133,7 @@ function startaVandring(){
     const id=tilldelaDagensHast();
     if(id)sattAktivHast(id);
     else saga(tSpr("spel.ingen_hast"),5);
-    if(id&&typeof forstaRittenGaller==="function"&&forstaRittenGaller())forstaRitten();
+    if(id&&!G.utforska&&typeof forstaRittenGaller==="function"&&forstaRittenGaller())forstaRitten();
   }
 }
 function hudLage(lage){
