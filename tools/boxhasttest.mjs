@@ -7,7 +7,9 @@
    Provet lyssnar på ritaren i en riktig webbläsare — vilka hela hästar
    och vilka lösa huvuden som faktiskt ritas — och mäter:
 
-   AV  inga hela boxhästar, ett huvud per bebodd box, formspråket «kloss».
+   AV  formspråket «kloss». Sedan 2026-12-06 är hästarna modeller som
+       standard (Tobias): också utan brytaren har de sex närmaste boxarna
+       en hel häst (modellen) och övriga boxar ett huvud.
    PÅ  högst sex hela hästar, och de står i de boxar som ligger NÄRMAST;
        aldrig både huvud och häst i samma box; övriga boxar har kvar
        huvudet; varje häst står innanför sin egen box, vänd mot gången,
@@ -18,8 +20,8 @@
    använder — provet kontrollerar att formen byts, inte att beläggningen
    ändras.
 
-   Falsifiering (ska ge RÖTT): --muter-lacka (hela hästar utan brytare),
-   --muter-dubbel (huvudet ritas också).
+   Falsifiering (ska ge RÖTT): --muter-standard (hela hästar bara med
+   brytaren, som före 2026-12-06), --muter-dubbel (huvudet ritas också).
 
    Kör: python3 tools/build.py && node tools/boxhasttest.mjs */
 import { chromium } from "playwright";
@@ -42,10 +44,10 @@ const byt = (fran, till) => {
   if (html.split(fran).length !== 2) { console.error("FEL  mutationen hittar inte sin rad: " + fran); process.exit(2); }
   html = html.replace(fran, till);
 };
-if (arg.has("--muter-lacka")) { console.log("MUTATION: hela hästar utan brytare");
-  byt("const hela=V3DREAL?v3dNarmasteBoxar(S):null;", "const hela=v3dNarmasteBoxar(S);"); }
+if (arg.has("--muter-standard")) { console.log("MUTATION: hela hästar bara med brytaren");
+  byt('const hela=(V3DREAL||(typeof glbLas==="function"&&glbLas(S3_HASTMODELL)))?', "const hela=V3DREAL?"); }
 if (arg.has("--muter-dubbel")) { console.log("MUTATION: huvudet ritas också");
-  byt('bakad:!!bak});\n            continue;', 'bakad:!!bak});'); }
+  byt('S3.hastModell.o===arg)});\n            continue;', 'S3.hastModell.o===arg)});'); }
 
 const srv = http.createServer((req, res) => { res.writeHead(200, { "content-type": "text/html" }); res.end(html); });
 await new Promise(r => srv.listen(PORT, r));
@@ -109,10 +111,12 @@ try {
     const { page, sidfel } = await oppna("");
     const m = await mat(page, 6);
     prova("KONTROLL: stallet har bebodda boxar att mäta på", m.bebodda.length >= 20, `${m.bebodda.length} bebodda boxar`);
-    prova("inga hela boxhästar", m.hast.length === 0, `${m.hast.length} st`);
-    const vantade = new Set(m.bebodda.map(b => b.huvud));
-    prova("ett löst huvud över varje bebodd box, och inga andra", m.huvud.length === vantade.size && m.huvud.every(h => vantade.has(h)),
-      `${m.huvud.length} huvuden · ${vantade.size} bebodda boxar`);
+    const helaA = new Set(m.hast.map(h => h.k));
+    prova("sex hela hästar (modellen) också utan brytaren", m.hast.length === 6 && m.hast.every(h => h.modell),
+      `${m.hast.length} st · modell: ${m.hast.filter(h => h.modell).length}`);
+    const vantade = new Set(m.bebodda.filter(b => !helaA.has(b.k)).map(b => b.huvud));
+    prova("ett löst huvud över varje annan bebodd box, och inga andra", m.huvud.length === vantade.size && m.huvud.every(h => vantade.has(h)),
+      `${m.huvud.length} huvuden · ${vantade.size} bebodda boxar utan hel häst`);
     prova("formspråket är «kloss»", m.stil === "kloss", m.stil);
     prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
     await page.close();
@@ -126,8 +130,10 @@ try {
     const helaK = new Set(m.hast.map(h => h.k));
     prova("formspråket är «svept»", m.stil === "svept", m.stil);
     prova("sex hela hästar — inte fler", m.hast.length === 6, `${m.hast.length} st: ${[...helaK].join(", ")}`);
-    prova("varje hel häst är bakad till ett nät (prestanda)", m.hast.length > 0 && m.hast.every(h => h.bakad === true),
-      m.hast.filter(h => !h.bakad).map(h => h.k).join(", ") || "alla");
+    /* Prestanda: en hel häst är ett ritanrop — bakad (den svepta) eller
+       modellen, vars pose skinnas en gång och sedan ritas som ett nät. */
+    prova("varje hel häst är bakad eller ritad som modell (ett nät)", m.hast.length > 0 && m.hast.every(h => h.bakad === true || h.modell === true),
+      m.hast.filter(h => !h.bakad && !h.modell).map(h => h.k).join(", ") || "alla");
     prova("varje hel häst står i en bebodd box", m.hast.every(h => B[h.k]), [...helaK].filter(k => !B[k]).join(", ") || "alla");
     /* Jacks box har, med brytaren, den riggade modellen (src/modell.js,
        tools/hastmodelltest.mjs): varken löst huvud eller bakad häst. */

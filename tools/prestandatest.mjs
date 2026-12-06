@@ -36,7 +36,13 @@ const MAT_MS = +(process.env.MAT_MS || 6000);
    brytaren (utan bakning: +207). Budgeten har marginal för brus i vad
    som syns, men inte för att boxhästarna ritas del för del igen. */
 const BUDGET_ANROP = +(process.env.BUDGET_ANROP || 110);
-const BUDGET_TRI = +(process.env.BUDGET_TRI || 115000);
+/* Höjd 2026-12-06 när hästarna blev modeller som standard (Tobias):
+   varje hel häst är 11 756 trianglar, och stallgången har sex boxhästar
+   plus de andra. Uppmätt 144k med brytaren (101k före); bildrutorna
+   14,6 → 12,6 b/s med brytaren och 21,1 → 20,1 utan (SwiftShader).
+   Taket fångar fortfarande att en tung modell eller fler hela hästar
+   smyger in. */
+const BUDGET_TRI = +(process.env.BUDGET_TRI || 150000);
 let fel = 0;
 const prova = (namn, ok, detalj = "") => {
   console.log(`  ${ok ? "OK  " : "FEL "} ${namn}${detalj ? " — " + detalj : ""}`);

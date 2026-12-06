@@ -1233,6 +1233,19 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - i spelet: sex hela boxhästar och din häst som modell.
     - `--muter-sida`, `--muter-ik`, `--muter-farg` och `--muter-box` ger
       rött.
+  - **Ändrade prov, med skäl:**
+    - `texturtest` tillåter att `hast-generisk.jpg` begärs i standardläget.
+    - `boxhasttest`: utan brytaren väntas nu sex hela hästar (modellen)
+      och huvuden över övriga boxar. En hel häst får vara bakad eller
+      ritad som modell, båda är ett nät. `--muter-standard` ersätter
+      `--muter-lacka`.
+    - `prestandatest`: triangeltaket med brytaren höjs från 115k till
+      150k.
+  - **Prestanda** (stallgången, SwiftShader 960×540, samma maskin och
+    följd):
+    - utan brytaren 21,1 → 20,1 b/s och 47k → 118k trianglar;
+    - med brytaren 14,6 → 12,6 b/s och 101k → 144k trianglar.
+    - Ritanropen är oförändrade med brytaren (272 → 280).
   - **Inte gjort och inte verifierat:**
     - Modellens proportioner är Tripos och inte uppmätta på någon
       UBRF-häst.
