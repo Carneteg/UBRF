@@ -363,6 +363,22 @@ Ponnyerna har en egen modell och ritas i sin kategoris mankhöjd. Talen
 är mitten av kategorins spann (B, C eller D), eftersom källan saknar
 ponnyernas mankhöjd.
 
+### Produktbeslut 2026-12-06: inredningen ur Tripo, fasadskal, taket 8 MB
+
+Tobias 2026-12-06: «använd tripo för att [göra] byggnaderna, stallet,
+ridhuset så likt som möjligt fotona och bilderna och även interiören».
+Samma dag valde han tre saker:
+
+- **Metod:** inredning och fasadskal, inte hela byggnader. Byggnadernas
+  form, dörrar, fönster och kollision ligger kvar i datan.
+- **Storlek:** taket för den byggda filen höjs från 4 MB till 8 MB.
+- **Plattform:** bara webben.
+
+Inredningen är kvar i `src/inredning.js`: vad som står var, hur stort det
+är och från vilket foto. Tripo ger bara formen, och modellen skalas in i
+postens egen låda. Fasadernas fotorutor följer de andra fotomaterialen och
+visas bara med `?realism=1`.
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

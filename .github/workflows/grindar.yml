@@ -532,11 +532,17 @@ jobs:
           test -f tools/prestandatest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/prestandatest.mjs (steget 'Prestandan i stallgången (ritanrop och trianglar)')" >&2; exit 1; }
           node tools/prestandatest.mjs
 
-      - name: Hästmodell ur GLB (Jack, bakom strömbrytaren)
+      - name: Hästarna som modeller
         run: |
           set -euo pipefail
-          test -f tools/hastmodelltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/hastmodelltest.mjs (steget 'Hästmodell ur GLB (Jack, bakom strömbrytaren)')" >&2; exit 1; }
+          test -f tools/hastmodelltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/hastmodelltest.mjs (steget 'Hästarna som modeller')" >&2; exit 1; }
           node tools/hastmodelltest.mjs
+
+      - name: Inredningen som Tripo-modeller
+        run: |
+          set -euo pipefail
+          test -f tools/inredningsmodelltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/inredningsmodelltest.mjs (steget 'Inredningen som Tripo-modeller')" >&2; exit 1; }
+          node tools/inredningsmodelltest.mjs
 
       - name: Telefonspärren (bara dator och surfplatta)
         run: |

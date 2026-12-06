@@ -55,6 +55,28 @@ function glbAccessor(g,i){
   return ut;
 }
 
+/* EN STATISK MODELL (inredningen, tools/gor-inredning.py): en mesh med
+   en primitiv, utan skelett. Ger hörn, normaler, UV (vänd som ovan),
+   index i spelets varvriktning, gränslådan och bildens namn. */
+function glbLasStatisk(namn){
+  const nyckel="statisk:"+namn;
+  if(GLB_CACHE[nyckel]!==undefined)return GLB_CACHE[nyckel];
+  const data=typeof window!=="undefined"&&window.MODELL_DATA;
+  if(!data||!data[namn]){GLB_CACHE[nyckel]=null;return null;}
+  const g=glbAvkoda(data[namn]), J=g.json;
+  if(J.meshes.length!==1||J.meshes[0].primitives.length!==1)throw new Error("GLB: läsaren tar en mesh med en primitiv");
+  const at=J.meshes[0].primitives[0].attributes;
+  const m={namn, pos:glbAccessor(g,at.POSITION), nor:glbAccessor(g,at.NORMAL), uv:glbAccessor(g,at.TEXCOORD_0),
+    idx:glbAccessor(g,J.meshes[0].primitives[0].indices), textur:(J.extras&&J.extras.ubrf&&J.extras.ubrf.textur)||null};
+  for(let i=1;i<m.uv.length;i+=2)m.uv[i]=1-m.uv[i];
+  for(let i=0;i<m.idx.length;i+=3){const t=m.idx[i+1];m.idx[i+1]=m.idx[i+2];m.idx[i+2]=t;}
+  const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<m.pos.length;i+=3)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],m.pos[i+c]);hi[c]=Math.max(hi[c],m.pos[i+c]);}
+  m.lo=lo; m.hi=hi; m.antal=m.pos.length/3;
+  GLB_CACHE[nyckel]=m;
+  return m;
+}
+
 /* ── Matriser, kolumnordning som M4 ────────────────────────────── */
 function glbTRS(t,r,s,ut){
   const [x,y,z,w]=r, m=ut||new Float32Array(16);

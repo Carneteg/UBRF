@@ -97,6 +97,25 @@ MATERIAL += [
      "vad": "sponsorsidans övre panel (IDENTITET.ridhus.ovreVagg)"},
 ]
 
+# FASADSKALEN (Tobias 2026-12-06: «inredning + fasadskal», bara webben).
+# De här rutorna är NEUTRALA: medelfärgen sätts till ljusgrått, inte till
+# fasadens färg, eftersom väggarna redan bär kortets färg som hörnfärg —
+# rutan ersätter den målade ytan (T.falu, T.korr) och ger bara strukturen.
+NEUTRAL = "#EDEDED"
+MATERIAL += [
+    {"fil": "stall-fasad.jpg", "kalla": STALL + "stall-entre-16-runda-fonstren.jpg",
+     # Liggande panel rakt framifrån, till höger om entrédörren, ovanför
+     # räckets skuggor (fotot utan personer och skyltar, enligt manifestet).
+     "quad": [(1600, 620), (1800, 620), (1800, 780), (1600, 780)],
+     "storlek": (128, 128), "meter": (1.0, 0.8), "kort": NEUTRAL,
+     "vad": "stallets liggande träpanel (fasaden, struktur — färgen är väggens)"},
+    {"fil": "ridhus-fasad.jpg", "kalla": RIDHUS + "ridhus-langsida-01-skylten.jpg",
+     # Den stående korrugerade plåten närmast kameran, ovanför skylten.
+     "quad": [(330, 380), (600, 380), (600, 780), (330, 780)],
+     "storlek": (128, 256), "meter": (1.0, 1.5), "kort": NEUTRAL,
+     "vad": "ridhusets korrugerade plåtfasad (struktur — färgen är väggens)"},
+]
+
 
 def los(a, b):
     """Löser a·x = b (8×8) med Gauss-elimination — inget numpy behövs."""

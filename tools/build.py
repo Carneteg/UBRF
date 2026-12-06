@@ -10,7 +10,7 @@ gäller inte längre: texturer i assets/textures/ bakas in som data-URI:er i
 window.TEXTUR_DATA. Det som gäller i stället:
 
   * inget nätverk vid körning — bilderna ligger I filen,
-  * den byggda filen får vara högst TAK_BYTE (4 MB); annars avbryts bygget,
+  * den byggda filen får vara högst TAK_BYTE (8 MB); annars avbryts bygget,
   * varje textur har sidor som är tvåpotenser (WebGL1 kräver det för
     mipmaps och upprepning) och är högst TAK_TEXTUR byte,
   * varje textur har en rad i assets/textures/KALLOR.tsv som säger var den
@@ -35,7 +35,7 @@ ROT = arg("--rot", pathlib.Path(__file__).resolve().parent.parent).resolve()
 TEXTURER = arg("--texturer", ROT / "assets" / "textures")
 UT = arg("--ut", ROT / "dist" / "ridskolan.html")
 
-TAK_BYTE = 4 * 1024 * 1024        # hela den byggda filen (Tobias, 2026-11-26)
+TAK_BYTE = 8 * 1024 * 1024        # hela den byggda filen (Tobias 2026-11-26: 4 MB; höjt till 8 MB 2026-12-06 för Tripo-inredningen)
 TAK_TEXTUR = 256 * 1024           # en enskild texturfil [antagande]
 STORSTA_SIDA = 2048
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -224,7 +224,7 @@ ut = re.sub(r'<script src="([^"]+)"></script>', bädda_in, html)
 ut = re.sub(r'<link rel="stylesheet" href="([^"]+)">', bädda_css, ut)
 storlek = len(ut.encode("utf-8"))
 if storlek > TAK_BYTE:                                          # STORLEKSTAK
-    fel.append(f"den byggda filen är {storlek} byte — taket är {TAK_BYTE} (4 MB)")
+    fel.append(f"den byggda filen är {storlek} byte — taket är {TAK_BYTE} (8 MB)")
 if fel:
     for f in fel:
         print("  FEL  " + f, file=sys.stderr)
