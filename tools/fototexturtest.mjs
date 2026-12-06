@@ -88,7 +88,14 @@ console.log("0  KÄLLOR: varje ruta ur ett foto utan personer");
     Object.values(RIDFILER).filter(f => !kallor.some(r => r[0] === f)).join(", ") || "alla fyra");
   prova("varje fotomaterial i koden har en källrad", Object.values(FILER).every(f => kallor.some(r => r[0] === f)),
     Object.values(FILER).filter(f => !kallor.some(r => r[0] === f)).join(", ") || "alla fem");
-  for (const r of kallor) {
+  /* Bara fotorutorna: varje rad som påstår sig vara ett UBRF-foto, och
+     varje fotomaterial koden använder. Andra rader (t.ex. Jacks
+     Tripo-textur, `tripo-genererad`) är inga foton och prövas av
+     tools/hastmodelltest.mjs och byggets egen källkontroll. */
+  const foton = new Set([...Object.values(FILER), ...Object.values(RIDFILER)]);
+  const ovriga = kallor.filter(r => r[2] !== "ubrf-foto" && !foton.has(r[0])).map(r => `${r[0]} (${r[2]})`);
+  console.log(`     inte fotorutor, prövas inte här: ${ovriga.join(", ") || "inga"}`);
+  for (const r of kallor.filter(r => r[2] === "ubrf-foto" || foton.has(r[0]))) {
     const foto = r[1].split(",")[0].trim();
     const d = drive.find(x => x.repo_sokvag === foto);
     const ok = r[2] === "ubrf-foto" && fs.existsSync(path.join(ROT, foto)) && d && d.personer === "nej" && d.skyltar === "nej"

@@ -40,7 +40,11 @@ TAK_TEXTUR = 256 * 1024           # en enskild texturfil [antagande]
 STORSTA_SIDA = 2048
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
         ".webp": "image/webp"}
-RATTIGHETER = ("egen-syntetisk", "cc0", "ubrf-foto")
+RATTIGHETER = ("egen-syntetisk", "cc0", "ubrf-foto", "tripo-genererad")
+# Hästmodeller (GLB) bakas in på samma sätt, med egen KALLOR.tsv. Ingen
+# underkatalog läses: assets/modeller/kalla/ är källfiler, inte spelets.
+MODELLER = ROT / "assets" / "modeller"
+TAK_MODELL = 768 * 1024           # en enskild modell [antagande]
 
 html = (ROT / "index.html").read_text(encoding="utf-8")
 
@@ -183,8 +187,38 @@ def textur_data():
     return tagg, len(poster), byte, fel
 
 
+def modell_data():
+    """Bakar in hästmodellerna (GLB) som base64 i window.MODELL_DATA.
+    Samma regler som texturerna: varje fil har en källrad, och en fil får
+    inte vara större än TAK_MODELL. Manifestet skrivs alltid, också tomt."""
+    fel, poster, byte = [], {}, 0
+    if not MODELLER.is_dir():
+        return "<script>window.MODELL_DATA={};</script>\n", 0, 0, fel
+    kallor = las_kallor(MODELLER, fel)
+    filer = sorted(f for f in MODELLER.iterdir() if f.is_file() and f.suffix.lower() == ".glb")
+    for fil in filer:
+        rå = fil.read_bytes()
+        if rå[:4] != b"glTF":
+            fel.append(f"{fil.name}: inte en GLB")
+        if len(rå) > TAK_MODELL:
+            fel.append(f"{fil.name}: {len(rå)} byte — en modell får vara högst {TAK_MODELL}")
+        k = kallor.get(fil.name)
+        if k is None:                                           # KÄLLKONTROLL
+            fel.append(f"{fil.name}: saknar rad i modellernas KALLOR.tsv")
+        elif not k["kalla"] or k["rattighet"] not in RATTIGHETER:
+            fel.append(f"{fil.name}: KALLOR.tsv rad {k['rad']} saknar källa eller har okänd rättighet")
+        poster[fil.name] = base64.b64encode(rå).decode("ascii")
+        byte += len(rå)
+    for namn in sorted(set(kallor) - {f.name for f in filer}):
+        fel.append(f"modellernas KALLOR.tsv rad {kallor[namn]['rad']}: {namn} finns inte")
+    tagg = "<script>window.MODELL_DATA=" + json.dumps(poster, sort_keys=True) + ";</script>\n"
+    return tagg, len(poster), byte, fel
+
+
 tagg, antal, tex_byte, fel = textur_data()
-html = html.replace("<script src=", sprite_data() + tagg + "<script src=", 1)
+mtagg, m_antal, m_byte, m_fel = modell_data()
+fel += m_fel
+html = html.replace("<script src=", sprite_data() + tagg + mtagg + "<script src=", 1)
 
 ut = re.sub(r'<script src="([^"]+)"></script>', bädda_in, html)
 ut = re.sub(r'<link rel="stylesheet" href="([^"]+)">', bädda_css, ut)
@@ -199,6 +233,7 @@ if fel:
 UT.parent.mkdir(parents=True, exist_ok=True)
 UT.write_text(ut, encoding="utf-8")
 print(f"  texturer: {antal} st, {tex_byte} byte i källfilerna")
+print(f"  modeller: {m_antal} st, {m_byte} byte i källfilerna")
 print(f"  storlek: {storlek} byte av {TAK_BYTE} ({100 * storlek // TAK_BYTE} % av taket)")
 try:                      # relativ sökväg när filen ligger i repot (som förut)
     visa = UT.resolve().relative_to(ROT)

@@ -45,7 +45,7 @@ const byt = (fran, till) => {
 if (arg.has("--muter-lacka")) { console.log("MUTATION: hela hästar utan brytare");
   byt("const hela=V3DREAL?v3dNarmasteBoxar(S):null;", "const hela=v3dNarmasteBoxar(S);"); }
 if (arg.has("--muter-dubbel")) { console.log("MUTATION: huvudet ritas också");
-  byt('skugga:true, box:rad2.id+":"+i});\n            continue;', 'skugga:true, box:rad2.id+":"+i});'); }
+  byt('bakad:!!bak});\n            continue;', 'bakad:!!bak});'); }
 
 const srv = http.createServer((req, res) => { res.writeHead(200, { "content-type": "text/html" }); res.end(html); });
 await new Promise(r => srv.listen(PORT, r));
@@ -98,7 +98,8 @@ async function mat(page, inMeter) {
         bebodda.push({ k: rad.id + ":" + i, x0: rad.x0, x1: rad.x0 + rad.djup, z0: my - S.boxB / 2, z1: my + S.boxB / 2, fx, ut: rad.vetter,
           huvud: (fx + rad.vetter * 0.22).toFixed(2) + ";" + my.toFixed(2), farg: (HORSES[boxar[i]] || h).farg,
           avst: Math.hypot((rad.x0 + rad.djup / 2) - VD.px, my - VD.py) }); } }
-    return { bebodda, hast: [...__logg.hast].map(([k, v]) => ({ k, ...v })), huvud: [...__logg.huvud], stil: STIL, px: VD.px, py: VD.py };
+    return { bebodda, hast: [...__logg.hast].map(([k, v]) => ({ k, ...v })), huvud: [...__logg.huvud], stil: STIL, px: VD.px, py: VD.py,
+      jack: (V3D.jack && V3D.jack.box) || null };
   });
 }
 
@@ -128,7 +129,11 @@ try {
     prova("varje hel häst är bakad till ett nät (prestanda)", m.hast.length > 0 && m.hast.every(h => h.bakad === true),
       m.hast.filter(h => !h.bakad).map(h => h.k).join(", ") || "alla");
     prova("varje hel häst står i en bebodd box", m.hast.every(h => B[h.k]), [...helaK].filter(k => !B[k]).join(", ") || "alla");
-    const huvudVantade = new Set(m.bebodda.filter(b => !helaK.has(b.k)).map(b => b.huvud));
+    /* Jacks box har, med brytaren, den riggade modellen (src/modell.js,
+       tools/hastmodelltest.mjs): varken löst huvud eller bakad häst. */
+    const huvudVantade = new Set(m.bebodda.filter(b => !helaK.has(b.k) && b.k !== m.jack).map(b => b.huvud));
+    prova("KONTROLL: Jacks box (riggad modell) är en bebodd box utan bakad häst", !m.jack || (B[m.jack] && !helaK.has(m.jack)),
+      m.jack || "Jack ritades inte i den här vyn");
     prova("aldrig både huvud och häst i samma box; övriga boxar har kvar huvudet",
       m.huvud.length === huvudVantade.size && m.huvud.every(h => huvudVantade.has(h)),
       `${m.huvud.length} huvuden · ${huvudVantade.size} boxar utan hel häst · ${m.huvud.filter(h => !huvudVantade.has(h)).length} huvuden på fel plats`);

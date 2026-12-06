@@ -1055,6 +1055,61 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     Fotorutorna gör den bara mer lik i ytan.
   - Jämförelsebild: `audits/bilder/fas2-ridhuset-av-pa-foto.jpg`.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Jack som riggad modell i sin box, bakom `?realism=1` (2026-12-06,
+  READY_FOR_REVIEW).** Tobias: «kör riggningen men använd jack istället
+  som modell», sedan «ja, kör steg 1» (läsare för modellformatet i
+  webbspelet). Bara webben.
+  - **Modellen:** Tripo3D via Composio. Text till 3D (20 krediter),
+    fyrbent rigg (25), Tripos färdiga skritt (10). Det kostade 0,55 dollar
+    på Tobias Tripo-konto. Färgen svart och inga kända tecken är Tobias
+    besked 2026-12-06. Det finns inget foto av Jack i Drive eller i repot,
+    så kroppen är modellens `[antagande]`. Källfilen ligger i
+    `assets/modeller/kalla/`. `tools/gor-hastmodell.py` flyttar ut bilden
+    (512×512, genom texturröret) och lämnar geometri, skelett och
+    animation i `assets/modeller/hast-jack.glb` (456 kB). Rättigheten
+    `tripo-genererad` är ny i bygget, och varje modell har en rad i
+    `assets/modeller/KALLOR.tsv`.
+  - **Motorn:** `src/modell.js` läser GLB:n och skinnar på processorn
+    (6 959 hörn, 22 leder, högst fyra ben per hörn). Resultatet ritas med
+    den vanliga `GL.rita`; skuggaren är oförändrad. Varje pose lyfts så
+    att den lägsta punkten står på golvet, eftersom animationen annars
+    sjunker upp till 6 cm. Viloposen blandas in och ut vid start och stopp.
+  - **Var:** i Jacks box ur datan (`STALLINNE.boxar`, i dag MB[4]). Han
+    går inte lös i stallgången: en lös häst i gången är fel hästhantering.
+    Han står i viloposen i 10 s, går sedan två skrittcykler och vänder en
+    kvarts varv kring boxens mitt. Tiderna och radien är `[antagande]`.
+    Kommentaren i `src/site.js` som säger W[9] är inaktuell och är inte
+    rättad här.
+  - **Prov:** nytt `tools/hastmodelltest.mjs` (CI, jobb `ridning`).
+    - Viloposen återger modellens hörn på 0,001 mm.
+    - Skritten flyttar benen 54 cm, och cykeln sluter sig.
+    - Utan brytaren läses ingen modell.
+    - Med brytaren ritas Jack i rätt box, och texturen blir «klar».
+    - Hela kroppen ligger inne i boxen under fyra perioder.
+    - `--muter-ibm`, `--muter-lacka` och `--muter-radie` ger rött.
+  - **Storlek:** bygget är 2,68 MB, 63 % av taket på 4 MB.
+  - **Prestanda:** från `STALL-GANG-A` med brytaren är det nu 108k
+    trianglar mot budgeten 115k (förut 98k), med samma ritanrop och
+    oförändrade bildrutor här. Budgeten är nästan full: en häst till av
+    det här slaget ryms inte utan en lättare modell.
+  - **Ändrade prov, med skäl:**
+    - `tools/boxhasttest.mjs` räknar Jacks box som eget fall: riggad
+      modell, inget löst huvud och ingen bakad häst. Allt annat krävs som
+      förut. Mutationen `--muter-dubbel` pekade på en rad som
+      bakningen (`c2302d8`) skrev om och kunde inte bli röd. Den pekar nu
+      på rätt rad och ger rött.
+    - `tools/fototexturtest.mjs` prövar bara fotorutor: rader märkta
+      `ubrf-foto` och alla fotomaterial koden använder. Jacks textur är
+      inte ett foto och skrivs ut som «prövas inte här».
+  - Klipp ur spelet: `audits/bilder/jack-modell-i-boxen.gif`.
+  - **Känt och inte rättat:**
+    - Svansen står ut under skritten; riggen är ojämn mellan benen.
+    - Ingen skugga under Jack.
+    - Skritten är Tripos allmänna fyrbenta gång. Om fotföljden är rätt
+      skritt är inte bedömt; det kräver en ridkunnig person.
+    - Det finns ingen trav eller galopp.
+    - Mjukvaruskinningen är inte mätt på telefon.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-
