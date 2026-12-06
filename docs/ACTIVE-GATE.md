@@ -1290,6 +1290,39 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Banbyggaren (2026-12-06, READY_FOR_REVIEW).** Tobias: egna banor med
+  hinder och koner, i ridhuset och på utebanan, bara webben, sparat lokalt
+  (`docs/PRODUCT-CANON.md`, plattformsundantag).
+  - **Byggvyn:** `src/banbygge.js`. Man öppnar den vid ridhusets sargport
+    («Bygg egen bana») och vid utebanans grind. Byggvyn visar banan uppifrån,
+    med bokstäverna i ridhuset.
+    - Delarna placeras, väljs, dras, vrids 45° åt gången och får sin höjd.
+    - Banan sparas i högst fem platser (`SPAR.banor`, som rensas vid laddning
+      med `banorRensa`).
+    - «Rid banan» kräver en hämtad och iordningställd häst.
+  - **Ritten:**
+    - `aktivBana()`, `hinderHojd()` och `stegaBana`, med Påskhoppets
+      bedömning, går nu också i P3-ritten.
+    - Protokollet räknar banans hinder; förut stod «/ 6» hårdkodat.
+    - Efter sista hindret visas resultatet, och banan börjar om.
+    - Kryss och oxer har egen geometri. Markbommar och koner är bara bild.
+    - Ridhusets fasta hinder och koner bakas inte in medan den egna banan rids.
+    - Lektionsmenyn är dold under den egna banan.
+  - **Prov:** nytt `tools/banbyggetest.mjs`, i jobbet `ridning`.
+    - `--muter-spara`, `--muter-fasta` och `--muter-ordning` ger rött.
+    - Följande är gröna: `ridscentest`, `ridtest`, `lektionstest`,
+      `lektionsparitet`, `lektion-e2e-test`, `kameratest`, `gardtest`,
+      `gangtest`, `sprakgrind`, `sprakblandningtest`, `ljudtakttest`,
+      `dressyrbokstavertest`, `uppdragstest`, `avsittningtest`,
+      `ryttarvytest`, `bildmataretest`, `prestandatest`,
+      `inredningsmodelltest`, `telefonsparrtest` och
+      `testa-grindar-workflow`.
+  - **Inte gjort:**
+    - Byggvyns texter är bara på svenska, som tävlingens överlägg.
+    - Banor kan inte delas mellan spelare.
+    - Inget nummer syns vid hindren i 3D. Numret syns i byggvyn och på 2D-kartan.
+    - Måtten på utebanan är `[REFERENCE GAP]`.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Fri ridning på den lilla utebanan, del B (2026-12-06, READY_FOR_REVIEW).**
   Tobias: «den lilla vid hagarna» och «fri ridning ute» (`docs/PRODUCT-CANON.md`,
   `references/site/BANIDENTITET.md`, som nu är LÖST för spelet).

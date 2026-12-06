@@ -124,7 +124,10 @@ function sittUppDirekt(plats){
   ridSittUpp(G.hastId,plats);          // G02-A: tillståndet FÖRE lektionen, se ovan
   /* #273 S1: kontrollistan öppnas ALDRIG av sig själv. Ridpanelens fyra
      kärnrader bär det som behövs; resten ligger bakom H / ?. */
+  /* Banbyggarens egen bana (src/banbygge.js) rids i den här ritten. */
+  G.egenBana=G.egenBanaPending||null; G.egenBanaPending=null;
   startaLektion();
+  if(G.egenBana&&G.egenBana.hinder.length)startaBana();
   /* Ute är det fri ridning: ingen lektionsgrupp på spåret (det är byggt
      för 20 × 60 och skulle rida genom staketet på den lilla banan). */
   if(plats==="utebana")G.npcs=[];

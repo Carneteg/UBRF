@@ -145,7 +145,7 @@ function draw2D(G){
   if(guide)ritaGuide2D(guide,s);
 
   // hinder
-  if(G.hinderAktiva)for(const h of BANA.hinder)drawFence2D(h,s,G);
+  if(G.hinderAktiva)for(const h of aktivBana().hinder)drawFence2D(h,s,G);
   /* P3: ridhusets egna hinder och lektionens vägvisning på kartan — samma
      hinder (src/site.js) och samma streck (src/lektioner/guide.js) som
      3D-vyn ritar. */
@@ -330,7 +330,7 @@ function draw3DCanvas(G){
     for(let i=0;i<6;i++)items.push({typ:"publik",x:-1.8,y:18+i*4.6,c:i});
   }
   // hinder
-  if(G.hinderAktiva)for(const h of BANA.hinder)items.push({typ:"hinder",h});
+  if(G.hinderAktiva)for(const h of aktivBana().hinder)items.push({typ:"hinder",h});
   // NPC
   for(const n of G.npcs)items.push({typ:"npc",n});
 
@@ -417,7 +417,7 @@ function draw3DCanvas(G){
 }
 function drawFence3D(h,cam,G){
   const L=2, dx=Math.cos(h.rot+Math.PI/2)*L, dy=Math.sin(h.rot+Math.PI/2)*L;
-  const riven=G.rivna.has(h.nr), nasta=G.nastaHinder===h.nr, H=BANA.hojd;
+  const riven=G.rivna.has(h.nr), nasta=G.nastaHinder===h.nr, H=hinderHojd(h);
   const P=(x,y,z)=>proj(x,y,z,cam);
   const A0=P(h.x-dx,h.y-dy,0),A1=P(h.x-dx,h.y-dy,H+0.25);
   const B0=P(h.x+dx,h.y+dy,0),B1=P(h.x+dx,h.y+dy,H+0.25);

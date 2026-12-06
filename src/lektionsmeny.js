@@ -298,7 +298,7 @@ const Lektionsmeny = (() => {
     if (!S.attached || !S.ritt) return null;
     /* Utebanan vid hagarna är för liten för övningarna (Tobias 2026-12-06):
        där rider man fritt, utan lektionsmeny. */
-    if (typeof G !== "undefined" && G.plats === "utebana") return null;
+    if (typeof G !== "undefined" && (G.plats === "utebana" || G.egenBana)) return null;
     if (!S.valt) {
       if (S.meny === "gangart")
         return sida([valLektion("halt"), valLektion("tempo"),

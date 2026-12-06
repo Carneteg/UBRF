@@ -3046,7 +3046,11 @@ function v3dRidhus(lagg,opp){
      står i ridhuset mellan lektionerna och gör det till en arbetsplats
      i stället för en tom låda. */
   const hind=new Bygge();
-  for(const hi of (R.hinder||[])){
+  /* En egen bana (banbyggaren) ersätter ridhusets framställda hinder och
+     koner medan den rids — annars står två banor i varandra. */
+  const egen=(typeof G!=="undefined")&&!!G.egenBana;
+  V3D.fastaHinder=egen?0:(R.hinder||[]).length;   // för proven
+  for(const hi of (egen?[]:(R.hinder||[]))){
     const bx=ba.x+hi.x, bz=ba.y+hi.y;
     const fa=hi.farg==="rod"?"#B0332E":"#3E7FB8";
     for(const s of [-1,1]){
@@ -3058,7 +3062,7 @@ function v3dRidhus(lagg,opp){
       hind.lada(hi.b/n,0.10,0.10,i%2?fa:"#F2EDE2",
         M4.translation(bx-hi.b/2+hi.b/n*(i+0.5),y,bz));
   }
-  for(const k of (R.koner||[]))
+  for(const k of (egen?[]:(R.koner||[])))
     hind.cyl(0.17,0.035,0.44,"#D4551E",M4.translation(ba.x+k[0],0,ba.y+k[1]),8);
   if(R.pall){                                       // uppsittningspallen vid sargen
     const px=ba.x+R.pall.x, pz=ba.y+R.pall.y;

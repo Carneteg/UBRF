@@ -398,6 +398,21 @@ Tobias, 2026-12-06:
 Referens: Drive-bilderna av banorna, flyttade till `references/` (de utan
 personer). Roblox rider redan i det byggda ridhuset; webben kommer ikapp.
 
+### Produktbeslut 2026-12-06: spelaren bygger egna banor (bara webben)
+
+Tobias, 2026-12-06: «gör så att spelaren kan bygga sina egna banor också».
+Han valde hinder och koner, i ridhuset och på utebanan, bara webben,
+sparat lokalt.
+
+- Banbyggaren (`src/banbygge.js`) har följande delar: rakt hinder, kryss,
+  oxer, markbom och kon. Hindren numreras i den ordning de läggs ut, med höjd
+  0,30–1,00 m. Banorna sparas i profilen, högst fem per plats.
+- En egen bana rids med samma bedömning som Påskhoppet: vägran, rivning,
+  ordning och tid. Ridhusets framställda hinder och koner står inte kvar
+  medan den rids.
+- **Plattformsundantag (Tobias uttryckliga val «webben, sparas lokalt»):**
+  banbyggaren finns bara på webben. Roblox har ingen motsvarighet.
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:
