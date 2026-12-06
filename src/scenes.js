@@ -26,6 +26,7 @@ function visaMeny(){
       : "Styr, driv på och bromsa. Hästen svarar på dig."}</p>
   <div class="btnrow" style="margin-top:16px">
     <button class="btn" id="bStart">${forsta?"Rid nu":"Till stallet"}</button>
+    ${forsta?'<button class="btn ghost" id="bUtforska">Gå runt på UBRF</button>':""}
     <button class="btn ghost" id="bTavling">Tävlingsdag</button>
     <button class="btn ghost" id="bBok">Träningsboken</button>
   </div>
@@ -35,7 +36,14 @@ function visaMeny(){
   ${typeof jagPanelHTML==="function"?jagPanelHTML():""}
   ${profilHTML()}
   ${typeof synkPanelHTML==="function"?synkPanelHTML():""}`);
-  document.getElementById("bStart").onclick=()=>{G.tavling=null;startaVandring();};
+  document.getElementById("bStart").onclick=()=>{G.tavling=null;G.utforska=false;startaVandring();};
+  /* GÅ RUNT PÅ UBRF (Tobias 2026-12-06: «man kan inte upptäcka ubrf som
+     stall och ridhus»). Första gången tar «Rid nu» spelaren rakt upp i
+     sadeln (First Ride). Den här knappen börjar i stället till fots på
+     gården, så att stallet och ridhuset går att gå runt i först; hästen
+     står i boxen och ritten startas därifrån som vanligt. */
+  const bU=document.getElementById("bUtforska");
+  if(bU)bU.onclick=()=>{G.tavling=null;G.utforska=true;startaVandring();};
   document.getElementById("bTavling").onclick=visaTavlingsval;
   document.getElementById("bBok").onclick=()=>visaTraningsbok("meny");
   kopplaProfil();

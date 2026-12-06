@@ -1290,6 +1290,58 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Sajten visar det riktiga spelet, läktaren flimrar inte, och man kan gå runt (2026-12-06 kväll, READY_FOR_REVIEW).**
+  Tobias efter sammanslagningen av PR #308:
+  - «rid nu så flimrar spelet»;
+  - «när man startar det så är det fortfarande lego figurer»;
+  - «man kan inte upptäcka ubrf som stall och ridhus».
+  - **Legofigurerna.**
+    - Netlify hade ingen byggkonfiguration och serverade repots
+      `index.html`. Det är utvecklingsversionen, som laddar `src/*.js` men
+      saknar `window.MODELL_DATA` och `TEXTUR_DATA`. Hästen, personerna,
+      inredningen och fotorutorna ur Tripo syntes därför aldrig på sajten,
+      och `STIL` stod på «kloss». Uppmätt mot ubrf-game.netlify.app:
+      `MODELL_DATA` null.
+    - Nytt `netlify.toml`: `python3 tools/build.py`, och den byggda filen
+      kopieras till `index.html` i byggkatalogen. Repot skrivs inte över,
+      och resten av repot serveras som förut.
+    - `tools/build.py` använder bara Pythons standardbibliotek.
+    - Vercel-projektet har ingen motsvarande konfiguration och är orört.
+  - **Flimret i sadeln.**
+    - Enkla bänklådor i sadeln (`V3D.ridscen`, samma eftermiddag) och
+      utvecklingsversionen lade sittplankor, sättsteg och gångbräda i
+      exakt samma plan som läktarstegen
+      (`SPELABSTRAKTIONER.ridhus.laktarSteg`). Det gällde 15 plan längs
+      hela långsidan, och på riktiga skärmar kämpade de om djupet.
+    - Lådorna ligger nu `V3D_ZF` = 6 mm från stegen.
+    - En sökning efter överlappande ytor i samma plan och riktning i
+      ridscenen hittar inga kvar på läktaren.
+    - **Kvar:** mindre överlapp i entrédelen och klubbrummen norr om
+      banan (tak, golvremsa vid norra sargen, väggpartier). De fanns före
+      i dag och är inte rättade.
+  - **Gå runt.**
+    - Första gången tar «Rid nu» spelaren rakt upp i sadeln (First Ride),
+      och gångvärlden kom först efter det första passet.
+    - Menyn har nu en knapp till, «Gå runt på UBRF», bara för den som inte
+      har ridit än (`G.utforska`). Den börjar till fots på gården, och
+      dagens häst är tilldelad. «Rid nu» är oförändrad.
+    - Bara webben, enligt Tobias.
+  - **Prov:**
+    - Nytt `tools/utforskatest.mjs` i jobbet `ridning` och i inventariet.
+      `--muter-utforska` ger rött.
+    - Gröna: `forstadagentest`, `lektion-e2e-test`, `ridscentest`,
+      `inredningsmodelltest`, `prestandatest`, `ridtest`, `kameratest`,
+      `hastmodelltest`, `boxhasttest`, `siktgrind`, `stegkorttest`,
+      `kolla-forstadagen` och `testa-grindar-workflow`.
+  - **Inte verifierat:**
+    - Att Netlify-bygget går igenom på Netlify. Det syns först i
+      förhandsvisningen.
+    - Flimret på en riktig skärm. Den här miljön har 24-bitars djup och
+      mjukvarurendering.
+  - **Känt sedan tidigare och orört:** vid starten på gården står kameran
+    tätt intill en vit yta under det första steget. Startpunkten är delad
+    data och flyttas inte för att lösa ett kameraproblem.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Ridhuset i sadeln blir lättare att rita (2026-12-06, READY_FOR_REVIEW).**
   `lektion-e2e-test` föll i CI-jobbet `ridning` på `525b276` och `62a7c67`.
   Hästen hann bara till y 31,8 på 60 s, när målet är X ± 1 m. Den gamla

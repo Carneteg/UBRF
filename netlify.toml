@@ -1,0 +1,11 @@
+# Netlify bygger det riktiga spelet (Tobias 2026-12-06: på sajten syntes
+# legofigurer). Utan bygge serverade Netlify repots index.html, som laddar
+# src/*.js direkt men saknar de inbakade modellerna och fotorutorna
+# (window.MODELL_DATA, TEXTUR_DATA) — hästen, personerna och inredningen
+# ur Tripo syntes aldrig. tools/build.py använder bara Pythons
+# standardbibliotek. Den byggda filen läggs som index.html i
+# byggkatalogens kopia av repot; resten av repot (docs/, references/ …)
+# serveras som förut. Inget i repot skrivs över.
+[build]
+  command = "python3 tools/build.py && cp dist/ridskolan.html index.html"
+  publish = "."
