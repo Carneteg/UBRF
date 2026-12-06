@@ -1290,6 +1290,42 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Läktarbänkarna och tavlorna (2026-12-06, READY_FOR_REVIEW).** Tobias:
+  «Gör läktarbänkarna och tavlorna också».
+  - **Teorisalens två planscher:**
+    - De är platta tryck. Det som gör dem lika är motivet, och det kan varken
+      Tripo eller en målad ruta återge. Därför används fotot:
+      `stall-inne-04` (inga personer) rätas upp med ramen
+      (`tools/gor-stalltexturer.py`, `plansch-1.jpg` och `plansch-2.jpg`,
+      `ubrf-foto` med samtycket).
+    - Bilden läggs på framsidan av en tunn låda som fyller postens mått
+      (`v3dPlanschModell` i `src/varld3d.js`). Planschernas ordning och åt
+      vilket håll hästarna vetter är kontrollerat mot fotot.
+  - **Läktarens bänkrader:**
+    - Ett bänksteg ur Tripo (`8ab1a2ff`) skalas in i varje rads låda ur
+      `laktarRader`, i längder om högst 2,5 m. Det ger 81 bänksteg.
+    - Raderna och gåendet är oförändrade (delad regel med Roblox). Bara
+      utseendet byts, och bara på webben.
+    - Den norra delen har samma toning och golvflagga som förut, och siktgrinden
+      och `laktartest` är gröna.
+    - Tripos första bänk (`669ac118`) hade en fläckig textur. Även den andra är
+      fläckig. Medelfärgen har skalats till `#5E4E38` [antagande: fotona är för
+      mörka att mäta i]. Bedömningen är Tobias, och den gamla bänken kommer
+      tillbaka om modellfilen tas bort.
+    - Bänkarna lägger till ungefär 21 000 trianglar i ridhuset. Det är inte
+      mätt på enhet.
+  - **Inte gjort:**
+    - Fotoväggen i uppehållsrummet och receptionens tavlor. Tripo misslyckades
+      två gånger med vardera, och det enda fotot av fotoväggen (`stall-inne-01`)
+      visar en person.
+    - Whiteboardtavlorna, som är vita och därför inte kan bli mer lika.
+  - **Prov:** `inredningsmodelltest` har ett nytt krav: bänkarna fyller sina
+    lådor inom 2 cm, och `--muter-matt` ger rött. `laktartest`, `kameratest`,
+    `ridtest`, `gangtest`, `lektion-e2e-test` och `prestandatest` är gröna.
+    Stallgången går i 19,9 b/s utan brytaren och 14,3 med. Bygget är
+    4 421 534 byte.
+  - Inte bedömt på riktig enhet. Baslinjen ändras. Roblox rörs inte.
+    `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Fler föremål ur Tripo (2026-12-06 eftermiddag, READY_FOR_REVIEW).**
   Tobias svarade «Då gör vi det!» på förslaget om fler föremål. Samma väg som
   inredningen nedan: datan styr läge, mått och kollision, och modellen skalas in i

@@ -40,6 +40,7 @@ FORMAL = {
     "stol-laktare": (128, "Tripo3D 2026-12-06: text till 3D (01033e96, högst 400 ytor), orange plaststol på metallram som i ridhus-inne-40"),
     "bank": (128, "Tripo3D 2026-12-06: text till 3D (9b60bc38, högst 300 ytor), låg bänk i ljust trä som i ridhus-klubb-01 och -14"),
     "stol-klubb": (128, "Tripo3D 2026-12-06: text till 3D (6fb4fc69, högst 600 ytor), vit trästol med röd-vit bladklädsel som i ridhus-klubb-01"),
+    "laktarbank": (128, "#5E4E38", "Tripo3D 2026-12-06: text till 3D (8ab1a2ff, högst 300 ytor, detaljerad textur; första försöket 669ac118 gav en fläckig textur), ett steg i läktarens bänkrader: furuplank med röd kantlist som i ridhus-inne-04 och -14"),
     "tunna": (128, "Tripo3D 2026-12-06: text till 3D (b1e4072d), grå returtunna med rött lock som i ridhus-inne-43"),
 }
 KOMP = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
