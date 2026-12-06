@@ -1388,8 +1388,20 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
   - **Inte provat på riktig enhet.** Tobias har inte provat på iPad eller
     iPhone (2026-12-06). Prestanda och känsla på surfplatta och telefon är
     fortsatt omätta.
+  - **Svansen smalnar mot spetsen (samma kväll).** Tobias: «fix the tail».
+    - Tripos svans var en jämntjock korv med trubbig ände.
+    - `tools/gor-hastgenerisk.py` formar nu om hårdelen (`svans_form`):
+      - sidled 80 %;
+      - från modellens y 0,32 ner till spetsen dras tvärsnittet mjukt in
+        till 28 %.
+    - Roten, längden, skelettet och vikterna är orörda. Ponnyns filer är
+      byte för byte desamma.
+    - Talen är `[antagande]`, avstämda i bild.
+    - Bild: `audits/bilder/hast-svans-fore-efter.jpg`.
+    - **Prov:** `hastmodelltest` mäter att de nedersta 4 cm av svansen är
+      högst 45 % av den bredaste skivan. Mätt 34 %. Som kontroll ska Tripos
+      oformade källsvans INTE klara samma krav; den ger 73 % och fångas.
   - **Kvar:**
-    - Svanstofsen ser klumpig ut.
     - Öronen kan inte röras, eftersom modellen saknar ben i dem.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Banbyggaren (2026-12-06, READY_FOR_REVIEW).** Tobias: egna banor med

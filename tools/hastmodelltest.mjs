@@ -19,7 +19,9 @@
      · HALSEN: en betande häst har mulen minst 40 cm lägre än en som
        står i halt;
      · FÄRGERNA: bläs och strumpor blir vita bara på de hästar som har
-       dem, och strumpa N sitter på spelets ben N.
+       dem, och strumpa N sitter på spelets ben N;
+     · SVANSEN smalnar mot spetsen (med Tripos oformade svans som
+       kontroll som ska misslyckas).
    Del 2, i det byggda spelet (utan brytare):
      · i stallgången står hela hästar i de sex närmaste boxarna;
      · din häst i ridhuset ritas som modell, texturen hast-sport.jpg
@@ -72,7 +74,7 @@ if (arg.has("--muter-farg")) {
 }
 const glb = f => fs.readFileSync(path.join(ROT, "assets/modeller/" + f)).toString("base64");
 const ctx = { console, Math, JSON, Float32Array, Uint8Array, Uint16Array, Int8Array, Int16Array, Int32Array, Uint32Array,
-  atob, TextDecoder, window: { MODELL_DATA: { "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb") } },
+  atob, TextDecoder, window: { MODELL_DATA: { "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb"), "kalla-sport.glb": glb("kalla/hast-sport-tripo.glb") } },
   clamp: (v, a, b) => (v < a ? a : v > b ? b : v) };
 vm.createContext(ctx);
 vm.runInContext(las("src/riding/gangfas.js") + "\n" + las("src/gl.js") + "\n" + las("src/modell.js") + "\n" + scen + `
@@ -189,6 +191,35 @@ for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], 
   }
   prova("strumpa N sitter på spelets ben N", fel2.length === 0, fel2.join(" · ") || "alla fyra");
 }
+}
+
+/* SVANSEN (Tobias 2026-12-06: «fix the tail»): hårdelen smalnar mot
+   spetsen. Bredden i sidled mäts i 2-cm-skivor på hörn vars dominanta
+   ben är svansens och som ligger under svansroten; de nedersta 4 cm får
+   vara högst 45 % av den bredaste skivan. Kontrollen: Tripos egen,
+   oformade svans (källfilen) har en trubbig ände och ska INTE klara det
+   — annars mäter provet ingenting. */
+{
+  const SVANS = ["bone_20", "Tail_0", "1_Right_Limb_0"], DOCK = 0.46;
+  const matt = mm => {
+    const sv = new Set(mm.leder.map((n, i) => SVANS.includes(mm.noder[n].namn) ? i : -1).filter(i => i >= 0));
+    const sk = {}; let ymin = Infinity;
+    for (let v = 0; v < mm.pos.length / 3; v++) {
+      let b = 0; for (let k = 1; k < 4; k++) if (mm.vikt[v * 4 + k] > mm.vikt[v * 4 + b]) b = k;
+      const y = mm.pos[v * 3 + 1];
+      if (!sv.has(mm.led[v * 4 + b]) || y >= DOCK) continue;
+      const k = Math.floor(y / 0.02), x = mm.pos[v * 3];
+      sk[k] = sk[k] || [Infinity, -Infinity]; sk[k][0] = Math.min(sk[k][0], x); sk[k][1] = Math.max(sk[k][1], x); ymin = Math.min(ymin, y);
+    }
+    const b = Object.entries(sk).map(([k, [a, c]]) => [+k * 0.02, c - a]);
+    const max = Math.max(...b.map(e => e[1])), spets = Math.max(...b.filter(e => e[0] < ymin + 0.04).map(e => e[1]));
+    return { max, spets, kvot: spets / max };
+  };
+  const ny = matt(X.glbLas("hast-sport.glb")), gammal = matt(X.glbLas("kalla-sport.glb"));
+  prova("svansen smalnar mot spetsen (nedersta 4 cm ≤ 45 % av bredaste)", ny.kvot <= 0.45,
+    `${(ny.spets * 100).toFixed(1)} av ${(ny.max * 100).toFixed(1)} cm i modellen = ${(ny.kvot * 100).toFixed(0)} %`);
+  prova("kontroll: Tripos oformade svans klarar det inte", gammal.kvot > 0.45,
+    `${(gammal.kvot * 100).toFixed(0)} %`);
 }
 
 /* ── Del 2: i spelet ─────────────────────────────────────────── */
