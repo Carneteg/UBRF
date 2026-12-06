@@ -190,11 +190,12 @@ try {
     const { page, sidfel } = await oppna("/utan.html");
     const u = await page.evaluate(() => ({ namn: Object.keys(window.TEXTUR_DATA || {}).sort().join(","), lage: JSON.stringify(GL.texturLage()) }));
     const fem = fs.readdirSync(path.join(ROT, "assets/textures")).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort().join(",");
-    /* Sedan 2026-12-06 ritas personerna som modeller som standard
-       (Tobias): deras texturer (folk-*.jpg) får begäras i det vanliga
-       bygget. Ingen ANNAN textur — fotorutorna och Jack hör till ?realism=1. */
-    const begarda = Object.keys(JSON.parse(u.lage)).filter(n => !/^folk-/.test(n));
-    prova("manifestet har exakt filerna i assets/textures/, och ingen textur utom personernas har begärts", u.namn === fem && begarda.length === 0 && sidfel.length === 0,
+    /* Sedan 2026-12-06 ritas personerna och hästarna som modeller som
+       standard (Tobias): deras texturer (folk-*.jpg, hast-generisk.jpg)
+       får begäras i det vanliga bygget. Ingen ANNAN textur — fotorutorna
+       hör till ?realism=1. */
+    const begarda = Object.keys(JSON.parse(u.lage)).filter(n => !/^(folk-|hast-generisk\.jpg$)/.test(n));
+    prova("manifestet har exakt filerna i assets/textures/, och ingen textur utom personernas och hästens har begärts", u.namn === fem && begarda.length === 0 && sidfel.length === 0,
       `TEXTUR_DATA ${u.namn || "tomt"} · lägen ${u.lage}`);
     await page.close();
   }

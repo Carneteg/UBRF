@@ -3533,7 +3533,8 @@ function ritaVandring3D(){
             if(bak===undefined){ bak=v3dBakaHast(arg); V3D_BAKADE.set(nyckel,bak); }
             if(bak)v3dRitaBakad(bak); else s3RitaHast(arg);
             /* För proven: vilka hela hästar som ritades i den här rutan. */
-            V3D.boxHastar.push({box:arg.box, x:arg.x, z:arg.z, rikt:arg.rikt, farg:hh.farg, gangart:arg.gangart, bakad:!!bak});
+            V3D.boxHastar.push({box:arg.box, x:arg.x, z:arg.z, rikt:arg.rikt, farg:hh.farg, gangart:arg.gangart, bakad:!!bak,
+              modell:!bak&&!!(S3.hastModell&&S3.hastModell.o===arg)});
             continue;
           }
           const nick=Math.sin(VD.tid*0.9+i*1.7+(ut>0?2:0))*0.06;
