@@ -696,6 +696,25 @@ const GL={
                hj[0]*fwd[1]-hj[1]*fwd[0]];
     this.kamBas={fwd, hj, upp, tanF:Math.tan(f/2), asp};
   },
+  /* Ligger lådan {min,max} (förskjuten dx, dz) helt utanför kamerans
+     synfält? Då kan nätet hoppas över utan att något syns. Provet är
+     försiktigt: bara om alla åtta hörnen ligger utanför SAMMA sida
+     (bakom kameran, eller till vänster, höger, över eller under
+     synfältet) räknas lådan som osynlig. */
+  isikte(box,dx,dz){
+    const b=this.kamBas, o=this.ogaPos; if(!b||!o)return true;
+    const tx=b.tanF*b.asp*1.05, ty=b.tanF*1.05;
+    let bak=0,v=0,h=0,u=0,n=0;
+    for(let i=0;i<8;i++){
+      const px=(i&1?box.max[0]:box.min[0])+dx-o[0], py=(i&2?box.max[1]:box.min[1])-o[1], pz=(i&4?box.max[2]:box.min[2])+dz-o[2];
+      const z=px*b.fwd[0]+py*b.fwd[1]+pz*b.fwd[2];
+      const x=px*b.hj[0]+py*b.hj[1]+pz*b.hj[2];
+      const y=px*b.upp[0]+py*b.upp[1]+pz*b.upp[2];
+      if(z<0.12)bak++;
+      if(x>z*tx)h++; if(x<-z*tx)v++; if(y>z*ty)u++; if(y<-z*ty)n++;
+    }
+    return !(bak===8||h===8||v===8||u===8||n===8);
+  },
   /* Ritanrop och trianglar i bildrutan som ritas just nu, och i förra. */
   rakna:{anrop:0, tri:0}, senast:{anrop:0, tri:0},
   /* Ritar ett nät med given modellmatris. */

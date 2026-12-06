@@ -1643,7 +1643,14 @@ function s3ByggPlats(plats){
     v3dTexturer(); if(!S3.tex.skyltar)s3Texturer();
     const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
     const opp=new Bygge();
-    v3dRidhus(lagg,opp);
+    /* Näten får sin gränslåda medan de byggs, så att rita3D kan hoppa
+       över dem som ligger helt utanför kamerans synfält (GL.isikte). Det
+       ändrar ingenting som syns, men huset är tyngre än den gamla hallen
+       och lektion-e2e-test hann inte fram på CI (2026-12-06). */
+    const natGL=GL.nat;
+    GL.nat=function(b){const n=natGL.call(GL,b); if(n&&b&&b.p)n.box=v3dBox(b); return n;};
+    if(typeof V3D!=="undefined")V3D.ridscen=true;
+    try{v3dRidhus(lagg,opp);}finally{if(typeof V3D!=="undefined")V3D.ridscen=false; GL.nat=natGL;}
     if(opp.antal)S3.ridOppningar={nat:GL.nat(opp)};
     S3.ridOrigo=[D.x,D.y];
     /* Kameran hålls inne i hallen: hela husets bredd, från södra gaveln
@@ -2245,6 +2252,7 @@ function rita3D(Gs){
     const M=M4.translation(-S3.ridOrigo[0],0,-S3.ridOrigo[1]), glas=[];
     for(const s of S3.statiskt){
       if(s.abstraktion)continue;
+      if(s.nat.box&&!GL.isikte(s.nat.box,-S3.ridOrigo[0],-S3.ridOrigo[1]))continue;
       if(s.glas){glas.push(s);continue;}
       GL.rita(s.nat,M,{tex:s.tex,baksidor:s.baksidor,platt:s.platt,varld:s.varld});
     }

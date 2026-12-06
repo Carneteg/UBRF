@@ -61,8 +61,11 @@ if (!MANIFEST.test(html)) { console.error("FEL  hittar inte texturmanifestet i d
 const htmlReserv = html.replace(MANIFEST, "<script>window.TEXTUR_DATA={};</script>");
 
 if (arg.has("--muter-ridscen")) { console.log("MUTATION: ridscenen tar fotorutorna utan brytare");
-  byt('const FOTO=(typeof V3DREAL!=="undefined")&&V3DREAL&&(typeof v3dFoto==="function");',
-    'const FOTO=(typeof v3dFoto==="function");'); }
+  /* Ridscenen är gångvärldens ridhus sedan 2026-12-06 (v3dRidhus), så
+     mutationen sätts där: sanden tar fotorutan utan brytare. Den gamla
+     hallens FOTO-rad är bara reserv och nås inte längre i spelet. */
+  byt('if(V3DREAL)S3.statiskt.push({nat:GL.nat(new Bygge().yta(ba.w,ba.h,"#FFFFFF",',
+    'if(true)S3.statiskt.push({nat:GL.nat(new Bygge().yta(ba.w,ba.h,"#FFFFFF",'); }
 
 const RIDFILER = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg", panel: "ridhus-panel.jpg" };
 const RIDSCEN = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg" };
