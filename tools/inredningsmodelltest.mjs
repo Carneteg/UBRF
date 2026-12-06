@@ -14,6 +14,7 @@
    Falsifiering (ska ge RÖTT):
      --muter-matt   modellen skalas inte in i måtten
      --muter-lage   modellen ställs i origo i stället för på sin plats
+   (--muter-matt fångar också läktarbänkarna, som skalas med samma rad.)
 
    Kör: python3 tools/build.py && node tools/inredningsmodelltest.mjs */
 import { chromium } from "playwright";
@@ -79,6 +80,16 @@ try {
       if (d > 0.02) avvik.push(`${m.id} ${(d * 100).toFixed(1)} cm`);
     }
     prova("varje modell fyller exakt postens låda (inom 2 cm)", avvik.length === 0, avvik.join(" · ") || `${r.modeller.length} modeller`);
+    if (scen === "ridhusinne") {
+      /* Läktarbänkarna ur Tripo: ett bänksteg per rad och längd, i radens
+         låda ur laktarRader (bredd längs läktaren, djup in, höjd från däcket). */
+      const lb = await page.evaluate(() => V3D.laktarBankar || []);
+      const fel2 = lb.filter(q => { const v = q.vant;
+        const ex = [v.x - v.d / 2, v.z0, v.y - v.b / 2], hx = [v.x + v.d / 2, v.z0 + v.h, v.y + v.b / 2];
+        return [0, 1, 2].some(k => Math.abs(q.lo[k] - ex[k]) > 0.02 || Math.abs(q.hi[k] - hx[k]) > 0.02); });
+      prova("läktarbänkarna ritas som modell och fyller radernas lådor (inom 2 cm)", lb.length > 0 && fel2.length === 0,
+        `${lb.length} bänksteg${fel2.length ? " · " + fel2.length + " fel" : ""}`);
+    }
   }
   const alla = await page.evaluate(() => V3D_INRED.map(k => k.fil));
   prova("varje modell i V3D_INRED används", alla.every(f => anvanda.has(f)), alla.filter(f => !anvanda.has(f)).join(", ") || "alla");

@@ -1511,7 +1511,7 @@ function v3dPlanschModell(o){
 }
 function v3dLaktarBankKonfig(){
   const m=typeof glbLasStatisk==="function"?glbLasStatisk("inred-laktarbank.glb"):null;
-  return m?{k:{vrid:0, fil:"inred-laktarbank.glb"}, m}:null;
+  return m?{k:{vrid:Math.PI/2, fil:"inred-laktarbank.glb"}, m}:null;
 }
 /* Flera nät ur v3dInredNat till ett (ett ritanrop). */
 function v3dSlaIhop(lista){
