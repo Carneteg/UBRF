@@ -828,8 +828,28 @@ function s3HmModell(p,c){c=c||S3HM; return [-p[2]/(c.d*c.s), p[1]/c.s, c.Z0+(p[0
 function s3HmLokal(q,c){c=c||S3HM; return [c.X0+c.d*c.s*(q[2]-c.Z0), c.s*q[1], -c.d*c.s*q[0]];}
 /* Vilken modell en häst ritas med: ponnyer med ponnymodellen när den
    finns i bygget, allt annat med hästmodellen. */
+/* PROVHÄSTEN (Tobias 2026-12-06: «ädlare proportioner»): en atletisk
+   Tripo-varmblodshäst — längre och smalare ben, längre välvd hals,
+   finare huvud. Den visas bara med ?hast=sport, så att den kan jämföras
+   med dagens häst innan något byts. Riggen står vänd mot +Z; vänster
+   framben heter bone_9–11, vänster bakben 0_Right_Limb_0–3, höger bakben
+   1_Left_Limb_0–3, och svansen bone_20 → Tail_0 → 1_Right_Limb_0.
+   Skalan lägger sadelläget (modellens z −0,075, ryggens lägsta punkt)
+   på samma rygghöjd som hästens; storleken sätts sedan av mankhöjden.
+   [Uppmätt i modellen; proportionerna är Tripos antagande.] */
+const S3HM_SPORT=s3HmKonfig({fil:"hast-sport.glb", d:1, s:2.36, X0:0.10, Z0:-0.075,
+  ben:[
+    {ked:["bone_9","bone_10","bone_11"], a:0,b:1,c:2, fram:true},
+    {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], a:0,b:1,c:2, fram:true},
+    {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2","0_Right_Limb_3"], lar:true, a:1,b:2,c:3, fram:false},
+    {ked:["1_Left_Limb_0","1_Left_Limb_1","1_Left_Limb_2","1_Left_Limb_3"], lar:true, a:1,b:2,c:3, fram:false}],
+  trans:{bett:[0.045,0.600,0.450], nos:[0.060,0.650,0.435], nosTopp:[0,0.700,0.445],
+    kind:[0.062,0.640,0.410], nacke:[0.055,0.830,0.345], panna:[0.055,0.805,0.370], pannaMitt:[0,0.825,0.380]},
+  hals:["Spine_2","Head_0"], huvud:["Head_0","Head_1"], svans:["bone_20","Tail_0"]});
+const S3_HAST_PROV=typeof location!=="undefined"&&/[?&]hast=sport(&|$)/.test(location.search||"");
 function s3HmFor(h){
   if(h&&h.typ==="ponny"&&typeof glbLas==="function"&&glbLas(S3HM_PONNY.fil))return S3HM_PONNY;
+  if(S3_HAST_PROV&&typeof glbLas==="function"&&glbLas(S3HM_SPORT.fil))return S3HM_SPORT;
   return S3HM;
 }
 const S3_HAST_GRUND={hals:0.77, nick:-0.28};   // s3HuvudLokal vid samling 0,4 i halt

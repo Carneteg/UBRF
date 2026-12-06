@@ -1317,9 +1317,26 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Talen är `[antagande]`.
     - `texturtest`, `hastmodelltest`, `boxhasttest`, `hastvilatest` och
       `fototexturtest` är gröna.
+  - **Steg 3, en atletisk provhäst (samma dag), bara bakom `?hast=sport`:**
+    - Ny Tripo-modell `63db882c` (text till 3D, ~8 000 ytor): längre och
+      smalare ben, längre välvd hals och finare huvud.
+    - Riggen är `cabe5c8b`. Två tidigare riggförsök (`e2bf5684`, `47d3ce51`)
+      var trasiga: ett bakben eller svansen saknades, och benen nådde inte
+      hovarna. De används inte.
+    - Modellen är gjord med `tools/gor-hastgenerisk.py sport` och ger
+      `hast-sport.glb` och `hast-sport.jpg`. Konfigurationen är `S3HM_SPORT`
+      i `src/scen3d.js`.
+    - **Utan `?hast=sport` ritas samma häst som förut.**
+    - `hastmodelltest` provar provhästen som hästen och ponnyn: alla leder
+      finns, sidorna stämmer, hovarna står på golvet i alla gångarter,
+      och bläs och strumpor sitter rätt. Provet är grönt.
+    - Jämförelsebild: `audits/bilder/hast-sport-jamforelse.jpg`, med dagens
+      häst till vänster och provhästen till höger, i halt, skritt, trav
+      och galopp.
+    - Tränsets punkter är `[antagande]`, avstämda i bild.
   - **Kvar:**
-    - Steg 3: en ny, atletisk häst ur Tripo med fylligare man. Den visas för
-      Tobias innan den byts in.
+    - Tobias avgör om provhästen ska ersätta dagens häst.
+    - Svanstofsen ser klumpig ut.
     - Öronen kan inte röras, eftersom modellen saknar ben i dem.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Banbyggaren (2026-12-06, READY_FOR_REVIEW).** Tobias: egna banor med

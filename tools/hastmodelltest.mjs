@@ -71,12 +71,12 @@ if (arg.has("--muter-farg")) {
 }
 const glb = f => fs.readFileSync(path.join(ROT, "assets/modeller/" + f)).toString("base64");
 const ctx = { console, Math, JSON, Float32Array, Uint8Array, Uint16Array, Int8Array, Int16Array, Int32Array, Uint32Array,
-  atob, TextDecoder, window: { MODELL_DATA: { "hast-generisk.glb": glb("hast-generisk.glb"), "hast-ponny.glb": glb("hast-ponny.glb") } },
+  atob, TextDecoder, window: { MODELL_DATA: { "hast-generisk.glb": glb("hast-generisk.glb"), "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb") } },
   clamp: (v, a, b) => (v < a ? a : v > b ? b : v) };
 vm.createContext(ctx);
 vm.runInContext(las("src/riding/gangfas.js") + "\n" + las("src/gl.js") + "\n" + las("src/modell.js") + "\n" + scen + `
   this.X = { glbLas, glbVila, glbPose, glbSkinna, glbFarger, s3HastKropp, s3HastBas, s3HastStyr, s3HmLokal, s3HmFor, s3Mankhojd,
-    S3HM, S3HM_PONNY, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
+    S3HM, S3HM_PONNY, S3HM_SPORT, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
 `, ctx);
 const X = ctx.X;
 const rad = scen.match(/const farger=\{pals:h\.farg[^\n]*\n[^\n]*\n/);
@@ -90,7 +90,7 @@ prova("ponnyerna är mindre efter kategori: B < C < D < häst",
   X.s3Mankhojd({ typ: "ponny", kategori: "D" }) < X.s3Mankhojd({ typ: "hast" }),
   ["B", "C", "D"].map(k => `${k} ${X.s3Mankhojd({ typ: "ponny", kategori: k })} m`).join(" · ") + ` · häst ${X.s3Mankhojd({ typ: "hast" })} m`);
 
-for (const [rubrik0, C, HAST] of [["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY]]) {
+for (const [rubrik0, C, HAST] of [["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY], ["PROVHÄSTEN (?hast=sport)", X.S3HM_SPORT, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }]]) {
 console.log(`1  ${rubrik0}, UTAN WEBBLÄSARE`);
 const m = X.glbLas(C.fil);
 prova("modellen läses med regioner", !!m && !!m.region,
