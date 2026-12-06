@@ -116,6 +116,23 @@ MATERIAL += [
      "vad": "ridhusets korrugerade plåtfasad (struktur — färgen är väggens)"},
 ]
 
+# TEORISALENS PLANSCHER (Tobias 2026-12-06: «gör … tavlorna också»). En
+# plansch är ett platt tryck: det som gör den lik är motivet, och det kan
+# varken en målad ruta eller Tripo återge. Därför rätas fotots två
+# planscher upp, med ramen, och läggs som bild på tavlans framsida. Inga
+# sömlösa kanter och ingen färgjustering ("bild"). stall-inne-04 har enligt
+# manifestet inga personer, skyltar eller läsbara namn.
+MATERIAL += [
+    {"fil": "plansch-1.jpg", "kalla": STALL + "stall-inne-04-teorisalen.jpg",
+     "quad": [(1365, 438), (1505, 392), (1501, 762), (1365, 702)],
+     "storlek": (128, 128), "bild": True,
+     "vad": "teorisalens vänstra plansch med ramen (muskelhästen)"},
+    {"fil": "plansch-2.jpg", "kalla": STALL + "stall-inne-04-teorisalen.jpg",
+     "quad": [(1522, 392), (1843, 350), (1823, 912), (1521, 782)],
+     "storlek": (256, 256), "bild": True,
+     "vad": "teorisalens högra plansch med ramen («Hästens förutsättningar för arbete»)"},
+]
+
 
 def los(a, b):
     """Löser a·x = b (8×8) med Gauss-elimination — inget numpy behövs."""
@@ -206,8 +223,13 @@ def main():
     rader = []
     for m in MATERIAL:
         orig = Image.open(ROT / m["kalla"]).convert("RGB")
-        r = somlos(utjamna(perspektiv(orig, m["quad"], m["storlek"])))
-        r, fotomedel = till_kort(r, m["kort"])
+        r = perspektiv(orig, m["quad"], m["storlek"])
+        if m.get("bild"):
+            fotomedel = tuple(int(v) for v in r.resize((1, 1), Image.BOX).getpixel((0, 0)))
+            m = {**m, "kort": "som fotot"}
+        else:
+            r = somlos(utjamna(r))
+            r, fotomedel = till_kort(r, m["kort"])
         mal = UT / m["fil"]
         r.save(mal, "JPEG", quality=85, optimize=True)
         storlek = mal.stat().st_size

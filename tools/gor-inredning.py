@@ -75,7 +75,13 @@ def accessor(j, binar, i):
     return [struct.unpack_from("<" + f * k, binar, start + n * steg) for n in range(a["count"])]
 
 
-def gor(namn, sida, uppgift):
+def gor(namn, sida, *rest):
+    # Valfri målfärg före beskrivningen: texturens medelfärg skalas till den.
+    # Bänkraderna: Tripos textur var mättat gul; målet är datans färg rr.farg
+    # (#C9B58C, src/site.js) gånger träytans mörkning, ungefär så ljust som
+    # den gamla bänken ritades [antagande — fotot -04 är för mörkt att mäta].
+    mal_farg = rest[0] if len(rest) == 2 else None
+    uppgift = rest[-1]
     kalla = ROT / f"assets/modeller/kalla/inred-{namn}-tripo.glb"
     j, binar = las_glb(kalla.read_bytes())
     if len(j["meshes"]) != 1 or len(j["meshes"][0]["primitives"]) != 1:
@@ -91,7 +97,14 @@ def gor(namn, sida, uppgift):
     o = bv.get("byteOffset", 0)
     bild = Image.open(io.BytesIO(binar[o:o + bv["byteLength"]])).convert("RGB")
     ut_tex = ROT / f"assets/textures/inred-{namn}.jpg"
-    bild.resize((sida, sida), Image.LANCZOS).save(ut_tex, quality=82, optimize=True)
+    bild = bild.resize((sida, sida), Image.LANCZOS)
+    if mal_farg:
+        medel = bild.resize((1, 1), Image.BOX).getpixel((0, 0))
+        mal = [int(mal_farg[i:i + 2], 16) for i in (1, 3, 5)]
+        kanaler = [k.point(lambda v, f=mal[i] / max(1, medel[i]): min(255, round(v * f)))
+                   for i, k in enumerate(bild.split())]
+        bild = Image.merge("RGB", kanaler)
+    bild.save(ut_tex, quality=82, optimize=True)
 
     ny = bytearray()
     vyer, acc = [], []

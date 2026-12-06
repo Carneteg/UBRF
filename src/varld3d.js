@@ -1484,12 +1484,49 @@ function v3dInredTextur(m){
   return S3.tex.inred[m.namn];
 }
 
+/* TEORISALENS PLANSCHER (Tobias 2026-12-06: «gör … tavlorna också»).
+   Planschen är ett platt tryck; det som gör den lik är motivet. Fotots två
+   planscher (stall-inne-04, uppräta med ramen av tools/gor-stalltexturer.py)
+   läggs som bild på framsidan av en tunn låda, och lådan går samma väg som
+   Tripo-modellerna (v3dInredNat), så den fyller postens mått. Framsidan är
+   −z (det som vetter ut i rummet, provat mot STALL-TEORISAL). Kanterna tar bildens ram (u nära 0). */
+function v3dPlanschModell(o){
+  if(!(o.detaljer&&o.detaljer.motiv==="hastanatomi"))return null;
+  const fil="plansch-"+(o.detaljer.variant===2?2:1)+".jpg";
+  if(typeof TEXTUR_DATA==="undefined"||!TEXTUR_DATA[fil])return null;
+  const m={namn:"plansch:"+fil, textur:fil, pos:[], nor:[], uv:[], idx:[], antal:0};
+  const yta=(hor,n,uv)=>{const b=m.pos.length/3;
+    for(const p of hor)m.pos.push(...p);
+    for(let i=0;i<4;i++)m.nor.push(...n);
+    m.uv.push(...uv); m.idx.push(b,b+1,b+2,b,b+2,b+3);};
+  const x0=-0.5,x1=0.5,y0=0,y1=1,z0=-0.5,z1=0.5, kant=[0.01,0.5,0.01,0.5,0.01,0.5,0.01,0.5];
+  yta([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],[0,0,-1],[0,0,1,0,1,1,0,1]); // framsidan
+  yta([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1],kant);
+  yta([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],[-1,0,0],kant);
+  yta([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],[1,0,0],kant);
+  yta([[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],[0,1,0],kant);
+  yta([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0],kant);
+  m.antal=m.pos.length/3;
+  return {k:{vrid:0, fil}, m};
+}
+function v3dLaktarBankKonfig(){
+  const m=typeof glbLasStatisk==="function"?glbLasStatisk("inred-laktarbank.glb"):null;
+  return m?{k:{vrid:0, fil:"inred-laktarbank.glb"}, m}:null;
+}
+/* Flera nät ur v3dInredNat till ett (ett ritanrop). */
+function v3dSlaIhop(lista){
+  const U={p:[],n:[],c:[],u:[],i:[],antal:0};
+  for(const B of lista){const bas=U.p.length/3;
+    for(const k of ["p","n","c","u"])for(const v of B[k])U[k].push(v);
+    for(const v of B.i)U.i.push(v+bas);}
+  U.antal=U.p.length/3; return U;
+}
 function v3dInredning(scen,lagg){
   const gemensamt=new Bygge(), glas=new Bygge();
   V3D.inredModeller=[];
   for(const o of inredningFor(scen)){
     const {b,d,h}=o.matt, z0=o.z0||0;
-    const km=v3dInredKonfig(o);
+    const km=v3dInredKonfig(o)||v3dPlanschModell(o);
     if(km){
       const mat=M4.mul(M4.translation(o.pos[0],z0,o.pos[1]),M4.rotY(Math.PI/2-o.rikt));
       const B=v3dInredNat(o,km,mat), nat=GL.nat(B);
@@ -2602,7 +2639,8 @@ function v3dRidhus(lagg,opp){
      ljus furu — inte gjutna trappsteg. Under den finns ett mörkt utrymme
      där bommar och stöd förvaras, och på översta bänken ligger elons
      svarta dynor. Allt ur interiörfotona. */
-  const lak=new Bygge(), lakN=new Bygge();
+  const lak=new Bygge(), lakN=new Bygge(), bank=[], bankN=[];
+  V3D.laktarBankar=[];
   /* Läktaren byggs i sektioner: hästgången går igenom den centralt, och ett
      obrutet block här murar igen gången. */
   for(const sek of laktarSektioner(R.laktare)){
@@ -2630,8 +2668,29 @@ function v3dRidhus(lagg,opp){
        M4.translation(bankant+inat*g.djup/2,L.dackZ-0.05,Lmb));
      for(let z=bit.y0;z<=bit.y1;z+=2.5)                            // stomme under däcket
        B.lada(0.12,L.dackZ,0.12,"#A98F68",M4.translation(bankant+inat*(L.dackDjup-0.2),L.dackZ/2,z));
+     const bankModell=v3dLaktarBankKonfig();
      for(const rad of rader){
        const xm=bankant+inat*(rad.in0+rad.in1)/2, dj=rad.in1-rad.in0;
+       /* LÄKTARBÄNKARNA UR TRIPO (Tobias 2026-12-06: «gör läktarbänkarna
+          … också»). Radernas läge, djup och höjd står kvar i den delade
+          regeln laktarRader (samma som Roblox) — bara utseendet byts: ett
+          bänksteg (furuplank, röd kantlist, ridhus-inne-04/-14) skalas in i
+          radens låda, i längder om högst 2,5 m. Gåendet läser raderna, inte
+          nätet. */
+       if(bankModell){
+         const n=Math.max(1,Math.ceil(LLb/2.5)), seg=LLb/n, hh=rad.z-L.dackZ;
+         for(let j=0;j<n;j++){
+           const o={id:"laktarbank", pos:[bankant+inat*(rad.in0+dj/2), bit.y0+seg*(j+0.5)],
+             rikt:inat>0?Math.PI:0, matt:{b:seg,d:dj,h:hh}, z0:L.dackZ};
+           const mat=M4.mul(M4.translation(o.pos[0],o.z0,o.pos[1]),M4.rotY(Math.PI/2-o.rikt));
+           const N=v3dInredNat(o,bankModell,mat);
+           (B===lakN?bankN:bank).push(N);
+           const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+           for(let q=0;q<N.p.length;q+=3)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],N.p[q+c]);hi[c]=Math.max(hi[c],N.p[q+c]);}
+           V3D.laktarBankar.push({lo,hi,vant:{x:o.pos[0],y:o.pos[1],b:seg,d:dj,h:hh,z0:o.z0}});
+         }
+         continue;
+       }
        B.lada(dj,rr.sittTjock,LLb,rr.farg,                          // sittplankan
          M4.translation(xm,rad.z-rr.sittTjock/2,Lmb));
        B.lada(0.04,rad.z-L.dackZ,LLb,rr.farg,                       // sättsteget mot banan
@@ -2819,6 +2878,11 @@ function v3dRidhus(lagg,opp){
       blir det hon står på genomskinligt under fötterna (#114-postmortem
       punkt 4). Från marknivå tonas det som förut. */
    S3.statiskt.push({nat:GL.nat(lakN), tex:T.tra, laktargolv:true,
+     tona:{x:L.x0, y:L.y1-LAKTARE_TONAD_ANDE, w:L.dackDjup, h:LAKTARE_TONAD_ANDE}});
+   /* Bänkstegen ur Tripo: samma toning och golvflagga som nätet de hör till. */
+   const km=v3dLaktarBankKonfig();
+   if(bank.length) S3.statiskt.push({nat:GL.nat(v3dSlaIhop(bank)), tex:v3dInredTextur(km.m)});
+   if(bankN.length) S3.statiskt.push({nat:GL.nat(v3dSlaIhop(bankN)), tex:v3dInredTextur(km.m), laktargolv:true,
      tona:{x:L.x0, y:L.y1-LAKTARE_TONAD_ANDE, w:L.dackDjup, h:LAKTARE_TONAD_ANDE}});}
 
   /* Exit-skylten över båsets öppning — MOTSÄGELSE 4. Utanför trä-
