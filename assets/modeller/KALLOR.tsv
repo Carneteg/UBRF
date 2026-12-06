@@ -1,4 +1,4 @@
 fil	kalla	rattighet	samtycke
-hast-jack.glb	Tripo3D 2026-12-06: text till 3D (uppgift c73901c2), fyrbent rigg (95afbfe9), skritt ur Tripos färdiga animationer (d2e1d972); källfil assets/modeller/kalla/jack-skritt-tripo.glb, bilden flyttad till assets/textures/hast-jack.jpg av tools/gor-hastmodell.py. Inte verifierad mot Jack [antagande]	tripo-genererad	
 folk-ryttare.glb	Tripo3D 2026-12-06: text till 3D (60175820), mixamo-rigg (56c491ef), idle+walk (bd255e41); källfil assets/modeller/kalla/ryttare-tripo.glb, omgjord av tools/gor-folkmodell.py. Generisk ryttare, ingen verklig person	tripo-genererad	
 folk-instruktor.glb	Tripo3D 2026-12-06: text till 3D (6222042d), mixamo-rigg (f926eb8a), idle+walk (723980ba); källfil assets/modeller/kalla/instruktor-tripo.glb, omgjord av tools/gor-folkmodell.py. Generisk person, ingen verklig person	tripo-genererad	
+hast-generisk.glb	Tripo3D 2026-12-06: text till 3D (uppgift 01333066, ~12 000 trianglar), fyrbent rigg (e1822184), ingen animation; källfil assets/modeller/kalla/hast-generisk-tripo.glb, omgjord av tools/gor-hastgenerisk.py. Generisk häst, ingen verklig häst; färgerna per häst ur spelets data	tripo-genererad	

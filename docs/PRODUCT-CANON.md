@@ -341,6 +341,21 @@ ingen verklig person. Gäller webben. Roblox-avatarerna lämnas som de är,
 ett plattformsundantag i linje med att webben är i fokus (Tobias
 2026-12-06).
 
+### Produktbeslut 2026-12-06: hästarna är modeller, som standard
+
+Tobias 2026-12-06: «gör hästarna också till AI-modeller som standard».
+Alla hästar ritas ur en gemensam, riggad Tripo-modell. Varje häst får sin
+päls, man, bläs och sina strumpor ur spelets hästdata. Det gäller också
+Jack, vars egen modell ersattes av den gemensamma (byggets tak och
+prestandan).
+
+**Rörelsen är spelets, inte modellens.** Benen, halsen och svansen styrs
+av samma gångartsräkning som förut (`GANGFAS`, `s3BenForskjut`,
+`s3HuvudLokal`). Fotföljden i skritt, trav och galopp är alltså
+oförändrad. Modellens proportioner är Tripos `[antagande]` och inte
+uppmätta på någon UBRF-häst. Gäller webben; Roblox lämnas som det är
+(Tobias 2026-12-06).
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

@@ -1189,6 +1189,59 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
       ryttare på en klosshäst är en tydlig stilskillnad.
     - Den visuella baslinjen ändras och behöver godkännas om.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Hästarna som riggad modell, som standard (2026-12-06,
+  READY_FOR_REVIEW).** Tobias: «gör hästarna också till AI-modeller som
+  standard». Se `docs/PRODUCT-CANON.md`. Bara webben.
+  - **Modellen:** en generisk ljusgrå häst från Tripo3D. Text till 3D med
+    ~12 000 trianglar, fyrbent rigg, ingen animation; 45 krediter.
+    - `tools/gor-hastgenerisk.py` gör bilden neutral: gråskala, suddad
+      bara inom UV-öarna, så att äppelmönstret och de mörka benen inte
+      följer med till varje häst.
+    - Varje hörn får en region ur sitt dominanta ben och läge: päls, man,
+      hov, bläs eller strumpa per ben.
+    - Positioner och normaler lagras som 16- och 8-bitars heltal.
+    - Modellen är 245 kB och bilden 43 kB.
+  - **Jacks egen modell är borttagen** (`hast-jack.glb`, 108 000
+    trianglar, 456 kB). Jack ritas med den gemensamma modellen, svart.
+    Med brytaren rör han sig fortfarande i sin box, nu i spelets skritt.
+    Bygget är 3,41 MB, 81 % av taket.
+  - **Rörelsen är spelets** (`s3HastStyr` i `src/scen3d.js`):
+    - Benen sätts i med `s3BenForskjut`, samma GANGFAS-räkning som den
+      svepta hästen. De löses i modellens ben med en tvåledskedja.
+    - Bogen och höften sjunker högst 8 cm mot hoven där modellens nästan
+      raka ben inte når fram `[antagande]`.
+    - Kotan hålls i vilans vinkel (`styr.behall`), så att hoven står plant.
+    - Halsen och huvudet vrids lika mycket som `s3HuvudLokal` vrider dem,
+      och svansen svänger med takten.
+    - Sadel, gjord, träns och tygelfäste ritas mot modellen.
+  - **Standard:** din häst, lektionshästarna, hagens hästar och hela
+    hästar i de sex närmaste boxarna (förut bara med brytaren). Boxar
+    längre bort har kvar huvudet över dörren.
+  - **Läsaren** (`src/modell.js`):
+    - tar även Tripos bennamn;
+    - tar modellens egna regionnamn;
+    - skalar om vikter som lagrats som bytes, så att de summerar till 1.
+  - **Prov:** `tools/hastmodelltest.mjs` är omskrivet för modellen (CI,
+    jobb `ridning`):
+    - vilopose 0,0006 mm;
+    - sidan: LF och LH på BEN_FASTE:s sida;
+    - skritt, trav och galopp åt båda håll: bärande hovar inom 3 cm från
+      golvet (uppmätt 0,0–2,3 cm), svängande hovar lyfta minst 2 cm,
+      glidning högst 6 cm (uppmätt 0,1–1,5 cm);
+    - en betande häst har mulen 0,88 m lägre;
+    - bläs och strumpor vita bara när hästen har dem, och på rätt ben;
+    - i spelet: sex hela boxhästar och din häst som modell.
+    - `--muter-sida`, `--muter-ik`, `--muter-farg` och `--muter-box` ger
+      rött.
+  - **Inte gjort och inte verifierat:**
+    - Modellens proportioner är Tripos och inte uppmätta på någon
+      UBRF-häst.
+    - Ponnyerna är samma häst i mindre skala.
+    - Hovskägg ritas som förut men är inte avstämt mot modellen.
+    - Rörelsen har inte bedömts av en ridkunnig person.
+    - Prestandan är inte mätt på telefon eller iPad.
+    - Den visuella baslinjen ändras och behöver godkännas om.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

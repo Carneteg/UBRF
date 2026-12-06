@@ -638,6 +638,21 @@ function s3BenLos(f,kota,L1,L2,bak,tojMax){
   return {f, kna, kota:k, toj};
 }
 
+/* Ett bens förskjutning i gångarten: hovens läge längs kroppen (`x`,
+   från viloläget) och dess lyft, blandat över gångarternas vikter. Delas
+   av den svepta hästen (s3BenPunkter) och modellhästen (s3HastStyr), så
+   att båda sätter i hovarna i GANGFAS-tabellens ordning. */
+function s3BenForskjut(o,K,i,vikt){
+  let x=0, lyft=0;
+  for(const g in vikt){
+    const w=vikt[g]; if(!(w>0))continue;
+    const cykel=(o.cykel>0.05?o.cykel:(CYKEL_RESERV[g]||1.6))/K.M;
+    const h=s3Hov(K.fas,g,i,o.fattning,cykel);
+    x+=w*h.x; lyft+=w*h.lyft;
+  }
+  return {x,lyft};
+}
+
 /* ALLA FYRA BEN — en ren funktion, så att provet mäter exakt de punkter
    som ritas. `bas` är hästens riktiga grundmatris: sulans höjd löses
    genom den, och då står hoven på golvet oavsett gung, galoppens
@@ -660,13 +675,7 @@ function s3BenPunkter(o,K,bas){
       ut.push({f:f0, kna, kota:[kna[0]+Math.sin(d2)*L2, kna[1]-Math.cos(d2)*L2, f0[2]], toj:1});
       continue;
     }
-    let x=0, lyft=0;
-    for(const g in vikt){
-      const w=vikt[g]; if(!(w>0))continue;
-      const cykel=(o.cykel>0.05?o.cykel:(CYKEL_RESERV[g]||1.6))/M;
-      const h=s3Hov(K.fas,g,i,o.fattning,cykel);
-      x+=w*h.x; lyft+=w*h.lyft;
-    }
+    const {x,lyft}=s3BenForskjut(o,K,i,vikt);
     const f=[f0[0]+BEN_GLID*x, f0[1], f0[2]];
     const kx=f0[0]+BEN_VILA[i]+x;
     /* Sulans lokala höjd så att den hamnar på golvet i VÄRLDEN. */
@@ -738,8 +747,211 @@ function s3HastBas(o,K){
     M4.mul(M4.mul(M4.rotX(o.banlut||0), M4.rotZ(K.lut)), M4.skala(K.M)));
 }
 
+/* ── HÄSTEN SOM RIGGAD MODELL (Tobias 2026-12-06: som standard) ────
+   Alla hästar ritas ur EN modell (assets/modeller/hast-generisk.glb,
+   tools/gor-hastgenerisk.py): en Tripo-häst med fyrbent skelett och
+   ingen animation. Varje häst får sin päls, man, bläs och sina strumpor
+   som hörnfärger.
+
+   RÖRELSEN ÄR SPELETS EGEN, inte en animations. Benen sätts i med
+   s3BenForskjut — samma GANGFAS-räkning som den svepta hästen — och
+   löses i modellens egna ben med en tvåledskedja: framben bog→knä→kota,
+   bakben knäled→has→kota med låret riktat mot den förskjutna knäleden.
+   Halsen och huvudet vrids lika mycket som s3HuvudLokal vrider dem från
+   sitt grundläge, svansen svänger med takten. Hovarna landar därför i
+   samma ordning, i samma takt och på samma golv som förut; bara formen
+   är ny.
+
+   MODELLENS RUM → HÄSTENS RUM (s3HastBas): modellen står vänd mot −Z
+   med Y upp och marken i y = 0. Hästen är byggd mot +X. Skalan 2,22
+   lägger modellens rygg i sadelläget (x 0,10) på den svepta hästens
+   rygghöjd, 1,48 m [uppmätt i modellen; proportionerna i övrigt är
+   Tripos antagande]. Modellens +X blir hästens +Z — där LF och LH står
+   (BEN_FASTE), så benindex och strumpor följer samma sida som förut.
+
+   Saknas modellen i bygget ritas den svepta hästen. */
+const S3_HASTMODELL="hast-generisk.glb";
+const S3HM={s:2.22, X0:0.10, Z0:0.05};
+S3HM.A=[0,0,S3HM.s,0, 0,S3HM.s,0,0, -S3HM.s,0,0,0, S3HM.X0+S3HM.s*S3HM.Z0,0,0,1];
+function s3HmModell(p){return [p[2]/S3HM.s, p[1]/S3HM.s, S3HM.Z0-(p[0]-S3HM.X0)/S3HM.s];}
+function s3HmLokal(q){return [S3HM.X0-S3HM.s*(q[2]-S3HM.Z0), S3HM.s*q[1], S3HM.s*q[0]];}
+/* Spelets benindex (GANGBEN: LF, RF, LH, RH) → modellens kedja, från
+   roten ner till kotan. `bojning` är åt vilket håll leden i mitten
+   sticker ut när benet böjs: knät framåt, hasen bakåt. */
+const S3_HASTBEN=[
+  {ked:["0_Right_Limb_0","0_Right_Limb_1","0_Right_Limb_2"], bojning:[0,0,-1]},
+  {ked:["0_Left_Limb_0","0_Left_Limb_1","0_Left_Limb_2"], bojning:[0,0,-1]},
+  {ked:["1_Right_Limb_0","1_Right_Limb_1","1_Right_Limb_2","1_Right_Limb_3"], bojning:[0,0,1]},
+  {ked:["1_Left_Limb_0","1_Left_Limb_1","1_Left_Limb_2","1_Left_Limb_3"], bojning:[0,0,1]}];
+const S3_HAST_GRUND={hals:0.77, nick:-0.28};
+const S3_ROT_SANK=0.036;                       // modellens rum: 8 cm i spelet   // s3HuvudLokal vid samling 0,4 i halt
+/* Tränsets punkter i modellens vila (huvudets rum) [uppmätta på modellen,
+   avstämda i bild]. */
+const S3_TRANS={
+  bett:[0.050,0.600,-0.460], nos:[0.072,0.665,-0.445], nosTopp:[0,0.712,-0.455],
+  kind:[0.070,0.640,-0.425], nacke:[0.062,0.840,-0.360], panna:[0.060,0.812,-0.385], pannaMitt:[0,0.832,-0.395]};
+
+const s3v=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const s3p=(a,d,l)=>[a[0]+d[0]*l,a[1]+d[1]*l,a[2]+d[2]*l];
+function s3Len(a){return Math.hypot(a[0],a[1],a[2]);}
+/* Tvåledskedjan i modellens rum: roten P, benlängderna l1 och l2, målet T,
+   böjningsriktningen `hint`. Räcker benet inte pekar det rakt mot målet. */
+function s3Ik2(P,l1,l2,T,hint){
+  const d=s3v(T,P), dist=s3Len(d)||1e-6, n=[d[0]/dist,d[1]/dist,d[2]/dist];
+  const dd=Math.min(dist,(l1+l2)*0.999);
+  const a=(l1*l1-l2*l2+dd*dd)/(2*dd), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  const k=hint[0]*n[0]+hint[1]*n[1]+hint[2]*n[2];
+  let b=[hint[0]-k*n[0],hint[1]-k*n[1],hint[2]-k*n[2]];
+  const lb=s3Len(b)||1; b=[b[0]/lb,b[1]/lb,b[2]/lb];
+  return {Q:[P[0]+n[0]*a+b[0]*h, P[1]+n[1]*a+b[1]*h, P[2]+n[2]*a+b[2]*h], R:s3p(P,n,dd), nar:dist<=(l1+l2)*0.999};
+}
+/* Vridning kring modellens X (resning, + lyfter framåt) och Y (gir). */
+function s3RotX(v,t){const c=Math.cos(t),s=Math.sin(t);return [v[0],v[1]*c-v[2]*s,v[1]*s+v[2]*c];}
+function s3RotY(v,t){const c=Math.cos(t),s=Math.sin(t);return [v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c];}
+
+/* Styrningen av skelettet för en häst `o` (glbPose: sikta/flytta), plus
+   de mål benen löstes mot — provet läser `mal` och mäter hovarna. */
+function s3HastStyr(m,V,o,K,bas){
+  const N=m.nod, sikta={}, flytta={}, behall={}, s=S3HM.s, vikt=s3Vikter(o), golv=o.golv||0;
+  const tuck=K.luft>0?s3BenPunkter(o,K,bas):null;
+  const mal=[];
+  for(let i=0;i<4;i++){
+    const B=S3_HASTBEN[i], ked=B.ked, bak=ked.length===4;
+    const kota=V[ked[ked.length-1]], hc=kota[1];
+    /* Bakbenet: låret (höft→knäled) följer, kedjan börjar i knäleden.
+       Frambenet: kedjan börjar i bogen. */
+    const rot0=V[ked[0]], led1=V[ked[bak?1:0]], led2=V[ked[bak?2:1]];
+    let T, glid=0;
+    if(tuck){
+      /* Språnget: den svepta hästens tuck, flyttad till modellens ben och
+         skalad med benlängden. */
+      const b=tuck[i], f0=BEN_FASTE[i];
+      const lp=(BEN_L1[i]+BEN_L2[i]), lm=s3Len(s3v(kota,rot0))*s;
+      const dk=s3v(b.kota,b.f), r=s3HmLokal(rot0);
+      T=s3HmModell([r[0]+dk[0]*lm/lp, r[1]+dk[1]*lm/lp, r[2]]);
+    }else{
+      const {x,lyft}=s3BenForskjut(o,K,i,vikt);
+      const vila=s3HmLokal([kota[0],0,kota[2]]);
+      const kx=vila[0]+x, kz=vila[2];
+      const ySula=(golv-bas[13]-bas[1]*kx-bas[9]*kz)/bas[5];
+      T=s3HmModell([kx, ySula+lyft+hc*s, kz]);
+      glid=BEN_GLID*x/s;                       // bogen/knäleden glider med
+    }
+    mal.push(T);
+    const l1=s3Len(s3v(led2,led1)), l2=s3Len(s3v(kota,led2));
+    /* Modellens ben är nästan raka i vila och räcker inte till stödets
+       ändlägen. Den svepta hästen töjer benet; här sjunker i stället
+       bogen/höften mot hoven (skulderbladet och bäckenet vrids), högst
+       S3_ROT_SANK [antagande]. */
+    let rot=[rot0[0],rot0[1],rot0[2]-glid];
+    {
+      const P0=bak?s3p(rot,s3v(led1,rot0),1):rot, d=s3v(T,P0), dist=s3Len(d), nar=(l1+l2)*0.995;
+      if(dist>nar){const k=Math.min(dist-nar,S3_ROT_SANK)/dist; rot=s3p(rot,d,k);}
+    }
+    let P;
+    if(bak){
+      /* Höften följer, och låret riktas mot den förskjutna knäleden. */
+      if(rot[1]!==rot0[1]||rot[2]!==rot0[2])flytta[N[ked[0]]]=rot;
+      const l0=s3Len(s3v(led1,rot0));
+      const mal1=s3p(rot,s3v(led1,rot0),1), d=s3v(mal1,rot), l=s3Len(d)||1;
+      P=s3p(rot,d,l0/l);
+      sikta[N[ked[0]]]=P;
+    }else{
+      P=rot;
+      if(rot[1]!==rot0[1]||rot[2]!==rot0[2])flytta[N[ked[0]]]=P;
+    }
+    const ik=s3Ik2(P,l1,l2,T,B.bojning);
+    sikta[N[ked[bak?1:0]]]=ik.Q; sikta[N[ked[bak?2:1]]]=ik.R;
+    behall[N[ked[ked.length-1]]]=1;          // hoven står plant
+  }
+  /* Halsen och huvudet: samma vridning från grundläget som s3HuvudLokal. */
+  const HL=s3HuvudLokal(o);
+  const dH=HL.halsVin-S3_HAST_GRUND.hals, dN=HL.nick-S3_HAST_GRUND.nick, g=HL.gir;
+  const hb=V.Spine_2, h0=V.Head_0, h1=V.Head_1;
+  if(hb&&h0&&h1){
+    const hals=s3RotY(s3RotX(s3v(h0,hb),dH),g), h0p=s3p(hb,hals,1);
+    sikta[N.Spine_2]=h0p;
+    sikta[N.Head_0]=s3p(h0p,s3RotY(s3RotX(s3v(h1,h0),dN),g),1);
+  }
+  /* Svansen svänger med takten, som den svepta (svSv). */
+  const t0=V.bone_20, t1=V.bone_21;
+  if(t0&&t1){
+    const sv=Math.sin((K.fas||0)*Math.PI*2)*0.09*(K.gangart==="halt"?0.2:1);
+    const d=s3v(t1,t0), l=s3Len(d);
+    sikta[N.bone_20]=[t1[0]+sv*1.2*l, t1[1], t1[2]];
+  }
+  return {styr:{sikta,flytta,behall}, mal};
+}
+
+/* En pool av instanser per bildruta: samma häst får samma instans nästa
+   ruta (ritordningen är densamma), och en häst vars pose inte ändrats
+   skinnas inte om. */
+const S3_HASTPOOL={bild:-1, n:0, lista:[]};
+function s3RitaHastModell(o){
+  const m=typeof glbLas==="function"&&glbLas(S3_HASTMODELL);
+  if(!m||!m.region)return false;
+  if(!S3.tex.hast){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle="#CCCCCC"; k.fillRect(0,0,4,4);
+    S3.tex.hast=GL.bildTextur(m.textur||"hast-generisk.jpg",c,false);
+  }
+  if(S3_HASTPOOL.bild!==GL.bildNr){S3_HASTPOOL.bild=GL.bildNr; S3_HASTPOOL.n=0;}
+  const nr=S3_HASTPOOL.n++;
+  while(S3_HASTPOOL.lista.length<=nr)S3_HASTPOOL.lista.push(glbInstans(m));
+  const inst=S3_HASTPOOL.lista[nr];
+  const h=o.hast, K=s3HastKropp(o), bas=s3HastBas(o,K), V=glbVila(m);
+  const tk=h.tecken||{}, st=tk.strumpor||[], vit="#F4F1EA";
+  const farger={pals:h.farg, man:h.man||h.farg, hov:"#3A3430", blas:tk.blas?vit:h.farg};
+  for(let i=0;i<4;i++)farger["strumpa"+i]=st[i]?vit:h.farg;
+  const S=s3HastStyr(m,V,o,K,bas);
+  const modell=M4.mul(bas,S3HM.A), opt={tex:S3.tex.hast, farger};
+  /* Posen beror bara på styrningen (och den beror på o och golvet). */
+  const sig=JSON.stringify([S.styr,farger]);
+  if(inst.sig!==sig||!inst.nat){
+    glbRita(m,0,null,modell,opt,0,inst,S.styr);
+    inst.sig=sig;
+    /* Tränsets punkter i den här posen, i hästens rum. */
+    const jH=m.leder.indexOf(m.nod.Head_0), L=m.ledM[jH], tr={};
+    for(const k in S3_TRANS){
+      const q=S3_TRANS[k];
+      for(const sd of (q[0]?[-1,1]:[1])){
+        const x=q[0]*sd, y=q[1], z=q[2];
+        tr[k+(q[0]?(sd<0?"V":"H"):"")]=s3HmLokal([L[0]*x+L[4]*y+L[8]*z+L[12], L[1]*x+L[5]*y+L[9]*z+L[13], L[2]*x+L[6]*y+L[10]*z+L[14]]);
+      }
+    }
+    inst.trans=tr;
+    /* Kotornas lägen (hovskägget) i hästens rum. */
+    inst.kotor=S3_HASTBEN.map(B=>{const W=m.varld[m.nod[B.ked[B.ked.length-1]]]; return s3HmLokal([W[12],W[13],W[14]]);});
+  }else GL.rita(inst.nat,modell,opt);
+  S3.hastModell={o, mal:S.mal, inst, modell};      // för proven
+  const D=S3.del, rita=(nat,mat,ton)=>GL.rita(nat,M4.mul(bas,mat),{ton});
+  if(o.skugga)s3Skuggflack(o.x,o.z,1.05*K.M,1-Math.min(K.luft/0.55,1)*0.55);
+  const tr=inst.trans;
+  if(h.fjader)for(let i=0;i<4;i++){const k=inst.kotor[i];
+    rita(D.fjader,M4.translation(k[0],k[1]-0.10,k[2]),st[i]?"#F6F3EA":glMorka(h.man,1.0));}
+  if(o.tacke)rita(D.tacke,M4.translation(-0.02,1.18,0),"#FFFFFF");
+  if(o.sadel){
+    rita(D.sadel,M4.translation(0.10,1.52,0),"#FFFFFF");
+    for(const sd of [-1,1])   // gjorden runt bålen, ner under buken
+      rita(D.rem,s3Segment([0.10,1.48,sd*0.17],[0.10,0.86,sd*0.21],1),"#4A3526");
+    /* Tränset: nosgrimma, kindstycken, nackstycke och pannband. */
+    const R=(a,b,t)=>rita(D.rem,s3Segment(a,b,t||1.5),"#6B4A2E");
+    for(const sd of ["V","H"]){
+      R(tr["nos"+sd],tr.nosTopp); R(tr["bett"+sd],tr["kind"+sd]); R(tr["kind"+sd],tr["nacke"+sd]);
+      R(tr["panna"+sd],tr.pannaMitt);
+    }
+    R(tr.nackeV,tr.nackeH);
+  }
+  if(o.ryttare){
+    const bett=[(tr.bettV[0]+tr.bettH[0])/2,(tr.bettV[1]+tr.bettH[1])/2,(tr.bettV[2]+tr.bettH[2])/2];
+    s3RitaRyttare(bas,{...o,fas:K.fas,gangart:K.gangart,luft:K.luft,u:K.u,bage:K.bage,banlut:o.banlut||0,huvudPos:bett});
+  }
+  return true;
+}
+
 /* ── En häst: rigg, ben, man, svans, sadel, ryttare ───────────── */
 function s3RitaHast(o){
+  if(s3RitaHastModell(o))return;
   const D=S3.del, gl=GL;
   const h=o.hast;
   const farg=h.farg, man=h.man;

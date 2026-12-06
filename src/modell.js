@@ -90,13 +90,24 @@ function glbLas(namn){
     led:glbAccessor(g,at.JOINTS_0), vikt:glbAccessor(g,at.WEIGHTS_0),
     idx:glbAccessor(g,pr.indices),
     ibm:glbAccessor(g,skin.inverseBindMatrices), leder:skin.joints,
-    noder:J.nodes.map(n=>({namn:(n.name||"").replace(/^mixamorig:/,""), t:n.translation||[0,0,0], r:n.rotation||[0,0,0,1], s:n.scale||[1,1,1], barn:n.children||[]})),
+    noder:J.nodes.map(n=>({namn:(n.name||"").replace(/^(mixamorig:|tripo::)/,""), t:n.translation||[0,0,0], r:n.rotation||[0,0,0,1], s:n.scale||[1,1,1], barn:n.children||[]})),
     anim:[], langd:0, textur:(J.extras&&J.extras.ubrf&&J.extras.ubrf.textur)||null,
     /* Klädregionerna (tools/gor-folkmodell.py): ett nummer per hörn och
        regionens medelfärg i texturen. Saknas för hästen. */
     region:at._REGION!==undefined?glbAccessor(g,at._REGION):null,
-    ref:(J.extras&&J.extras.ubrf&&J.extras.ubrf.ref)||null};
+    ref:(J.extras&&J.extras.ubrf&&J.extras.ubrf.ref)||null,
+    /* Regionernas namn i nummerordning. Personerna har GLB_REG; hästen
+       (tools/gor-hastgenerisk.py) har sina egna: päls, man, hov, bläs,
+       strumpa per ben. */
+    regNamn:(J.extras&&J.extras.ubrf&&J.extras.ubrf.regioner)||GLB_REG};
   m.nod={}; m.noder.forEach((n,i)=>{if(n.namn)m.nod[n.namn]=i;});
+  /* Vikterna lagras som bytes (gor-folkmodell, gor-hastgenerisk) och
+     summerar då inte exakt till 1 — ett fel på upp till en procent, som
+     drar varje hörn mot modellens origo. De skalas om här. */
+  for(let v=0;v<m.vikt.length;v+=4){
+    const s=m.vikt[v]+m.vikt[v+1]+m.vikt[v+2]+m.vikt[v+3];
+    if(s>0&&Math.abs(s-1)>1e-6)for(let k=0;k<4;k++)m.vikt[v+k]/=s;
+  }
   m.antal=m.pos.length/3;
   /* VARVRIKTNINGEN: glTF:s framsidor går moturs. Spelets vy är spegelvänd
      (gl.js, `vy=skala(-1,1,1)·seFran`), och motorn kullar därför efter
@@ -168,7 +179,10 @@ function glbBlanda(a,b,w){
                               mot armbågen, underarm mot handen. Föräldern
                               räknas före barnet, så kedjan följer med.
      flytta {nod: [x,y,z]}    nodens läge i modellens rum (bäckenet i
-                              sadeln). */
+                              sadeln);
+     behall {nod: 1}          nodens vridning i modellens rum hålls som
+                              i vilan (hästens hov står plant hur
+                              skenbenet än lutar). */
 function glbPose(m,t,ai,w,styr){
   if(w===undefined)w=1;
   const trs=m.noder.map(n=>({t:n.t,r:n.r,s:n.s}));
@@ -183,7 +197,8 @@ function glbPose(m,t,ai,w,styr){
       else n.s=glbBlanda(n.s,v,w);
     }
   }
-  const sk=styr&&styr.skala, si=styr&&styr.sikta, fl=styr&&styr.flytta;
+  const sk=styr&&styr.skala, si=styr&&styr.sikta, fl=styr&&styr.flytta, bh=styr&&styr.behall;
+  const VM=bh&&glbVilaM(m);
   const lok=new Float32Array(16), V=m.varld;
   for(const i of m.ordning){
     let sc=trs[i].s;
@@ -192,6 +207,7 @@ function glbPose(m,t,ai,w,styr){
     if(m.forald[i]<0)V[i].set(lok); else glbMul(V[m.forald[i]],lok,V[i]);
     const W=V[i];
     if(fl&&fl[i]){W[12]=fl[i][0]; W[13]=fl[i][1]; W[14]=fl[i][2];}
+    if(bh&&bh[i]){const R=VM[i]; for(let c=0;c<12;c++)if(c!==3&&c!==7&&c!==11)W[c]=R[c];}
     if(si&&si[i]){
       const b=m.noder[i].barn[0]; if(b===undefined)continue;
       const ct=trs[b].t;
@@ -225,6 +241,12 @@ function glbVridMellan(a,b){
 function glbNodLage(m,namn){
   const i=m.nod[namn]; if(i===undefined)return null;
   const W=m.varld[i]; return [W[12],W[13],W[14]];
+}
+/* Nodernas världsmatriser i vilan (för styr.behall). */
+function glbVilaM(m){
+  if(m.vilaM)return m.vilaM;
+  glbPose(m,0,null,0);
+  return (m.vilaM=m.varld.map(W=>Float32Array.from(W)));
 }
 /* Nodernas lägen i vilan (bindningsposen), för den som ska placera
    modellen: bäckenets höjd, axlarnas bredd, vilken sida som är vänster. */
@@ -275,7 +297,8 @@ function glbSkinna(m,t,ai,w,mal,styr){
 
 /* Hörnfärger som färgar om kläderna: förhållandet mål/medelfärg per
    region, så att texturens skuggor och veck står kvar. `farger` är
-   {kavaj, byxa, stovel, hy, hjalm, har} som "#RRGGBB"; en region utan
+   {kavaj, byxa, stovel, hy, hjalm, har} som "#RRGGBB" (hästen: pals,
+   man, hov, blas, strumpa0–3 — se m.regNamn); en region utan
    mål behåller texturen (1). Taket 4 hindrar att brus förstärks när en
    nästan svart region får en ljus färg. */
 const GLB_REG=["annat","kavaj","byxa","stovel","hy","hjalm","har"];
@@ -283,7 +306,7 @@ function glbFarger(m,farger){
   const c=new Float32Array(m.antal*3).fill(1);
   if(!m.region||!m.ref||!farger)return c;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const kvot=GLB_REG.map(r=>{
+  const kvot=(m.regNamn||GLB_REG).map(r=>{
     if(!farger[r]||!m.ref[r])return null;
     const a=hex(farger[r]), b=hex(m.ref[r]);
     return a.map((v,i)=>Math.min(4,v/Math.max(b[i],8)));
