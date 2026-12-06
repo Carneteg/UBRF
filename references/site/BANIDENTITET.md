@@ -1,7 +1,14 @@
 # Vilken yta är spelets uteridbana?
 
 Datum: 2026-08-30
-Status: **OLÖST — men frågan är nu ställd ordentligt**
+Status: **LÖST för spelet av Tobias 2026-12-06** — spelets utebana är
+**den lilla banan vid hagarna** (`NO_LITEN`). Måttet är fortfarande
+`[REFERENCE GAP]` (ca 18 × 24 m, inte uppmätt). Där rider man fritt;
+lektioner och dressyrtävling rids i ridhuset (`docs/PRODUCT-CANON.md`).
+Referens: `references/omnejd/banan-01`, `-02` och
+`drive-2026-11-26/IMG_0285`, `IMG_0286`, `IMG_0300–0302` (utan personer).
+
+Tidigare status: OLÖST — frågan ställd nedan.
 
 Review 05 blocker 4: `33,57` får inte appliceras förrän rätt verklig yta är
 identifierad, men **mappningen måste göras**. Det här är mappningen så långt

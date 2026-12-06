@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════
    TÄVLINGEN — steg 7: klubbtävlingen som säsongsmål.
    Påskhoppet rids i ridhuset med klasser, startordning och publik
-   på läktaren; dressyr LC rids på uteridbanan med domare vid C och
+   på läktaren; dressyr LC rids i ridhuset (Tobias 2026-12-06) med domare vid C och
    protokoll i procent. Startfältet är ridskolans egna ekipage och
    deras rundor simuleras genom samma slumpkälla som hoppmodellen.
    Rosetterna följer svensk färgordning — 1:a blågul, 2:a blå,
@@ -70,7 +70,7 @@ function visaTavlingsval(){
         style="padding:9px 14px">${k2.namn}</button>`).join("")}</div>`
       :`<p class="dim" style="font-size:13px">Rids av hoppgruppen. Du rider i ${GRUPPNAMN[G.grupp]||G.grupp} —
         vägen dit går genom lektionerna.</p>`}
-    <div class="lbl" style="margin:14px 0 6px">Dressyr LC — på uteridbanan</div>
+    <div class="lbl" style="margin:14px 0 6px">Dressyr LC — i ridhuset</div>
     ${dressyr?`<button class="btn ghost" id="bTavDress" style="padding:9px 14px">Starta i Dressyr LC</button>`
       :`<p class="dim" style="font-size:13px">Öppen från grupp 3. Programmet kräver säkra fattningar.</p>`}
   </div>
@@ -101,11 +101,11 @@ function sittUpp(plats){
    ogjord. Ingen annan väg får gå förbi grinden. */
 function sittUppDirekt(plats){
   if(G.tavling){
-    const ratt=G.tavling.typ==="hoppning"?"ridhus":"utebana";
+    const ratt="ridhus";   // båda klasserna rids i ridhuset (Tobias 2026-12-06)
     if(plats!==ratt){
       saga(G.tavling.typ==="hoppning"
         ?`Tävlingsdag — Påskhoppet rids i ridhuset. Gå dit och sitt upp på ${HORSES[G.hastId].namn}.`
-        :`Tävlingsdag — dressyren rids på uteridbanan. Gå dit och sitt upp på ${HORSES[G.hastId].namn}.`,4);
+        :`Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på ${HORSES[G.hastId].namn}.`,4);
       return;
     }
     G.plats=plats;
@@ -118,10 +118,19 @@ function sittUppDirekt(plats){
     return;
   }
   G.plats=plats;hudLage("ritt");
+  /* Den lilla utebanan (18 × 24): sitt upp vid grinden på kortsidan,
+     vänd in mot banan — ridhusets startläge (10, 52) ligger utanför den. */
+  if(plats==="utebana"&&typeof UTEBANA!=="undefined"){G.px=UTEBANA.w/2;G.py=1.5;G.rikt=Math.PI/2;}
   ridSittUpp(G.hastId,plats);          // G02-A: tillståndet FÖRE lektionen, se ovan
   /* #273 S1: kontrollistan öppnas ALDRIG av sig själv. Ridpanelens fyra
      kärnrader bär det som behövs; resten ligger bakom H / ?. */
+  /* Banbyggarens egen bana (src/banbygge.js) rids i den här ritten. */
+  G.egenBana=G.egenBanaPending||null; G.egenBanaPending=null;
   startaLektion();
+  if(G.egenBana&&G.egenBana.hinder.length)startaBana();
+  /* Ute är det fri ridning: ingen lektionsgrupp på spåret (det är byggt
+     för 20 × 60 och skulle rida genom staketet på den lilla banan). */
+  if(plats==="utebana")G.npcs=[];
 }
 
 /* ── Sekretariatet: startordningen ropas upp ──────────────────── */
@@ -129,7 +138,7 @@ function visaSekretariat(vidare){
   const t=G.tavling, falt=startfalt();
   const plats=(G.seed+SPAR.pass)%(falt.length+1);
   const lista=[...falt.slice(0,plats),{namn:"Du",hast:G.hastId,du:true},...falt.slice(plats)];
-  const rubrik=t.typ==="hoppning"?`Påskhoppet · ${t.klass.namn}`:"Dressyr LC · uteridbanan";
+  const rubrik=t.typ==="hoppning"?`Påskhoppet · ${t.klass.namn}`:"Dressyr LC · ridhuset";
   const rad=(f,i)=>`<tr${f.du?' style="color:var(--gold-2);font-weight:600"':""}>
     <td>${i+1}</td><td>${f.namn}${f.du?" (DU)":""}</td>
     <td class="num">${HORSES[f.hast]?HORSES[f.hast].namn:f.hast}</td></tr>`;

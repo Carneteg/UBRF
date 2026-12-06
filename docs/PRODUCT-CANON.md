@@ -308,6 +308,111 @@ spelaren förlorar ingenting annat. Plan och steg: kommentar på #265.
 Historiska dokument (`docs/LEADING-LESSON-CONTRACT.md`,
 `docs/LEADING-MEMORY-CONTRACT.md`) ligger kvar för spårbarhet men gäller inte.
 
+### Produktbeslut 2026-12-06: webbspelet stöder dator och surfplatta, inte telefon
+
+Tobias 2026-12-06: «I en mobil är spelet ospelbart men stöd bara dator och
+ipad och liknande enheter i den storleken.» Han svarade samma dag på två
+följdfrågor:
+
+- Webbspelet är **helt spärrat på telefon**. Det visar ett meddelande om
+  att spelet spelas på dator eller surfplatta, och spelet startar inte.
+  Det finns inget kringgående.
+- Beslutet gäller **bara webben**. Roblox mobilapp lämnas som den är. Det
+  är ett uttryckligt plattformsundantag från paritetsregeln.
+
+En telefon är här en pekskärm vars kortaste sida är under 600 CSS-pixlar
+`[antagande]`. Den minsta iPaden (mini) har 744. Ett litet fönster på en
+dator utan pekskärm spärras inte. Implementation: `src/enhet.js`. Prov:
+`tools/telefonsparrtest.mjs`. Telefonlayouten underhålls inte längre, och
+proven mäter iPad och dator.
+
+### Produktbeslut 2026-12-06: personerna är realistiska modeller, som standard
+
+Tobias 2026-12-06: «Now the rider needs to be more realistic and
+humanized instead of blocks». Han svarade samma dag på tre följdfrågor:
+
+- **Metod:** AI-modeller som Jack (Tripo), riggade och animerade.
+- **Omfattning:** alla personer.
+- **Synlighet:** som standard, inte bakom `?realism=1`.
+
+Ryttaren bär alltid hjälm. Kläderna följer karaktärsskaparen: kavaj,
+byxa, hy och hjälm. Modellerna är generiska personer och föreställer
+ingen verklig person. Gäller webben. Roblox-avatarerna lämnas som de är,
+ett plattformsundantag i linje med att webben är i fokus (Tobias
+2026-12-06).
+
+### Produktbeslut 2026-12-06: hästarna är modeller, som standard
+
+Tobias 2026-12-06: «gör hästarna också till AI-modeller som standard».
+Alla hästar ritas ur en gemensam, riggad Tripo-modell. Varje häst får sin
+päls, man, bläs och sina strumpor ur spelets hästdata. Det gäller också
+Jack, vars egen modell ersattes av den gemensamma (byggets tak och
+prestandan).
+
+**Rörelsen är spelets, inte modellens.** Benen, halsen och svansen styrs
+av samma gångartsräkning som förut (`GANGFAS`, `s3BenForskjut`,
+`s3HuvudLokal`). Fotföljden i skritt, trav och galopp är alltså
+oförändrad. Modellens proportioner är Tripos `[antagande]` och inte
+uppmätta på någon UBRF-häst. Gäller webben; Roblox lämnas som det är
+(Tobias 2026-12-06).
+
+### Produktbeslut 2026-12-06: ponnyerna är mindre och ponnylika
+
+Tobias 2026-12-06: «gör ponnyerna mindre och mer ponnylika också».
+Ponnyerna har en egen modell och ritas i sin kategoris mankhöjd. Talen
+är mitten av kategorins spann (B, C eller D), eftersom källan saknar
+ponnyernas mankhöjd.
+
+### Produktbeslut 2026-12-06: inredningen ur Tripo, fasadskal, taket 8 MB
+
+Tobias 2026-12-06: «använd tripo för att [göra] byggnaderna, stallet,
+ridhuset så likt som möjligt fotona och bilderna och även interiören».
+Samma dag valde han tre saker:
+
+- **Metod:** inredning och fasadskal, inte hela byggnader. Byggnadernas
+  form, dörrar, fönster och kollision ligger kvar i datan.
+- **Storlek:** taket för den byggda filen höjs från 4 MB till 8 MB.
+- **Plattform:** bara webben.
+
+Inredningen är kvar i `src/inredning.js`: vad som står var, hur stort det
+är och från vilket foto. Tripo ger bara formen, och modellen skalas in i
+postens egen låda. Fasadernas fotorutor följer de andra fotomaterialen och
+visas bara med `?realism=1`.
+
+### Produktbeslut 2026-12-06: man rider där man går — det riktiga ridhuset och den lilla utebanan
+
+Tobias, 2026-12-06:
+
+1. **Man rider i samma ridhus som man går i.** Webbens egna ridhall
+   (30 × 72 m, spegelvänd) tas bort. Ridscenen är gångvärldens ridhus,
+   förskjuten till dressyrlayoutens ankare vid A — som i Roblox
+   (`Ridhusplats.luau`).
+2. **Man rider på hela banan**, 20 × 65,53 m, fram till norra sargen, som
+   i Roblox. Dressyrlayouten 20 × 60 och lektionerna ligger kvar
+   förankrade vid A.
+3. **Spelets utebana är den lilla banan vid hagarna** (`NO_LITEN`). Måttet
+   är fortfarande `[REFERENCE GAP]` (ca 18 × 24 m). Där rider man fritt;
+   lektioner och dressyrtävling rids i ridhuset, eftersom volter,
+   serpentiner och dressyrprogram inte ryms på den lilla banan.
+
+Referens: Drive-bilderna av banorna, flyttade till `references/` (de utan
+personer). Roblox rider redan i det byggda ridhuset; webben kommer ikapp.
+
+### Produktbeslut 2026-12-06: spelaren bygger egna banor (bara webben)
+
+Tobias, 2026-12-06: «gör så att spelaren kan bygga sina egna banor också».
+Han valde hinder och koner, i ridhuset och på utebanan, bara webben,
+sparat lokalt.
+
+- Banbyggaren (`src/banbygge.js`) har följande delar: rakt hinder, kryss,
+  oxer, markbom och kon. Hindren numreras i den ordning de läggs ut, med höjd
+  0,30–1,00 m. Banorna sparas i profilen, högst fem per plats.
+- En egen bana rids med samma bedömning som Påskhoppet: vägran, rivning,
+  ordning och tid. Ridhusets framställda hinder och koner står inte kvar
+  medan den rids.
+- **Plattformsundantag (Tobias uttryckliga val «webben, sparas lokalt»):**
+  banbyggaren finns bara på webben. Roblox har ingen motsvarighet.
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

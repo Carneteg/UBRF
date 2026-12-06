@@ -41,9 +41,9 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
+/* Telefoner stöds inte i webbspelet (Tobias 2026-12-06, src/enhet.js,
+   tools/telefonsparrtest.mjs): telefonvyerna är borttagna. */
 const vyer = [
-  { namn: "iPhone SE 320", width: 320, height: 568, hasTouch: true },
-  { namn: "telefon 390", width: 390, height: 844, hasTouch: true },
   { namn: "iPad landscape", width: 1024, height: 768, hasTouch: true },
   { namn: "skrivbord 1366", width: 1366, height: 768, hasTouch: false },
 ];

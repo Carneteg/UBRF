@@ -9,8 +9,9 @@
    skriver aldrig i det för att ta sig förbi ett spelarsteg: varje
    nedtryckning och varje släpp går genom sidans egna lyssnare.
 
-   Tre vyer, för att kontrakten skiljer sig: telefon och iPad landscape har
-   pekkontroller, skrivbordet har inte det.
+   Två vyer, för att kontrakten skiljer sig: iPad landscape har
+   pekkontroller, skrivbordet har inte det. Telefoner stöds inte i
+   webbspelet (Tobias 2026-12-06, src/enhet.js); telefonvyn är borttagen.
 
    GRÄNSEN, uttalad: emulerade pekhändelser är inte ett finger. Provet
    säger att kedjan håller, inte att den känns rätt på en riktig iPad.
@@ -52,7 +53,6 @@ const browser = await chromium.launch({
 });
 
 const vyer = [
-  { namn: "telefon", width: 390, height: 844, hasTouch: true },
   { namn: "iPad landscape", width: 1024, height: 768, hasTouch: true },
   { namn: "skrivbord", width: 1366, height: 768, hasTouch: false },
 ];

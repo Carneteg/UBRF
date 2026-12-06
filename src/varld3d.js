@@ -8,6 +8,11 @@
    ══════════════════════════════════════════════════════════════════ */
 "use strict";
 
+/* Strömbrytaren för hela filen (Batch 1.5 och framåt). `v3dStall` har
+   dessutom sin egen läsning, REALTAK, från Batch 1.6 — den står kvar
+   ordagrant. Provet för brytaren håller listan över läsarna. */
+const V3DREAL=(typeof REALISM!=="undefined")&&REALISM.pa;
+
 const V3D={ plats:null, nyckel:null, statiskt:[], oppningar:null,
   kam:{x:0,y:2.2,z:0, tx:0,ty:1.3,tz:0, satt:false},
   /* Den höjd figuren SENAST RITADES på. Sätts i v3dFigurGolv, av samma
@@ -17,7 +22,9 @@ const V3D={ plats:null, nyckel:null, statiskt:[], oppningar:null,
   figurGolv:0,
   /* Produktvyn visar ingen SPELABSTRAKTION-markering. Sätts av QA/grind
      (`?abstraktion=1`) — se v3dAbstraktionSynlig. */
-  visaAbstraktion:false };
+  visaAbstraktion:false,
+  /* Stallets ljuskarta (Batch 1.7) — bara med brytaren, annars null. */
+  ljuskarta:null };
 
 /* SKA SPELABSTRAKTIONERNAS MARKÖRER RITAS?
 
@@ -386,7 +393,14 @@ function v3dGard(lagg,opp){
     if(bg.detalj==="ridhus")v3dRidhusYttre(bg,husD,opp);
     else if(bg.detalj==="stall")v3dStallYttre(bg,husD,opp);
   }
-  lagg(husV,T.falu); lagg(husP,T.ridhusplat); lagg(husT,T.takplat); lagg(husD,null);
+  /* Med ?realism=1 får fasaderna fotorutor i meter (fasadskalen); utan
+     brytaren de målade som förut. Taken har inget rent foto (det enda
+     takfotot har registreringsskyltar) och behåller den målade plåten. */
+  if(V3DREAL){
+    S3.statiskt.push({nat:GL.nat(husV), tex:v3dFoto("stallfasad"), varld:V3D_FOTO.stallfasad.meter});
+    S3.statiskt.push({nat:GL.nat(husP), tex:v3dFoto("ridhusfasad"), varld:V3D_FOTO.ridhusfasad.meter});
+    lagg(husT,T.takplat); lagg(husD,null);
+  }else{ lagg(husV,T.falu); lagg(husP,T.ridhusplat); lagg(husT,T.takplat); lagg(husD,null); }
 
   /* Staketen. */
   const stak=new Bygge();
@@ -827,6 +841,295 @@ function v3dStallYttre(bg,d,opp){
   }
 }
 
+/* ── Stallgångens fotomaterial (Batch 1.4) ────────────────────── */
+/* Fem rutor ur stallfotona (tools/gor-stalltexturer.py; källor och samtycke
+   i assets/textures/KALLOR.tsv). Medelfärgen i varje ruta är satt till
+   kortets uppmätta värde, så ytan som bär rutan ritas VIT — annars räknas
+   färgen två gånger. `meter` är rutans storlek i världen [antagande].
+   Bara med brytaren; utan den används de målade texturerna som förut. */
+const V3D_FOTO={
+  marksten:{fil:"stall-marksten.jpg", kort:"#867D6C", meter:[0.90,0.45]},
+  boxpanel:{fil:"stall-boxpanel.jpg", kort:"#454A4F", meter:[0.72,0.72]},
+  galv:    {fil:"stall-galv.jpg",     kort:"#9A9B93", meter:[0.12,0.48]},
+  takplat: {fil:"stall-takplat.jpg",  kort:"#70716E", meter:[3.0,3.0]},
+  limtra:  {fil:"stall-limtra.jpg",   kort:"#AD8A70", meter:[1.6,0.4]},
+  /* Ridhuset (2026-12-06), ur ridhus-inne-26 — se tools/gor-stalltexturer.py. */
+  ridsand: {fil:"ridhus-sand.jpg",    kort:"#6F5D4D", meter:[1.6,1.6]},
+  sarg:    {fil:"ridhus-sarg.jpg",    kort:"#E9E5DC", meter:[1.2,0.9]},
+  sockel:  {fil:"ridhus-sockel.jpg",  kort:"#2E2E2C", meter:[2.4,0.3]},
+  panel:   {fil:"ridhus-panel.jpg",   kort:"#765B59", meter:[1.4,0.3]},
+  /* FASADSKALEN (Tobias 2026-12-06: «inredning + fasadskal»). Neutrala
+     strukturrutor — väggens och takets färg står kvar som hörnfärg. */
+  stallfasad: {fil:"stall-fasad.jpg",  kort:"#EDEDED", meter:[1.0,0.8]},
+  ridhusfasad:{fil:"ridhus-fasad.jpg", kort:"#EDEDED", meter:[1.0,1.5]},
+};
+/* Texturen för ett fotomaterial. Reserven — det som syns tills fotot är
+   avkodat, eller om det saknas — är kortets färg rakt av. */
+function v3dFoto(namn){
+  const T=S3.tex, F=V3D_FOTO[namn];
+  T.foto=T.foto||{};
+  if(!T.foto[namn]){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle=F.kort; k.fillRect(0,0,4,4);
+    T.foto[namn]=GL.bildTextur(F.fil,c,true);
+  }
+  return T.foto[namn];
+}
+
+/* ── Boxfront med skjutdörr (bara med ?realism=1) ────────────────
+   Kortet (references/buildings/stall/INTERIOR-MATRIS.md § 2) säger, ur
+   Tobias besked 2026-11-28 och stall-inne-06/IMG_0152: varje front har en
+   SKJUTDÖRR som hänger i överliggaren. Öppningen sitter till VÄNSTER sett
+   från gången, och dörren skjuts åt höger, framför frontens fasta del.
+   Här står alla dörrar stängda [antagande]: dörren täcker öppningen i
+   frontens plan (öppen skulle den gå `dorr.ut` ut och skjutas åt höger —
+   så gör Roblox).
+   · fasta delen: panel, kappregel och de vågräta reglarna — som förut,
+     men bara över sin egen bredd;
+   · dörren: panel, egen kappregel, handtag, och överdelens galvade ram
+     med två tätt sittande lodräta plattstänger (IMG_0152). Om dörren har
+     egna vågräta pinnar är [REFERENCE GAP] — den byggs utan;
+   · bredden är den delade datans arbetsvärde (boxfront.dorr.bredd) —
+     samma som Roblox bygger.
+   Den som står i gången tittar in åt −ut i x. Spelets bild är spegelvänd
+   i x, så vänster hand pekar åt −ut i y — uppmätt i skärmdump och i
+   tools/boxdorrtest.mjs, inte räknat på känn.
+   Utan brytaren anropas den här inte — fronten byggs som förut. */
+function v3dBoxfrontMedDorr(front,galler,BF,PANEL,RAM,fx,y0,y1,my,vetter){
+  const ut=vetter>0?1:-1, V=-ut;                 // V: tecknet för «vänster» i y
+  const a=y0+0.07, b=y1-0.07;                     // mellan stolparnas innerkanter
+  const D=Math.min(BF.dorr?BF.dorr.bredd:1.20, b-a-0.30);
+  const dv=V>0?b:a, dh=dv-V*D;                    // dörrens vänstra och högra kant
+  const f0=V>0?a:dh, f1=V>0?dh:b;                 // den fasta delen
+  /* Stängd står dörren i frontens plan, som i Roblox. */
+  const fm=(f0+f1)/2, fl=f1-f0, dm=(dv+dh)/2, dx=fx;
+  /* Fasta delen. */
+  front.lada(0.12,BF.heldelH,fl,PANEL,M4.translation(fx,BF.heldelH/2,fm));
+  galler.lada(0.16,0.10,fl,RAM,M4.translation(fx,BF.ramZ,fm));
+  for(let g=1;g<=BF.reglar;g++)
+    galler.cyl(BF.regelD/2,BF.regelD/2,fl,RAM,
+      M4.mul(M4.translation(fx,BF.ramZ+(BF.toppregelZ-BF.ramZ)*g/(BF.reglar+1),f0),
+             M4.rotX(Math.PI/2)),8);
+  /* Stolparna och överliggaren som förut. */
+  for(const dy of [y0,y1])
+    galler.lada(0.14,BF.stolpH,0.14,RAM,M4.translation(fx,BF.stolpH/2,dy));
+  galler.lada(0.14,0.10,y1-y0,RAM,M4.translation(fx,BF.toppregelZ,my));
+  /* Dörren. */
+  front.lada(0.06,BF.heldelH,D,PANEL,M4.translation(dx,BF.heldelH/2,dm));
+  galler.lada(0.10,0.08,D,RAM,M4.translation(dx,BF.ramZ,dm));
+  const topp=BF.toppregelZ-0.10, oH=topp-BF.ramZ;
+  for(const y of [dv-V*0.03,dh+V*0.03])          // ramens sidor
+    galler.lada(0.05,oH,0.06,RAM,M4.translation(dx,BF.ramZ+oH/2,y));
+  galler.lada(0.05,0.06,D,RAM,M4.translation(dx,topp,dm));   // ramens överkant
+  for(const t of [0.29,0.45])                    // plattstängerna, mätta från vänster kant
+    galler.lada(0.03,oH,0.04,RAM,M4.translation(dx,BF.ramZ+oH/2,dv-V*t*D));
+  galler.cyl(0.016,0.016,0.85*D,RAM,               // handtaget
+    M4.mul(M4.translation(dx+ut*0.07,BF.heldelH-0.16,dm-0.425*D),M4.rotX(Math.PI/2)),8);
+}
+
+/* ── Stallets ljuskällor och ljuskarta (Batch 1.7) ────────────── */
+/* VAR LAMPORNA SITTER — en enda källa. `v3dStall` RITAR armaturerna ur
+   den här listan och `v3dStallLjuskarta` LJUSSÄTTER ur samma lista, så
+   att det som lyser och det som syns lysa inte kan glida isär.
+
+   Pendlarna: en rad över vardera gången, var 4,5:e meter, bara i
+   boxhallen (stall-inne-05). Lanterninen: ett ljusband längs nocken,
+   över boxhallen — klubbdelen har platt innertak (stall-inne-01). */
+function v3dStallLampor(S){
+  const klubbGrans=(S.klubb.vaggar.find(v=>v.id==="genomgaende")||{y:S.klubbY}).y;
+  const pendlar=[];
+  for(let z=3;z<klubbGrans;z+=4.5)
+    for(const g of [S.gangar.A,S.gangar.B])
+      pendlar.push({x:(g.x0+g.x1)/2, y:S.tak-0.23, z});
+  return {klubbGrans, pendlar,
+    lanternin:{x:S.bredd/2, y:S.tak+S.takresning, z0:0.5, z1:klubbGrans}};
+}
+/* LJUSKARTAN: hur mycket ljus som når varje plats i stallet, räknat en
+   gång när stallet byggs. En liten textur över planytan med två nivåer —
+   vid golvet (R) och i brösthöjd, 1,6 m (G) — som skuggaren läser efter
+   var ytan ligger. 1,0 är medelnivån på gångens golv; den lagras som 0,5.
+
+   Varje pendel bidrar efter avstånd och infallsvinkel, lanterninen som en
+   rad ljuspunkter längs nocken, och ovanpå ligger en jämn grundnivå för
+   allt ljus som studsar runt. Alla styrkor är [antagande].
+
+   FÖRENKLINGAR, sagda rakt ut: boxarnas skiljeväggar skuggar inte (de är
+   lägre än lamporna och delvis galler). Klubbdelen norr om den
+   genomgående väggen har inga belagda armaturlägen och får en jämn nivå
+   [REFERENCE GAP] — väggen «skuggar» alltså genom att området bakom den
+   inte ljussätts av hallens lampor alls. */
+const V3D_KARTA={b:64, h:256, hojd:1.6, max:2.0,
+  pendel:1.0, mjuk:1.5,       // en pendels styrka, och dess utbredning (m²)
+  lanternin:0.5,              // per meter ljusband
+  grund:0.10,                 // studsat ljus, överallt i hallen
+  klubb:1.0};                 // jämn nivå i klubbdelen [REFERENCE GAP]
+function v3dStallLjuskarta(S){
+  const K=V3D_KARTA, t0=(typeof performance!=="undefined")?performance.now():0;
+  const L=v3dStallLampor(S);                                    // LAMPORNA
+  const ra=(x,z,hojd)=>{
+    let e=K.grund;
+    for(const p of L.pendlar){
+      const dy=p.y-hojd; if(dy<=0)continue;
+      const d2=(p.x-x)*(p.x-x)+dy*dy+(p.z-z)*(p.z-z);
+      e+=K.pendel*(dy/Math.sqrt(d2))/(d2+K.mjuk);
+    }
+    const dyL=L.lanternin.y-hojd, a2=(L.lanternin.x-x)*(L.lanternin.x-x)+dyL*dyL;
+    for(let lz=L.lanternin.z0+0.5;lz<L.lanternin.z1;lz+=1){
+      const d2=a2+(lz-z)*(lz-z);
+      e+=K.lanternin*(dyL/Math.sqrt(d2))/d2;
+    }
+    return e;
+  };
+  /* Måttstocken: medelnivån längs gångarnas mittlinje, på golvet. */
+  let summa=0, antal=0;
+  for(const g of [S.gangar.A,S.gangar.B])
+    for(let z=S.boxStartY;z<S.klubbY;z+=0.5){ summa+=ra((g.x0+g.x1)/2,z,0); antal++; }
+  const ref=summa/antal;
+  const data=new Uint8Array(K.b*K.h*4);
+  const byte=e=>Math.round(Math.max(0,Math.min(1,e/K.max))*255);
+  for(let j=0;j<K.h;j++){
+    const z=(j+0.5)/K.h*S.langd;
+    for(let i=0;i<K.b;i++){
+      const x=(i+0.5)/K.b*S.bredd, o=(j*K.b+i)*4;
+      const hall=z<L.klubbGrans;
+      data[o]  =byte(hall?ra(x,z,0)/ref:K.klubb);
+      data[o+1]=byte(hall?ra(x,z,K.hojd)/ref:K.klubb);
+      data[o+2]=0; data[o+3]=255;
+    }
+  }
+  return {data, b:K.b, h:K.h, x0:0, z0:0, bredd:S.bredd, langd:S.langd, lampor:L,
+    ms:(typeof performance!=="undefined")?performance.now()-t0:0};
+}
+/* Ljusnivån på en plats, läst ur kartan på samma sätt som skuggaren gör
+   (linjär blandning mellan texlarna, och mellan golv och brösthöjd).
+   Används av proven — och går att använda av allt som vill veta hur
+   ljust det är där en häst står. */
+function v3dLjusVid(k,x,z,hojd){
+  const u=Math.max(0,Math.min(1,(x-k.x0)/k.bredd))*k.b-0.5, v=Math.max(0,Math.min(1,(z-k.z0)/k.langd))*k.h-0.5;
+  const i0=Math.max(0,Math.min(k.b-1,Math.floor(u))), j0=Math.max(0,Math.min(k.h-1,Math.floor(v)));
+  const i1=Math.min(k.b-1,i0+1), j1=Math.min(k.h-1,j0+1);
+  const fu=Math.max(0,Math.min(1,u-i0)), fv=Math.max(0,Math.min(1,v-j0));
+  const las=(i,j,c)=>k.data[(j*k.b+i)*4+c]/255;
+  const kanal=c=>(las(i0,j0,c)*(1-fu)+las(i1,j0,c)*fu)*(1-fv)+(las(i0,j1,c)*(1-fu)+las(i1,j1,c)*fu)*fv;
+  const t=Math.max(0,Math.min(1,(hojd||0)/V3D_KARTA.hojd));
+  return (kanal(0)*(1-t)+kanal(1)*t)*V3D_KARTA.max;
+}
+
+/* ── Boxhästarna (Batch 1.8) ──────────────────────────────────── */
+const V3D_HELA=6;            // hela hästar åt gången [antagande]
+/* Var en hel häst står i sin box: vänd mot gången, med bakdelen
+   V3D_BAKOM från boxens bakre vägg. Boxarna är 3,7–4,4 m djupa och hästen
+   knappt 2,8 m lång, så hela kroppen — mulen också — ryms innanför
+   fronten. Fysisk sanning om var hästen står gäller också här. */
+const V3D_BAKOM=1.35;        // från bakre väggen till hästens mitt [antagande]
+/* ── Boxhästarna bakade (prestanda, 2026-12-06) ──────────────────
+   En hel boxhäst står i halt, fas 0 — samma pose varje bildruta. Att
+   rita henne del för del kostade ett 40-tal ritanrop per häst (mätt med
+   tools/prestandatest.mjs). Här ritas hon EN gång genom s3RitaHast, med
+   GL.rita omdirigerad: varje ogenomskinlig del läggs i ETT nät i
+   världens koordinater (hörnfärg × ton, normal genom delens
+   normalmatris — exakt vad skuggaren annars gjort per del), och
+   skuggskivorna sparas och ritas som förut. Det bakade nätet cachas per
+   box och häst. Går något inte att baka (en del utan CPU-kopia, med
+   textur, plan eller dubbelsidig) blir svaret null och hästen ritas som
+   förut. */
+const V3D_BAKADE=new Map();
+function v3dBakaHast(arg){
+  const logg=[], r=GL.rita;
+  GL.rita=function(nat,m,o){ if(nat)logg.push([nat,Float32Array.from(m),o||{}]); };
+  try{ s3RitaHast(arg); } finally{ GL.rita=r; }
+  const b={p:[],n:[],c:[],u:[],i:[],antal:0}, skuggor=[];
+  for(const [nat,m,o] of logg){
+    if(o.alfa!==undefined&&o.alfa<1){ if(o.alfa>0)skuggor.push([nat,m,o]); continue; }
+    if(!nat.cpu||o.tex||o.platt||o.baksidor)return null;
+    const C=nat.cpu, t=o.ton?glFarg(o.ton):[1,1,1], nm=M4.normalMat(m), bas=b.antal;
+    for(let k=0;k<C.p.length;k+=3){
+      const x=C.p[k],y=C.p[k+1],z=C.p[k+2];
+      b.p.push(m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]);
+      const nx=C.n[k],ny=C.n[k+1],nz=C.n[k+2];
+      const ax=nm[0]*nx+nm[3]*ny+nm[6]*nz, ay=nm[1]*nx+nm[4]*ny+nm[7]*nz, az=nm[2]*nx+nm[5]*ny+nm[8]*nz;
+      const l=Math.hypot(ax,ay,az)||1;
+      b.n.push(ax/l,ay/l,az/l);
+      b.c.push(C.c[k]*t[0],C.c[k+1]*t[1],C.c[k+2]*t[2]);
+    }
+    for(let k=0;k<C.u.length;k++)b.u.push(C.u[k]);
+    for(let k=0;k<C.i.length;k++)b.i.push(bas+C.i[k]);
+    b.antal+=C.p.length/3;
+  }
+  return {nat:GL.nat(b), skuggor};
+}
+const V3D_ID=M4.ny();
+function v3dRitaBakad(bak){
+  GL.rita(bak.nat,V3D_ID);
+  if(!bak.skuggor.length)return;
+  const gl=GL.gl;
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  for(const [nat,m,o] of bak.skuggor)GL.rita(nat,m,o);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
+function v3dBoxHastLage(rad,i){
+  const fx=boxFrontX(rad), ut=rad.vetter;
+  return {x:fx-ut*(rad.djup-V3D_BAKOM), z:boxY(i,rad.id), rikt:ut>0?0:Math.PI};
+}
+/* ── JACK RÖR SIG I SIN BOX (2026-12-06, bara med ?realism=1) ─────
+   Blackrock Jack är spelarens första häst; boxen läses ur datan
+   (STALLINNE.boxar — i dag MB[4]). Han ritas med samma hästmodell som
+   alla andra (s3RitaHastModell), svart och utan kända tecken (Tobias
+   besked 2026-12-06). Hans egen, tunga Tripo-modell togs bort när alla
+   hästar blev modeller: den kostade 600 kB av byggets tak och 108 000
+   trianglar, och den var inte verifierad mot Jack mer än den gemensamma.
+
+   Han går INTE lös i stallgången — en lös häst i gången är fel
+   hästhantering, och spelet lär aldrig ut det. Han rör sig i sin egen
+   box, som en häst gör: står still en stund, tar sedan några steg och
+   vänder en kvarts varv kring boxens mitt. Ett steg varar exakt två
+   skrittcykler, och cykellängden är den sträcka han faktiskt går, så att
+   hovarna står still i strön medan han vänder. Tiderna och radien är
+   [antagande]. */
+const V3D_JACK={id:"blackrock_jack", sta:10, cykler:2, radie:0.45, blanda:0.5, cykelTid:1.3};
+function v3dJackLage(rad,i,tid){
+  const fx=boxFrontX(rad), ut=rad.vetter;
+  const cx=fx-ut*rad.djup/2, cz=boxY(i,rad.id);
+  const gang=V3D_JACK.cykler*V3D_JACK.cykelTid, period=V3D_JACK.sta+gang;
+  const n=Math.floor(tid/period), r=tid-n*period;
+  const gar=r>V3D_JACK.sta, u=gar?(r-V3D_JACK.sta)/gang:0;
+  /* Vinkeln kring boxens mitt: en kvarts varv per steg, mjukt in och ut. */
+  const s=u*u*(3-2*u), a=(n+s)*Math.PI/2;
+  const x=cx+V3D_JACK.radie*Math.cos(a), z=cz+V3D_JACK.radie*Math.sin(a);
+  /* Riktningen längs cirkeln (s3HastBas: framåt = (cos rikt, sin rikt)). */
+  return {x, z, rikt:a+Math.PI/2, gar, t:gar?(r-V3D_JACK.sta):0};
+}
+function v3dRitaJack(rad,i){
+  const h=HORSES[V3D_JACK.id];
+  if(!h||typeof glbLas!=="function"||!glbLas(S3_HASTMODELL))return null;
+  const L=v3dJackLage(rad,i,VD.tid);
+  const gang=V3D_JACK.cykler*V3D_JACK.cykelTid, b=V3D_JACK.blanda;
+  const w=L.gar?Math.max(0,Math.min(1,L.t/b,(gang-L.t)/b)):0;
+  const cykel=V3D_JACK.radie*Math.PI/2/V3D_JACK.cykler;     // meter per skrittcykel
+  s3RitaHast({hast:h, x:L.x, z:L.z, rikt:L.rikt, gangart:"skritt",
+    gangVikt:{halt:1-w, skritt:w}, fas:(L.t/V3D_JACK.cykelTid)%1, cykel,
+    samling:-0.15, skugga:true});
+  return {box:rad.id+":"+i, x:L.x, z:L.z, rikt:L.rikt, gar:L.gar, t:L.t, w};
+}
+/* De V3D_HELA bebodda boxar som ligger närmast spelaren, som en mängd
+   av "rad:fack". Samma villkor som ritningen: facket ligger före
+   klubbdelen och boxHast ger en häst. */
+function v3dNarmasteBoxar(S){
+  const kand=[];
+  for(const rad of S.rader){
+    const boxar=S.boxar[rad.id]||[];
+    for(let i=0;i<antalFack(rad.id);i++){
+      const my=boxY(i,rad.id);
+      if(my+S.boxB/2>S.klubbY)break;
+      if(!boxHast(boxar[i]))continue;
+      const l=v3dBoxHastLage(rad,i);
+      kand.push({k:rad.id+":"+i, a:Math.hypot(l.x-VD.px,l.z-VD.py)});
+    }
+  }
+  kand.sort((p,q)=>p.a-q.a||(p.k<q.k?-1:1));
+  return new Set(kand.slice(0,V3D_HELA).map(p=>p.k));
+}
+
 /* ── Stallet invändigt ────────────────────────────────────────── */
 /* Uppmätt dämpning från renderarens ljus, inverterad. Mätta färger står i
    site.js; den här hör till renderaren, precis som LYFT. */
@@ -1105,10 +1408,137 @@ function v3dDorrarInifran(bygge,hus,bredd,langd,ut){
    `rikt` vrider ramen så att lokal +z pekar dit fronten vänder. Det som
    ritas per typ är en förenkling av bilden objektet kommer ur; det som
    INTE står i listan ritas inte. */
+/* ── INREDNINGEN SOM TRIPO-MODELLER (Tobias 2026-12-06) ─────────────
+   «använd tripo för att [göra] byggnaderna … och även interiören så
+   likt som möjligt fotona». Tobias valde samma dag: inredning och
+   fasadskal, inte hela byggnader; bara webben.
+
+   VAD och VAR står kvar i datan (src/inredning.js, med källa och klass
+   per post, samma lista som Roblox bygger ur). Modellen byter bara
+   FORMEN: den skalas in i postens egen låda — bredd b längs fronten,
+   djup d, höjd h — på postens golvmitt, i postens riktning. Ingen
+   modell kan alltså flytta, förstora eller lägga till något; kollisionen
+   är oförändrad.
+
+   Modellerna (assets/modeller/inred-*.glb, tools/gor-inredning.py) är
+   gjorda ur beskurna foton (bild till 3D) där föremålet syns tydligt,
+   annars ur text som beskriver det fotot visar. `vrid` vrider modellen
+   kring Y så att dess framsida pekar mot +z i postens ram (uppmätt per
+   modell). Saknas modellen ritas den vanliga formen. */
+const V3D_INRED=[
+  {id:/^uppehall_soffa_/, fil:"inred-soffa.glb", vrid:Math.PI/2},
+  {id:/^uppehall_bord_/, fil:"inred-bord-svart.glb", vrid:0},
+  {id:/^uppehall_ponny$/, fil:"inred-traponny.glb", vrid:0},
+  {id:/^teori_bord_/, fil:"inred-bord-teori.glb", vrid:Math.PI/2},
+  {id:/^teori_stol_/, fil:"inred-stol-teori.glb", vrid:0},
+  {id:/^laktare_hinderstod$/, fil:"inred-hinderstod.glb", vrid:0},
+  {id:/^laktare_bommar$/, fil:"inred-bommar.glb", vrid:Math.PI/2},
+  {id:/^laktare_returtunna$/, fil:"inred-tunna.glb", vrid:0},
+  {id:/^skap_grona$/, fil:"inred-skap-grona.glb", vrid:-Math.PI/2},
+  {id:/^sadel_vastkrokar$/, fil:"inred-vastar.glb", vrid:0},
+  {id:/^laktare_stol_/, fil:"inred-stol-laktare.glb", vrid:0},
+  {id:/^skap_stovelbank$/, fil:"inred-bank.glb", vrid:0},
+  {id:/^skap_stol_/, fil:"inred-stol-klubb.glb", vrid:0}];
+function v3dInredKonfig(o){
+  if(typeof glbLasStatisk!=="function")return null;
+  const k=V3D_INRED.find(k=>k.id.test(o.id));
+  if(!k)return null;
+  const m=glbLasStatisk(k.fil);
+  return m?{k,m}:null;
+}
+/* Modellens hörn i världen: vriden, sedan inpassad i postens låda och
+   ställd som den vanliga formen (samma matris `mat`). */
+function v3dInredNat(o,km,mat){
+  const {k,m}=km, {b,d,h}=o.matt;
+  const c=Math.cos(k.vrid), sn=Math.sin(k.vrid);
+  const rot=(x,z)=>[x*c+z*sn, -x*sn+z*c];
+  /* Gränslådan efter vridningen. */
+  const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<m.pos.length;i+=3){
+    const [x,z]=rot(m.pos[i],m.pos[i+2]), q=[x,m.pos[i+1],z];
+    for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],q[a]);hi[a]=Math.max(hi[a],q[a]);}
+  }
+  const sx=b/((hi[0]-lo[0])||1), sy=h/((hi[1]-lo[1])||1), sz=d/((hi[2]-lo[2])||1);
+  const nm=M4.normalMat(mat), B={p:[],n:[],c:[],u:[],i:[],antal:m.antal};
+  for(let i=0;i<m.pos.length;i+=3){
+    const [x,z]=rot(m.pos[i],m.pos[i+2]);
+    const lx=(x-(lo[0]+hi[0])/2)*sx, ly=(m.pos[i+1]-lo[1])*sy, lz=(z-(lo[2]+hi[2])/2)*sz;
+    B.p.push(mat[0]*lx+mat[4]*ly+mat[8]*lz+mat[12], mat[1]*lx+mat[5]*ly+mat[9]*lz+mat[13], mat[2]*lx+mat[6]*ly+mat[10]*lz+mat[14]);
+    const [nx0,nz0]=rot(m.nor[i],m.nor[i+2]);
+    const nx=nx0/sx, ny=m.nor[i+1]/sy, nz=nz0/sz;
+    const ax=nm[0]*nx+nm[3]*ny+nm[6]*nz, ay=nm[1]*nx+nm[4]*ny+nm[7]*nz, az=nm[2]*nx+nm[5]*ny+nm[8]*nz;
+    const l=Math.hypot(ax,ay,az)||1;
+    B.n.push(ax/l,ay/l,az/l); B.c.push(1,1,1);
+  }
+  for(let i=0;i<m.uv.length;i++)B.u.push(m.uv[i]);
+  for(let i=0;i<m.idx.length;i++)B.i.push(m.idx[i]);
+  return B;
+}
+function v3dInredTextur(m){
+  S3.tex.inred=S3.tex.inred||{};
+  if(!S3.tex.inred[m.namn]){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle="#9A9A9A"; k.fillRect(0,0,4,4);
+    S3.tex.inred[m.namn]=GL.bildTextur(m.textur,c,false);
+  }
+  return S3.tex.inred[m.namn];
+}
+
+/* TEORISALENS PLANSCHER (Tobias 2026-12-06: «gör … tavlorna också»).
+   Planschen är ett platt tryck; det som gör den lik är motivet. Fotots två
+   planscher (stall-inne-04, uppräta med ramen av tools/gor-stalltexturer.py)
+   läggs som bild på framsidan av en tunn låda, och lådan går samma väg som
+   Tripo-modellerna (v3dInredNat), så den fyller postens mått. Framsidan är
+   −z (det som vetter ut i rummet, provat mot STALL-TEORISAL). Kanterna tar bildens ram (u nära 0). */
+function v3dPlanschModell(o){
+  if(!(o.detaljer&&o.detaljer.motiv==="hastanatomi"))return null;
+  const fil="plansch-"+(o.detaljer.variant===2?2:1)+".jpg";
+  if(typeof TEXTUR_DATA==="undefined"||!TEXTUR_DATA[fil])return null;
+  const m={namn:"plansch:"+fil, textur:fil, pos:[], nor:[], uv:[], idx:[], antal:0};
+  const yta=(hor,n,uv)=>{const b=m.pos.length/3;
+    for(const p of hor)m.pos.push(...p);
+    for(let i=0;i<4;i++)m.nor.push(...n);
+    m.uv.push(...uv); m.idx.push(b,b+1,b+2,b,b+2,b+3);};
+  const x0=-0.5,x1=0.5,y0=0,y1=1,z0=-0.5,z1=0.5, kant=[0.01,0.5,0.01,0.5,0.01,0.5,0.01,0.5];
+  yta([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],[0,0,-1],[0,0,1,0,1,1,0,1]); // framsidan
+  yta([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1],kant);
+  yta([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],[-1,0,0],kant);
+  yta([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],[1,0,0],kant);
+  yta([[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],[0,1,0],kant);
+  yta([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0],kant);
+  m.antal=m.pos.length/3;
+  return {k:{vrid:0, fil}, m};
+}
+function v3dLaktarBankKonfig(){
+  const m=typeof glbLasStatisk==="function"?glbLasStatisk("inred-laktarbank.glb"):null;
+  return m?{k:{vrid:Math.PI/2, fil:"inred-laktarbank.glb"}, m}:null;
+}
+/* Flera nät ur v3dInredNat till ett (ett ritanrop). */
+function v3dSlaIhop(lista){
+  const U={p:[],n:[],c:[],u:[],i:[],antal:0};
+  for(const B of lista){const bas=U.p.length/3;
+    for(const k of ["p","n","c","u"])for(const v of B[k])U[k].push(v);
+    for(const v of B.i)U.i.push(v+bas);}
+  U.antal=U.p.length/3; return U;
+}
 function v3dInredning(scen,lagg){
   const gemensamt=new Bygge(), glas=new Bygge();
+  V3D.inredModeller=[];
   for(const o of inredningFor(scen)){
     const {b,d,h}=o.matt, z0=o.z0||0;
+    const km=v3dInredKonfig(o)||v3dPlanschModell(o);
+    if(km){
+      const mat=M4.mul(M4.translation(o.pos[0],z0,o.pos[1]),M4.rotY(Math.PI/2-o.rikt));
+      const B=v3dInredNat(o,km,mat), nat=GL.nat(B);
+      const post={nat, tex:v3dInredTextur(km.m)};
+      if(inredningHog(o))post.tona3d=v3dBox(B);
+      S3.statiskt.push(post);
+      /* För proven: modellens gränslåda i världen. */
+      const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<B.p.length;i+=3)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],B.p[i+c]);hi[c]=Math.max(hi[c],B.p[i+c]);}
+      V3D.inredModeller.push({id:o.id, fil:km.k.fil, tri:km.m.idx.length/3, lo, hi});
+      continue;
+    }
     /* HÖG inredning (skåpbankar, hyllor, träponnyn …) skymmer figuren
        precis som en vägg när kameran hamnar bakom den — siktgrinden
        (#78) fann det för skåpraden i entrédelen. Den får därför ett eget
@@ -1441,8 +1871,14 @@ function v3dStall(lagg,opp){
      (0,940/0,841/0,598). Ändras texturerna eller src/ljus.js måste de
      mätas om. */
   const golvKomp=golvKompStall;
-  const STEN=golvKomp(S.gangSten,[0.655,0.620,0.537]);
-  const SPAN=golvKomp(S.gangSpan,[0.940,0.841,0.598]);
+  /* Batch 1.5, bara med brytaren: talen ovan tar bort BÅDE texturens och
+     det gamla ljusets dämpning. Med provljuset ska ljuset inte räknas
+     bort — det är ju det som ska synas — så här delas bara med texturens
+     egen medelton (TEXMEDEL, uppmätt ur texturen), och ytan bär kortets
+     färg under ljus 1,0. */
+  const TEXMEDEL={span:[0.826,0.774,0.629]};   // markstenen har fotot sedan Batch 1.4
+  const STEN=V3DREAL?"#FFFFFF":golvKomp(S.gangSten,[0.655,0.620,0.537]);  // Batch 1.4: fotot bär färgen
+  const SPAN=golvKomp(S.gangSpan,V3DREAL?TEXMEDEL.span:[0.940,0.841,0.598]);
   for(const g of S.gangytor){
     if(g.tvar){
       /* Tvärkorridoren (zonen efter pausrummet): ljus betong (bottenplattan)
@@ -1460,7 +1896,8 @@ function v3dStall(lagg,opp){
       remsa.yta(rb,g.h,SPAN,
         M4.translation(g.x+g.w/2+sida*(gangSten/2+rb/2),0.025,g.y+g.h/2),4);
   }
-  lagg(sten,T.marksten);
+  if(V3DREAL)S3.statiskt.push({nat:GL.nat(sten), tex:v3dFoto("marksten"), varld:V3D_FOTO.marksten.meter});
+  else lagg(sten,T.marksten);
   lagg(remsa,T.span);
   const span=new Bygge();
   for(const rad of S.rader){
@@ -1564,31 +2001,84 @@ function v3dStall(lagg,opp){
      Plåten ritas obelyst (platt:true), så dess ton sätts nära det mätta
      värdet direkt. Balkarna är belysta, så råvaran ligger ljusare än fotot
      och belysningen tar ner den — samma princip som ridhusets fasadfärg. */
-  const SG=IDENTITET.stall.stallgang, LYFT=1.05;
+  /* Batch 1.5: provljuset har ingen höjd exponering och ingen höjd
+     mättnad, så med brytaren på finns inget överskott att ta bort. */
+  const SG=IDENTITET.stall.stallgang, LYFT=V3DREAL?1.0:1.05;
   const damp=(h)=>"#"+[1,3,5].map(i=>
     Math.round(parseInt(h.substr(i,2),16)/LYFT).toString(16).padStart(2,"0")).join("");
   const RESN=S.takresning, NOCK=S.tak+RESN, halvB=S.bredd/2;
   const takL=Math.hypot(halvB,RESN), takV=Math.atan2(RESN,halvB);
+  /* ── BATCH 1.6: TAKET EFTER KORTET, BAKOM STRÖMBRYTAREN ───────────
+     Kortet (references/buildings/stall/KORT.md, rättat 2026-11-26) säger:
+     lutande limträsparrar som följer takfallet och en lanternin längs
+     nocken. Inga vågräta tvärbalkar, ingen nockbalk, inga takfönster i
+     fallet. Det som byggs nedan utan brytaren är den gamla läsningen.
+
+     Med `?realism=1` byggs taket efter kortet. UTAN brytaren görs exakt
+     samma anrop i samma ordning som förut — tools/stalltaktest.mjs läser
+     varje låda som byggs och jämför. Roblox bygger samma gamla stomme
+     (Anlaggningen.luau) och rättas INTE här; med brytaren av ser
+     plattformarna likadana ut. När brytaren blir standard ska Roblox
+     följa med i samma leverans.
+
+     LANT.halv är lanterninens halva bredd och LANT.glas glasets höjd.
+     Båda är lästa ur stall-inne-05 och drive-2026-11-26/IMG_0146 och
+     IMG_0159 på ögonmått: lanterninen är smal mot takets bredd och låg.
+     [antagande] — ingen bild ger ett mått. */
+  const REALTAK=(typeof REALISM!=="undefined")&&REALISM.pa;
+  const LANT={halv:0.8, glas:0.45};
+  /* Takfallet från takfoten upp till lanterninens kant. */
+  const lantX=halvB-LANT.halv, lantY=RESN*lantX/halvB, fallL=Math.hypot(lantX,lantY);
   const tak=new Bygge();
+  if(!REALTAK){
   for(const sida of [-1,1])                         // takfallen i galvad plåt
     tak.lada(takL,0.14,S.langd+0.5,damp(SG.takplat),
       M4.mul(M4.translation(vx+sida*halvB/2,S.tak+RESN/2,S.langd/2),
              M4.rotZ(-sida*takV)));
+  }else{
+    /* Batch 1.4: plåten får fotot, som bär färgen — ytan ritas vit. */
+    for(const sida of [-1,1])                       // takfallen slutar vid lanterninen
+      tak.lada(fallL,0.14,S.langd+0.5,"#FFFFFF",
+        M4.mul(M4.translation(vx+sida*(halvB+LANT.halv)/2,S.tak+lantY/2,S.langd/2),
+               M4.rotZ(-sida*takV)));
+    /* Lanterninens eget lilla tak, över öppningen. */
+    tak.lada(2*LANT.halv+0.5,0.10,S.langd+0.5,"#FFFFFF",
+      M4.translation(vx,S.tak+lantY+LANT.glas+0.05,S.langd/2));
+  }
   /* Undersidan av ett tak får bara ambient och blev nästan svart, fast
      filmen visar ljus galvplåt hela vägen upp i nocken — armaturerna
      lyser den jämnt. Den ritas därför obelyst, med sin egen ton. */
-  S3.statiskt.push({nat:GL.nat(tak), tex:T.takplat, platt:true});
+  if(REALTAK)S3.statiskt.push({nat:GL.nat(tak), tex:v3dFoto("takplat"), platt:true, varld:V3D_FOTO.takplat.meter});
+  else S3.statiskt.push({nat:GL.nat(tak), tex:T.takplat, platt:true});
   const stomme=new Bygge();
   for(let z=2;z<S.langd;z+=4){
     /* Tvärbalken i tegelrött, precis under takfoten. */
-    stomme.lada(S.bredd,0.26,0.22,damp(SG.limtra),M4.translation(vx,S.tak-0.13,z));
+    if(!REALTAK)stomme.lada(S.bredd,0.26,0.22,damp(SG.limtra),M4.translation(vx,S.tak-0.13,z));
     /* Nockbalken och snedstagen upp mot nocken. */
-    for(const sida of [-1,1])
+    if(!REALTAK)for(const sida of [-1,1])
       stomme.lada(takL*0.9,0.16,0.14,damp(SG.limtra),
         M4.mul(M4.translation(vx+sida*halvB*0.45,S.tak+RESN*0.45,z),
                M4.rotZ(-sida*takV)));
   }
-  stomme.lada(0.20,0.24,S.langd,damp(SG.limtra),M4.translation(vx,NOCK-0.2,S.langd/2));
+  if(!REALTAK)stomme.lada(0.20,0.24,S.langd,damp(SG.limtra),M4.translation(vx,NOCK-0.2,S.langd/2));
+  if(REALTAK){
+    /* Sparrarna: limträ som följer takfallet från takfot till lanternin,
+       hängande under plåten. Delningen är en per boxmodul — bilderna
+       visar ungefär en sparre per box, men ingen av dem är tagen så att
+       det går att räkna säkert. [antagande] Tvärsnittet 0,14 × 0,42 m är
+       läst på ögonmått mot boxfronternas stolpar. [antagande] */
+    const SPARR={b:0.14, h:0.42};
+    for(let z=S.boxB/2;z<S.langd;z+=S.boxB)
+      for(const sida of [-1,1])
+        stomme.lada(fallL,SPARR.h,SPARR.b,"#FFFFFF",                 // Batch 1.4: fotot bär färgen
+          M4.mul(M4.translation(vx+sida*(halvB+LANT.halv)/2,
+                   S.tak+lantY/2-(0.07+SPARR.h/2)/Math.cos(takV),z),
+                 M4.rotZ(-sida*takV)));
+    /* Lanterninens sarg: en limträbalk längs vardera kanten av öppningen. */
+    for(const sida of [-1,1])
+      stomme.lada(0.14,0.30,S.langd,"#FFFFFF",
+        M4.translation(vx+sida*LANT.halv,S.tak+lantY-0.10,S.langd/2));
+  }
   /* Balkarna ritas OBELYSTA, av samma skäl som plåten intill dem. Mätning:
      med belysning renderades de #6A472B mot fotots #C39575 — belysningen tar
      ner den här ytan till ungefär halva värdet, och råvaran skulle behöva
@@ -1610,7 +2100,8 @@ function v3dStall(lagg,opp){
      webbrenderaren, inte hos byggnaden, och hör därför hemma här och inte i
      site.js. Kontrollerat genom att räkna de vanligaste tonerna i takzonen
      på en skärmdump. */
-  S3.statiskt.push({nat:GL.nat(stomme), platt:true});
+  if(REALTAK)S3.statiskt.push({nat:GL.nat(stomme), tex:v3dFoto("limtra"), platt:true, varld:V3D_FOTO.limtra.meter});
+  else S3.statiskt.push({nat:GL.nat(stomme), platt:true});
   const galv=new Bygge();
   /* Dragstagen hör till boxhallens öppna takstol; i klubbdelen (platt
      innertak) hängde de som lösa rör under taket — bara söder om den
@@ -1623,19 +2114,38 @@ function v3dStall(lagg,opp){
   lagg(galv,null);
   /* Takfönstren i västra takfallet — ljuset som gör gången läsbar. */
   const lykt=new Bygge();
+  if(!REALTAK)
   for(let z=5;z<S.langd-3;z+=4.5)
     lykt.lada(1.5,0.10,0.85,"#F8F5E8",
       M4.mul(M4.translation(vx-halvB*0.52,S.tak+RESN*0.52,z),M4.rotZ(takV)));
+  if(REALTAK){
+    /* Lanterninens glas: två stående ljusa band längs nocken. De ritas
+       obelysta, som plåten — det är dagsljuset man ser, inte en yta. */
+    const glas=new Bygge();
+    for(const sida of [-1,1])
+      glas.lada(0.06,LANT.glas,S.langd-1,"#F8F5E8",
+        M4.translation(vx+sida*LANT.halv,S.tak+lantY+LANT.glas/2,S.langd/2));
+    S3.statiskt.push({nat:GL.nat(glas), platt:true});
+  }
   /* Runda pendelarmaturer i rad över vardera boxraden — bara i boxhallen:
      klubbdelen norr om den genomgående väggen har platt innertak med
      infälld rund armatur (stall-inne-01), inga pendlar. */
-  for(let z=3;z<klubbGrans;z+=4.5)
-    for(const g of [S.gangar.A,S.gangar.B]){
-      const ax=(g.x0+g.x1)/2;
-      lykt.cyl(0.012,0.012,0.16,"#8E939B",M4.translation(ax,S.tak-0.16,z),5);
-      lykt.cyl(0.20,0.20,0.09,"#FBF6E4",M4.translation(ax,S.tak-0.23,z),10);
-    }
+  /* Batch 1.7: lägena kommer ur v3dStallLampor — samma lista som
+     ljuskartan räknas ur. Utan brytaren blir anropen exakt de förra. Med
+     den ritas skärmarna som lysande ytor (obelysta, som lanterninens
+     glas), och kartan räknas. */
+  const sken=new Bygge();
+  for(const p of v3dStallLampor(S).pendlar){
+    lykt.cyl(0.012,0.012,0.16,"#8E939B",M4.translation(p.x,S.tak-0.16,p.z),5);
+    (V3DREAL?sken:lykt).cyl(0.20,0.20,0.09,"#FBF6E4",M4.translation(p.x,p.y,p.z),10);
+  }
   lagg(lykt,null);
+  if(V3DREAL){                                                  // LJUSKARTAN RÄKNAS
+    S3.statiskt.push({nat:GL.nat(sken), platt:true});
+    const k=v3dStallLjuskarta(S);
+    k.tex=GL.ljuskartaTex(k.data,k.b,k.h,V3D.ljuskarta&&V3D.ljuskarta.tex);
+    V3D.ljuskarta=k;
+  }
 
   /* Klockan i gångens bortre ände — IMG_0160 och stall-inne-05. */
   if(S.klocka){const K=S.klocka, kl=new Bygge();
@@ -1670,20 +2180,29 @@ function v3dStall(lagg,opp){
      Lyftet är en egenskap hos webbrenderarens ljus, inte hos byggnaden, och
      hör därför hemma här och inte i site.js. Ändras src/ljus.js måste det
      mätas om — det står i auditen. */
-  const PANELLYFT=1.58;
+  /* Batch 1.5: lyftet hör till det GAMLA ljuset. Med brytaren på bär
+     panelen kortets färg och provljuset avgör hur mörk den blir. */
+  const PANELLYFT=V3DREAL?1.0:1.58;
   const BF_HELDEL="#"+[1,3,5].map(i=>
     Math.min(255,Math.round(parseInt(BF.heldel.substr(i,2),16)*PANELLYFT))
       .toString(16).padStart(2,"0")).join("");
-  const BF_RAM=BF.ram;
-  const front=new Bygge(), galler=new Bygge();
+  /* Batch 1.4: med brytaren bär fotona färgen och ytorna ritas vita. Ramen
+     läggs då i samma nät som stolparna och reglarna, så att hela den galvade
+     delen får galvfotot och hela panelen panelfotot. Anropen och deras
+     ordning är desamma — bara vilket nät de hamnar i skiljer. */
+  const BF_RAM=V3DREAL?"#FFFFFF":BF.ram;
+  const BF_PANEL=V3DREAL?"#FFFFFF":BF_HELDEL;
+  const front=new Bygge(), galler=new Bygge(), ramNat=V3DREAL?galler:front;
   for(const rad2 of S.rader){
     const rad=S.boxar[rad2.id]||[], fx=boxFrontX(rad2), sida=rad2.vetter>0?"W":"E";
     for(let i=0;i<antalFack(rad2.id);i++){
       const my=boxY(i, rad2.id), y0=my-S.boxB/2, y1=my+S.boxB/2;
       if(y1>S.klubbY)break;
-      front.lada(0.12,BF.heldelH,S.boxB-0.04,BF_HELDEL,
+      if(V3DREAL){ v3dBoxfrontMedDorr(front,galler,BF,BF_PANEL,BF_RAM,fx,y0,y1,my,rad2.vetter); }
+      else{
+      front.lada(0.12,BF.heldelH,S.boxB-0.04,BF_PANEL,
         M4.translation(fx,BF.heldelH/2,my));
-      front.lada(0.16,0.10,S.boxB,BF_RAM,M4.translation(fx,BF.ramZ,my));
+      ramNat.lada(0.16,0.10,S.boxB,BF_RAM,M4.translation(fx,BF.ramZ,my));
       for(const dy of [y0,y1])
         galler.lada(0.14,BF.stolpH,0.14,BF_RAM,
           M4.translation(fx,BF.stolpH/2,dy));
@@ -1695,9 +2214,10 @@ function v3dStall(lagg,opp){
                    BF.ramZ+(BF.toppregelZ-BF.ramZ)*g/(BF.reglar+1), y0+0.07),
                  M4.rotX(Math.PI/2)),8);
       galler.lada(0.14,0.10,S.boxB,BF_RAM,M4.translation(fx,BF.toppregelZ,my));
+      }
       /* Skiljeväggar mellan boxarna. */
       const ut=sida==="W"?-1:1;
-      front.lada(rad2.djup,BF.heldelH,0.10,BF_HELDEL,
+      front.lada(rad2.djup,BF.heldelH,0.10,BF_PANEL,
         M4.translation(fx+ut*rad2.djup/2,BF.heldelH/2,y0));
       const h=boxHast(rad[i]);
       const b=new Bygge();
@@ -1706,7 +2226,10 @@ function v3dStall(lagg,opp){
       S3.statiskt.push({nat:GL.nat(b), tex:v3dNamnTex(h?h.namn.toUpperCase():"—")});
     }
   }
-  lagg(front,null); lagg(galler,null);
+  if(V3DREAL){
+    S3.statiskt.push({nat:GL.nat(front), tex:v3dFoto("boxpanel"), varld:V3D_FOTO.boxpanel.meter});
+    S3.statiskt.push({nat:GL.nat(galler), tex:v3dFoto("galv"), varld:V3D_FOTO.galv.meter});
+  }else{ lagg(front,null); lagg(galler,null); }
 
   /* Rummen i klubbdelen och servicedelen. */
   const rum=new Bygge();
@@ -1938,17 +2461,25 @@ function v3dRidhus(lagg,opp){
    const sandBas="#"+[1,3,5].map((i,k)=>
      Math.min(255,Math.round(parseInt(R.sandFarg.substr(i,2),16)/SK[k]))
        .toString(16).padStart(2,"0")).join("");
-   lagg(new Bygge().yta(ba.w,ba.h,sandBas,
+   /* Med ?realism=1 bär fotot färgen (kortets #6F5D4D, satt när rutan
+      gjordes), och ytan ritas vit — ingen kanalvis kompensation behövs. */
+   if(V3DREAL)S3.statiskt.push({nat:GL.nat(new Bygge().yta(ba.w,ba.h,"#FFFFFF",
+     M4.translation(ba.x+ba.w/2,0.03,ba.y+ba.h/2),9)), tex:v3dFoto("ridsand"), varld:V3D_FOTO.ridsand.meter});
+   else lagg(new Bygge().yta(ba.w,ba.h,sandBas,
      M4.translation(ba.x+ba.w/2,0.03,ba.y+ba.h/2),9),T.sand);}
   /* Sargen med svart sockel — porten vid A lämnas öppen. */
   const sarg=new Bygge();
+  /* Med ?realism=1 får sockeln och brädorna var sitt foto och egna nät
+     (vita — fotot bär färgen). Utan brytaren hamnar allt i `sarg` i samma
+     ordning som förut. */
+  const sargS=V3DREAL?new Bygge():sarg, sargB=V3DREAL?new Bygge():sarg;
   const bit=(x0,z0,x1,z1)=>{
     const dx=x1-x0, dz=z1-z0, len=Math.hypot(dx,dz);
     if(len<0.05)return;
     const vin=Math.atan2(dz,dx);
     const m=M4.mul(M4.translation((x0+x1)/2,0,(z0+z1)/2),M4.rotY(-vin));
-    sarg.lada(len,0.26,0.16,"#2E2E2C",M4.mul(m,M4.translation(0,0.13,0)));
-    sarg.lada(len,R.sargH-0.26,0.14,"#E9E5DC",M4.mul(m,M4.translation(0,0.26+(R.sargH-0.26)/2,0)));
+    sargS.lada(len,0.26,0.16,V3DREAL?"#FFFFFF":"#2E2E2C",M4.mul(m,M4.translation(0,0.13,0)));
+    sargB.lada(len,R.sargH-0.26,0.14,V3DREAL?"#FFFFFF":"#E9E5DC",M4.mul(m,M4.translation(0,0.26+(R.sargH-0.26)/2,0)));
     sarg.lada(len,0.07,0.18,"#CFC8BC",M4.mul(m,M4.translation(0,R.sargH+0.03,0)));
   };
   /* Gapet i norra sargen är SPELABSTRAKTIONEN sargport (src/site.js), inte
@@ -1963,6 +2494,10 @@ function v3dRidhus(lagg,opp){
    if(gr){ bit(ba.x+ba.w,ba.y,ba.x+ba.w,gr.y0);
            bit(ba.x+ba.w,gr.y1,ba.x+ba.w,ba.y+ba.h); }
    else bit(ba.x+ba.w,ba.y,ba.x+ba.w,ba.y+ba.h);}
+  if(V3DREAL){
+    S3.statiskt.push({nat:GL.nat(sargS), tex:v3dFoto("sockel"), varld:V3D_FOTO.sockel.meter});
+    S3.statiskt.push({nat:GL.nat(sargB), tex:v3dFoto("sarg"), varld:V3D_FOTO.sarg.meter});
+  }
   lagg(sarg,null);
   /* Ytterväggar, sadeltak och limträstolar. */
   const hall=new Bygge();
@@ -2045,7 +2580,11 @@ function v3dRidhus(lagg,opp){
       Förut målades båda långsidorna i hela sin längd, vilket fotot motsäger. */
    {const x=(O.sida==="W") ? 0.16 : R.bredd-0.16, vand=(O.sida==="W")?1:-1;
     const L=O.y1-O.y0, Lm=(O.y0+O.y1)/2;
-    pan.lada(O.tjocklek,y1-y0,L,R.panel,M4.translation(x,mitt,Lm));
+    /* Med ?realism=1 får panelen fotot (vit yta, eget nät); listerna
+       och resten av `pan` är som förut. */
+    if(V3DREAL)S3.statiskt.push({nat:GL.nat(new Bygge().lada(O.tjocklek,y1-y0,L,"#FFFFFF",M4.translation(x,mitt,Lm))),
+      tex:v3dFoto("panel"), varld:V3D_FOTO.panel.meter});
+    else pan.lada(O.tjocklek,y1-y0,L,R.panel,M4.translation(x,mitt,Lm));
     for(let i=0;i<O.listar;i++){
       const yy=y0+0.25+(y1-y0-0.5)*(O.listar>1?i/(O.listar-1):0.5);
       pan.lada(0.10,0.07,L,R.panelList,M4.translation(x+vand*0.02,yy,Lm));
@@ -2100,7 +2639,8 @@ function v3dRidhus(lagg,opp){
      ljus furu — inte gjutna trappsteg. Under den finns ett mörkt utrymme
      där bommar och stöd förvaras, och på översta bänken ligger elons
      svarta dynor. Allt ur interiörfotona. */
-  const lak=new Bygge(), lakN=new Bygge();
+  const lak=new Bygge(), lakN=new Bygge(), bank=[], bankN=[];
+  V3D.laktarBankar=[];
   /* Läktaren byggs i sektioner: hästgången går igenom den centralt, och ett
      obrutet block här murar igen gången. */
   for(const sek of laktarSektioner(R.laktare)){
@@ -2128,8 +2668,32 @@ function v3dRidhus(lagg,opp){
        M4.translation(bankant+inat*g.djup/2,L.dackZ-0.05,Lmb));
      for(let z=bit.y0;z<=bit.y1;z+=2.5)                            // stomme under däcket
        B.lada(0.12,L.dackZ,0.12,"#A98F68",M4.translation(bankant+inat*(L.dackDjup-0.2),L.dackZ/2,z));
+     /* I sadeln (V3D.ridscen, satt av s3ByggPlats) syns läktaren bara på
+        avstånd: där byggs bänkstegen som de enkla lådorna nedan i stället
+        för 81 Tripo-steg (~19 000 trianglar). Raderna är desamma. */
+     const bankModell=V3D.ridscen?null:v3dLaktarBankKonfig();
      for(const rad of rader){
        const xm=bankant+inat*(rad.in0+rad.in1)/2, dj=rad.in1-rad.in0;
+       /* LÄKTARBÄNKARNA UR TRIPO (Tobias 2026-12-06: «gör läktarbänkarna
+          … också»). Radernas läge, djup och höjd står kvar i den delade
+          regeln laktarRader (samma som Roblox) — bara utseendet byts: ett
+          bänksteg (furuplank, röd kantlist, ridhus-inne-04/-14) skalas in i
+          radens låda, i längder om högst 2,5 m. Gåendet läser raderna, inte
+          nätet. */
+       if(bankModell){
+         const n=Math.max(1,Math.ceil(LLb/2.5)), seg=LLb/n, hh=rad.z-L.dackZ;
+         for(let j=0;j<n;j++){
+           const o={id:"laktarbank", pos:[bankant+inat*(rad.in0+dj/2), bit.y0+seg*(j+0.5)],
+             rikt:inat>0?Math.PI:0, matt:{b:seg,d:dj,h:hh}, z0:L.dackZ};
+           const mat=M4.mul(M4.translation(o.pos[0],o.z0,o.pos[1]),M4.rotY(Math.PI/2-o.rikt));
+           const N=v3dInredNat(o,bankModell,mat);
+           (B===lakN?bankN:bank).push(N);
+           const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+           for(let q=0;q<N.p.length;q+=3)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],N.p[q+c]);hi[c]=Math.max(hi[c],N.p[q+c]);}
+           V3D.laktarBankar.push({lo,hi,vant:{x:o.pos[0],y:o.pos[1],b:seg,d:dj,h:hh,z0:o.z0}});
+         }
+         continue;
+       }
        B.lada(dj,rr.sittTjock,LLb,rr.farg,                          // sittplankan
          M4.translation(xm,rad.z-rr.sittTjock/2,Lmb));
        B.lada(0.04,rad.z-L.dackZ,LLb,rr.farg,                       // sättsteget mot banan
@@ -2317,6 +2881,11 @@ function v3dRidhus(lagg,opp){
       blir det hon står på genomskinligt under fötterna (#114-postmortem
       punkt 4). Från marknivå tonas det som förut. */
    S3.statiskt.push({nat:GL.nat(lakN), tex:T.tra, laktargolv:true,
+     tona:{x:L.x0, y:L.y1-LAKTARE_TONAD_ANDE, w:L.dackDjup, h:LAKTARE_TONAD_ANDE}});
+   /* Bänkstegen ur Tripo: samma toning och golvflagga som nätet de hör till. */
+   const km=v3dLaktarBankKonfig();
+   if(bank.length) S3.statiskt.push({nat:GL.nat(v3dSlaIhop(bank)), tex:v3dInredTextur(km.m)});
+   if(bankN.length) S3.statiskt.push({nat:GL.nat(v3dSlaIhop(bankN)), tex:v3dInredTextur(km.m), laktargolv:true,
      tona:{x:L.x0, y:L.y1-LAKTARE_TONAD_ANDE, w:L.dackDjup, h:LAKTARE_TONAD_ANDE}});}
 
   /* Exit-skylten över båsets öppning — MOTSÄGELSE 4. Utanför trä-
@@ -2480,7 +3049,11 @@ function v3dRidhus(lagg,opp){
      står i ridhuset mellan lektionerna och gör det till en arbetsplats
      i stället för en tom låda. */
   const hind=new Bygge();
-  for(const hi of (R.hinder||[])){
+  /* En egen bana (banbyggaren) ersätter ridhusets framställda hinder och
+     koner medan den rids — annars står två banor i varandra. */
+  const egen=(typeof G!=="undefined")&&!!G.egenBana;
+  V3D.fastaHinder=egen?0:(R.hinder||[]).length;   // för proven
+  for(const hi of (egen?[]:(R.hinder||[]))){
     const bx=ba.x+hi.x, bz=ba.y+hi.y;
     const fa=hi.farg==="rod"?"#B0332E":"#3E7FB8";
     for(const s of [-1,1]){
@@ -2492,7 +3065,7 @@ function v3dRidhus(lagg,opp){
       hind.lada(hi.b/n,0.10,0.10,i%2?fa:"#F2EDE2",
         M4.translation(bx-hi.b/2+hi.b/n*(i+0.5),y,bz));
   }
-  for(const k of (R.koner||[]))
+  for(const k of (egen?[]:(R.koner||[])))
     hind.cyl(0.17,0.035,0.44,"#D4551E",M4.translation(ba.x+k[0],0,ba.y+k[1]),8);
   if(R.pall){                                       // uppsittningspallen vid sargen
     const px=ba.x+R.pall.x, pz=ba.y+R.pall.y;
@@ -2549,6 +3122,8 @@ function v3dBygg(scen){
   if(!S3.tex.skyltar)s3Texturer();
   const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
   const opp=new Bygge();
+  /* Ljuskartan hör till stallet. Lämnar man det ska den inte följa med. */
+  if(V3D.ljuskarta&&scen!=="stallinne"){GL.gl.deleteTexture(V3D.ljuskarta.tex);V3D.ljuskarta=null;}
   if(scen==="gard")v3dGard(lagg,opp);
   else if(scen==="stallinne")v3dStall(lagg,opp);
   else v3dRidhus(lagg,opp);
@@ -2919,7 +3494,63 @@ function v3dFigurGolv(o){
   return golv;
 }
 
+/* ── PERSONER SOM RIGGADE MODELLER (Tobias 2026-12-06, som standard) ──
+   Alla personer till fots ritas som AI-modeller (assets/modeller/):
+   med hjälm folk-ryttare (spelaren), utan hjälm folk-instruktor (Ugneta
+   och stallfolket). Går figuren spelas Tripos gång i takt med spelets
+   egen stegfas (o.fas), står den spelas vilan. Kläderna färgas om efter
+   karaktärsskaparen (spelaren) eller figurens jackfärg (o.jacka).
+   Instanserna lånas ur en pool som börjar om varje bildruta, så flera
+   personer av samma modell kan stå i olika poser. Saknas modellerna i
+   bygget ritas de gamla figurerna. */
+const V3D_FOLK={ryttare:"folk-ryttare.glb", instruktor:"folk-instruktor.glb"};
+const V3D_FOLKPOOL={bild:-1, nr:{}};
+function v3dFolkInstans(m){
+  if(V3D_FOLKPOOL.bild!==GL.bildNr){V3D_FOLKPOOL.bild=GL.bildNr; V3D_FOLKPOOL.nr={};}
+  const n=V3D_FOLKPOOL.nr[m.namn]=(V3D_FOLKPOOL.nr[m.namn]||0)+1;
+  m.pool=m.pool||[];
+  while(m.pool.length<n)m.pool.push(glbInstans(m));
+  return m.pool[n-1];
+}
+function v3dFolkTextur(m){
+  S3.tex.folk=S3.tex.folk||{};
+  if(!S3.tex.folk[m.namn]){
+    const c=document.createElement("canvas"); c.width=c.height=4;
+    const k=c.getContext("2d"); k.fillStyle="#4A4F57"; k.fillRect(0,0,4,4);
+    S3.tex.folk[m.namn]=GL.bildTextur(m.textur,c,false);
+  }
+  return S3.tex.folk[m.namn];
+}
+/* Ritar en person. `o`: x, z, rikt, golv (y), fas, rorlig, farger,
+   modell ("ryttare" | "instruktor"). Sant om modellen fanns. */
+function v3dRitaPerson(o){
+  const m=typeof glbLas==="function"&&glbLas(V3D_FOLK[o.modell]);
+  if(!m||!m.anim.length)return false;
+  const iv=m.anim.findIndex(a=>a.namn==="idle"), ig=m.anim.findIndex(a=>a.namn==="walk");
+  const gar=o.rorlig!==false&&ig>=0;
+  const ai=gar?ig:(iv>=0?iv:0), an=m.anim[ai];
+  /* Vilan ska inte gå i takt hos alla: en förskjutning ur platsen. */
+  const nu=(typeof performance!=="undefined"?performance.now():0)/1000;
+  let t=gar?((o.fas||0)%1)*an.langd:(nu+((o.x*7.3+o.z*3.1)%an.langd+an.langd))%an.langd;
+  /* Vilan är samplad i 10 rutor/s (tools/gor-folkmodell.py): en stående
+     person skinnas bara när posen faktiskt ändrats, inte varje ruta. */
+  if(!gar)t=Math.floor(t*10)/10;
+  const inst=v3dFolkInstans(m);
+  if(inst.skinT!==t||inst.skinA!==ai||inst.skinW!==1)glbSkinna(m,t,ai,1,inst);
+  const mod=M4.mul(M4.translation(o.x,(o.golv||0)-inst.minY,o.z),M4.rotY(-o.rikt));
+  glbRita(m,t,ai,mod,{tex:v3dFolkTextur(m), farger:o.farger},1,inst);
+  if(typeof s3Skuggflack==="function")s3Skuggflack(o.x,o.z,0.36,0.8,o.golv||0);
+  V3D.personer=(V3D.personer||0)+1;
+  return true;
+}
+
 function v3dFigur(o){
+  {
+    const J=o.spelare&&typeof jagFarg==="function"?jagFarg():null;
+    const farger=J?{kavaj:J.kavaj, byxa:J.byxa, hy:J.hy, hjalm:J.hjalm}:(o.jacka?{kavaj:o.jacka}:null);
+    if(v3dRitaPerson({x:o.x, z:o.z, rikt:o.rikt, golv:v3dFigurGolv(o), fas:o.fas, rorlig:o.rorlig,
+      modell:o.hjalm===false?"instruktor":"ryttare", farger}))return;
+  }
   if(STIL==="kloss")return v3dFigurKloss(o);
   v3dBygFigur();
   const D=S3.del;
@@ -2928,8 +3559,13 @@ function v3dFigur(o){
   const g=Math.sin(fas*Math.PI*2)*rr, g2=Math.cos(fas*Math.PI*2)*rr;
   const gung=0.018*Math.abs(Math.sin(fas*Math.PI*2))*rr;
   const jacka=o.jacka||"#3E5F7A", BYXA="#3C4A63";
+  /* Batch 1.8: den svepta figuren kastar en projicerad skugga PER
+     KROPPSDEL — ett femtontal halvgenomskinliga avtryck som överlappar
+     till en fläckig klump under fötterna. Med brytaren på får den
+     samma mjuka fläck som klossfiguren, på golvet den står på. */
   const rita=(nat,mat,ton)=>{const m=M4.mul(bas,mat);
-    GL.rita(nat,m,{ton}); GL.skugga(nat,m,0);};
+    GL.rita(nat,m,{ton}); if(!V3DREAL)GL.skugga(nat,m,0);};
+  if(V3DREAL&&typeof s3Skuggflack==="function")s3Skuggflack(o.x,o.z,0.42,0.85,v3dFigurGolv(o));
   const H=1.02+gung;                       // midjans höjd
   /* Bålen och höften är byggda i figurens egna mått med fötterna i
      y=0, så de flyttas bara med gungningen och lutas kring höften. */
@@ -2983,8 +3619,9 @@ function ritaVandring3D(){
     const c=document.getElementById("gl");
     if(!c||!GL.init(c)){S3.trasig=true;return false;}
     S3.canvas=c;
-    try{ s3Texturer(); s3BygHast(); }
+    try{ s3Texturer(); GL.behallCpu=true; s3BygHast(); }
     catch(e){console.warn("3D-uppbyggnad misslyckades:",e);S3.trasig=true;return false;}
+    finally{ GL.behallCpu=false; }
     S3.redo=true;
   }
   try{
@@ -3000,21 +3637,23 @@ function ritaVandring3D(){
     GL.kamera([k.x,k.y,k.z],[k.tx,k.ty,k.tz],1.05);
     const gl=GL.gl;
     GL.himmel(L);                                 // gradient och sol
-    gl.depthMask(false);
-    GL.rita(S3.himmel.nat,M4.translation(k.x-S3.himmelC[0],0,k.z-S3.himmelC[1]),
-      {platt:true,baksidor:true});                // molnen
-    gl.depthMask(true);
+    s3RitaMoln(k,inne);                           // molnen — bara ute
+    /* Innerljuset: i stallet, och bara om kartan är räknad (brytaren på). */
+    if(G.scen==="stallinne"&&V3D.ljuskarta){
+      const K=V3D.ljuskarta; GL.anvandLjuskarta(K.tex,K.x0,K.z0,K.bredd,K.langd);
+    }
+
     /* Två pass: allt som inte skymmer först, sedan det som står mellan
        kameran och spelaren, halvgenomskinligt och utan djupskrivning. */
     const tonade=[], glas=[];
     for(const s of S3.statiskt){
       if(s.glas){glas.push(s);continue;}
       if((s.tona||s.tona3d)&&v3dTonas(s,k.x,k.z,VD.px,VD.py)){tonade.push(s);continue;}
-      GL.rita(s.nat,M4.ny(),{tex:s.tex,baksidor:s.baksidor,platt:s.platt});
+      GL.rita(s.nat,M4.ny(),{tex:s.tex,baksidor:s.baksidor,platt:s.platt,varld:s.varld});
     }
     V3D.tonade=tonade.length;
     for(const s of glas)GL.rita(s.nat,M4.ny(),{alfa:s.alfa,baksidor:true});
-    for(const s of tonade)GL.rita(s.nat,M4.ny(),{tex:s.tex,alfa:TONING});
+    for(const s of tonade)GL.rita(s.nat,M4.ny(),{tex:s.tex,alfa:TONING,varld:s.varld});
     if(V3D.oppningar)GL.rita(V3D.oppningar.nat,M4.ny(),{baksidor:true});
     /* Levande figurer och hästar. */
     if(G.scen==="gard"){
@@ -3036,6 +3675,16 @@ function ritaVandring3D(){
       }
     }else if(G.scen==="stallinne"){
       const S=STALLINNE;
+      /* HELA HÄSTAR I DE NÄRMASTE BOXARNA (Batch 1.8, bara med brytaren).
+         Ett löst huvud över boxdörren läser som en trofé på en vägg. De
+         boxar som ligger närmast spelaren får i stället en hel, stående
+         häst — högst V3D_HELA åt gången, så att kostnaden är begränsad
+         tills den är mätt på en telefon [antagande]. VILKA boxar som har
+         en häst avgörs av exakt samma villkor som huvudet nedan. */
+      /* Sedan 2026-12-06 är hästarna modeller som standard: de närmaste
+         boxarna har hela hästar också utan brytaren. */
+      const hela=(V3DREAL||(typeof glbLas==="function"&&glbLas(S3_HASTMODELL)))?v3dNarmasteBoxar(S):null;
+      V3D.boxHastar=[]; V3D.jack=null;
       for(const rad2 of S.rader){                  // hästhuvuden över boxdörrarna
         const rad=S.boxar[rad2.id]||[], fx=boxFrontX(rad2);
         for(let i=0;i<antalFack(rad2.id);i++){
@@ -3043,6 +3692,23 @@ function ritaVandring3D(){
           if(my+S.boxB/2>S.klubbY)break;
           const h=boxHast(rad[i]); if(!h)continue;
           const ut=rad2.vetter;
+          if(V3DREAL&&rad[i]===V3D_JACK.id){        // JACK SOM RIGGAD MODELL
+            const j=v3dRitaJack(rad2,i);
+            if(j){V3D.jack=j; continue;}
+          }
+          if(hela&&hela.has(rad2.id+":"+i)){       // HEL HÄST, INGET HUVUD
+            const lage=v3dBoxHastLage(rad2,i), hh=HORSES[rad[i]]||h;
+            const arg={hast:hh, x:lage.x, z:lage.z, rikt:lage.rikt,
+              gangart:"halt", fas:0, samling:-0.15, skugga:true, box:rad2.id+":"+i};
+            const nyckel=rad2.id+":"+i+":"+rad[i]+":"+hh.farg;
+            let bak=V3D_BAKADE.get(nyckel);
+            if(bak===undefined){ bak=v3dBakaHast(arg); V3D_BAKADE.set(nyckel,bak); }
+            if(bak)v3dRitaBakad(bak); else s3RitaHast(arg);
+            /* För proven: vilka hela hästar som ritades i den här rutan. */
+            V3D.boxHastar.push({box:arg.box, x:arg.x, z:arg.z, rikt:arg.rikt, farg:hh.farg, gangart:arg.gangart, bakad:!!bak,
+              modell:!bak&&!!(S3.hastModell&&S3.hastModell.o===arg)});
+            continue;
+          }
           const nick=Math.sin(VD.tid*0.9+i*1.7+(ut>0?2:0))*0.06;
           const m=M4.mul(M4.mul(M4.translation(fx+ut*0.22,1.62+nick*0.4,my),
             M4.rotY(ut>0?-Math.PI/2:Math.PI/2)),M4.rotZ(-0.55));

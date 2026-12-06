@@ -69,6 +69,7 @@ function laddaRyttare(){
         SPAR={...nyProfil(),...d, fortroende:obj(d.fortroende),
           historik:arr(d.historik), rosetter:arr(d.rosetter),
           fardighet:obj(d.fardighet), jag:obj(d.jag),
+          banor:(typeof banorRensa==="function")?banorRensa(d.banor):{},
           hastkanonVersion:d.hastkanonVersion===HASTKANON_VERSION?HASTKANON_VERSION:null,
           poang:+d.poang||0, pass:+d.pass||0};
       if(d&&GRUPPSTEGE.includes(d.grupp))SPAR_BETRODD=true;
