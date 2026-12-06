@@ -67,15 +67,15 @@ const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux
 const browser = await chromium.launch({ headless: true,
   executablePath: fs.existsSync(exe) ? exe : undefined,
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-/* MOBIL=1 kör samma kedja på en telefonyta med touch: E ersätts av
+/* MOBIL=1 kör samma kedja på en iPad liggande med touch: E ersätts av
    pekknappen ANVÄND (src/mobil.js), som är spelarens enda väg att
-   interagera utan tangentbord. */
+   interagera utan tangentbord. Telefoner stöds inte i webbspelet
+   (Tobias 2026-12-06, src/enhet.js), så pekkedjan provas på en iPad. */
 const MOBIL = process.env.MOBIL === "1";
 /* Språket låses: provet läser svenska texter, och utan locale följer
    webbläsaren maskinens språk (engelsk Windows gav engelska och rött). */
 const page = await browser.newPage(MOBIL
-  ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: "sv-SE",
-      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" }
+  ? { viewport: { width: 1024, height: 768 }, hasTouch: true, locale: "sv-SE" }
   : { viewport: { width: 1280, height: 720 }, locale: "sv-SE" });
 const sidfel = [];
 page.on("pageerror", e => sidfel.push(e.message));
@@ -264,14 +264,14 @@ const station = async (re, namn, klar) => {
 };
 
 console.log(`\n── FÖRSTA DAGEN${process.env.ROT_SERVE ? " (obundlad sida)" : ""}${
-  MOBIL ? " (mobil 390×844 + touch)" : ""} ──`);
+  MOBIL ? " (iPad 1024×768 + touch)" : ""} ──`);
 if (MOBIL) {
   const pek = await ev(() => ({
     ui: !!document.getElementById("pekUI"),
     joy: !!document.getElementById("joy"),
     anvand: !!document.querySelector('#pekGang .pekKnapp[data-tap="KeyE"]'),
   }));
-  prova("pekgränssnittet finns på en telefon — styrspak och ANVÄND",
+  prova("pekgränssnittet finns på en iPad — styrspak och ANVÄND",
     pek.ui && pek.joy && pek.anvand, JSON.stringify(pek));
 }
 

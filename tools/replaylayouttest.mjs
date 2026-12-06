@@ -46,9 +46,9 @@ const browser = await chromium.launch({
 
 /* Smal skärm ska ha EN kolumn och en canvas som går att se ritten i;
    bred skärm får behålla två. Gränsen läses ur samma tal som CSS:en. */
+/* Telefoner stöds inte i webbspelet (Tobias 2026-12-06, src/enhet.js,
+   tools/telefonsparrtest.mjs): telefonvyerna är borttagna. */
 const vyer = [
-  { namn: "iPhone SE 320", width: 320, height: 568, enKolumn: true, minCanvas: 240 },
-  { namn: "telefon 390", width: 390, height: 844, enKolumn: true, minCanvas: 300 },
   { namn: "iPad porträtt 768", width: 768, height: 1024, enKolumn: true, minCanvas: 480 },
   { namn: "iPad landscape 1024", width: 1024, height: 768, enKolumn: false, minCanvas: 300 },
   { namn: "skrivbord 1366", width: 1366, height: 768, enKolumn: false, minCanvas: 300 },

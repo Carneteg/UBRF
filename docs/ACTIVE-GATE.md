@@ -1110,6 +1110,26 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Det finns ingen trav eller galopp.
     - Mjukvaruskinningen är inte mätt på telefon.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Telefoner spärrade i webbspelet (2026-12-06, READY_FOR_REVIEW).**
+  Tobias: stöd bara dator och iPad-stora enheter. Telefonen ska vara helt
+  spärrad, och beslutet gäller bara webben. Se `docs/PRODUCT-CANON.md`.
+  - `src/enhet.js` laddas först. En pekskärm med kortaste skärmsida under
+    600 CSS-pixlar `[antagande]` får ett helsidesmeddelande på svenska och
+    engelska, och inget annat i sidan syns. `loop` i `src/game.js`
+    startar aldrig.
+  - Nytt `tools/telefonsparrtest.mjs` (CI, jobb `ridning`):
+    - spärrade: telefon stående, liggande och 320×568;
+    - inte spärrade: iPad liggande, iPad mini stående, dator och ett litet
+      datorfönster utan pek, där spelet går;
+    - `--muter-sparr` och `--muter-loop` ger rött.
+  - **Ändrade prov, med skäl:** telefonvyerna är borttagna ur
+    `replaylayouttest`, `skapartest`, `uppdragsetikett-test`,
+    `inputsemantiktest`, `ugneta-ui-test` och `stegkorttest`.
+    `simplifytest` del B och `forstadagentest MOBIL=1` provar pekkedjan på
+    iPad liggande i stället för på telefon. iPad- och datorvyerna är
+    orörda.
+  - Roblox rörs inte (Tobias, plattformsundantag).
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-

@@ -1564,6 +1564,8 @@ function ritaHUD(){
 /* ── Huvudloop ── */
 let last=performance.now();
 function loop(now){
+  /* Telefon (src/enhet.js, Tobias 2026-12-06): spelet startar aldrig. */
+  if(typeof UBRF_TELEFON!=="undefined"&&UBRF_TELEFON)return;
   /* 3D-modulerna laddas efter den här filen — vänta tills de finns. */
   if(typeof gl3dLage!=="function"){requestAnimationFrame(loop);return;}
   /* Batch 1.2: mätaren får rutans VERKLIGA längd, före dt-taket. Den

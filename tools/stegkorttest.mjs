@@ -443,23 +443,8 @@ for (const vp of [{ width: 1600, height: 900, namn: "skrivbord" }, { width: 1180
   await page.close();
 }
 
-/* Telefon: kortet täcker nästan hela bredden, så 34 %-kravet gäller inte —
-   men med 44 px knappar ska det fortfarande ligga helt inom skärmen. */
-for (const vp of [{ width: 390, height: 844, namn: "telefon stående" }, { width: 844, height: 390, namn: "telefon liggande" }]) {
-  const page = await oppna(vp);
-  await vidBoxen(page);
-  await vanta(page);
-  const r = await page.evaluate(() => {
-    const b = document.getElementById("stegkort").getBoundingClientRect();
-    const k = [...document.querySelectorAll("#stegkort button:not(.skSprak)")].map((e) => e.getBoundingClientRect());
-    return { x: b.x, y: b.y, w: b.width, h: b.height, vw: innerWidth, vh: innerHeight,
-      minKnapp: k.length ? Math.min(...k.map((q) => q.height)) : 0, ut: k.some((q) => q.bottom > b.bottom + 0.5 || q.right > b.right + 0.5) };
-  });
-  prova(`${vp.namn}: panelen helt synlig, handlingsknapparna ≥ 44 px och inom kortet`,
-    r.x >= 0 && r.y >= 0 && r.x + r.w <= r.vw && r.y + r.h <= r.vh && r.minKnapp >= 44 && !r.ut,
-    `${Math.round(r.w)}×${Math.round(r.h)} vid ${Math.round(r.x)},${Math.round(r.y)} av ${r.vw}×${r.vh} · minsta knapp ${Math.round(r.minKnapp)} px`);
-  await page.close();
-}
+/* Telefonvyerna är borttagna: telefoner stöds inte i webbspelet (Tobias
+   2026-12-06, src/enhet.js, tools/telefonsparrtest.mjs). */
 
 await browser.close();
 srv.close();

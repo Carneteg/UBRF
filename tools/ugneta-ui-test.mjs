@@ -30,11 +30,11 @@ const PW_EXE=process.env.CHROMIUM||"/opt/pw-browsers/chromium-1194/chrome-linux/
 const browser=await chromium.launch({headless:true,
   executablePath:fs.existsSync(PW_EXE)?PW_EXE:undefined,
   args:["--no-sandbox","--enable-unsafe-swiftshader"]});
+/* Telefoner stöds inte i webbspelet (Tobias 2026-12-06, src/enhet.js,
+   tools/telefonsparrtest.mjs): telefonvyerna är borttagna. */
 const vyer=[
   {namn:"desktop",width:1366,height:768,minFont:13},
   {namn:"tablet",width:1024,height:768,minFont:13},
-  {namn:"mobil",width:390,height:844,minFont:13},
-  {namn:"landscape",width:844,height:390,minFont:12},
 ];
 
 for(const vy of vyer){

@@ -308,6 +308,24 @@ spelaren förlorar ingenting annat. Plan och steg: kommentar på #265.
 Historiska dokument (`docs/LEADING-LESSON-CONTRACT.md`,
 `docs/LEADING-MEMORY-CONTRACT.md`) ligger kvar för spårbarhet men gäller inte.
 
+### Produktbeslut 2026-12-06: webbspelet stöder dator och surfplatta, inte telefon
+
+Tobias 2026-12-06: «I en mobil är spelet ospelbart men stöd bara dator och
+ipad och liknande enheter i den storleken.» Han svarade samma dag på två
+följdfrågor:
+
+- Webbspelet är **helt spärrat på telefon**. Det visar ett meddelande om
+  att spelet spelas på dator eller surfplatta, och spelet startar inte.
+  Det finns inget kringgående.
+- Beslutet gäller **bara webben**. Roblox mobilapp lämnas som den är. Det
+  är ett uttryckligt plattformsundantag från paritetsregeln.
+
+En telefon är här en pekskärm vars kortaste sida är under 600 CSS-pixlar
+`[antagande]`. Den minsta iPaden (mini) har 744. Ett litet fönster på en
+dator utan pekskärm spärras inte. Implementation: `src/enhet.js`. Prov:
+`tools/telefonsparrtest.mjs`. Telefonlayouten underhålls inte längre, och
+proven mäter iPad och dator.
+
 ## Beslutsfilter
 
 Före en större feature eller ändring ska ChatGPT och Claude kunna svara ja på minst följande:

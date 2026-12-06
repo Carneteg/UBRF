@@ -190,7 +190,8 @@ console.log("\n── A. S1: tangentbord — listan stängd, fyra kärnrader, et
 /* ── B. S1 pek (T3) ───────────────────────────────────────────────── */
 console.log("\n── B. S1: pek — spak + DRIV + BROMS + SITT AV ──");
 {
-  const page = await sittUppNy({ width: 844, height: 390 }, { pek: true });
+  /* iPad liggande: telefoner stöds inte i webbspelet (Tobias 2026-12-06). */
+  const page = await sittUppNy({ width: 1024, height: 768 }, { pek: true });
   await page.evaluate(SIDHJALP);
   /* mobil.js byter knappsats var 250 ms — vänta på satsen, inte på klockan. */
   await page.waitForFunction(() => { const r = document.getElementById("pekRitt");
