@@ -860,9 +860,11 @@ local function borjaInre(player: Player, modell: Model?, ratt: Model?): (boolean
 		i en box. Leds hon på öppen yta finns ingen dörr och hela grenen
 		hoppas över.
 
-		PUNKTEN ÄR ÖPPNINGENS, INTE BLADETS. Ett öppet blad har svängt 85
-		grader ut i gången: mätt i Studio låg dörrens `Position` då 1,7 m
-		fel, och hästen fick ett delmål mitt i gången i stället för i luckan.
+		PUNKTEN ÄR ÖPPNINGENS, INTE BLADETS. Ett öppet blad står inte i
+		öppningen — då en svängd dörr, sedan 2026-11-28 en skjutdörr som
+		flyttats sin bredd åt sidan: mätt i Studio låg dörrens `Position` då
+		1,7 m fel, och hästen fick ett delmål mitt i gången i stället för i
+		luckan.
 		`DorrService` skriver det stängda läget som `UBRFOppningsmitt` vid
 		riggningen, och det är hålet i fronten. ]]
 	local function oppningsmitt(d: BasePart): Vector3

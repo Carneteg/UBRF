@@ -870,28 +870,34 @@ const IDENTITET = {
               /* BOXDÖRREN. Fronten byggdes tidigare som en obruten panel, och
                  då var varje box FÖRSEGLAD: lokal Studio-mätning visade
                  `Boxfront MB 5` som en solid skiva 0,06 x 1,35 x 3,34 m utan
-                 öppning, och hästen kunde fysiskt inte lämna sin box. Hela
-                 den övriga rutten är fri — gången 2,58 m, W-porten 2,40 m,
-                 hästgången 2,90 m — så det här var det enda hindret.
+                 öppning, och hästen kunde fysiskt inte lämna sin box.
 
-                 VERIFIERAT ur referenserna, inte påhittat:
-                 · att varje box HAR en dörr mot gången — KORT.md: "Varje box
-                   har sitt dörrslag ritat ut mot gången",
-                 · att den slår UT i gången — stall-inne-06 visar en box
-                   inifrån med dörren öppen, svängd ut mot gången,
-                 · konstruktionen: tät panel nedtill, galvad ram med reglar
-                   över — samma som resten av fronten (i05, i06).
+                 VERIFIERAT (references/buildings/stall/INTERIOR-MATRIS.md § 2,
+                 Tobias besked 2026-11-28, stall-inne-06 och IMG_0152):
+                 · varje box har en dörr mot gången,
+                 · det är en SKJUTDÖRR som hänger i överliggaren och skjuts
+                   framför frontens fasta del — inte en gångjärnsdörr. (Den
+                   här noten sa tidigare att den «slår UT i gången», läst ur
+                   stall-inne-06; bilden är tagen FRÅN gången in i en öppen
+                   box, och dörren står skjuten åt sidan.)
+                 · ÖPPNINGEN sitter till VÄNSTER sett från gången, och dörren
+                   skjuts åt HÖGER för att öppnas — samma i alla boxar.
 
-                 `[REFERENCE GAP]` står kvar oförändrad: dörrbladets rutnät
-                 och VILKEN sektion av varje box som är dörr går inte att
-                 läsa ur bilderna. Den läses därför inte per box.
+                 Sidan är en regel och inget fält: den som står i gången
+                 tittar in åt −vetter i x, och vänster om det är −vetter i
+                 plan-y. Öppningen ligger alltså i fackets ände mot låg y när
+                 vetter > 0 (W, MB) och mot hög y när vetter < 0 (MA, E), och
+                 dörren öppnas åt +vetter i y. Webben (v3dBoxfrontMedDorr)
+                 och Roblox (Anlaggningen.luau) läser båda den här regeln.
 
-                 `[ANTAGANDE]`: bredden 1,20 m och att dörren sitter i
-                 fackets bortre ände mot skiljeväggen. 1,20 m är ett vanligt
-                 boxdörrsmått och ryms med marginal i fackets 3,34 m; läget
-                 vid skiljeväggen ger gångjärnet samma stolpe som bilden
-                 visar. Båda ska ersättas när måttet går att läsa. */
-              dorr:{bredd:1.20, vidSkiljevagg:true}},
+                 `[ANTAGANDE]`: bredden 1,20 m (ingen bild rakt framifrån) och
+                 `ut`, 0,08 m: hur långt bladet går ut från frontens plan, mot
+                 gången, när det skjuts upp — så att det går fritt framför
+                 kappregeln. STÄNGD står dörren i frontens plan, där den alltid
+                 stått, så att gången inte blir smalare (topologi.spec mätte
+                 att en utstickande stängd dörr tog den gångbara cellen vid
+                 dagens häst). */
+              dorr:{bredd:1.20, typ:"skjut", ut:0.08}},
     /* Balkongen och spiraltrappan på klubbgaveln — stall-fasad-04/05.
        Balkongen sitter mitt för sin dörr, alltså i gavelns mitt. */
     balkong:{z:4.55, bredd:2.2, djup:1.10, rackeH:0.92},

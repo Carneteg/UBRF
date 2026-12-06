@@ -865,26 +865,28 @@ function v3dFoto(namn){
    Tobias besked 2026-11-28 och stall-inne-06/IMG_0152: varje front har en
    SKJUTDÖRR som hänger i överliggaren. Öppningen sitter till VÄNSTER sett
    från gången, och dörren skjuts åt höger, framför frontens fasta del.
-   Här står alla dörrar stängda [antagande]: dörren täcker öppningen och
-   ligger en bit utanför frontens plan, mot gången.
+   Här står alla dörrar stängda [antagande]: dörren täcker öppningen i
+   frontens plan (öppen skulle den gå `dorr.ut` ut och skjutas åt höger —
+   så gör Roblox).
    · fasta delen: panel, kappregel och de vågräta reglarna — som förut,
      men bara över sin egen bredd;
    · dörren: panel, egen kappregel, handtag, och överdelens galvade ram
      med två tätt sittande lodräta plattstänger (IMG_0152). Om dörren har
      egna vågräta pinnar är [REFERENCE GAP] — den byggs utan;
-   · bredden är den delade datans arbetsvärde (boxfront.dorr.bredd).
+   · bredden är den delade datans arbetsvärde (boxfront.dorr.bredd) —
+     samma som Roblox bygger.
    Den som står i gången tittar in åt −ut i x. Spelets bild är spegelvänd
    i x, så vänster hand pekar åt −ut i y — uppmätt i skärmdump och i
    tools/boxdorrtest.mjs, inte räknat på känn.
    Utan brytaren anropas den här inte — fronten byggs som förut. */
-const V3D_DORR_UT=0.06;   // [antagande] dörrbladet utanför frontens plan
 function v3dBoxfrontMedDorr(front,galler,BF,PANEL,RAM,fx,y0,y1,my,vetter){
   const ut=vetter>0?1:-1, V=-ut;                 // V: tecknet för «vänster» i y
   const a=y0+0.07, b=y1-0.07;                     // mellan stolparnas innerkanter
   const D=Math.min(BF.dorr?BF.dorr.bredd:1.20, b-a-0.30);
   const dv=V>0?b:a, dh=dv-V*D;                    // dörrens vänstra och högra kant
   const f0=V>0?a:dh, f1=V>0?dh:b;                 // den fasta delen
-  const fm=(f0+f1)/2, fl=f1-f0, dm=(dv+dh)/2, dx=fx+ut*V3D_DORR_UT;
+  /* Stängd står dörren i frontens plan, som i Roblox. */
+  const fm=(f0+f1)/2, fl=f1-f0, dm=(dv+dh)/2, dx=fx;
   /* Fasta delen. */
   front.lada(0.12,BF.heldelH,fl,PANEL,M4.translation(fx,BF.heldelH/2,fm));
   galler.lada(0.16,0.10,fl,RAM,M4.translation(fx,BF.ramZ,fm));

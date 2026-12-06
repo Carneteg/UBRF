@@ -920,6 +920,50 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     smala delen, Roblox. **Paritet:** webb bakom brytaren; inget levererat
     skiljer plattformarna åt.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Boxdörren rättad i Roblox och i den delade datan (2026-11-28,
+  READY_FOR_REVIEW).** Tobias valde att stänga `KNOWN MISMATCH`-raden från
+  posten ovan på båda plattformarna.
+  - **Delad data** (`src/site.js`, `boxfront.dorr`): `{bredd:1.20,
+    typ:"skjut", ut:0.08}`. `vidSkiljevagg` (läst ingenstans) är borttagen, och
+    noten om att dörren «slår UT i gången» är rättad. Sidan är en regel: öppningen
+    ligger i fackets ände mot −vetter i plan-y, och dörren öppnas åt +vetter.
+    `UBRFKomplex.luau` och `UBRFBuild.luau` är omgenererade.
+  - **Roblox** (`Anlaggningen.luau`):
+    - öppningen och dörren sitter i rätt ände per rad. Förut låg de mot hög y i alla
+      rader, vilket var fel för W och MB;
+    - stängd står dörren i frontens plan som förut. Öppen går den `ut` (0,08 m)
+      ut mot gången och skjuts framför den fasta delen. Ett första försök med
+      dörren `ut` utanför planen även stängd gjorde `topologi.spec` röd: gången
+      blev 6 cm smalare och den gångbara cellen vid dagens häst försvann.
+      Grinden ändrades inte;
+    - dörren har en överdel som dekor (ram, två plattstänger, handtag), utan kollision;
+    - reglarna går bara över den fasta delen, som på webben;
+    - nya attribut `Typ="skjut"`, `Skjut` (riktning i världens Z = −vetter)
+      och `UtX` (hur långt dörren går ut när den öppnas, i världens X).
+  - **`DorrService`:** ett blad med `Typ="skjut"` går `UtX` ut och förskjuts
+    sin bredd, utan rotation. Fasaddörrarna svänger som förut. Felet att MA och E svängde in i
+    boxen försvann med det. `LedService` har bara fått en kommentar rättad;
+    attributkontraktet (`UBRFBoxdorr`, `Langs`, `Utat`, `UBRFOppningsmitt`) står kvar.
+  - **Webben:** den stängda dörren står i frontens plan, som i Roblox. Webbens
+    egen konstant (0,06 m utanför planen) är borttagen.
+  - **Prov:**
+    - Ny `roblox/tests/boxdorr.spec.luau` i `kor.sh`. Den mäter i kartans
+      koordinater: alla 49 dörrar sitter till vänster sett från gången, och
+      stängda i frontens plan. Den kör den riktiga `DorrService` i varje rad:
+      öppen dörr har gått 0,08 m ut och skjutits 1,20 m åt +vetter, är inte
+      vriden, kolliderar inte och dekoren följer med; stängd dörr står exakt på sin plats och kolliderar. En
+      fasaddörr vrids fortfarande 85°.
+    - Två mutationer ger rött: dörren mot hög y i alla rader (det gamla felet,
+      1 FEL) och skjutning åt fel håll (4 FEL).
+    - `bygge.spec`: reglarnas längd är nu den fasta delens.
+    - `tools/boxdorrtest.mjs` mäter den stängda dörren i frontens plan.
+  - **Inte provat:** Roblox Studio. Hur skjutningen ser ut och känns, och att
+    prompten sitter rätt, kräver Tobias i Studio. Luau-specarna mäter läge,
+    riktning och kollision, inte utseende eller känsla.
+  - **Paritet:** samma regel på båda plattformarna. Roblox visar dörrarna alltid;
+    webben bara bakom `?realism=1`. Så har det varit sedan dörren infördes i
+    Roblox, och det är ingen ny skillnad.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **A2 (kantutjämning) uppskjuten, inte löst i 0.1:** en FXAA-shader
   provades i post-kompositeringen men orsakade en mätbar, reproducerbar
   CI-regression i `tools/lektion-e2e-test.mjs` (headless, mjukvaru-
