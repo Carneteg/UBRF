@@ -1290,6 +1290,31 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Människan går i rätt takt (2026-12-07, READY_FOR_REVIEW).** Tobias:
+  «Människan går extremt fnattigt och tar 100 steg för att gå ett steg
+  framåt».
+  - **Orsak:** personmodellens gångklipp har två hela gångcykler (fyra
+    steg om ≈ 0,63 m) per varv. Det är uppmätt på fötterna i
+    `folk-ryttare.glb` och `folk-instruktor.glb`. Ändå gick `VD.fas` 1,9
+    varv per meter (`src/world.js`). I gångfart 1,8 m/s blev det omkring
+    14 steg per sekund, med 0,13 m per steg.
+  - **Rättning:** fasen går nu ett varv per `GA.stegVarv` = 2,5 m, så
+    steglängden blir klippets egna 0,63 m.
+    - Den ledda hästen får en egen fas, `VD.hastFas`, med en hel
+      skrittcykel per `GA.hastCykel` = 1,7 m `[antagande]`.
+    - Klossfiguren och den gamla 2D-figuren svänger två gånger per varv.
+  - **Prov:**
+    - `tools/folkmodelltest.mjs` låter spelaren gå med W i 3 s och räknar
+      fasens varv mot sträckan. Mätt 0,62–0,63 m per steg i tre körningar.
+    - `--muter-steg` (den gamla takten) ger rött med 0,13 m per steg.
+    - `--muter-varv` hittade inte sin rad, eftersom raden fanns två gånger
+      sedan den statiska läsaren kom till. Den pekar nu på den riggade
+      läsaren och ger rött igen.
+    - Gröna: `gangtest`, `gardtest`, `forstadagentest`, `utforskatest`,
+      `kameratest`, `ljudtakttest`, `siktgrind`, `stegkorttest`, `ridtest`,
+      `boxhasttest` och `testa-grindar-workflow`.
+  - **Inte verifierat:** hur gången känns på riktig skärm.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Sajten visar det riktiga spelet, läktaren flimrar inte, och man kan gå runt (2026-12-06 kväll, READY_FOR_REVIEW).**
   Tobias efter sammanslagningen av PR #308:
   - «rid nu så flimrar spelet»;

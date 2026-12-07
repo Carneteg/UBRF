@@ -7,9 +7,12 @@
    ══════════════════════════════════════════════════════════════════ */
 "use strict";
 
-const GA={fart:1.8, jogg:3.4, svangMax:InputFeel.WALK.turn, accel:InputFeel.WALK.accel, broms:InputFeel.WALK.brake, radie:0.35};
+/* stegVarv: meter per varv i personens gångklipp (4 steg × 0,63 m).
+   hastCykel: meter per hel skrittcykel för hästen du leder [antagande:
+   ett skrittsteg om ≈ 1,7 m]. */
+const GA={fart:1.8, jogg:3.4, stegVarv:2.5, hastCykel:1.7, svangMax:InputFeel.WALK.turn, accel:InputFeel.WALK.accel, broms:InputFeel.WALK.brake, radie:0.35};
 const VD={
-  px:0, py:0, pz:0, rikt:0, fart:0, fas:0, tid:0,
+  px:0, py:0, pz:0, rikt:0, fart:0, fas:0, hastFas:0, tid:0,
   spår:[], hastX:0, hastY:0, hastRikt:0,
   prompt:null, ePrev:false, _ov:null,
   /* Klickmålet på kartan: {x, y, namn} eller null. Se GÅ HIT nedan. */
@@ -269,7 +272,15 @@ function stegaVandring(dt){
   if(VD.fart>0.05){
     /* Underlaget läses ur samma markdata som ritas (ytaVid, src/site.js). */
     ljudFotsteg(VD.fart*dt,typeof ytaVid==="function"?ytaVid(G.scen,VD.px,VD.py,VD.pz||0):"okand");
-    VD.fas=(VD.fas+VD.fart*dt*1.9)%1;
+    /* STEGTAKTEN (Tobias 2026-12-07: «tar 100 steg för att gå ett steg
+       framåt»). Personmodellens gångklipp «walk» har TVÅ hela gångcykler —
+       fyra steg om ≈ 0,63 m — per varv (uppmätt på fötterna i
+       folk-ryttare.glb och folk-instruktor.glb). Fasen är därför varvets
+       andel och går ett varv per GA.stegVarv meter; förut gick den 1,9
+       varv per meter, ungefär 14 steg i sekunden. Den ledda hästen har
+       en egen fas med sin egen steglängd i skritt. */
+    VD.fas=(VD.fas+VD.fart*dt/GA.stegVarv)%1;
+    VD.hastFas=((VD.hastFas||0)+VD.fart*dt/GA.hastCykel)%1;
     const sp=VD.spår;
     if(!sp.length||Math.hypot(nx-sp[sp.length-1][0],ny-sp[sp.length-1][1])>0.35)
       sp.push([nx,ny]); if(sp.length>40)sp.shift();
@@ -1759,7 +1770,7 @@ function ritaLeddHast3D(k){
   const dir=Math.abs(rel)<Math.PI/2 ? (rel>=0?-1:1) : (rel>=0?1:-1);
   const rorSig=VD.spår.length>1;
   ritaHastSida(cx,s[0],s[1],sz,dir,h.farg,h.man,
-    {pose:rorSig?"ga":"sta", fas:VD.fas, grimma:true,
+    {pose:rorSig?"ga":"sta", fas:VD.hastFas||0, grimma:true,
      sadel:!!G.skotselRes, tacke:!!G.tackePa});
   // grimskaftet mot din hand
   const mx=s[0]+dir*sz*0.84, my=s[1]-sz*1.05;
@@ -1770,8 +1781,9 @@ function ritaLeddHast3D(k){
 }
 function ritaSpelare3D(){
   const y0=CH*0.995, x0=CW/2, s=CH*0.30;
-  const gung=Math.sin(VD.fas*Math.PI*2)*s*0.03;
-  const sväng=Math.sin(VD.fas*Math.PI*2)*s*0.02;
+  /* Ett varv i VD.fas är två hela gångcykler (se STEGTAKTEN). */
+  const gung=Math.sin(VD.fas*Math.PI*4)*s*0.03;
+  const sväng=Math.sin(VD.fas*Math.PI*4)*s*0.02;
   // jeans
   cx.fillStyle="#46566E";
   cx.beginPath();
