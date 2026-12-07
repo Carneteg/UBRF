@@ -17,6 +17,8 @@
      · i stallgången ritas personerna som modeller, och spelaren vänder
        ryggen mot en kamera bakom henne (projicerat: hennes ansikte ligger
        längre bort än nacken);
+     · STEGTAKTEN: när spelaren går är steglängden gångklippets egen
+       (≈ 0,63 m), inte en bråkdel av den;
      · i ridhuset sitter du som modell i sadeln, ditt huvud är gömt i
        sadelvyn, och inga fel på sidan.
 
@@ -24,6 +26,7 @@
      --muter-varv    läsaren vänder inte trianglarna
      --muter-sikta   riktningarna ignoreras
      --muter-farg    färgerna ignoreras
+     --muter-steg    den gamla stegtakten, 1,9 varv per meter
 
    Kör: python3 tools/build.py && node tools/folkmodelltest.mjs */
 import { chromium } from "playwright";
@@ -46,7 +49,10 @@ const byt = (text, fran, till) => {
   return text.replace(fran, till);
 };
 const MUT = [
-  ["--muter-varv", "for(let i=0;i<m.idx.length;i+=3){const t=m.idx[i+1];m.idx[i+1]=m.idx[i+2];m.idx[i+2]=t;}", ""],
+  /* Raden finns två gånger i modell.js (den statiska läsaren för
+     inredningen har samma vändning); kommentaren före träffar bara den
+     riggade läsaren, som personerna går genom. */
+  ["--muter-varv", "Två hörn byts i varje triangel. */\n  for(let i=0;i<m.idx.length;i+=3){const t=m.idx[i+1];m.idx[i+1]=m.idx[i+2];m.idx[i+2]=t;}", "*/"],
   ["--muter-sikta", "if(si&&si[i]){", "if(false){"],
   ["--muter-farg", "const k=kvot[m.region[v]]; if(!k)continue;", "continue;"],
 ];
@@ -123,6 +129,8 @@ for (const namn of ["folk-ryttare.glb", "folk-instruktor.glb"]) {
 /* ── Del 2 ───────────────────────────────────────────────────── */
 let html = fs.readFileSync(path.join(ROT, "dist/ridskolan.html"), "utf8");
 for (const [a, f, t] of MUT) if (arg.has(a) && a !== "--muter-farg") html = byt(html, f, t);
+if (arg.has("--muter-steg")) { console.log("MUTATION: den gamla stegtakten (1,9 varv per meter)");
+  html = byt(html, "VD.fas=(VD.fas+VD.fart*dt/GA.stegVarv)%1;", "VD.fas=(VD.fas+VD.fart*dt*1.9)%1;"); }
 const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); });
 await new Promise(r => srv.listen(PORT, r));
 const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
@@ -135,6 +143,31 @@ try {
   await page.goto(`http://localhost:${PORT}/ridskolan.html`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   await page.evaluate(() => { overlay(false); SPAR.pass = 3; startaVandring(); });
+  /* STEGTAKTEN (Tobias 2026-12-07: «tar 100 steg för att gå ett steg
+     framåt»). Gångklippet har fyra steg per varv; spelaren går med W i
+     tre sekunder, och fasens varv räknas mot sträckan hon faktiskt gick.
+     Klippets egen steglängd är ≈ 0,63 m. */
+  await page.waitForFunction(() => G.scen === "gard" && document.getElementById("ov").classList.contains("hide")
+    && (typeof V3D === "undefined" || (V3D.bild || 0) > 3), null, { timeout: 60000 });
+  await page.waitForTimeout(800);
+  await page.keyboard.down("KeyW");
+  const gang = await page.evaluate(() => new Promise(klar => {
+    let f0 = VD.fas, varv = 0, x0 = VD.px, y0 = VD.py, t0 = performance.now(), start = null;
+    const ruta = () => {
+      if (VD.fart > 1.2 && start === null) { start = performance.now(); f0 = VD.fas; x0 = VD.px; y0 = VD.py; varv = 0; }
+      if (start !== null) { let d = VD.fas - f0; if (d < 0) d += 1; varv += d; f0 = VD.fas; }
+      if (start !== null && performance.now() - start > 3000 || performance.now() - t0 > 25000) {
+        const s = start === null ? 0 : (performance.now() - start) / 1000;
+        klar({ varv, meter: Math.hypot(VD.px - x0, VD.py - y0), s, fart: VD.fart, tid: G.t });
+      } else requestAnimationFrame(ruta);
+    };
+    requestAnimationFrame(ruta);
+  }));
+  await page.keyboard.up("KeyW");
+  const stegLangd = gang.meter / Math.max(1e-6, 4 * gang.varv);
+  prova("stegtakten: steglängden följer gångklippets (0,5–0,8 m per steg)",
+    gang.meter > 1 && stegLangd > 0.5 && stegLangd < 0.8,
+    `${gang.meter.toFixed(2)} m på ${(4 * gang.varv).toFixed(1)} steg = ${stegLangd.toFixed(2)} m per steg`);
   await page.evaluate(() => { const S = STALLINNE, g = S.gangar[Object.keys(S.gangar)[0]];
     gaTill("stallinne", { x: (g.x0 + g.x1) / 2, y: 20, rikt: Math.PI / 2 });
     V3D.fast = { x: VD.px - Math.cos(VD.rikt) * 2.6, y: 2.0, z: VD.py - Math.sin(VD.rikt) * 2.6, tx: VD.px, ty: 1.3, tz: VD.py }; });

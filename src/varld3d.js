@@ -3442,7 +3442,9 @@ function v3dFigurKloss(o){
      en andra uppfattning om var golvet ligger var hela felet. */
   const golv=v3dFigurGolv(o);
   const bas=M4.mul(M4.translation(o.x,golv,o.z),M4.rotY(-o.rikt));
-  const fas=o.fas||0, rr=o.rorlig===false?0:1;
+  /* Klossfiguren svänger benen en gång per gångcykel; ett varv i o.fas
+     är två cykler, som i gångklippet (STEGTAKTEN i world.js). */
+  const fas=((o.fas||0)*2)%1, rr=o.rorlig===false?0:1;
   const sv=Math.sin(fas*Math.PI*2)*rr*0.42;       // benens utslag i radianer
   const gung=0.022*Math.abs(Math.sin(fas*Math.PI*2))*rr;
   const jacka=o.jacka||"#3E5F7A", byxa=o.byxa||"#38455C",
@@ -3564,7 +3566,9 @@ function v3dFigur(o){
   v3dBygFigur();
   const D=S3.del;
   const bas=M4.mul(M4.translation(o.x,v3dFigurGolv(o),o.z),M4.rotY(-o.rikt));
-  const fas=o.fas||0, rr=o.rorlig===false?0:1;
+  /* Klossfiguren svänger benen en gång per gångcykel; ett varv i o.fas
+     är två cykler, som i gångklippet (STEGTAKTEN i world.js). */
+  const fas=((o.fas||0)*2)%1, rr=o.rorlig===false?0:1;
   const g=Math.sin(fas*Math.PI*2)*rr, g2=Math.cos(fas*Math.PI*2)*rr;
   const gung=0.018*Math.abs(Math.sin(fas*Math.PI*2))*rr;
   const jacka=o.jacka||"#3E5F7A", BYXA="#3C4A63";
@@ -3749,7 +3753,7 @@ function ritaVandring3D(){
     /* Hästen du leder. */
     if(G.leder&&G.hastId)
       s3RitaHast({hast:HORSES[G.hastId], x:VD.hastX, z:VD.hastY, rikt:VD.hastRikt,
-        gangart:"skritt", fas:VD.fas, samling:-0.1, skugga:true,
+        gangart:"skritt", fas:VD.hastFas||0, samling:-0.1, skugga:true,
         sadel:!!G.skotselRes, tacke:!!G.tackePa});
     v3dRitaMarkor();
     v3dRitaSpelare();
