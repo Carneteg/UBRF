@@ -1290,6 +1290,37 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Interiörerna får fotorutor: pärlspont och golv (2026-12-10, READY_FOR_REVIEW).**
+  Tredje punkten i Tobias val («även på husen och interiören»).
+  - **Gjort (fotoläget, alltså standard):**
+    - stallets klubbdel: väggarnas målade pärlspont är ersatt av en ruta ur
+      `stall-inne-04` (teorisalen), och golvet av en betongruta ur samma foto;
+    - ridhusklubben: plastgolvet är en ruta ur `ridhus-klubb-20`. Väggarna
+      är släta målade väggar, som på fotona (`ridhus-klubb-02`, `-20`);
+      den tidigare pärlsponten där var inte belagd;
+    - rutorna läggs i världens mått (`V3D_VARLD`). Provet hittade
+      dörröverstycken och slutna rum som saknade måttet, och de är rättade.
+  - **Källor:** båda fotona är enligt Drive-manifestet utan personer,
+    skyltar och läsbara namn. Rutorna görs av `tools/gor-stalltexturer.py`.
+    De befintliga rutorna blev byte för byte desamma.
+  - **Pärlsponten jämnas längs brädorna** (kolumnmedel, fogarna dubblade),
+    annars läste ljusfallet som fläckig puts. Det är en bearbetning av
+    fotot, och fogdjupet är `[antagande]`.
+  - **Prov:** `fototexturtest` del 5 (STALL-UPPEHALL och RIDHUS-SKAPRUM,
+    av och på). `--muter-inne` (rutorna utan brytare) ger rött; de tre
+    gamla mutationerna ger fortfarande rött.
+  - **CI-rättning i samma leverans:** `lektion-e2e-test` blev rött på
+    `e2ff510` («fram till X i skritt», y 31,89). Orsak: CI:s
+    mjukvarurenderare ritar ridscenen med 2–3 bilder/s, och spelet klipper
+    `dt` vid 0,05 s. Speltiden går då ungefär en tiondel så fort som
+    väggklockan, och 60 s väggklocka räckte inte efter fotoläget. Väntan
+    räknas nu i speltid (60 respektive 30 s, med väggklockan bara som tak).
+    En kopia med 2 s speltid ger rött (y 47,87).
+  - **Inte gjort:** stallets fasadruta. Ett nytt utsnitt ur `stall-entre-16`
+    provades, men räckets skuggor ger ett mörkt band. Den gamla rutan står
+    kvar tills ett rent parti finns.
+  - **Inte verifierat:** riktig iPad; hur rummen upplevs.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Fotoläget är standard och startskärmen visar den riktiga ryttaren (2026-12-10, READY_FOR_REVIEW).**
   Tobias: «när man loggar in så är det fortfarande roblox design och även
   på husen och interiören». Han valde alla fyra förslagen; den här posten
