@@ -187,13 +187,15 @@ try {
   /* ══ Det vanliga bygget ══════════════════════════════════════════ */
   console.log("5  det vanliga bygget");
   {
-    const { page, sidfel } = await oppna("/utan.html");
+    /* Fotoläget är standard sedan 2026-12-10 (Tobias); det vanliga
+       bygget prövas här med det avstängt, ?realism=0. */
+    const { page, sidfel } = await oppna("/utan.html?realism=0");
     const u = await page.evaluate(() => ({ namn: Object.keys(window.TEXTUR_DATA || {}).sort().join(","), lage: JSON.stringify(GL.texturLage()) }));
     const fem = fs.readdirSync(path.join(ROT, "assets/textures")).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort().join(",");
     /* Sedan 2026-12-06 ritas personerna och hästarna som modeller som
        standard (Tobias): deras texturer (folk-*.jpg, hast-sport.jpg, hast-ponny.jpg)
        får begäras i det vanliga bygget. Ingen ANNAN textur — fotorutorna
-       hör till ?realism=1. */
+       hör till fotoläget, som här är avstängt. */
     const begarda = Object.keys(JSON.parse(u.lage)).filter(n => !/^(folk-|hast-(sport|ponny)\.jpg$)/.test(n));
     prova("manifestet har exakt filerna i assets/textures/, och ingen textur utom personernas och hästens har begärts", u.namn === fem && begarda.length === 0 && sidfel.length === 0,
       `TEXTUR_DATA ${u.namn || "tomt"} · lägen ${u.lage}`);

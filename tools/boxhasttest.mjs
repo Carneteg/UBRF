@@ -108,7 +108,7 @@ async function mat(page, inMeter) {
 try {
   console.log("1  AV: som förut");
   {
-    const { page, sidfel } = await oppna("");
+    const { page, sidfel } = await oppna("?realism=0");
     const m = await mat(page, 6);
     prova("KONTROLL: stallet har bebodda boxar att mäta på", m.bebodda.length >= 20, `${m.bebodda.length} bebodda boxar`);
     const helaA = new Set(m.hast.map(h => h.k));

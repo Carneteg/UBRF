@@ -1290,6 +1290,35 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Fotoläget är standard och startskärmen visar den riktiga ryttaren (2026-12-10, READY_FOR_REVIEW).**
+  Tobias: «när man loggar in så är det fortfarande roblox design och även
+  på husen och interiören». Han valde alla fyra förslagen; den här posten
+  gäller de två första. Husen utvändigt och interiörerna kommer som egna
+  leveranser.
+  - **Fotoläget som standard:** `REALISM` i `src/bildmatare.js` är nu PÅ
+    utan parameter; `?realism=0` slår av det. Fototexturer, linjärt ljus,
+    svepta figurer och fasadskal syns alltså för alla. Proven som mäter
+    det avstängda läget öppnar `?realism=0` uttryckligen
+    (`boxdorrtest`, `boxhasttest`, `ljuskartatest`, `linjartest`,
+    `prestandatest`, `stalltaktest`, `fototexturtest`, `texturtest`).
+  - **Startskärmen:** förhandsbilden i «Skapa din ryttare» ritar den
+    riggade 3D-ryttaren (`folk-ryttare.glb`) i de valda färgerna i stället
+    för klossfiguren (`ritaSkapDuk3D` i `src/jag.js`; klossfiguren är kvar
+    som reserv om WebGL saknas). Det lila temat i `src/skin.css` är bytt
+    mot ett lugnt mörkgrönt stalltema med mässing och grädde. `src/ui.css`
+    rörs inte.
+  - **Prov:**
+    - `bildmataretest`: utan parameter är fotoläget på; `?realism=0` av.
+      `--muter-pa` ger rött.
+    - `utforskatest`: ny kontroll att förhandsbilden är `3d`;
+      `--muter-forhand` (klossfiguren) ger rött.
+    - Gröna: hela sviten (28 prov), bl.a. `lektion-e2e-test` (62 s lokalt),
+      `forstadagentest`, `siktgrind`, `gangtest`, `avsittningtest`,
+      `telefonsparrtest` och `testa-grindar-workflow`.
+  - **Mätt:** ritten 21–22 b/s med fotoläget mot 22–25 utan (SwiftShader).
+  - **Risk:** `lektion-e2e-test` är känsligt för bildrutetakt i CI.
+  - **Inte verifierat:** riktig iPad; hur temat upplevs.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Människan går i rätt takt (2026-12-07, READY_FOR_REVIEW).** Tobias:
   «Människan går extremt fnattigt och tar 100 steg för att gå ett steg
   framåt».
