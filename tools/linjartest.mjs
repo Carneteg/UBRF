@@ -107,7 +107,7 @@ async function scen(page, namn) {
 
 try {
   console.log("2  brytaren av");
-  const av = await oppna("");
+  const av = await oppna("?realism=0");
   {
     const s = await scen(av.page, "stallinne"), r = await scen(av.page, "ridhusinne"), g = await scen(av.page, "gard");
     const uteGammal = ["dag", "mulet", "regn"].includes(g.ljus);

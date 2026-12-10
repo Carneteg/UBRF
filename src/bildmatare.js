@@ -3,10 +3,10 @@
    Två saker som måste finnas INNAN någon ny rendering byggs, och som i
    sig inte ändrar någonting spelaren ser:
 
-   1. STRÖMBRYTAREN `?realism=1`. Allt i Fas 1 (bildtexturer, bakat
-      ljus, linjär färg) ska gå att slå på och av, så att gammalt och
-      nytt utseende kan jämföras sida vid sida från samma kamera. AV är
-      standard. Vilka filer som läser brytaren står uppräknat i
+   1. STRÖMBRYTAREN. Allt i Fas 1 (bildtexturer, bakat ljus, linjär
+      färg) går att slå på och av, så att gammalt och nytt utseende kan
+      jämföras sida vid sida från samma kamera. PÅ är standard sedan
+      2026-12-10 (Tobias); `?realism=0` slår av det. Vilka filer som läser brytaren står uppräknat i
       tools/bildmataretest.mjs, och provet faller om någon annan börjar
       läsa den. Först ut är stallgångens tak (Batch 1.6, src/varld3d.js).
 
@@ -28,7 +28,13 @@
 const REALISM = (() => {
   const har = namn => typeof location !== "undefined" && !!location.search
     && new RegExp("(^|[?&])" + namn + "=1(&|$)").test(location.search);
-  return { pa: har("realism"), matare: har("fps") };
+  /* FOTOLÄGET ÄR STANDARD (Tobias 2026-12-10: «fortfarande roblox
+     design … på husen och interiören», och valet «Fotoläget som
+     standard»). Allt bakom brytaren är på för alla; `?realism=0` slår av
+     det, så att gammalt och nytt kan jämföras som förut. */
+  const av = typeof location !== "undefined" && !!location.search
+    && /(^|[?&])realism=0(&|$)/.test(location.search);
+  return { pa: !av, matare: har("fps") };
 })();
 
 const BILDMATARE = { pa: REALISM.matare, rutor: [], klipp: 0, antal: 0, sistText: 0, el: null,

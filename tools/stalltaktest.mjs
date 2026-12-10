@@ -118,7 +118,7 @@ function tak(B) {
 const underTak = B => B.logg.filter(x => !x[5] || x[5][13] < B.S.tak - 0.6);
 
 console.log("1  AV: stallet byggs som förut");
-const av = await bygg(""), av2 = await bygg("");
+const av = await bygg("?realism=0"), av2 = await bygg("?realism=0");
 {
   const T = tak(av);
   prova("KONTROLL: stallscenen byggdes och brytaren är av", av.scen === "stallinne" && av.realism === false && av.logg.length > 200 && !av.tog_slut,

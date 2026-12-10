@@ -89,7 +89,7 @@ async function scen(page, namn) {
 try {
   console.log("1  AV: ingen karta");
   {
-    const { page, sidfel } = await oppna("");
+    const { page, sidfel } = await oppna("?realism=0");
     const s = await scen(page, "stallinne");
     prova("ingen ljuskarta räknas i stallet", s.karta === false, `karta: ${s.karta}`);
     prova("bilden ritas med standardskuggaren, som inte har någon ljuskarta", s.prov === false && s.pa === 0, `provskuggare: ${s.prov}`);
