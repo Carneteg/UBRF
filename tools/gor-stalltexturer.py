@@ -116,6 +116,34 @@ MATERIAL += [
      "vad": "ridhusets korrugerade plåtfasad (struktur — färgen är väggens)"},
 ]
 
+# INTERIÖRERNA (Tobias 2026-12-10: «även på husen och interiören»).
+# Pärlsponten och klubbdelens betonggolv ur teorisalen (stall-inne-04),
+# ridhusklubbens plastgolv ur skåprummet (ridhus-klubb-20). Båda fotona har
+# enligt manifestet inga personer, skyltar eller läsbara namn. Pärlsponten
+# bär den målade rutans ljusa ton; golven är neutrala (golvets färg ur
+# INTERIORYTOR står kvar som hörnfärg).
+MATERIAL += [
+    {"fil": "inne-parlspont.jpg", "kalla": STALL + "stall-inne-04-teorisalen.jpg",
+     # Högerväggen närmast kameran, under planschen: stående brädor med
+     # tydliga skuggfogar, ungefär fem brädor i bredd [antagande].
+     "quad": [(1840, 900), (1990, 892), (1990, 1160), (1840, 1160)],
+     "storlek": (128, 256), "meter": (0.6, 1.2), "kort": "#F0EADC",
+     # Brädorna står lodrätt: varje kolumn jämnas mot sitt eget medel, så
+     # att fogarna blir raka och fläckarna efter ljusfallet försvinner.
+     "lodrat": 0.8,
+     "vad": "klubbdelens vita pärlspont (stall och ridhus)"},
+    {"fil": "inne-betong.jpg", "kalla": STALL + "stall-inne-04-teorisalen.jpg",
+     # Golvet mitt i rummet, mellan bordet och kartongerna.
+     "quad": [(960, 1100), (1170, 1100), (1190, 1300), (950, 1300)],
+     "storlek": (256, 256), "meter": (1.5, 1.5), "kort": NEUTRAL,
+     "vad": "klubbdelens matta betonggolv (INTERIORYTOR.stallKlubb, struktur)"},
+    {"fil": "inne-plastgolv.jpg", "kalla": RIDHUS + "ridhus-klubb-20-grona-skapen.jpg",
+     # Golvet till höger om skåpen, framför öppningen.
+     "quad": [(1120, 1240), (1560, 1240), (1560, 1480), (1120, 1480)],
+     "storlek": (256, 256), "meter": (1.2, 1.2), "kort": NEUTRAL,
+     "vad": "ridhusklubbens plastgolv (INTERIORYTOR.ridhusEntre, struktur)"},
+]
+
 # TEORISALENS PLANSCHER (Tobias 2026-12-06: «gör … tavlorna också»). En
 # plansch är ett platt tryck: det som gör den lik är motivet, och det kan
 # varken en målad ruta eller Tripo återge. Därför rätas fotots två
@@ -177,6 +205,24 @@ def utjamna(bild):
     return ut
 
 
+def lodrat(bild, andel, fog=2.0):
+    """Stående brädor: blanda varje pixel med sin kolumns medel (andel 0–1).
+    Fogarna ligger i kolumnerna och blir kvar; fläckar på tvären försvinner."""
+    w, h = bild.size
+    p = bild.load()
+    med = [tuple(sum(p[x, y][c] for y in range(h)) / h for c in range(3)) for x in range(w)]
+    # Fogarna förstärks: kolumnmedlets avvikelse från hela rutans medel
+    # förstärks (fog, 2 = dubblas), så att skuggfogen läser som i fotot på spelets avstånd.
+    tot = [sum(m[c] for m in med) / w for c in range(3)]
+    med = [tuple(max(0, min(255, tot[c] + fog * (m[c] - tot[c]))) for c in range(3)) for m in med]
+    ut = Image.new("RGB", bild.size)
+    pu = ut.load()
+    for y in range(h):
+        for x in range(w):
+            pu[x, y] = tuple(int(andel * med[x][c] + (1 - andel) * p[x, y][c] + 0.5) for c in range(3))
+    return ut
+
+
 def somlos(bild):
     """Sömlösa kanter: först i sidled, sedan i höjdled. I varje pass blandas
     bilden med en halvvägs förskjuten kopia av sig själv nära kanterna —
@@ -228,7 +274,12 @@ def main():
             fotomedel = tuple(int(v) for v in r.resize((1, 1), Image.BOX).getpixel((0, 0)))
             m = {**m, "kort": "som fotot"}
         else:
-            r = somlos(utjamna(r))
+            r = utjamna(r)
+            if m.get("lodrat"):
+                r = lodrat(r, m["lodrat"])
+            if m.get("vagrat"):
+                r = lodrat(r.transpose(Image.Transpose.ROTATE_90), m["vagrat"], m.get("fog", 2.0)).transpose(Image.Transpose.ROTATE_270)
+            r = somlos(r)
             r, fotomedel = till_kort(r, m["kort"])
         mal = UT / m["fil"]
         r.save(mal, "JPEG", quality=85, optimize=True)

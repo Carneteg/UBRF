@@ -8,10 +8,11 @@
    2. Mätarens räkning: bilder per sekund, sämsta rutan och antalet rutor
       som slog i dt-taket — och att ingenting räknas när den är av.
    3. I en riktig webbläsare: utan parametrar finns ingen mätare och
-      brytaren är av; `?fps=1` visar mätaren; `?realism=1` slår på
-      brytaren; nästan-rätta parametrar gör ingenting.
+      brytaren är PÅ (fotoläget är standard sedan 2026-12-10, Tobias);
+      `?fps=1` visar mätaren; `?realism=0` slår av brytaren; nästan-rätta
+      parametrar gör ingenting.
 
-   Falsifiering: --muter-pa (brytaren på som standard), --muter-synlig
+   Falsifiering: --muter-pa (brytaren av som standard), --muter-synlig
    (mätaren alltid på), --muter-klipp (klippen räknas inte) ska bli röda.
 
    Hela ridsviten med brytaren PÅ körs för sig:
@@ -39,7 +40,7 @@ function kalla() {
     if (!s.includes(fran)) { console.error("FEL  mutationen hittar inte sin rad: " + fran); process.exit(2); }
     s = s.replace(fran, till);
   };
-  if (arg.has("--muter-pa")) byt('pa: har("realism")', "pa: true");
+  if (arg.has("--muter-pa")) byt("return { pa: !av,", "return { pa: false,");
   if (arg.has("--muter-synlig")) byt('matare: har("fps")', "matare: true");
   if (arg.has("--muter-klipp")) byt("if (ra > B.DT_TAK) B.klipp++;", "");
   return s;
@@ -106,7 +107,7 @@ console.log("2  mätarens räkning");
     return ctx;
   };
   const av = ny("");
-  prova("utan parametrar: brytaren av, mätaren av", av.R.pa === false && av.R.matare === false, JSON.stringify(av.R));
+  prova("utan parametrar: brytaren PÅ (standard), mätaren av", av.R.pa === true && av.R.matare === false, JSON.stringify(av.R));
   for (let i = 0; i < 100; i++) av.steg(1 / 60, i * 16.7);
   prova("en avstängd mätare räknar ingenting", av.B.antal === 0 && av.B.rutor.length === 0, `${av.B.antal} rutor`);
   const pa = ny("?fps=1");
@@ -122,11 +123,11 @@ console.log("2  mätarens räkning");
   prova("fönstret glider: den dåliga rutan faller ur, men klippet står kvar", Math.abs(v.samst - 16.667) < 0.01 && v.klipp === 1 && v.antal === 121,
     `${v.samst.toFixed(1)} ms, ${v.klipp} av ${v.antal}`);
   prova("en ruta precis på taket (50 ms) är inte klippt", (() => { const c = ny("?fps=1"); c.steg(0.05, 50); return c.lasM().klipp === 0; })());
-  prova("texten säger om brytaren är på", /realism av/.test(pa.txt()) && /realism PÅ/.test(ny("?realism=1&fps=1").txt()));
-  const fall = { "?realism=1": [true, false], "?fps=1": [false, true], "?a=2&realism=1&fps=1": [true, true],
-    "?realism=10": [false, false], "?xrealism=1": [false, false], "?realism=true": [false, false], "?fps=0": [false, false] };
+  prova("texten säger om brytaren är på", /realism PÅ/.test(pa.txt()) && /realism av/.test(ny("?realism=0&fps=1").txt()));
+  const fall = { "?realism=1": [true, false], "?realism=0": [false, false], "?fps=1": [true, true], "?a=2&realism=0&fps=1": [false, true],
+    "?realism=00": [true, false], "?xrealism=0": [true, false], "?realism=false": [true, false], "?fps=0": [true, false] };
   const felaktiga = Object.entries(fall).filter(([s, [r, m]]) => { const c = ny(s).R; return c.pa !== r || c.matare !== m; });
-  prova("bara exakt `realism=1` och `fps=1` slår på", felaktiga.length === 0, felaktiga.map(f => f[0]).join(", ") || `${Object.keys(fall).length} fall`);
+  prova("bara exakt `realism=0` slår av och `fps=1` slår på", felaktiga.length === 0, felaktiga.map(f => f[0]).join(", ") || `${Object.keys(fall).length} fall`);
 }
 
 if (arg.has("--bara-regeln")) { console.log(fel ? `\nBILDMATARETEST: ${fel} FEL` : "\nBILDMATARETEST (utan webbläsare): alla gröna"); process.exit(fel ? 1 : 0); }
@@ -164,17 +165,17 @@ const tillstand = page => page.evaluate(() => ({ r: REALISM, el: !!document.getE
 {
   const p = await oppna("");
   const a = await tillstand(p);
-  prova("utan parametrar: ingen mätare på skärmen och brytaren av", a.el === false && a.r.pa === false && a.r.matare === false && a.v.antal === 0,
+  prova("utan parametrar: ingen mätare på skärmen och brytaren PÅ (fotoläget är standard)", a.el === false && a.r.pa === true && a.r.matare === false && a.v.antal === 0,
     JSON.stringify({ el: a.el, r: a.r, antal: a.v.antal }));
   prova("KONTROLL: spelet går (scenen är gården)", a.scen === "gard", a.scen);
   await p.context().close();
 }
 {
-  const p = await oppna("?fps=1");
+  const p = await oppna("?realism=0&fps=1");
   const a = await tillstand(p);
   prova("?fps=1 visar mätaren", a.el === true && /^\d+ b\/s · sämst \d+ ms\nklippta \d+ av \d+ · realism av\n\d+ ritanrop · \d+k trianglar$/.test(a.text), JSON.stringify(a.text));
   prova("och den mäter riktiga bildrutor", a.v.antal >= 40 && a.v.fps > 0.5 && a.v.fps < 1000, `${a.v.antal} rutor, ${a.v.fps.toFixed(1)} b/s`);
-  prova("men brytaren är fortfarande av", a.r.pa === false);
+  prova("och ?realism=0 slår av brytaren", a.r.pa === false);
   const stil = await p.evaluate(() => { const e = document.getElementById("bildmatare"); const c = getComputedStyle(e); return { pe: c.pointerEvents, pos: c.position }; });
   prova("mätaren tar inga tryck från spelet", stil.pe === "none" && stil.pos === "fixed", JSON.stringify(stil));
   await p.context().close();
@@ -182,7 +183,7 @@ const tillstand = page => page.evaluate(() => ({ r: REALISM, el: !!document.getE
 {
   const p = await oppna("?realism=1&fps=1");
   const a = await tillstand(p);
-  prova("?realism=1 slår på brytaren, och mätaren säger det", a.r.pa === true && /realism PÅ\n\d+ ritanrop · \d+k trianglar$/.test(a.text), JSON.stringify(a.text));
+  prova("?realism=1 ger brytaren på, och mätaren säger det", a.r.pa === true && /realism PÅ\n\d+ ritanrop · \d+k trianglar$/.test(a.text), JSON.stringify(a.text));
   prova("KONTROLL: spelet går likadant (scenen är gården)", a.scen === "gard", a.scen);
   await p.context().close();
 }

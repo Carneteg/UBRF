@@ -28,7 +28,8 @@
 
    Falsifiering (ska ge RÖTT): --muter-lacka (fotorutorna utan brytare),
    --muter-kalla (en källrad pekar på ett foto med en person),
-   --muter-ridscen (ridscenen tar fotorutorna utan brytare).
+   --muter-ridscen (ridscenen tar fotorutorna utan brytare),
+   --muter-inne (interiörernas fotorutor utan brytare).
 
    Kör: python3 tools/build.py && node tools/fototexturtest.mjs */
 import { chromium } from "playwright";
@@ -54,6 +55,8 @@ const byt = (fran, till) => {
 };
 if (arg.has("--muter-lacka")) { console.log("MUTATION: fotorutorna utan brytare");
   byt('const V3DREAL=(typeof REALISM!=="undefined")&&REALISM.pa;', "const V3DREAL=true;"); }
+if (arg.has("--muter-inne")) { console.log("MUTATION: interiörernas fotorutor utan brytare");
+  byt('if(V3DREAL&&typeof GL!=="undefined"&&GL.gl){', 'if(typeof GL!=="undefined"&&GL.gl){'); }
 
 /* Samma sida utan manifest: rutorna saknas, och reserven ritas. */
 const MANIFEST = /<script>window\.TEXTUR_DATA=\{.*?\};<\/script>/s;
@@ -68,6 +71,9 @@ if (arg.has("--muter-ridscen")) { console.log("MUTATION: ridscenen tar fotorutor
     'if(true)S3.statiskt.push({nat:GL.nat(new Bygge().yta(ba.w,ba.h,"#FFFFFF",'); }
 
 const RIDFILER = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg", panel: "ridhus-panel.jpg" };
+/* Interiörerna (2026-12-10): stallets klubbdel och ridhusklubben. */
+const STALLINNE = { parlspont: "inne-parlspont.jpg", inneBetong: "inne-betong.jpg" };
+const RIDINNE = { innePlast: "inne-plastgolv.jpg" };
 const RIDSCEN = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg" };
 const FILER = { marksten: "stall-marksten.jpg", boxpanel: "stall-boxpanel.jpg", galv: "stall-galv.jpg",
   takplat: "stall-takplat.jpg", limtra: "stall-limtra.jpg" };
@@ -165,7 +171,7 @@ const fmt = r => `${r.m.join("/")} · struktur ${r.sd.toFixed(2)}`;
 try {
   console.log("1  AV: som förut");
   {
-    const { page, sidfel } = await oppna("/a", "");
+    const { page, sidfel } = await oppna("/a", "?realism=0");
     const m = await page.evaluate(F => ({
       begard: __begard.filter(n => Object.values(F).includes(n)),
       lage: Object.keys(GL.texturLage()).filter(n => Object.values(F).includes(n)),
@@ -263,36 +269,55 @@ try {
     { timeout: 30000, polling: 100 }).catch(() => {});
 
   console.log("3  RIDHUSET TILL FOTS, kamera ARENA-A");
-  for (const fraga of ["", "?realism=1"]) {
+  for (const fraga of ["?realism=0", "?realism=1"]) {
+    const pa = fraga !== "?realism=0";
     const { page, sidfel } = await oppna("/a", fraga);
     await stallKamera(page, ARENA, 600);
-    if (fraga) await vantaKlar(page, RIDFILER);
+    if (pa) await vantaKlar(page, RIDFILER);
     const m = await matYtor(page, RIDFILER);
     const plats = await page.evaluate(() => V3D.plats);
-    prova(`KONTROLL ${fraga || "AV"}: kameran står i ridhuset`, plats === "ridhusinne", plats);
-    if (!fraga) prova("AV: ingen av ridhusets fyra rutor begärs", m.begard.length === 0, m.begard.join(", ") || "inga");
+    prova(`KONTROLL ${fraga}: kameran står i ridhuset`, plats === "ridhusinne", plats);
+    if (!pa) prova("AV: ingen av ridhusets fyra rutor begärs", m.begard.length === 0, m.begard.join(", ") || "inga");
     else provaPa("PÅ", m, RIDFILER);
-    prova(`inga fel på sidan (${fraga || "AV"})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
+    prova(`inga fel på sidan (${fraga})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
     await page.close();
   }
 
   console.log("4  RIDSCENEN, från sadeln");
-  for (const fraga of ["", "?realism=1"]) {
+  for (const fraga of ["?realism=0", "?realism=1"]) {
+    const pa = fraga !== "?realism=0";
     const { page, sidfel } = await oppna("/a", fraga);
     await page.evaluate(() => { G.hastId = G.hastId || valbaraHastar()[0]; if (!G.forb && typeof forbStart === "function") forbStart(); });
     await page.evaluate(() => { SPAR.pass = 0; if (typeof forstaRitten === "function") forstaRitten(); });
     await page.waitForFunction(() => G.scen === "lektion" && G.vy === "3d" && S3.plats === "ridhus", null, { timeout: 20000 }).catch(() => {});
-    if (fraga) await vantaKlar(page, RIDSCEN);
+    if (pa) await vantaKlar(page, RIDSCEN);
     const m = await matYtor(page, RIDSCEN);
     const st = await page.evaluate(() => ({ scen: G.scen, plats: S3.plats }));
-    prova(`KONTROLL ${fraga || "AV"}: ridscenen i ridhuset visas`, st.scen === "lektion" && st.plats === "ridhus", `${st.scen} · ${st.plats}`);
-    if (!fraga) {
+    prova(`KONTROLL ${fraga}: ridscenen i ridhuset visas`, st.scen === "lektion" && st.plats === "ridhus", `${st.scen} · ${st.plats}`);
+    if (!pa) {
       const tex = await page.evaluate(F => Object.keys(F).filter(n => S3.tex && S3.tex.foto && S3.tex.foto[n]), RIDSCEN);
       prova("AV: ridscenen begär ingen fotoruta och lagrar ingen", m.begard.length === 0 && tex.length === 0,
         [...m.begard, ...tex].join(", ") || "inga");
     } else provaPa("PÅ, ridscen", m, RIDSCEN);
-    prova(`inga fel på sidan (ridscen ${fraga || "AV"})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
+    prova(`inga fel på sidan (ridscen ${fraga})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
     await page.close();
+  }
+
+  console.log("5  INTERIÖRERNA: pärlspont och golv i klubbdelarna");
+  for (const [kam, F, plats] of [["STALL-UPPEHALL", STALLINNE, "stallinne"], ["RIDHUS-SKAPRUM", RIDINNE, "ridhusinne"]]) {
+    for (const fraga of ["?realism=0", "?realism=1"]) {
+      const pa = fraga !== "?realism=0";
+      const { page, sidfel } = await oppna("/a", fraga);
+      await stallKamera(page, lasKameror().find(k => k.id === kam), 600);
+      if (pa) await vantaKlar(page, F);
+      const m = await matYtor(page, F);
+      const st = await page.evaluate(() => V3D.plats);
+      prova(`KONTROLL ${kam} ${fraga}: kameran står i ${plats}`, st === plats, st);
+      if (!pa) prova(`AV: ${kam} begär ingen av interiörrutorna`, m.begard.length === 0, m.begard.join(", ") || "inga");
+      else provaPa(`PÅ, ${kam}`, m, F);
+      prova(`inga fel på sidan (${kam} ${fraga})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
+      await page.close();
+    }
   }
 } catch (e) {
   prova("provet kördes till slut", false, String(e && e.message || e).slice(0, 300));

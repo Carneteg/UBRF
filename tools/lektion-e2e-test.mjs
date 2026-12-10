@@ -101,6 +101,17 @@ const klick = (page, borjar) => page.evaluate(t => {
   if (b) b.click();
   return !!b;
 }, borjar);
+/* Väntan i SPELTID: villkoret ska bli sant innan `sek` sekunder speltid
+   (G.t) har gått. Spelet klipper dt vid 0,05 s, så i CI:s mjukvaru-
+   renderare (2–3 bilder/s med fotoläget, 2026-12-10) går speltiden ungefär
+   en tiondel så fort som väggklockan — ett väggklockekrav mäter då
+   renderaren, inte lektionen. Väggklockan är bara ett yttersta tak. */
+const tillsSpeltid = async (page, villkor, arg, sek, takMs = 240000) => {
+  const t0 = await page.evaluate(() => G.t);
+  await page.waitForFunction(([v, a, t0, sek]) => new Function("a", "return (" + v + ")(a)")(a) || G.t - t0 > sek,
+    [villkor.toString(), arg, t0, sek], { timeout: takMs, polling: 30 }).catch(() => {});
+  return page.evaluate(([v, a]) => !!new Function("a", "return (" + v + ")(a)")(a), [villkor.toString(), arg]);
+};
 const tills = (page, villkor, arg, ms) => page.waitForFunction(villkor, arg, { timeout: ms, polling: 30 })
   .then(() => true, () => false);
 
@@ -141,7 +152,7 @@ const bromsaUpp = async page => { await page.keyboard.up("KeyS"); await page.key
   prova("W gav skritt", gar);
   /* Bromsen läggs en dryg meter före X: uppmätt bromssträcka ur skritt är
      ungefär 1,0–1,1 m. Ringen är ±1,5 m. */
-  const framme = await tills(page, y => G.py <= y, X.y + 1.05, 60000);
+  const framme = await tillsSpeltid(page, y => G.py <= y, X.y + 1.05, 60);
   await bromsaNed(page);
   const vidBroms = await las(page);
   prova("fram till X i skritt", framme && vidBroms.gang === "skritt", `y ${vidBroms.y.toFixed(2)}`);
@@ -182,7 +193,7 @@ const bromsaUpp = async page => { await page.keyboard.up("KeyS"); await page.key
   await tills(page, () => { const s = Lektionsmeny._S.lektioner.halt; return s && s.lage === "walk"; }, null, 15000);
   await drivPa(page);
   /* Minst 4 m skritt, sedan halt långt före X. */
-  const langt = await tills(page, () => Lektionsmeny._S.lektioner.halt.skritt >= 5, null, 30000);
+  const langt = await tillsSpeltid(page, () => Lektionsmeny._S.lektioner.halt.skritt >= 5, null, 30);
   await bromsaNed(page);
   await tills(page, () => G.ride.gangart === "halt", null, 10000);
   await page.waitForTimeout(3200);          // längre än hålltiden på 2 s

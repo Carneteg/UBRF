@@ -106,6 +106,13 @@ function v3dTexturer(){
     c.strokeStyle="rgba(0,0,0,.07)";c.lineWidth=1;
     for(let i=0;i<12;i++){c.beginPath();c.moveTo(i*11,0);c.lineTo(i*11,h);c.stroke();}
   },true);
+  /* Fotoläget: interiörernas väggar och golv får fotorutor i världens
+     mått i stället för de målade rutorna (V3D_FOTO, ovan). */
+  if(V3DREAL&&typeof GL!=="undefined"&&GL.gl){
+    T.parlspont=v3dFoto("parlspont");
+    T.interiorytor.stallKlubb=v3dFoto("inneBetong");
+    T.interiorytor.ridhusEntre=v3dFoto("innePlast");
+  }
   T.marksten=glCanvasTex(128,128,(c,w,h)=>{
     c.fillStyle="#9A968E";c.fillRect(0,0,w,h);
     c.strokeStyle="rgba(0,0,0,.14)";c.lineWidth=1.5;
@@ -862,7 +869,19 @@ const V3D_FOTO={
      strukturrutor — väggens och takets färg står kvar som hörnfärg. */
   stallfasad: {fil:"stall-fasad.jpg",  kort:"#EDEDED", meter:[1.0,0.8]},
   ridhusfasad:{fil:"ridhus-fasad.jpg", kort:"#EDEDED", meter:[1.0,1.5]},
+  /* INTERIÖRERNA (Tobias 2026-12-10: «även på husen och interiören»).
+     Pärlsponten och betonggolvet ur stall-inne-04 (teorisalen), plast-
+     golvet ur ridhus-klubb-20. Golven är neutrala strukturrutor: golvets
+     färg (INTERIORYTOR) står kvar som hörnfärg. Pärlsponten bär sin egen
+     ljusa ton, som den målade rutan gjorde. */
+  parlspont:  {fil:"inne-parlspont.jpg", kort:"#F0EADC", meter:[0.6,1.2]},
+  inneBetong: {fil:"inne-betong.jpg",    kort:"#EDEDED", meter:[1.5,1.5]},
+  innePlast:  {fil:"inne-plastgolv.jpg", kort:"#EDEDED", meter:[1.2,1.2]},
 };
+/* Vilken rutstorlek i meter en fotoruta har, uppslagen på texturen —
+   så att de byggare som får en textur som parameter (v3dVaggarOchRum,
+   lagg) kan lägga den i världens mått utan att känna till namnet. */
+const V3D_VARLD=new WeakMap();
 /* Texturen för ett fotomaterial. Reserven — det som syns tills fotot är
    avkodat, eller om det saknas — är kortets färg rakt av. */
 function v3dFoto(namn){
@@ -872,6 +891,7 @@ function v3dFoto(namn){
     const c=document.createElement("canvas"); c.width=c.height=4;
     const k=c.getContext("2d"); k.fillStyle=F.kort; k.fillRect(0,0,4,4);
     T.foto[namn]=GL.bildTextur(F.fil,c,true);
+    if(T.foto[namn]&&typeof T.foto[namn]==="object")V3D_VARLD.set(T.foto[namn],F.meter);
   }
   return T.foto[namn];
 }
@@ -1187,7 +1207,7 @@ function v3dVaggarOchRum(K,vaggFarg,hojd,lagg,tex){
       }else lada(0,hojd,vaggFarg);
       if(v.typ==="tvar") tona={x:a0,y:v.y-t/2,w:a1-a0,h:t};
       else               tona={x:v.x-t/2,y:a0,w:t,h:a1-a0};
-      S3.statiskt.push({nat:GL.nat(b),tex,tona});
+      S3.statiskt.push({nat:GL.nat(b),tex,tona,varld:tex&&V3D_VARLD.get(tex)});
     }
     /* DÖRRARNA (Product Owner 2026-09-04 07:54, blocker 4: "doors are too
        difficult to read indoors"). En öppning i datan ritades som en slits
@@ -1204,7 +1224,7 @@ function v3dVaggarOchRum(K,vaggFarg,hojd,lagg,tex){
       const ov=new Bygge();
       if(v.typ==="tvar") ov.lada(Lo,hojd-dh,t,vaggFarg,M4.translation(mx2,(dh+hojd)/2,mz2));
       else               ov.lada(t,hojd-dh,Lo,vaggFarg,M4.translation(mx2,(dh+hojd)/2,mz2));
-      S3.statiskt.push({nat:GL.nat(ov),tex,
+      S3.statiskt.push({nat:GL.nat(ov),tex,varld:tex&&V3D_VARLD.get(tex),
         tona: v.typ==="tvar"?{x:q0,y:v.y-t/2,w:Lo,h:t}:{x:v.x-t/2,y:q0,w:t,h:Lo}});
       const karm=new Bygge(), K1="#EEEEE8", K2="#8C877B", tj=0.10, dj=t+0.06;
       const post=(a,w,h0,h1,farg,djup)=>{
@@ -1228,7 +1248,7 @@ function v3dVaggarOchRum(K,vaggFarg,hojd,lagg,tex){
     if(r.stangt){
       const b=new Bygge();
       b.lada(q.w,hojd,q.h,"#F2F0EA",M4.translation(q.x+q.w/2,hojd/2,q.y+q.h/2));
-      S3.statiskt.push({nat:GL.nat(b),tex,tona:{x:q.x,y:q.y,w:q.w,h:q.h}});
+      S3.statiskt.push({nat:GL.nat(b),tex,tona:{x:q.x,y:q.y,w:q.w,h:q.h},varld:tex&&V3D_VARLD.get(tex)});
     }
     if(r.label){
       const b=new Bygge();
@@ -3039,7 +3059,9 @@ function v3dRidhus(lagg,opp){
      (Senior Re-review 2026-09-03): ingen källa bar delningen. Belagda
      armaturer (skåpkorridorens lysrörsrader, ridhus-klubb-01) hör till
      F02-B och byggs där ur bild, inte ur ett rutnät. */
-  if(R.entrehall) v3dVaggarOchRum(R.entrehall,R.hallvagg||"#ACA99D",R.cafe.z0-0.3,lagg,T.parlspont);
+  /* Fotoläget: ridhusklubbens väggar är släta och målade på fotona
+     (ridhus-klubb-02, -20) — ingen pärlspont, som stallets klubbdel har. */
+  if(R.entrehall) v3dVaggarOchRum(R.entrehall,R.hallvagg||"#ACA99D",R.cafe.z0-0.3,lagg,V3DREAL?null:T.parlspont);
   /* Fasadens dörrar inifrån (PO 2026-09-04 07:54, blocker 2): huvudentrén i
      västväggen (dorrvit u 9), norra gavelns två dörrar, södra gavelns dörr. */
   {const hus=ANL.byggnader.find(b=>b.id==="ridhus"), d=new Bygge();
@@ -3129,7 +3151,7 @@ function v3dBygg(scen){
   if(V3D.oppningar){GL.fritt(V3D.oppningar.nat);V3D.oppningar=null;}
   v3dTexturer();
   if(!S3.tex.skyltar)s3Texturer();
-  const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
+  const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex,varld:tex&&V3D_VARLD.get(tex)});
   const opp=new Bygge();
   /* Ljuskartan hör till stallet. Lämnar man det ska den inte följa med. */
   if(V3D.ljuskarta&&scen!=="stallinne"){GL.gl.deleteTexture(V3D.ljuskarta.tex);V3D.ljuskarta=null;}
@@ -3442,7 +3464,9 @@ function v3dFigurKloss(o){
      en andra uppfattning om var golvet ligger var hela felet. */
   const golv=v3dFigurGolv(o);
   const bas=M4.mul(M4.translation(o.x,golv,o.z),M4.rotY(-o.rikt));
-  const fas=o.fas||0, rr=o.rorlig===false?0:1;
+  /* Klossfiguren svänger benen en gång per gångcykel; ett varv i o.fas
+     är två cykler, som i gångklippet (STEGTAKTEN i world.js). */
+  const fas=((o.fas||0)*2)%1, rr=o.rorlig===false?0:1;
   const sv=Math.sin(fas*Math.PI*2)*rr*0.42;       // benens utslag i radianer
   const gung=0.022*Math.abs(Math.sin(fas*Math.PI*2))*rr;
   const jacka=o.jacka||"#3E5F7A", byxa=o.byxa||"#38455C",
@@ -3564,7 +3588,9 @@ function v3dFigur(o){
   v3dBygFigur();
   const D=S3.del;
   const bas=M4.mul(M4.translation(o.x,v3dFigurGolv(o),o.z),M4.rotY(-o.rikt));
-  const fas=o.fas||0, rr=o.rorlig===false?0:1;
+  /* Klossfiguren svänger benen en gång per gångcykel; ett varv i o.fas
+     är två cykler, som i gångklippet (STEGTAKTEN i world.js). */
+  const fas=((o.fas||0)*2)%1, rr=o.rorlig===false?0:1;
   const g=Math.sin(fas*Math.PI*2)*rr, g2=Math.cos(fas*Math.PI*2)*rr;
   const gung=0.018*Math.abs(Math.sin(fas*Math.PI*2))*rr;
   const jacka=o.jacka||"#3E5F7A", BYXA="#3C4A63";
@@ -3749,7 +3775,7 @@ function ritaVandring3D(){
     /* Hästen du leder. */
     if(G.leder&&G.hastId)
       s3RitaHast({hast:HORSES[G.hastId], x:VD.hastX, z:VD.hastY, rikt:VD.hastRikt,
-        gangart:"skritt", fas:VD.fas, samling:-0.1, skugga:true,
+        gangart:"skritt", fas:VD.hastFas||0, samling:-0.1, skugga:true,
         sadel:!!G.skotselRes, tacke:!!G.tackePa});
     v3dRitaMarkor();
     v3dRitaSpelare();

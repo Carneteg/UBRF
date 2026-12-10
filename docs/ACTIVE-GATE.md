@@ -1290,6 +1290,91 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     - Fjordhästen (Toblerone) och haflingern (Westside) har samma ponny
       som Connemaran.
   - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Interiörerna får fotorutor: pärlspont och golv (2026-12-10, READY_FOR_REVIEW).**
+  Tredje punkten i Tobias val («även på husen och interiören»).
+  - **Gjort (fotoläget, alltså standard):**
+    - stallets klubbdel: väggarnas målade pärlspont är ersatt av en ruta ur
+      `stall-inne-04` (teorisalen), och golvet av en betongruta ur samma foto;
+    - ridhusklubben: plastgolvet är en ruta ur `ridhus-klubb-20`. Väggarna
+      är släta målade väggar, som på fotona (`ridhus-klubb-02`, `-20`);
+      den tidigare pärlsponten där var inte belagd;
+    - rutorna läggs i världens mått (`V3D_VARLD`). Provet hittade
+      dörröverstycken och slutna rum som saknade måttet, och de är rättade.
+  - **Källor:** båda fotona är enligt Drive-manifestet utan personer,
+    skyltar och läsbara namn. Rutorna görs av `tools/gor-stalltexturer.py`.
+    De befintliga rutorna blev byte för byte desamma.
+  - **Pärlsponten jämnas längs brädorna** (kolumnmedel, fogarna dubblade),
+    annars läste ljusfallet som fläckig puts. Det är en bearbetning av
+    fotot, och fogdjupet är `[antagande]`.
+  - **Prov:** `fototexturtest` del 5 (STALL-UPPEHALL och RIDHUS-SKAPRUM,
+    av och på). `--muter-inne` (rutorna utan brytare) ger rött; de tre
+    gamla mutationerna ger fortfarande rött.
+  - **CI-rättning i samma leverans:** `lektion-e2e-test` blev rött på
+    `e2ff510` («fram till X i skritt», y 31,89). Orsak: CI:s
+    mjukvarurenderare ritar ridscenen med 2–3 bilder/s, och spelet klipper
+    `dt` vid 0,05 s. Speltiden går då ungefär en tiondel så fort som
+    väggklockan, och 60 s väggklocka räckte inte efter fotoläget. Väntan
+    räknas nu i speltid (60 respektive 30 s, med väggklockan bara som tak).
+    En kopia med 2 s speltid ger rött (y 47,87).
+  - **Inte gjort:** stallets fasadruta. Ett nytt utsnitt ur `stall-entre-16`
+    provades, men räckets skuggor ger ett mörkt band. Den gamla rutan står
+    kvar tills ett rent parti finns.
+  - **Inte verifierat:** riktig iPad; hur rummen upplevs.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Fotoläget är standard och startskärmen visar den riktiga ryttaren (2026-12-10, READY_FOR_REVIEW).**
+  Tobias: «när man loggar in så är det fortfarande roblox design och även
+  på husen och interiören». Han valde alla fyra förslagen; den här posten
+  gäller de två första. Husen utvändigt och interiörerna kommer som egna
+  leveranser.
+  - **Fotoläget som standard:** `REALISM` i `src/bildmatare.js` är nu PÅ
+    utan parameter; `?realism=0` slår av det. Fototexturer, linjärt ljus,
+    svepta figurer och fasadskal syns alltså för alla. Proven som mäter
+    det avstängda läget öppnar `?realism=0` uttryckligen
+    (`boxdorrtest`, `boxhasttest`, `ljuskartatest`, `linjartest`,
+    `prestandatest`, `stalltaktest`, `fototexturtest`, `texturtest`).
+  - **Startskärmen:** förhandsbilden i «Skapa din ryttare» ritar den
+    riggade 3D-ryttaren (`folk-ryttare.glb`) i de valda färgerna i stället
+    för klossfiguren (`ritaSkapDuk3D` i `src/jag.js`; klossfiguren är kvar
+    som reserv om WebGL saknas). Det lila temat i `src/skin.css` är bytt
+    mot ett lugnt mörkgrönt stalltema med mässing och grädde. `src/ui.css`
+    rörs inte.
+  - **Prov:**
+    - `bildmataretest`: utan parameter är fotoläget på; `?realism=0` av.
+      `--muter-pa` ger rött.
+    - `utforskatest`: ny kontroll att förhandsbilden är `3d`;
+      `--muter-forhand` (klossfiguren) ger rött.
+    - Gröna: hela sviten (28 prov), bl.a. `lektion-e2e-test` (62 s lokalt),
+      `forstadagentest`, `siktgrind`, `gangtest`, `avsittningtest`,
+      `telefonsparrtest` och `testa-grindar-workflow`.
+  - **Mätt:** ritten 21–22 b/s med fotoläget mot 22–25 utan (SwiftShader).
+  - **Risk:** `lektion-e2e-test` är känsligt för bildrutetakt i CI.
+  - **Inte verifierat:** riktig iPad; hur temat upplevs.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
+- **Människan går i rätt takt (2026-12-07, READY_FOR_REVIEW).** Tobias:
+  «Människan går extremt fnattigt och tar 100 steg för att gå ett steg
+  framåt».
+  - **Orsak:** personmodellens gångklipp har två hela gångcykler (fyra
+    steg om ≈ 0,63 m) per varv. Det är uppmätt på fötterna i
+    `folk-ryttare.glb` och `folk-instruktor.glb`. Ändå gick `VD.fas` 1,9
+    varv per meter (`src/world.js`). I gångfart 1,8 m/s blev det omkring
+    14 steg per sekund, med 0,13 m per steg.
+  - **Rättning:** fasen går nu ett varv per `GA.stegVarv` = 2,5 m, så
+    steglängden blir klippets egna 0,63 m.
+    - Den ledda hästen får en egen fas, `VD.hastFas`, med en hel
+      skrittcykel per `GA.hastCykel` = 1,7 m `[antagande]`.
+    - Klossfiguren och den gamla 2D-figuren svänger två gånger per varv.
+  - **Prov:**
+    - `tools/folkmodelltest.mjs` låter spelaren gå med W i 3 s och räknar
+      fasens varv mot sträckan. Mätt 0,62–0,63 m per steg i tre körningar.
+    - `--muter-steg` (den gamla takten) ger rött med 0,13 m per steg.
+    - `--muter-varv` hittade inte sin rad, eftersom raden fanns två gånger
+      sedan den statiska läsaren kom till. Den pekar nu på den riggade
+      läsaren och ger rött igen.
+    - Gröna: `gangtest`, `gardtest`, `forstadagentest`, `utforskatest`,
+      `kameratest`, `ljudtakttest`, `siktgrind`, `stegkorttest`, `ridtest`,
+      `boxhasttest` och `testa-grindar-workflow`.
+  - **Inte verifierat:** hur gången känns på riktig skärm.
+  - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Sajten visar det riktiga spelet, läktaren flimrar inte, och man kan gå runt (2026-12-06 kväll, READY_FOR_REVIEW).**
   Tobias efter sammanslagningen av PR #308:
   - «rid nu så flimrar spelet»;
