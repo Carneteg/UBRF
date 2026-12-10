@@ -98,7 +98,7 @@ const fmt = v => `${v.fps.toFixed(1)} b/s · ${v.anrop} ritanrop · ${Math.round
 
 try {
   console.log("1  stallgången, STALL-GANG-A");
-  const av = await mat(html0, "");
+  const av = await mat(html0, "&realism=0");
   const pa = await mat(html0, "&realism=1");
   console.log(`     utan brytare: ${fmt(av)}`);
   console.log(`     med brytare:  ${fmt(pa)}`);

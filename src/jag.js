@@ -352,6 +352,41 @@ function kopplaSkaparen(forsta){
    Ryttaren rakt framifrån, byggd av rätblock precis som i 3D. Måtten
    är samma proportioner som klossRyttarDelar() använder, omräknade till
    dukens höjd — så det du ser här är det du får i sadeln. */
+/* ── Förhandsbilden i 3D (Tobias 2026-12-10: «när man loggar in så är
+   det fortfarande roblox design»). Startskärmen visar samma ryttare som
+   i spelet: den riggade modellen (folk-ryttare.glb) i dina färger,
+   ritad med spelets egen motor och kopierad till förhandsduken. Motorn
+   har en enda duk; den lånas för en bild och ritas om av spelet vid nästa
+   ruta, som ligger bakom startskärmen. Saknas modellen eller WebGL ritas
+   klossfiguren nedan, som förut. */
+function ritaSkapDuk3D(duk,u,W,H){
+  if(typeof GL==="undefined"||typeof glbLas!=="function"||typeof v3dRitaPerson!=="function")return false;
+  /* Motorn startas annars först med 3D-vyn; GL.init är säker att anropa
+     igen (rita3D får tillbaka samma kontext). */
+  if(!GL.gl){const c=document.getElementById("gl"); if(!c||!GL.init(c))return false;}
+  const m=glbLas("folk-ryttare.glb"); if(!m||!m.anim||!m.anim.length)return false;
+  const f=(lista,i)=>lista[Math.min(Math.max(i|0,0),lista.length-1)][1];
+  const farger={hy:f(JAGVAL.hy,u.hy), har:f(JAGVAL.har,u.har), kavaj:f(JAGVAL.kavaj,u.kavaj),
+    byxa:f(JAGVAL.byxa,u.byxa), hjalm:f(JAGVAL.hjalm,u.hjalm), stovel:"#1E1A16"};
+  const L=typeof LJUS!=="undefined"&&(LJUS.realInne||LJUS.ridhus);
+  if(!L)return false;
+  try{
+    GL.start(W,H,DPR,L);
+    /* Stallgångens mörka ton bakom figuren, i stället för motorns svarta. */
+    const gl=GL.gl; gl.clearColor(0.20,0.17,0.19,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0,0,0,0);
+    /* Rakt framifrån och lite ovanifrån, hela figuren i bild. Modellen
+       tittar mot +X; kameran står framför henne. */
+    GL.kamera([3.2,1.15,0.35],[0,0.86,0],0.62);
+    const ok=v3dRitaPerson({x:0,z:0,rikt:0,golv:0,rorlig:false,modell:"ryttare",farger});
+    if(!ok)return false;
+    GL.efter();
+    const cx=duk.getContext("2d");
+    cx.save(); cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,duk.width,duk.height);
+    cx.drawImage(GL.canvas,0,0,GL.canvas.width,GL.canvas.height,0,0,duk.width,duk.height);
+    cx.restore();
+    return true;
+  }catch(e){return false;}
+}
 function ritaSkapDuk(){
   const duk=document.getElementById("skapDuk"); if(!duk)return;
   const cx=duk.getContext("2d");
@@ -362,6 +397,13 @@ function ritaSkapDuk(){
   const KAV=f(JAGVAL.kavaj,u.kavaj), BYX=f(JAGVAL.byxa,u.byxa);
   const HJ=f(JAGVAL.hjalm,u.hjalm);
   const stil=(JAGVAL.harstil[Math.min(Math.max(u.harstil|0,0),3)]||["",""])[1];
+
+  if(ritaSkapDuk3D(duk,u,W,H)){
+    duk.dataset.stil="3d";
+    ritaSkapNamn(cx,u,W,H);
+    return;
+  }
+  duk.dataset.stil="kloss";
 
   cx.clearRect(0,0,W,H);
   /* Stallgången bakom: en vägg och ett golv, inget mer. */
@@ -423,7 +465,10 @@ function ritaSkapDuk(){
   P(0,hjY+0.16, 0.13,0.035, KLUBBFARG);
   P(0,hjY+0.02, 0.245,0.030, "rgba(0,0,0,.35)");
 
-  /* Namnet under figuren. */
+  ritaSkapNamn(cx,u,W,H);
+}
+/* Namnet under figuren. */
+function ritaSkapNamn(cx,u,W,H){
   const namn=(u.namn||"").trim();
   cx.textAlign="center"; cx.fillStyle="#E6E4DE";
   cx.font=`600 ${Math.max(12,Math.round(H*0.045))}px "IBM Plex Sans", sans-serif`;

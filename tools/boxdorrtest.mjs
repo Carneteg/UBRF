@@ -105,7 +105,7 @@ const nara = (a, c, t = 0.011) => Math.abs(a - c) <= t;
 
 try {
   console.log("1  AV: fronten som förut");
-  const av = await bygg("");
+  const av = await bygg("?realism=0");
   {
     prova("KONTROLL: stallet byggdes, brytaren av", !av.tog_slut && av.realism === false && av.boxar.length >= 20, `${av.boxar.length} boxar`);
     /* En dörrpanel är 0,06 m tjock, frontens fasta panel 0,12. */
