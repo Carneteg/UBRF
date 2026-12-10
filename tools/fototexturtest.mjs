@@ -28,7 +28,8 @@
 
    Falsifiering (ska ge RÖTT): --muter-lacka (fotorutorna utan brytare),
    --muter-kalla (en källrad pekar på ett foto med en person),
-   --muter-ridscen (ridscenen tar fotorutorna utan brytare).
+   --muter-ridscen (ridscenen tar fotorutorna utan brytare),
+   --muter-inne (interiörernas fotorutor utan brytare).
 
    Kör: python3 tools/build.py && node tools/fototexturtest.mjs */
 import { chromium } from "playwright";
@@ -54,6 +55,8 @@ const byt = (fran, till) => {
 };
 if (arg.has("--muter-lacka")) { console.log("MUTATION: fotorutorna utan brytare");
   byt('const V3DREAL=(typeof REALISM!=="undefined")&&REALISM.pa;', "const V3DREAL=true;"); }
+if (arg.has("--muter-inne")) { console.log("MUTATION: interiörernas fotorutor utan brytare");
+  byt('if(V3DREAL&&typeof GL!=="undefined"&&GL.gl){', 'if(typeof GL!=="undefined"&&GL.gl){'); }
 
 /* Samma sida utan manifest: rutorna saknas, och reserven ritas. */
 const MANIFEST = /<script>window\.TEXTUR_DATA=\{.*?\};<\/script>/s;
@@ -68,6 +71,9 @@ if (arg.has("--muter-ridscen")) { console.log("MUTATION: ridscenen tar fotorutor
     'if(true)S3.statiskt.push({nat:GL.nat(new Bygge().yta(ba.w,ba.h,"#FFFFFF",'); }
 
 const RIDFILER = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg", panel: "ridhus-panel.jpg" };
+/* Interiörerna (2026-12-10): stallets klubbdel och ridhusklubben. */
+const STALLINNE = { parlspont: "inne-parlspont.jpg", inneBetong: "inne-betong.jpg" };
+const RIDINNE = { innePlast: "inne-plastgolv.jpg" };
 const RIDSCEN = { ridsand: "ridhus-sand.jpg", sarg: "ridhus-sarg.jpg", sockel: "ridhus-sockel.jpg" };
 const FILER = { marksten: "stall-marksten.jpg", boxpanel: "stall-boxpanel.jpg", galv: "stall-galv.jpg",
   takplat: "stall-takplat.jpg", limtra: "stall-limtra.jpg" };
@@ -295,6 +301,23 @@ try {
     } else provaPa("PÅ, ridscen", m, RIDSCEN);
     prova(`inga fel på sidan (ridscen ${fraga})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
     await page.close();
+  }
+
+  console.log("5  INTERIÖRERNA: pärlspont och golv i klubbdelarna");
+  for (const [kam, F, plats] of [["STALL-UPPEHALL", STALLINNE, "stallinne"], ["RIDHUS-SKAPRUM", RIDINNE, "ridhusinne"]]) {
+    for (const fraga of ["?realism=0", "?realism=1"]) {
+      const pa = fraga !== "?realism=0";
+      const { page, sidfel } = await oppna("/a", fraga);
+      await stallKamera(page, lasKameror().find(k => k.id === kam), 600);
+      if (pa) await vantaKlar(page, F);
+      const m = await matYtor(page, F);
+      const st = await page.evaluate(() => V3D.plats);
+      prova(`KONTROLL ${kam} ${fraga}: kameran står i ${plats}`, st === plats, st);
+      if (!pa) prova(`AV: ${kam} begär ingen av interiörrutorna`, m.begard.length === 0, m.begard.join(", ") || "inga");
+      else provaPa(`PÅ, ${kam}`, m, F);
+      prova(`inga fel på sidan (${kam} ${fraga})`, sidfel.length === 0, sidfel.join(" | ") || "inga");
+      await page.close();
+    }
   }
 } catch (e) {
   prova("provet kördes till slut", false, String(e && e.message || e).slice(0, 300));
