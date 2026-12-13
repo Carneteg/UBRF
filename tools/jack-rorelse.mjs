@@ -8,10 +8,11 @@ const ctx = vm.createContext({ TextDecoder, atob, console,
   clamp:(n,a,b)=>Math.max(a,Math.min(n,b)),
   window:{ MODELL_DATA:{"jack.glb":las("assets/modeller/jack.glb").toString("base64")} } });
 const X=vm.runInContext(["src/riding/gangfas.js","src/gl.js","src/modell.js","src/scen3d.js"]
-  .map(f=>las(f).toString()).join("\n")+"\n;({glbLas,glbVila,glbPose,glbSkinna,s3HastStyr,s3HastBas,s3HastKropp,s3HmFor,S3_SADELLAGE,GANGFAS,GANGBEN,gangBen,M4})",ctx);
+  .map(f=>las(f).toString()).join("\n")+"\n;({S3_TYGEL,s3JackTrans,glbLas,glbVila,glbPose,glbSkinna,s3HastStyr,s3HastBas,s3HastKropp,s3HmFor,S3_SADELLAGE,GANGFAS,GANGBEN,gangBen,M4})",ctx);
 const hast=vm.runInContext(las("src/spel/hastar.js").toString()+"\nHORSES.blackrock_jack",ctx);
 export const C=X.s3HmFor(hast), m=X.glbLas(C.fil), V=X.glbVila(m);
 assert.equal(C.fil,"jack.glb");
+export const trans=X.s3JackTrans(), tygel=X.S3_TYGEL;
 export const monster=X.GANGFAS, ben=X.GANGBEN;
 export const sadel=X.S3_SADELLAGE;
 export const skala=X.s3HastKropp({hast}).M;

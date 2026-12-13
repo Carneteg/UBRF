@@ -418,6 +418,7 @@ function s3BygHast(){
   D.led=nyNat(new Bygge().klot(0.042,"#FFFFFF",null,9));
   D.hand=nyNat(new Bygge().klot(1,"#2B2620",M4.skala(0.046,0.050,0.038),9));
   D.bygel=nyNat(new Bygge().cyl(0.009,0.009,1,"#E1D8BF",null,8));
+  D.jackTrans=nyNat(s3JackTrans());
   D.rem=nyNat(new Bygge().cyl(0.012,0.012,1,"#241A12",null,S(5,4)));
   /* Hinder och stolpar. */
   D.bom=nyNat(new Bygge().cyl(0.055,0.055,1,vit,null,S(8,6)));
@@ -849,13 +850,73 @@ function s3HmLokal(q,c){c=c||S3HM; return [c.X0+c.d*c.s*(q[2]-c.Z0), c.s*q[1], -
 // Jack, egen UBRF-rigg. Modellpunkter från tools/gor-jack.py, inte
 // kroppsmått på ponnyn. D-ponnyns befintliga kategoriskala ligger utanpå.
 const S3_SADELLAGE=[0.10,1.52,0];
+// Träns i jack.glb:s vilokoordinater. Tvärsnitt tagna på spelnätet,
+// inte mått på Jacks verkliga utrustning. Samma nät exporteras till Luau.
+const JACK_RING=[.105,1.477,1.344], JACK_RADIE=.034;
+const S3_TYGEL={sida:.249, ned:.055};
+function s3JackTrans(){
+  const b=new Bygge(), lader="#68432D", metall="#DCC8A4";
+  // Profilens första axel är utåt, den andra tvärs över lädret.
+  function band(farg,n,djup,bredd,snitt){
+    s3Svep(b,farg,n,4,(t,u)=>{
+      const [p,ut,tvars]=snitt(t);
+      const a=2*Math.PI*u+Math.PI/4;
+      return p.map((v,i)=>v+Math.SQRT2*(djup*Math.cos(a)*ut[i]+bredd*Math.sin(a)*tvars[i]));
+    });
+  }
+  // Nosgrimma runt hela nosryggen och under käken.
+  band(lader,16,.005,.017,t=>{
+    const a=2*Math.PI*t, x=Math.sin(a), r=Math.cos(a);
+    const ut=[x,.57*r,.822*r];
+    return [[.111*x,1.614+.109*ut[1],1.323+.109*ut[2]],ut,[0,-.822,.57]];
+  });
+  // Spegla en sammanhängande rem över mittlinjen. Varje punkt
+  // består av läge och ytans riktning på den högra sidan.
+  function rem(halva,bredd){
+    const rad=halva.concat(halva.slice(0,-1).reverse().map(([x,y,z,a,b,c])=>[-x,y,z,-a,b,c]));
+    band(lader,rad.length-1,.005,bredd,t=>{
+      const i=Math.round(t*(rad.length-1)), p=rad[i];
+      const fran=rad[Math.max(0,i-1)], till=rad[Math.min(i+1,rad.length-1)];
+      const [x,y,z]=till.map((v,j)=>v-fran[j]), [a,b,c]=p.slice(3);
+      const w=[y*c-z*b,z*a-x*c,x*b-y*a], L=Math.hypot(...w);
+      return [p.slice(0,3),[a,b,c],w.map(v=>v/L)];
+    });
+  }
+  const [x,y,z]=JACK_RING;
+  // Kindstyckena går från bettring till bettring över nacken.
+  rem([[x,y+JACK_RADIE,z,1,0,0],[.103,1.56,1.331,1,0,0],
+    [.118,1.612,1.293,1,0,0],[.121,1.67,1.25,1,0,0],
+    [.152,1.75,1.18,1,0,0],[.156,1.82,1.14,1,0,0],
+    [.149,1.90,1.09,1,0,0],[.123,1.96,1.05,.94,.34,0],
+    [.087,2.003,1.02,.71,.71,0],[.048,2.026,1.012,.38,.92,0],
+    [0,2.038,1.01,0,1,0]],.011);
+  rem([[.123,1.96,1.05,1,0,0],[.131,1.959,1.1,1,0,0],
+    [.123,1.958,1.158,.97,0,.24],[.107,1.955,1.209,.87,0,.5],
+    [.079,1.952,1.25,.64,0,.77],[.043,1.950,1.272,.36,0,.93],
+    [0,1.949,1.28,0,0,1]],.013);
+  for(const s of [-1,1]){
+    band(metall,14,.004,.004,t=>{
+      const a=t*2*Math.PI, h=Math.cos(a), f=Math.sin(a);
+      return [[s*x,y+JACK_RADIE*h,z+JACK_RADIE*f],[0,h,f],[-1,0,0]];
+    });
+    // Främre delen av ringen fäster i modellens mungipa.
+    band(metall,1,.006,.006,t=>[[s*(.083+t*(x-.083)),y,z+JACK_RADIE],[0,1,0],[0,0,s]]);
+    // Smala beslag runt kindstycket.
+    for(const dy of [0,.041]){
+      band(metall,2,.003,.014,t=>{
+        const h=dy+.006*t;
+        return [[s*(.162-.082*h),1.826+h,1.136-.625*h],[s,0,0],[0,-s*.53,-s*.848]];
+      });
+    }
+  }
+  return b;
+}
 const S3HM_JACK=s3HmKonfig({fil:"jack.glb",d:1,s:1,X0:0,Z0:0,
   ben:[
     ...["L","R"].map(s=>({ked:[s+"Shoulder",s+"Carpus",s+"FrontFetlock",s+"FrontHoof"],a:0,b:1,c:2,fram:true})),
     ...["L","R"].map(s=>({ked:[s+"Hip",s+"Stifle",s+"Hock",s+"HindFetlock",s+"HindHoof"],lar:true,a:1,b:2,c:3,fram:false}))],
   hals:["Neck","Poll"],huvud:["Poll","Muzzle"],svans:["Tail","Tip"],
-  trans:{bett:[.107,1.48,1.40],nos:[.113,1.596,1.336],nosTopp:[0,1.659,1.43],
-    kind:[.151,1.752,1.18],nacke:[.122,1.995,1.02],panna:[.142,1.962,1.16],pannaMitt:[0,1.992,1.249]}});
+  trans:{bett:[JACK_RING[0],JACK_RING[1],JACK_RING[2]-JACK_RADIE]}});
 function s3HmFor(h){
   if(h?.egenModell===S3HM_JACK.fil&&typeof glbLas==="function"&&glbLas(S3HM_JACK.fil))return S3HM_JACK;
   if(h&&h.typ==="ponny"&&typeof glbLas==="function"&&glbLas(S3HM_PONNY.fil))return S3HM_PONNY;
@@ -1041,6 +1102,8 @@ function s3RitaHastModell(o){
       }
     }
     inst.trans=tr;
+    // ledM återanvänds av nästa häst. Behåll den här instansens pose.
+    if(C===S3HM_JACK)inst.transMat=L.slice();
     /* Kotornas lägen (hovskägget) i hästens rum. */
     inst.kotor=C.ben.map(B=>{const W=m.varld[m.nod[B.ked[B.c]]]; return s3HmLokal([W[12],W[13],W[14]],C);});
   }else GL.rita(inst.nat,modell,opt);
@@ -1056,12 +1119,16 @@ function s3RitaHastModell(o){
     for(const sd of [-1,1])   // gjorden runt bålen, ner under buken
       rita(D.rem,s3Segment([0.10,1.48,sd*0.17],[0.10,0.86,sd*0.21],1),"#4A3526");
     /* Tränset: nosgrimma, kindstycken, nackstycke och pannband. */
-    const R=(a,b,t)=>rita(D.rem,s3Segment(a,b,t||1.5),"#6B4A2E");
-    for(const sd of ["V","H"]){
-      R(tr["nos"+sd],tr.nosTopp); R(tr["bett"+sd],tr["kind"+sd]); R(tr["kind"+sd],tr["nacke"+sd]);
-      R(tr["panna"+sd],tr.pannaMitt);
+    if(C===S3HM_JACK){
+      GL.rita(D.jackTrans,M4.mul(modell,inst.transMat),{});
+    }else{
+      const R=(a,b,t)=>rita(D.rem,s3Segment(a,b,t||1.5),"#6B4A2E");
+      for(const sd of ["V","H"]){
+        R(tr["nos"+sd],tr.nosTopp); R(tr["bett"+sd],tr["kind"+sd]); R(tr["kind"+sd],tr["nacke"+sd]);
+        R(tr["panna"+sd],tr.pannaMitt);
+      }
+      R(tr.nackeV,tr.nackeH);
     }
-    R(tr.nackeV,tr.nackeH);
   }
   if(o.ryttare){
     const bett=[(tr.bettV[0]+tr.bettH[0])/2,(tr.bettV[1]+tr.bettH[1])/2,(tr.bettV[2]+tr.bettH[2])/2];
@@ -1538,7 +1605,7 @@ function s3RitaRyttareModell(bas,o,S){
     const p=glbNodLage(m,(s===VS?"Left":"Right")+"Hand"); if(!p)continue;
     const bett=(s>0?o.bettV:o.bettH)||[o.huvudPos[0],o.huvudPos[1],(o.huvudPos[2]||0)+s*0.075];
     // Tygeln löper utanför halsen från handen till respektive bettring.
-    const mitt=[(p[0]+bett[0])/2,(p[1]+bett[1])/2-.055*(1-drag),s*.249];
+    const mitt=[(p[0]+bett[0])/2,(p[1]+bett[1])/2-S3_TYGEL.ned*(1-drag),s*S3_TYGEL.sida];
     for(const [a,b] of [[p,mitt],[mitt,bett]])GL.rita(S3.del.rem,M4.mul(bas,s3Segment(a,b,.72)),{ton:"#A88658"});
   }
   for(const s of [-1,1]){

@@ -1334,7 +1334,7 @@ RunService.RenderStepped:Connect(function(dt)
 		loco.valdSits,loco.valdFattning=nil,nil
 		ride.animation:step(loco, dt)
 		HastGang.mata(ride.rig.model, loco)
-		JackVisuell.steg(loco,dt)
+		JackVisuell.steg(loco,dt,ride.movement.hjalper.tygel)
 		ride.rider:step(loco, dt)
 		ride.camera:step(loco, dt)
 		return
@@ -1452,7 +1452,7 @@ RunService.RenderStepped:Connect(function(dt)
 	--[[ #264: ett ekipage, en klocka. Benen i `HastGang` läser samma fas
 	     och gångart som ljudet och ryttaren nedan. ]]
 	HastGang.mata(ride.rig.model, loco)
-	JackVisuell.steg(loco,dt)
+	JackVisuell.steg(loco,dt,ride.movement.hjalper.tygel)
 	ride.rider:step(loco, dt)
 	ride.sound:step(loco, dt)
 	ride.effects:step(loco, dt)
