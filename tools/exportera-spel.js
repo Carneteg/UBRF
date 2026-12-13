@@ -365,6 +365,7 @@ for (const [id, h] of Object.entries(HORSES)) {
      på de hästar vars färg är AVLÄST ur UBRF:s eget foto; `visuellStatus`
      säger vilket. Utan dem målar Roblox mule och man i ett stycke, vilket
      är rätt svar för en häst vi inte har läst av. */
+  if (h.egenModell) o.egenModell = h.egenModell;
   if (h.mule) o.mule = h.mule;
   if (h.manKarna) o.manKarna = h.manKarna;
   /* `monster` bär en observation Roblox INTE kan rita — Berras skäck.

@@ -857,7 +857,7 @@ const S3HM_JACK=s3HmKonfig({fil:"jack.glb",d:1,s:1,X0:0,Z0:0,
   trans:{bett:[.107,1.48,1.40],nos:[.113,1.596,1.336],nosTopp:[0,1.659,1.43],
     kind:[.151,1.752,1.18],nacke:[.122,1.995,1.02],panna:[.142,1.962,1.16],pannaMitt:[0,1.992,1.249]}});
 function s3HmFor(h){
-  if(h?.id==="blackrock_jack"&&typeof glbLas==="function"&&glbLas(S3HM_JACK.fil))return S3HM_JACK;
+  if(h?.egenModell===S3HM_JACK.fil&&typeof glbLas==="function"&&glbLas(S3HM_JACK.fil))return S3HM_JACK;
   if(h&&h.typ==="ponny"&&typeof glbLas==="function"&&glbLas(S3HM_PONNY.fil))return S3HM_PONNY;
   return S3HM;
 }

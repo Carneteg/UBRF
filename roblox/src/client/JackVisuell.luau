@@ -8,6 +8,7 @@ local Gangfas = require(RS.HorseCore.Gangfas)
 local M = Config.STUDS_PER_METRE
 local JackVisuell = {}
 local aktiv
+local modellfil="jack.glb"
 
 local function v(p)
 	return Vector3.new(p[1],p[2],p[3])*M
@@ -34,7 +35,7 @@ end
 
 local function aktuell(s)
 	return s==aktiv and s.rig.model.Parent~=nil and s.rig.root.Parent~=nil
-		and s.rig.model:GetAttribute("HorseId")=="blackrock_jack"
+		and s.rig.model:GetAttribute("HorseId")==s.id and s.rig.model:GetAttribute("EgenModell")==modellfil
 end
 
 -- Bygget delas över bildrutor. Är ritten redan över stannar det här.
@@ -261,9 +262,10 @@ end
 
 function JackVisuell.start(rig)
 	JackVisuell.slut()
-	if rig.model:GetAttribute("HorseId")~="blackrock_jack" or not rig.humanoid
+	local id=rig.model:GetAttribute("HorseId")
+	if not id or rig.model:GetAttribute("EgenModell")~=modellfil or not rig.humanoid
 		or rig.model:GetAttribute("VisuellProfil")~="k3" then return end
-	local s={rig=rig,laddar=true,dold={},cache={},nu={}}
+	local s={rig=rig,id=id,laddar=true,dold={},cache={},nu={}}
 	aktiv=s
 	task.spawn(function()
 		local ok,fel=pcall(bygg,s)

@@ -99,6 +99,12 @@ hast:SetAttribute("HorseId","annan")
 JackVisuell.start(rig)
 assert(antal==0)
 hast:SetAttribute("HorseId","blackrock_jack")
+JackVisuell.start(rig)
+assert(antal==0)
+hast:SetAttribute("EgenModell","okand.glb")
+JackVisuell.start(rig)
+assert(antal==0)
+hast:SetAttribute("EgenModell","jack.glb")
 for _,id in ipairs({"nekad","minne","stel"}) do
 	mode=id
 	JackVisuell.start(rig)
