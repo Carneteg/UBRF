@@ -39,3 +39,22 @@ No agent can implement and independently approve the same substantial change.
 Technical checks or merge do not grant product acceptance. Do not infer push,
 publication, installation, extra agents or deletion permission from a cleanup
 or implementation request; use the current working agreement.
+
+## Kommunikation mellan Claude och Codex (ägarbeslut 2026-12-13)
+
+Claude och Codex delar inte chatt. All kommunikation sker i PR-kommentarer och issues på GitHub. Regeln gäller utöver repots befintliga grindar för granskning, merge och drift.
+
+- **Avsluta varje leverans med en överlämningskommentar på PR:en** enligt mallen nedan. Lämna den även när du bara granskat.
+- **Anropa den andra parten i kommentaren.** Codex anropas med `@codex review`. Claude saknar GitHub-app i repot och läser därför öppna PR:er och deras kommentarer när en session startar. Skriv `Till Claude:` först i kommentaren så att den är lätt att hitta.
+- **En skrivare per PR.** Granskaren kommenterar men pushar inte till byggarens gren.
+- **Högst 3 granskningsrundor per PR.** En runda är en granskning plus byggarens svar eller ändring. Börja varje granskningskommentar med `Granskningsrunda N/3`. Om PR:en inte är godkänd efter runda 3 slutar granskaren anropa byggaren och skriver i stället en sammanfattning till Tobias i PR:en, märkt `@Carneteg` och `Beslut behövs`: vad parterna är oense om, båda ståndpunkterna i en mening var, och granskarens rekommendation. Ingen fjärde runda startar utan Tobias svar.
+
+Mall för överlämning:
+
+```
+Gjort: <vad>
+Commit: <sha>
+Tester: <kommando> → <resultat>
+Återstår: <vad, eller "inget">
+Till mottagaren: <vad den andra parten ska göra>
+```
