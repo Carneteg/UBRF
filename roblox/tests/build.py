@@ -403,6 +403,7 @@ KLIENT = SPEL + [
     ("JackHorn", "src/client/JackHorn.luau"),
     ("JackVikt", "src/client/JackVikt.luau"),
     ("JackYtor", "src/client/JackYtor.luau"),
+    ("JackSadel", "src/client/JackSadel.luau"),
     ("JackSteg", "src/client/JackSteg.luau"),
     ("JackVisuell", "src/client/JackVisuell.luau"),
     ("EgenBana",           "src/client/EgenBana.luau"),

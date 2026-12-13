@@ -157,3 +157,9 @@ Tobias har skrivit ”Merga o fortsätt” om `codex/jack-ridvag-20261213` vid `
 ### Rättelse från Tobias 2026-12-13
 
 ”Jack är ju svart.” Blackrock Jack är svart. Det ersätter den äldre fototolkningen ”mörkbrun, nästan svart”. Val av färgkoder och ljussättning är spelgrafik. Inga andra hästfakta ändras.
+
+### Fortsatt bygge och banunderlag 2026-12-13
+
+Tobias bad att spelet skulle färdigställas och skickade en översiktskarta och en satellitbild av banorna vid Husbyvägen. Använd bilderna som referens. Inga kartbilder läggs i spelet eller i repot. Den långa banan längs Husbyvägen och den lilla vid stallet ska hållas isär. Bilden har ingen markerad start eller slutpunkt för fyrsprång.
+
+Tobias har därefter valt A för fyrsprång i spelet. Båda långsidorna inne på stora banan längs Husbyvägen, sakta av före hörnen. Detta gäller NO_STOR. Lilla banan och ridhuset omfattas inte. Säkerhetsmarginaler i spelet är grafik- och spelvärden [ASSUMPTION]. Inget påstående om tillåten verklig ridning. Övriga krav på referenser och prov kvarstår.
