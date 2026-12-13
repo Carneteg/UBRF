@@ -228,7 +228,7 @@ do
 	local function promptar()
 		local ut = {}
 		for _, d in ipairs(hast:GetDescendants()) do
-			if d.Name == "MountPrompt" or d.Name == "RidaNuPrompt" or d.Name == "LedPrompt" then
+			if d.Name == "MountPrompt" or d.Name == "StorBanaPrompt" or d.Name == "RidaNuPrompt" or d.Name == "LedPrompt" then
 				ut[d.Name] = d
 			end
 		end
@@ -250,12 +250,52 @@ do
 		promptar().RidaNuPrompt ~= nil and promptar().MountPrompt == nil)
 	prova("A. och startkortet har «Rida nu»", valMed("start:rida_nu") ~= nil)
 
+	__ReplicatedStorage.UBRFKomplex={__modul=UBRFKomplex}
+	local r=UBRFKomplex.ridhus
+	local m=Config.STUDS_PER_METRE
+	local inne=Vector3.new((r.origo.x+r.bana.x+4)*m,4,(UBRFKomplex.djup-r.origo.y-r.bana.y-6)*m)
+	hast.PrimaryPart=hastRot
+	hastRot.CFrame=CFrame.new(inne)
+	hastRot.Position=inne
+	flytta(inne)
+	IC.uppdatera()
+	prova("ingen uppsittning ute före förberedelser",not promptar().StorBanaPrompt)
+
 	-- B. Förberedd före ritt: «Sitt upp», inte «Rida nu».
 	for _, f in ipairs(Preparation.stegFaser()) do gorFas(f.id) end
 	visa("ready_to_mount")
 	prova("B. förberett pass i before_ride: «Sitt upp» syns, «Rida nu» döljs",
 		promptar().MountPrompt ~= nil and promptar().RidaNuPrompt == nil,
 		("Mount %s · Rida nu %s"):format(tostring(promptar().MountPrompt ~= nil), tostring(promptar().RidaNuPrompt ~= nil)))
+	local ute=promptar().StorBanaPrompt
+	local text=table.concat(N._rader()," / ")
+	prova("båda valen finns i pekpanelen",N._prompter()[1]==promptar().MountPrompt and N._prompter()[2]==ute and har(text,Sprak.t("falt.upp")),text)
+	prova("egen knapp för stora banan",ute and ute.KeyboardKeyCode==Enum.KeyCode.B
+		and ute.GamepadKeyCode==Enum.KeyCode.DPadRight and ute.ActionText=="Sitt upp på stora banan")
+	assert(ute)
+	Sprak.satLocale("en-us")
+	IC._skrivOmTexter()
+	prova("engelskt val",ute.ActionText=="Mount in the large arena")
+	Sprak.satLocale("sv-se")
+	IC._skrivOmTexter()
+	local anrop=Net.get("MountRequest")
+	local fore=anrop.OnServerInvoke
+	anrop.OnServerInvoke=function() return false,"falt.vanta" end
+	ute.Triggered:Fire()
+	local val=anrop._skickat[#anrop._skickat]
+	prova("bara häst och val skickas",#val==2 and val[1]==hast and val[2]=="stor")
+	anrop.OnServerInvoke=fore
+	prova("avslag visas",PC._avslag()==Sprak.t("falt.vanta"), PC._avslag())
+	__senasteDelay()
+	IC.setEnabled(false)
+	prova("ingen aktiv knapp i sadeln",not ute.Enabled)
+	IC.setEnabled(true)
+	hastRot.CFrame=CFrame.new(vidHasten)
+	hastRot.Position=vidHasten
+	flytta(vidHasten)
+	IC.uppdatera()
+	prova("valet försvinner utanför ridhuset",not promptar().StorBanaPrompt)
+
 
 	-- C. Eftervård: varken upprepad «Rida nu» eller en vilseledande «Sitt upp».
 	Pass.vidUppsittning(passA)

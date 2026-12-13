@@ -20,6 +20,7 @@ local Sprak = require(game:GetService("ReplicatedStorage").HorseCore.Sprak)
 local InteractionController = {}
 
 local prompts: { [Model]: ProximityPrompt } = {}
+local utePrompt: { [Model]: ProximityPrompt } = {}
 --[[ Ledningens egen knapp och dess läge. Läget speglar serverns svar
      och sätts aldrig av en gissning. ]]
 local ledKnappar: { [Model]: ProximityPrompt } = {}
@@ -36,7 +37,7 @@ local transaKnappar: { [Model]: ProximityPrompt } = {}
 local transaCheck: ((Model) -> boolean)? = nil
 --[[ Andra argumentet ar rittmarket ur uppsittningshandskakningen
      (#233, ChatGPT-review av #241). ]]
-local onMount: ((Model, string?) -> ())? = nil
+local onMount: ((Model, string?, string?) -> ())? = nil
 
 --[[ ══ TRE KNAPPAR PÅ SAMMA HÄST FÅR INTE LIGGA PÅ VARANDRA (#182) ═════
 
@@ -94,7 +95,7 @@ end
 --[[ Var i kolumnen en knapp hamnar. Produktordning, inte alfabetisk:
 	uppsittningen overst, genvagen dit i mitten, den frivilliga omsorgen
 	underst. Se noten vid `PROMPT_STEG`. ]]
-local PROMPT_RAD = { MountPrompt = -1, RidaNuPrompt = 0, LedPrompt = 1,
+local PROMPT_RAD = { MountPrompt = -1, StorBanaPrompt = 0, RidaNuPrompt = 0, LedPrompt = 1,
 	SadlaPrompt = 2, TransaPrompt = 2 }
 
 --[[ ── SAMMA ORDNING GÄLLER ÖVERALLT (#246 QA-blockerare) ─────────────
@@ -185,6 +186,8 @@ end
 	i stället för ur en avskrift — samma skäl som `KontrollHjalp.GAMEPADKNAPP`. ]]
 InteractionController.GAMEPAD = {
 	MountPrompt = Enum.KeyCode.ButtonX,
+	-- Visas först när «Rida nu» har försvunnit.
+	StorBanaPrompt = Enum.KeyCode.DPadRight,
 	RidaNuPrompt = Enum.KeyCode.DPadRight,
 	LedPrompt = Enum.KeyCode.DPadLeft,
 	--[[ #235 FAS 2. Styrkorset ar slut — vanster och hoger gick till
@@ -403,15 +406,12 @@ function InteractionController.setReadyCheck(fn: ((Model) -> boolean)?)
 	redoFor = fn
 end
 
-local function addPrompt(model: Model)
-	if prompts[model] then return end
-	if not farVisas(model) then return end
-	local rig = RigAdapter.build(model)
-	if not rig then return end
+local function uppsittning(model: Model, rig: any, stor: boolean): ProximityPrompt
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "MountPrompt"
-	prompt.ActionText = Sprak.t("interaktion.sitt_upp")
+	prompt.Name = if stor then "StorBanaPrompt" else "MountPrompt"
+	prompt.ActionText = Sprak.t(if stor then "falt.upp" else "interaktion.sitt_upp")
+	if stor then prompt.KeyboardKeyCode = Enum.KeyCode.B end
 	prompt.ObjectText = model:GetAttribute("HorseName") or model.Name
 	prompt.HoldDuration = 0.35
 	prompt.MaxActivationDistance = 12
@@ -438,7 +438,12 @@ local function addPrompt(model: Model)
 
 			Hade nejet bara routats vidare utan argumentet hade spelaren
 			fått läsa "%s remains". ]]
-		local ok, reason, extra = Net.get("MountRequest"):InvokeServer(model)
+		local ok, reason, extra
+		if stor then
+			ok, reason, extra = Net.get("MountRequest"):InvokeServer(model, "stor")
+		else
+			ok, reason, extra = Net.get("MountRequest"):InvokeServer(model)
+		end
 		if ok and onMount then
 			--[[ `extra` bär SKÄLETS ARGUMENT på avslag och RITTMÄRKET på ja
 			     (#233, ChatGPT-review av #241). De två kan inte förväxlas:
@@ -446,7 +451,7 @@ local function addPrompt(model: Model)
 			     andras värde. Märket måste följa med hit, för det är
 			     `init.client` som skickar avsikterna och alltså den som
 			     behöver kunna tala om vilken ritt de hör till. ]]
-			onMount(model, extra)
+			onMount(model, extra, if stor then "stor" else "ridhus")
 		elseif not ok then
 			--[[ Skälet är en språknyckel sedan #162. Loggen skriver båda:
 				nyckeln för den som felsöker, texten för den som läser
@@ -463,7 +468,25 @@ local function addPrompt(model: Model)
 		end
 	end)
 
-	prompts[model] = prompt
+	return prompt
+end
+
+local function taBortUte(model: Model)
+	local knapp = utePrompt[model]
+	if knapp then knapp:Destroy(); utePrompt[model] = nil end
+end
+
+local function addPrompt(model: Model)
+	if not farVisas(model) then return end
+	local rot = model.PrimaryPart
+	local ute = InteractionController.g01Lage() == true and rot
+		and Core.Gangfas.storStart(rot.Position, Core.Config.STUDS_PER_METRE) ~= nil
+	if not ute then taBortUte(model) end
+	if prompts[model] and (not ute or utePrompt[model]) then return end
+	local rig = RigAdapter.build(model)
+	if not rig then return end
+	if not prompts[model] then prompts[model] = uppsittning(model, rig, false) end
+	if ute and not utePrompt[model] then utePrompt[model] = uppsittning(model, rig, true) end
 end
 
 local function addLedPrompt(model: Model)
@@ -539,6 +562,7 @@ local function addLedPrompt(model: Model)
 end
 
 local function removeMount(model: Model)
+	taBortUte(model)
 	local prompt = prompts[model]
 	if prompt then
 		prompt:Destroy()
@@ -889,6 +913,7 @@ end
      Knapparna bär sin text från när de byggdes; ett byte skriver om varje
      knapp som finns, med samma nycklar som bygget använde. ]]
 function InteractionController._skrivOmTexter()
+	for _, p in pairs(utePrompt) do p.ActionText = Sprak.t("falt.upp") end
 	for _, p in pairs(prompts) do p.ActionText = Sprak.t("interaktion.sitt_upp") end
 	for model, p in pairs(ledKnappar) do p.ActionText = ledtext(model, lederNu == model) end
 	for _, p in pairs(ridaKnappar) do p.ActionText = Sprak.t("interaktion.rida_nu") end
@@ -900,7 +925,7 @@ function InteractionController._skrivOmTexter()
 	end
 end
 
-function InteractionController.start(mountCallback: (Model) -> ())
+function InteractionController.start(mountCallback: (Model, string?, string?) -> ())
 	onMount = mountCallback
 	Sprak.vidByte(function() InteractionController._skrivOmTexter() end)
 	lyssnaPaLedningen()
@@ -932,6 +957,7 @@ end
 	EFTERÅT — `uppdatera()` kör medan man rider. ]]
 function InteractionController.setEnabled(enabled: boolean)
 	promptarPa = enabled
+	for _, prompt in utePrompt do prompt.Enabled = enabled end
 	for _, prompt in prompts do prompt.Enabled = enabled end
 	for _, prompt in ledKnappar do prompt.Enabled = enabled end
 	for _, prompt in ridaKnappar do prompt.Enabled = enabled end

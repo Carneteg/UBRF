@@ -158,7 +158,7 @@ const ut = {
      spelets vy in i samma rektanglar, så att tester och byggare kan fråga
      antingen "vilken yta i verkligheten" eller "vilken yta i spelet". */
   traningsytor: TRANINGSYTOR,
-  faltspar: FALTSPAR,
+  faltspar: { ...FALTSPAR, grindX: vm.runInContext("storGrind().p[0]", ctx) },
   banor: { uteridbanan: UTEBANA, paddock: PADDOCK },
   staket: ANL.staket,
   props: ANL.props,

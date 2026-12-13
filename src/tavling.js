@@ -121,7 +121,7 @@ function sittUppDirekt(plats){
   /* Ute sitter man upp vid rätt grind, vänd in mot banan. */
   if(plats==="stor"){
     G.px=storGrind().p[0]-PADDOCK.x;
-    G.py=1.5; G.rikt=Math.PI/2;
+    G.py=FALTSPAR.innanfor; G.rikt=Math.PI/2;
   }
   if(plats==="utebana"&&typeof UTEBANA!=="undefined"){G.px=UTEBANA.w/2;G.py=1.5;G.rikt=Math.PI/2;}
   ridSittUpp(G.hastId,plats);          // G02-A: tillståndet FÖRE lektionen, se ovan

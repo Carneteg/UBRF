@@ -69,6 +69,14 @@ Sprak.text = {
 		sv = "Håll rakt spår. Vi saktar av före hörnet.",
 		en = "Keep straight. We slow down before the corner.",
 	},
+	["falt.inne"] = {
+		sv = "Välj stora banan vid hästen i ridhuset.",
+		en = "Choose the large arena beside your horse in the riding hall.",
+	},
+	["falt.vanta"] = {
+		sv = "Ingen fri plats vid grinden. Vänta lite eller rid inne.",
+		en = "No space at the gate. Wait a moment or ride indoors.",
+	},
 	["falt.upp"] = {
 		sv = "Sitt upp på stora banan",
 		en = "Mount in the large arena",

@@ -357,7 +357,7 @@ local function onskarAvsittning()
 	end
 end
 
-local function mount(model: Model, rittId: string?)
+local function mount(model: Model, rittId: string?, plats: string?)
 	--[[ EN NY RITT GOR VARJE VANTANDE SVAR INERT. Se noten vid
 	     `sessionGen`: en coroutine som star och vantar pa serverns
 	     besked om en TIDIGARE ritt far inte rora nagon yta efter
@@ -380,6 +380,9 @@ local function mount(model: Model, rittId: string?)
 		return false
 	end
 	local stats = Config.resolveStats(rig.stats)
+	-- MountChanged och svaret på MountRequest kan hinna först var för sig.
+	-- Vid återanslutning finns samma uppgift kvar på den ridna hästen.
+	local utomhus = (plats or model:GetAttribute("RidStart")) == "stor"
 
 	ride = {
 		model = model,
@@ -400,7 +403,7 @@ local function mount(model: Model, rittId: string?)
 		     webbens src/riding/telemetri.js. Sätts FÖRE första bildrutan
 		     av samma skäl som på webben — annars finns ett fönster där
 		     loopen kan läsa en avsutten ryttare mitt i en ritt. ]]
-		ritt = Telemetri.sittUpp(Telemetri.nyRitt(), model.Name, "ridhus"),
+		ritt = Telemetri.sittUpp(Telemetri.nyRitt(), model.Name, if utomhus then "stor" else "ridhus"),
 		telemetri = nil :: { [string]: any }?,
 		syncTimer = 0,
 		--[[ #233 Fas 4b. Monotont löpnummer på avsikterna, så att servern
@@ -495,7 +498,9 @@ local function mount(model: Model, rittId: string?)
 	     Ridbanan och sargen hänger direkt under den. ]]
 	local anlaggning = workspace:FindFirstChild("Anläggning")
 	JackVisuell.start(rig)
-	EgenBana.start(anlaggning and anlaggning:FindFirstChild("UBRF"),player)
+	if not utomhus then
+		EgenBana.start(anlaggning and anlaggning:FindFirstChild("UBRF"),player)
+	end
 	--[[ HÄSTEN FÖRE LEKTIONEN. `UgnetaTema` behöver veta vem hon är för
 	     att kunna säga «det där kom från henne», och behöver hennes lynne
 	     för att kunna avgöra OM det gjorde det.
@@ -535,8 +540,14 @@ local function mount(model: Model, rittId: string?)
 	--[[ RITTMÄRKET VIDARE. Lektionen hör till EN ritt, och märket är hur
 	     den vet om en ny uppsittning är samma ritt igen — en
 	     återförening efter ett nekat nej — eller en ny. ]]
-	LektionController.start(anlaggning and anlaggning:FindFirstChild("UBRF"),
-		ride and ride.rittId, EgenBana)
+	if utomhus then
+		-- Fri ritt. Inga uppgifter vid ridhusets bokstäver ute på banan.
+		UgnetaController.satLektionsVal(nil)
+		UgnetaController.dolj()
+	else
+		LektionController.start(anlaggning and anlaggning:FindFirstChild("UBRF"),
+			ride and ride.rittId, EgenBana)
+	end
 	--[[ #273 S1: kontrollistan öppnas inte av sig själv vid uppsittningen.
 	     Vänstermenyns fyra kärnrader står redan där. ]]
 
@@ -977,7 +988,7 @@ Prompttext.start()
 
 --[[ Servern talar om när uppsittningen ändras — även när den ändras av
      något annat än oss, som respawn eller att hästen tas bort. ]]
-Net.get("MountChanged").OnClientEvent:Connect(function(model: Model, rider: Player?)
+Net.get("MountChanged").OnClientEvent:Connect(function(model: Model, rider: Player?, plats: string?)
 	if rider == player then
 		--[[ Ett nytt auktoritativt JA om DEN HÄR hästen upphäver en
 		     tidigare återkallelse av henne. ]]
@@ -988,7 +999,7 @@ Net.get("MountChanged").OnClientEvent:Connect(function(model: Model, rider: Play
 		if not ride or ride.model ~= model then
 			--[[ Gick det inte nu kan riggen vara halvreplikerad. Se
 			     noten vid `startaAterforening`. ]]
-			if mount(model) ~= true then
+			if mount(model, nil, plats) ~= true then
 				startaAterforening(model)
 			end
 		end
@@ -1450,7 +1461,11 @@ RunService.RenderStepped:Connect(function(dt)
 		if nyckel=="ugneta.rad.lattridning" and (loco.gait~="trot" or sitsVal=="seated"
 			or sitsVal=="light" or math.abs(loco.seatAxis or 0)>0.5) then nyckel,args=nil,nil end
 		if loco.faltDrar then nyckel,args="falt.rakt",nil
-		elseif loco.faltRedo then nyckel,args="falt.driv",nil end
+		elseif loco.faltRedo then nyckel,args="falt.driv",nil
+		elseif ride.ritt.plats=="stor" and loco.gait=="halt" and not avsittVantar
+			and tak=="canter" and loco.paStoraBanan and loco.faltEnergi then
+			nyckel,args="falt.rid",nil
+		end
 		UgnetaController.ridrad(nyckel, args)
 	end
 

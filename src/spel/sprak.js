@@ -68,6 +68,8 @@ const SPRAK = {
   "gangart.trot": { sv: "Trav", en: "Trot" },
   "gangart.canter": { sv: "Galopp", en: "Canter" },
   "falt.rakt": { sv: "Håll rakt spår. Vi saktar av före hörnet.", en: "Keep straight. We slow down before the corner." },
+  "falt.inne": { sv: "Välj stora banan vid hästen i ridhuset.", en: "Choose the large arena beside your horse in the riding hall." },
+  "falt.vanta": { sv: "Ingen fri plats vid grinden. Vänta lite eller rid inne.", en: "No space at the gate. Wait a moment or ride indoors." },
   "falt.upp": { sv: "Sitt upp på stora banan", en: "Mount in the large arena" },
   "falt.rid": { sv: "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.", en: "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner." },
   "falt.driv": { sv: "Driv för fyrsprång", en: "Ask for gallop" },
