@@ -89,7 +89,7 @@ local function skapa()
 	return n
 end
 __services.AssetService={CreateEditableMesh=skapa,CreateMeshPartAsync=function(_,n)
-	assert(n.b==24 and n.v==9771 and n.t==19262 and n.t<20000 and n.no==n.v and n.f==n.t and n.y==n.t)
+	assert(n.b==24 and n.v==9771+485 and n.t==19262+688 and n.t<20000 and n.no==n.v and n.f==n.t and n.y==n.t)
 	del=Instance.new("MeshPart")
 	del.HasSkinnedMesh=mode~="stel"
 	return del
@@ -154,6 +154,40 @@ local loco={gait="halt",phase=0,speed=0}
 JackVisuell.steg(loco,1/60)
 assert(workspace:FindFirstChild(vy) and del.Parent and not del.CanCollide and not del.CanQuery and not del.CanTouch)
 assert(kropp.LocalTransparencyModifier==1 and trans.LocalTransparencyModifier==1 and sadel.LocalTransparencyModifier==.3)
+-- Två sammanhängande tyglar. Mät delarnas faktiska ändar efter att
+-- båda händerna flyttats och kontrollera att mitten lyfts vid tygeltag.
+local function tyglar(drag)
+	JackVisuell.steg(loco,1/60,drag)
+	local delar={}
+	for _,d in ipairs(del.Parent:GetChildren()) do
+		assert(d.Name~="Träns","dubbelt träns")
+		if d.Name=="Tygel" then
+			local v=d.CFrame.LookVector*(d.Size.Z*.5)
+			table.insert(delar,{d.CFrame.Position-v,d.CFrame.Position+v})
+		end
+	end
+	assert(#delar==4)
+	for _,sida in ipairs({-1,1}) do
+		local hand=if sida<0 then rig.attachments.LeftHandAttachment else rig.attachments.RightHandAttachment
+		local hittad=false
+		for _,bak in ipairs(delar) do
+			if (bak[2]-hand.WorldPosition).Magnitude>.0001 then continue end
+			for _,fram in ipairs(delar) do
+				if (fram[2]-bak[1]).Magnitude>.0001 then continue end
+				local mitt=fram[2]
+				local fall=((fram[1]+bak[2])*.5).Y-mitt.Y
+				assert(fram[1].X*sida>0 and mitt.X*sida>math.abs(fram[1].X))
+				assert(math.abs(fall-JackSteg.tygel.ned*Config.STUDS_PER_METRE*(1-drag))<.0001)
+				hittad=true
+			end
+		end
+		assert(hittad,"saknar sammanhängande tygel till rätt hand")
+	end
+end
+tyglar(0)
+rig.attachments.LeftHandAttachment.WorldPosition=Vector3.new(-.38,4.7,-1.2)
+rig.attachments.RightHandAttachment.WorldPosition=Vector3.new(.45,4.9,-1.3)
+tyglar(.8)
 local ben={}
 for i,l in ipairs(JackSteg.leder) do
 	local b=assert(del:FindFirstChild(l[1],true))

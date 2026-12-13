@@ -139,27 +139,19 @@ local function bygg(s)
 	-- Linjera sadeln längs hästen en gång. Läs marken från det orörda
 	-- kollisionshöljet, inte från ett guppande sadelfäste.
 	s.fram=s.rig.root.CFrame:PointToObjectSpace(sadel.WorldPosition).Z-v(s.data.sadel).Z
-	s.remmar={}
-	local function rem(a,b,hand)
+	-- Tränset ingår nu i nätet. Bara tyglarna går mellan två rörliga fästen.
+	s.tyglar={}
+	local q=v(s.data.trans.bett)
+	local function tygel()
 		local r=yta(s,Instance.new("Part"))
-		r.Name=if hand then "Tygel" else "Träns"
+		r.Name="Tygel"
 		r.Color=Color3.fromRGB(63,40,26)
-		table.insert(s.remmar,{del=r,a=a,b=b,hand=hand})
+		return r
 	end
-	local t=s.data.trans
 	for _,sida in ipairs({-1,1}) do
-		local function p(namn)
-			local q=v(t[namn])
-			return Vector3.new(sida*q.X,q.Y,q.Z)
-		end
-		rem(p("nos"),p("nosTopp"))
-		rem(p("bett"),p("kind"))
-		rem(p("kind"),p("nacke"))
-		rem(p("panna"),p("pannaMitt"))
-		rem(p("bett"),nil,if sida<0 then f.LeftHandAttachment else f.RightHandAttachment)
+		local hand=if sida<0 then f.LeftHandAttachment else f.RightHandAttachment
+		table.insert(s.tyglar,{fram=tygel(),bak=tygel(),sida=sida,bett=Vector3.new(sida*q.X,q.Y,q.Z),hand=hand})
 	end
-	local nack=v(t.nacke)
-	rem(nack,Vector3.new(-nack.X,nack.Y,nack.Z))
 end
 
 -- Studioklienten läser samma lokala ledposer som webben räknade fram.
@@ -218,7 +210,12 @@ local function posera(s,loco,dt)
 	end
 end
 
-local function visa(s,loco,dt)
+local function spann(del,a,b)
+	del.Size=Vector3.new(.023,.023,(a-b).Magnitude)
+	del.CFrame=CFrame.lookAt((a+b)*.5,b)
+end
+
+local function visa(s,loco,dt,tygel)
 	local rig=s.rig
 	local rot=rig.root
 	local mark=-rot.Size.Y/2-rig.humanoid.HipHeight
@@ -233,12 +230,15 @@ local function visa(s,loco,dt)
 		cf=huvud.CFrame*huvud.Transform*cf
 	end
 	cf=s.del.CFrame*cf
-	for _,r in ipairs(s.remmar) do
-		local a=cf:PointToWorldSpace(r.a)
-		local b=if r.hand then r.hand.WorldPosition else cf:PointToWorldSpace(r.b)
-		local t=if r.hand then .023 else .038
-		r.del.Size=Vector3.new(t,t,(a-b).Magnitude)
-		r.del.CFrame=CFrame.lookAt((a+b)*.5,b)
+	-- Samma väg utanför halsen som i s3RitaRyttareModell på webben.
+	local fall=s.data.tygel.ned*M*(1-math.clamp(tygel or 0,0,1))
+	for _,r in ipairs(s.tyglar) do
+		local a=cf:PointToWorldSpace(r.bett)
+		local b=r.hand.WorldPosition
+		local p=rot.CFrame:PointToObjectSpace((a+b)*.5)
+		local mitt=rot.CFrame:PointToWorldSpace(Vector3.new(r.sida*s.data.tygel.sida*M,p.Y-fall,p.Z))
+		spann(r.fram,a,mitt)
+		spann(r.bak,mitt,b)
 	end
 	if not s.visas then
 		local visual=assert(rig.model:FindFirstChild("Visual"))
@@ -280,11 +280,11 @@ function JackVisuell.start(rig)
 	end)
 end
 
-function JackVisuell.steg(loco,dt)
+function JackVisuell.steg(loco,dt,tygel)
 	local s=aktiv
 	if not s or s.laddar then return end
 	if not aktuell(s) then JackVisuell.slut(); return end
-	local ok,fel=pcall(visa,s,loco,dt)
+	local ok,fel=pcall(visa,s,loco,dt,tygel)
 	if not ok then
 		JackVisuell.slut()
 		warn("[Jack] Återställde ordinarie häst: "..tostring(fel))

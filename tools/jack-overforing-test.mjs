@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {pos,tillRoblox,m,V,skala,stod,sulor,vektor} from "./jack-rorelse.mjs";
+import {pos,tillRoblox,m,V,trans,C,tygel,skala,stod,sulor,vektor} from "./jack-rorelse.mjs";
 const cwd=new URL("../",import.meta.url);
 const run=(cmd,...args)=>execFileSync(cmd,args,{cwd,encoding:"utf8",maxBuffer:5e6});
 run("python3","roblox/tests/build.py","tests/klient-jack.spec.luau");
@@ -38,16 +38,38 @@ for(let i=0;i<m.antal;i++){
     assert.equal(vikt[i*11+4+j*2],Math.round(m.vikt[4*i+j]*255));
   }
 }
+const poll=m.leder.indexOf(m.nod.Poll);
+assert.equal(horn.length,9*(m.antal+trans.antal));
+assert.equal(vikt.length,11*(m.antal+trans.antal));
+assert.equal(tri.length,2*(m.idx.length+trans.i.length));
+assert.ok(tri.length/6<20000);
+for(let i=0;i<trans.antal;i++){
+  const id=m.antal+i;
+  assert.ok(dist(las(id),gang(spegla(trans.p.slice(3*i,3*i+3)),skala))<.0001);
+  assert.equal(vikt[11*id+3],poll+1);
+  assert.equal(vikt[11*id+4],255);
+  for(let j=0;j<3;j++)assert.equal(vikt[11*id+j],Math.round(255*trans.c[3*i+j]));
+}
+for(const [i,id] of trans.i.entries())assert.equal(tri.readUInt16LE(2*(m.idx.length+i)),m.antal+id+1);
+const bett=steg.match(/bett=\{([^}]+)\}/)[1].split(",").map(Number);
+assert.ok(dist(plus(bett,bind[poll]),gang(spegla(C.trans.bett),skala))<1e-6);
+const kontakt=steg.match(/tygel=\{sida=([^,]+),ned=([^}]+)\}/);
+assert.ok(dist(kontakt.slice(1).map(Number),gang([tygel.sida,tygel.ned],skala))<1e-6);
 // Geometrisk kontroll oberoende av exportens indexval. Sidornas
 // orientering ska ge positiv volym och följa hörnnormalerna.
 let volym=0,yta=0,riktad=0;
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
-for(let i=0;i<m.idx.length;i+=3){
+for(let i=0;i<tri.length/2;i+=3){
   const ids=[0,1,2].map(j=>tri.readUInt16LE(2*(i+j))-1);
   if(process.argv.includes("--vand"))ids.reverse();
   const [a,b,c]=ids.map(las);
   const n=kryss(minus(b,a),minus(c,a));
   assert.ok(Math.hypot(...n)>0);
+  if(i>=m.idx.length){
+    const medel=ids.reduce((sum,id)=>plus(sum,[0,1,2].map(j=>horn.readInt8(id*9+6+j))),[0,0,0]);
+    assert.ok(dot(n,medel)>0,"inåtvänd yta i tränset "+(i-m.idx.length)/3);
+    continue;
+  }
   volym+=dot(n,a)/6;
   yta+=Math.hypot(...n);
   for(const id of ids)riktad+=dot(n,[0,1,2].map(j=>horn.readInt8(id*9+6+j)/127))/3;
