@@ -355,6 +355,7 @@ local function unregister(model: Model)
 	end
 	model:SetAttribute("Ridstil", nil)
 	model:SetAttribute("RidSession", nil)
+	model:SetAttribute("RidStart", nil)
 	sessions[model] = nil
 end
 
@@ -534,7 +535,7 @@ end
 
 --[[ `orsak` gäller bara när en ryttare lämnar: "avsittning" är en
 	avsittning hon själv bad om, allt annat är ett avbrott. ]]
-local function setRider(session: Session, player: Player?, orsak: string?)
+local function setRider(session: Session, player: Player?, orsak: string?, plats: string?)
 	local previous = session.rider
 	--[[ Märket fångas FÖRE nollställningen nedan, annars finns ingen
 		identitet kvar att stänga ridloggen med. ]]
@@ -656,6 +657,8 @@ local function setRider(session: Session, player: Player?, orsak: string?)
 	     det ger ingen makt. Servern slår ändå upp hästen ur `byRider` på
 	     AVSÄNDAREN, så en annan spelares märke öppnar ingenting. Märket är
 	     en färskhetsstämpel, inte en nyckel. ]]
+	-- Samma startplats vid såväl händelse som återanslutning.
+	session.rig.model:SetAttribute("RidStart", plats)
 	session.rig.model:SetAttribute("RidSession", session.rittId)
 	replikera(session)
 
@@ -674,7 +677,7 @@ local function setRider(session: Session, player: Player?, orsak: string?)
 	--[[ #252 DEL C: broadcasten bar SPELAREN som nyttolast. En aktor utan
 	     klient gar inte att serialisera over traden, och en session utan
 	     ryttare skickar redan `nil`. Testsatet hamnar i samma gren. ]]
-	Net.get("MountChanged"):FireAllClients(session.rig.model, Aktor.klient(player))
+	Net.get("MountChanged"):FireAllClients(session.rig.model, Aktor.klient(player), plats)
 
 	--[[ Aviseringen sist, när allt annat är gjort: kroken ska se ett
 		färdigt tillstånd, inte ett halvt. ]]
@@ -701,9 +704,10 @@ end
 
 	Ingen grind registrerad = ingen förändring. Hästsystemet ska gå att köra
 	utan G01-loopen, annars kan movement-specarna inte prova det ensamt. ]]
-local mountGate: ((Player, Model) -> (boolean, string?))? = nil
+type Uppsittningsvillkor = (Player, Model, boolean?) -> (boolean, string?, string?)
+local mountGate: Uppsittningsvillkor? = nil
 
-function HorseService.setMountGate(gate: ((Player, Model) -> (boolean, string?))?)
+function HorseService.setMountGate(gate: Uppsittningsvillkor?)
 	mountGate = gate
 end
 
@@ -792,14 +796,28 @@ function HorseService._glomRyttarlyssnareForProv()
 	riderHooks = {}
 end
 
-function HorseService.tryMount(player: Player, model: Model): (boolean, string?, string?)
+-- Bara ett val lämnar klienten. Ingen klient kan ange en målposition.
+-- Utrymmet runt häst och ryttare är en spelmarginal [ASSUMPTION].
+local function friGrind(mal: CFrame): boolean
+	local M = Config.STUDS_PER_METRE
+	for _,del in ipairs(workspace:GetPartBoundsInBox(mal, Vector3.new(2*M, M, 2.8*M))) do
+		local modell = del:FindFirstAncestorOfClass("Model")
+		if del.CanCollide or (modell and modell:FindFirstChildOfClass("Humanoid")) then return false end
+	end
+	return true
+end
+
+function HorseService.tryMount(player: Player, model: Model, plats: string?): (boolean, string?, string?)
+	if plats ~= nil and plats ~= "stor" then return false, "hast.ogiltig" end
+	local stor = plats == "stor"
+	if stor and not mountGate then return false, "hast.inte_redo" end
 	if mountGate then
 		--[[ TREDJE VÄRDET FÖLJER MED. Nejen är språknycklar sedan #162, och
 			välfärdsstoppets nyckel bär fyndets mening som ARGUMENT. Kastade
 			den här raden bort argumentet — vilket den gjorde — fick
 			spelaren se ett bokstavligt "%s" i stället för vad hästen hade.
 			Fångat av `sprak-en.spec`, inte av något jag såg i koden. ]]
-		local tillaten, skal, arg = mountGate(player, model)
+		local tillaten, skal, arg = mountGate(player, model, stor)
 		if not tillaten then
 			return false, skal or "hast.inte_redo", arg
 		end
@@ -853,6 +871,18 @@ function HorseService.tryMount(player: Player, model: Model): (boolean, string?,
 	     Weld för att Roblox då hanterar frånkoppling vid död, respawn och
 	     utloggning åt oss — de tre fallen som annars lämnar spökryttare. ]]
 	local seat = session.rig.seat
+	local fore: CFrame? = nil
+	if stor then
+		local mal = Core.Gangfas.storStart(session.rig.root.Position, Config.STUDS_PER_METRE)
+		if not mal or model.PrimaryPart ~= session.rig.root then return false, "falt.inne" end
+		if not friGrind(mal) then return false, "falt.vanta" end
+		fore = model:GetPivot()
+		model:PivotTo(mal)
+		if (session.rig.root.Position - mal.Position).Magnitude > 0.1 then
+			model:PivotTo(fore)
+			return false, "falt.vanta"
+		end
+	end
 	if seat then
 		seat:Sit(humanoid)
 		--[[ Blockerare 4 i reviewen: `session.rider` sattes som sanning även
@@ -860,6 +890,7 @@ function HorseService.tryMount(player: Player, model: Model): (boolean, string?,
 			häst som står tom, och nästa försök nekas med "Du rider redan".
 			Sitsen får bekräfta själv. ]]
 		if seat.Occupant ~= humanoid then
+			if fore then model:PivotTo(fore) end
 			return false, "hast.sitsen_tog_inte"
 		end
 	else
@@ -872,7 +903,7 @@ function HorseService.tryMount(player: Player, model: Model): (boolean, string?,
 		humanoid.PlatformStand = true
 	end
 
-	setRider(session, player)
+	setRider(session, player, nil, if stor then "stor" else "ridhus")
 
 	--[[ Städningen kopplas EFTER att ryttaren är satt, så att en signal som
 		fyrar direkt hittar ett tillstånd att städa. Alla tre vägarna leder
@@ -1253,7 +1284,7 @@ function HorseService.aterforena(player: Player): boolean
 		warn("[Horse] aterforena: stale byRider utan session, posten stadad")
 		return false
 	end
-	Net.get("MountChanged"):FireClient(player, model, Aktor.klient(player))
+	Net.get("MountChanged"):FireClient(player, model, Aktor.klient(player), model:GetAttribute("RidStart"))
 	return true
 end
 
@@ -1841,11 +1872,11 @@ end
 	Handlaren har darfor ett namn. `Skopa.grind` ligger kvar UTANPA den:
 	takten ar Gate 1A:s och fanns inte pa #256:s gren, sa hopslagningen
 	behaller bada — namnet inuti, grinden runt om. ]]
-function HorseService.mountRequest(player: Player, model: Model): (boolean, string?, string?)
+function HorseService.mountRequest(player: Player, model: Model, plats: string?): (boolean, string?, string?)
 	if typeof(model) ~= "Instance" or not model:IsA("Model") then
 		return false, "hast.ogiltig"
 	end
-	return HorseService.tryMount(player, model)
+	return HorseService.tryMount(player, model, plats)
 end
 
 --[[ ── DEN SOM LAMNAR (#252 DEL C) ──────────────────────────

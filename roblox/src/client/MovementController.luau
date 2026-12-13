@@ -157,6 +157,8 @@ function MovementController._varvOchLedande(loco: any, pos: Vector3, framat: Vec
 	local M = Config.STUDS_PER_METRE
 	local ute = stor and pos.X >= stor.x*M and pos.X <= (stor.x+stor.w)*M
 		and pos.Z >= (stor.z-stor.h)*M and pos.Z <= stor.z*M
+	loco.paStoraBanan = ute == true
+	loco.faltEnergi = ute and spar and (loco.energi or 0) >= spar.energi or false
 	if ute then
 		varv = Gangfas.varv(pos, framat, stor.mitt)
 	elseif mitt and rekt and pos.X >= rekt.x0 and pos.X <= rekt.x1

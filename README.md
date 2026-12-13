@@ -6,11 +6,17 @@ Ett ridspel på Upplands-Bro Ryttarförening, Husbyvägen 1A i Bro. Välj ”Rid
 
 Se [Roblox](roblox/README.md), [aktuellt arbete](docs/ACTIVE-GATE.md) och [planen med Star Stable som kvalitetsreferens](docs/PLAN-STRIDEWAY-KLASS.md).
 
+### Rid på stora banan
+
+Efter första direktstarten kan du välja **Rida nu** vid boxen. När hästen är redo i ridhuset, välj **Sitt upp på stora banan**. På webben finns valet under **Fler handlingar**. I Roblox finns en egen rad bredvid vanlig uppsittning. Håll inne B, tryck på raden eller använd styrkorset åt höger.
+
+Fatta galopp och rid rakt längs någon av de båda långsidorna. När Ugneta visar **Driv för fyrsprång**, släpp och tryck framåt igen eller ge en ny **DRIV**. Spelet sänker farten före hörnet. Du styr svängen själv.
+
 ### Prova Min bana i delbygget
 
 Gör halt i ridhuset under fri ridning. Öppna **Min bana**, tryck på bokstäver i önskad ordning och välj **Rid banan**. Prova A → K → M → C → A. Följ nästa bokstav ända till skylten vid sargen. Pilen visar vägen när skylten inte syns. Tryck på **Rid mot A** eller motsvarande mål i panelen för att dölja eller visa hjälpen. Du styr hela tiden själv. Du kan också ställa ut hinder, markbommar och koner och välja sits och galoppsida.
 
-Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsmarkeringar under ritten. Roblox Studio är `NOT_TESTED`. Jacks egen modell används på webben. Under egen ritt försöker Roblox visa den lokalt om enheten och spelet stöder det. Annars behålls den tidigare hästen. [Vad som har provats och vad som återstår](docs/JACK-RIDVAG-KONTRAKT.md).
+Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsmarkeringar under ritten. Roblox Studio är `NOT_TESTED`. Jacks egen modell används på webben. Roblox försöker visa den för ryttaren och för spelare i närheten om enheten och spelet stöder det. Annars behålls den tidigare hästen. [Vad som har provats och vad som återstår](docs/JACK-RIDVAG-KONTRAKT.md).
 
 ## Köra webbspelet lokalt
 
