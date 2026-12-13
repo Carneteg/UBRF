@@ -300,10 +300,11 @@ do
 	remote.InvokeServer = function(_, id)
 		table.insert(skickade, tostring(id))
 		if id == "stallet" then
+			local utfall = Pass.utfallNyckel(Pass.egenAndel(pass))
 			for _, m in ipairs(Pass.moment()) do
 				if not pass.gjorda[m.id] then Pass.utfor(pass, m.id, "auto") end
 			end
-			return true, "eftervard.stallet_klar"
+			return true, utfall
 		end
 		for _, h in ipairs(Pass.handlingar()) do
 			if h.id == id then
@@ -363,9 +364,11 @@ do
 	valet("efter:stallet").skicka()
 	prova("«Stallet tar hand om resten» skickar valet «stallet»", skickade[2] == "stallet",
 		table.concat(skickade, ","))
-	prova("och kvittensen säger att passet är klart",
+	--[[ #324: hon gjorde en del själv, så kvittensen säger det — samma
+		rad som webbens kvitto (`eftervard.delad_klar`), inte stallets. ]]
+	prova("och kvittensen säger att hon hjälpte till och att passet är klart",
 		type(PC._bekraftelse()) == "string"
-			and string.find(PC._bekraftelse(), Sprak.t("eftervard.stallet_klar"), 1, true) ~= nil,
+			and string.find(PC._bekraftelse(), Sprak.t("eftervard.delad_klar"), 1, true) ~= nil,
 		tostring(PC._bekraftelse()))
 	prova("två av fem moment blev hennes egna, resten stallets",
 		math.abs(Pass.egenAndel(pass) - 0.4) < 1e-9 and pass.lage == Pass.LAGE.KLART,
