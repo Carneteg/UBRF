@@ -1713,6 +1713,17 @@ local function byggStallInre(model: Model, base: CFrame)
 		end
 	end
 
+	-- Ljus spånkant längs boxraderna (stall-inne-05). Samma färg
+	-- och bredd som webben. Endast dekor över gånggolvet [ASSUMPTION].
+	for i, g in ipairs(S.remsor) do
+		for sida, x in ipairs({g.x, g.x+g.b-g.rb}) do
+			local p = BK.box(model, base, "Spånkant " .. i .. ":" .. sida,
+				o.x+x, 0.045, o.y+S.boxStartY, g.rb, 0.02, S.klubbY-S.boxStartY,
+				S.gangSpan, Enum.Material.Ground)
+			p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+		end
+	end
+
 	--[[ Boxraderna.
 
 		SENIOR INTERIOR FIDELITY, rättad KNOWN MISMATCH: fronterna och
@@ -3114,6 +3125,20 @@ do
 					rivna += 1
 				end
 			end
+		end
+	end
+	-- Listen följer den färdigskurna panelen. Samma överkant som i
+	-- v3dRidhus (ridhus-inne-14 och -43), aldrig en bro över porten.
+	local list = G.ridhus.sargYta.list
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name:match("^Sarg ") then
+			local f = lada(d)
+			local w, djup = f.x1-f.x0, f.z1-f.z0
+			if w > djup then djup = list.djup else w = list.djup end
+			local p = BK.box(model, base, "Sarglist " .. d.Name:sub(6),
+				(f.x0+f.x1-w)/2, f.y1+list.mitt-list.h/2, (f.z0+f.z1-djup)/2,
+				w, list.h, djup, list.farg, Enum.Material.Wood)
+			p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
 		end
 	end
 	print(("OK  Öppningarna frigjorda: %d delar delade till %d bitar")
