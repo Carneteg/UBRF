@@ -195,6 +195,7 @@ local function dismount(skal: Slutskal?)
 	     uppsittningen. Lärarytan släcks här, i samma andetag som resten av
 	     ekipaget rivs, så att "Bra rytm" aldrig blir kvar på skärmen. ]]
 	local summering = LektionController.avbryt(skal)
+	HastGang.mata(ride.model,nil)
 	JackVisuell.slut()
 	EgenBana.slut()
 	--[[ Batch 0.11: «vi stannar först» hör till en ritt som pågår. Den
@@ -733,7 +734,7 @@ Genomsikt.start()
 --[[ Gånglagret startas EN gång och lever hela sessionen: det animerar alla
      hästar i sikte, inte bara den man rider. En häst som leds ska röra
      benen lika mycket som en som bär ryttare. ]]
-HastGang.start()
+HastGang.start(JackVisuell.askadare)
 
 InteractionController.start(mount)
 
@@ -1477,6 +1478,11 @@ RunService.RenderStepped:Connect(function(dt)
 		     ord. Nu bär remoten farten, som är en OBSERVATION och inte
 		     ett beslut — serverns gångart kommer ur `RidingIntent`. ]]
 		Net.get("StateSync"):FireServer(loco.speed)
+		if loco.gait == "canter" and ride.rittId and not avsittVantar then
+			-- Vid okänd fattning visar ryttaren redan höger som reserv.
+			Net.get("Ridstil"):FireServer(ride.rittId, ride.model:GetAttribute("RidVersion"),
+				loco.lead or "right", loco.faltDrar == true)
+		end
 	end
 end)
 

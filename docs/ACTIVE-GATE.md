@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Jack sedd av en annan spelare i Roblox
+
+Gren `codex/jack-askadare-20261213` ovanpå `f70c682`. Åskådarens vy använder Jacks modell när den går att ladda. Servern kontrollerar ritt, galoppsida och villkoren för fyrsprång på stora banan. Samma rörelsekälla som på webben. [Kontrakt och lokala prov](JACK-RIDVAG-KONTRAKT.md). **BUILT_NOT_VERIFIED / TESTS_DEFERRED** för M1. Studio med två spelare, verklig nätfördröjning och fysisk enhet är **NOT_TESTED**. F02, oberoende granskning och Tobias bedömning kvarstår. Ingen sammanslagning eller publicering.
+
 ## 2026-12-13 · Jack och stora banan efter #311
 
 På `codex/jack-fyrsprang-20261213`, ovanpå `codex/jack-form-20261213` vid `41efd7f`, finns svarta Jack med omarbetad modell, träns, sadel och stöd för fyrsprång i egen ritt. Se [beslutet](WORKING-AGREEMENT.md), [planens tillägg](PLAN-STRIDEWAY-KLASS.md) och [bevis och luckor](JACK-RIDVAG-KONTRAKT.md). Båda långsidorna på den stora banan vid Husbyvägen är valda. Spelaren ber om fyrsprång i etablerad galopp. Spelet sänker farten före hörnen. Ingen höjning av serverns farttak.

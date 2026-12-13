@@ -205,6 +205,7 @@ for i,l in ipairs(JackSteg.leder) do
 	assert(b.Parent==(ben[l[2]] or del))
 	ben[i]=b
 end
+local topp={}
 local skriv=...=="--spar"
 for _,rad in ipairs({{"halt","halt"},{"skritt","walk"},{"trav","trot"},{"galopp_hoger","canter","right"},
 	{"galopp_vanster","canter","left"},{"fyrsprang_hoger","canter","right"},
@@ -227,6 +228,9 @@ for _,rad in ipairs({{"halt","halt"},{"skritt","walk"},{"trav","trot"},{"galopp_
 				local p=f.Position/Config.STUDS_PER_METRE
 				table.insert(ut,table.concat({p.X,p.Y,p.Z,table.unpack(f.q)},","))
 			end
+		end
+		if namn=="sprang" and j==steg/2 then
+			for i,b in ipairs(ben) do topp[i]=b.Transform end
 		end
 		if skriv then print(table.concat(ut," ")) end
 	end
@@ -278,3 +282,89 @@ for _,prov in ipairs({"sadelminne","avbrytSadel","ok"}) do
 	assert(lader.LocalTransparencyModifier==.4 and filt.LocalTransparencyModifier==.25)
 end
 print("OK · modell, utrustning, rörelse, minne, nekad åtkomst, avbrott, ny ritt och hästbyte")
+
+-- Åskådaren kör HastGangs vanliga väg utan egen matning.
+CFrame.new=utvidga
+__ReplicatedStorage.UBRFKomplex={__modul=UBRFKomplex}
+hast.PrimaryPart=root
+local hum=ny("Humanoid","Humanoid",hast)
+hum.JumpPower=40
+hum.HipHeight=2
+local tillstand=Enum.HumanoidStateType.Running
+function hum:GetState() return tillstand end
+for namn,f in pairs(rig.attachments) do
+	local a=ny("Attachment",namn,root)
+	a.Position=f.WorldPosition
+end
+local b=UBRFKomplex.banor.paddock
+local function bild(y,vy,langt)
+	local p=Vector3.new((b.x+3)*3,3,(UBRFKomplex.djup-b.y-y)*3)
+	root.CFrame=CFrame.lookAt(p,p+Vector3.new(0,0,-1))
+	root.AssemblyLinearVelocity=Vector3.new(0,vy or 0,-24)
+	HastGang._steg(.025,p+Vector3.new(if langt then 300 else 5,0,0))
+	return HastGang._tillstand(hast)
+end
+hast:SetAttribute("RidSession","A")
+hast:SetAttribute("RidVersion",7)
+hast:SetAttribute("Gait","canter")
+hast:SetAttribute("Ridstil",Gangfas.stilmarke("A",7,"left",true))
+HastGang._satHastar({hast})
+local obs
+for i=0,45 do obs=bild(4+i*.2) end
+assert(obs and obs.monster=="fyrsprang_vanster",obs and obs.monster)
+assert(workspace:FindFirstChild(vy) and kropp.LocalTransparencyModifier==1,"ingen åskådarvy")
+assert(workspace:FindFirstChild(vy):FindFirstChild("Jacks sadel"))
+assert(not hum:FindFirstChildOfClass("Animator"),"åskådaren får inte ändra ridriggen")
+local kopia=natNu
+assert(bild(28).monster=="galopp_vanster","sen replikering vid hörn")
+hast:SetAttribute("RidVersion",8)
+assert(bild(28.1).monster=="galopp_hoger","gammal fattning efter nytt gångartsbyte")
+hast:SetAttribute("Ridstil",Gangfas.stilmarke("A",8,"left",false))
+assert(bild(28.2).monster=="galopp_vanster")
+tillstand=Enum.HumanoidStateType.Jumping
+assert(bild(28.3,25).luft)
+tillstand=Enum.HumanoidStateType.Freefall
+for i=1,3 do assert(bild(28.3+i*.02,25-i*7).luft) end
+assert(bild(28.38,0).luft)
+-- På hoppets högsta punkt ska alla leder ha ryttarens språngpose.
+for i,led in ipairs(JackSteg.leder) do
+	local f=del:FindFirstChild(led[1],true).Transform
+	assert((f.Position-topp[i].Position).Magnitude<.0001)
+	for j=1,4 do assert(math.abs(f.q[j]-topp[i].q[j])<.0001,led[1]) end
+end
+assert(bild(28.4,-12).luft)
+tillstand=Enum.HumanoidStateType.Running
+assert(not bild(28.5).luft)
+hast:SetAttribute("RidSession","B")
+assert(bild(28.6).monster=="galopp_hoger")
+assert(kopia.borta and natNu~=kopia and not natNu.borta,"gammal ritt kvar")
+bild(28.7,0,true)
+aterstalld()
+mode="minne"
+local n=antal
+for _=1,10 do bild(28.8) end
+assert(antal==n+1,"upprepade nätförsök")
+aterstalld()
+mode="ok"
+hast:SetAttribute("RidSession","C")
+bild(28.9)
+assert(workspace:FindFirstChild(vy))
+hast:SetAttribute("RidSession",nil)
+bild(29)
+aterstalld()
+assert(natNu.borta)
+-- Avsittning när nätet bara hunnit byggas delvis.
+__schemaPa(true)
+hast:SetAttribute("RidSession","D")
+bild(29.1)
+__schemaSteg()
+local laddas=natNu
+assert(not laddas.borta and laddas.t==0)
+hast:SetAttribute("RidSession",nil)
+bild(29.2)
+__schemaTomKo(100)
+__schemaPa(false)
+assert(laddas.borta)
+aterstalld()
+CFrame.new=cf
+print("OK · åskådarens nät, sadel, fattning, fyrsprång, hörn, hopp, byte, avstånd och minnesbrist")

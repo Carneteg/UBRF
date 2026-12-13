@@ -102,6 +102,10 @@ export type Session = {
 	     serversidan. Den är auktoritet för trötthet; klientens påstådda
 	     tempo är presentation. ]]
 	observerad: number,
+	observeradKursZ: number?,
+	stilTid: number?,
+	stilSida: string?,
+	stilDriv: boolean?,
 	--[[ Skopan för StateSync-takten. `polletter` fylls på med RATE_PAFYLL
 	     per sekund upp till RATE_TAK; varje accepterad händelse kostar en.
 	     Utan den kunde en klient skriva replikerade attribut hur ofta som
@@ -349,6 +353,8 @@ local function unregister(model: Model)
 		local ok5, fel5 = pcall(VoltObservation.avsluta, session.rittId, "avbruten")
 		if not ok5 then warn("[Horse] voltobservationen kastade: " .. tostring(fel5)) end
 	end
+	model:SetAttribute("Ridstil", nil)
+	model:SetAttribute("RidSession", nil)
 	sessions[model] = nil
 end
 
@@ -472,7 +478,15 @@ local function loggaSteg(session: Session, franIndex: number, orsak: string, han
 	}, os.clock())
 end
 
+-- Separat från styrning och resultat. Servern skickar bara ett bildval
+-- för den gångart den redan accepterat. Visningen får ingen egen fysik.
+local function rensaStil(session: Session)
+	session.stilTid, session.stilSida, session.stilDriv = nil, nil, nil
+	session.rig.model:SetAttribute("Ridstil", nil)
+end
+
 local function replikera(session: Session)
+	rensaStil(session)
 	local model = session.rig.model
 	local gangart = Ridtrappa.gangart(session.stegIndex)
 	local ryggar = Ridtrappa.ryggar(session.stegIndex)
@@ -573,6 +587,7 @@ local function setRider(session: Session, player: Player?, orsak: string?)
 	session.lastSync = os.clock()
 	session.lastPosition = session.rig.root.Position
 	session.observerad = 0
+	session.observeradKursZ = nil
 
 	--[[ Samma skäl som raderna ovan, för ridtillståndet: trappan, spärren
 	     och sekvensen hör till EN ritt. Ordningen spelar roll — ryttaren
@@ -1377,8 +1392,10 @@ local function observera(session: Session, dt: number): number
 		--[[ Hoppet förkastas, men positionen är redan uppdaterad: nästa
 		     mätning utgår från det nya läget och inte från det gamla. ]]
 		session.observerad = 0
+		session.observeradKursZ = nil
 		return 0
 	end
+	session.observeradKursZ = if plan > 0 then d.Z / plan else nil
 	session.observerad = plan / dt
 	return session.observerad
 end
@@ -1687,6 +1704,47 @@ local function onRidingIntent(player: Player, rittId: any, handling: any, sekven
 	replikera(session)
 end
 
+-- Bildvalet är bundet till en ritt och en redan accepterad galopp.
+-- Spärr och giltighetstid i sekunder är visningsvärden [ASSUMPTION].
+local function onRidstil(player: Player, ritt: any, version: any, sida: any, driv: any)
+	local model = byRider[player]
+	if not model then return end
+	local s = sessions[model]
+	if not s or s.rider ~= player or not s.rittId or s.rittId ~= ritt or s.ridVersion ~= version
+		or Ridtrappa.gangart(s.stegIndex) ~= "canter" then return end
+	local nu = os.clock()
+	if s.stilTid and nu - s.stilTid < 0.075 then return end
+	if (sida ~= "left" and sida ~= "right") or type(driv) ~= "boolean" then return end
+	-- Behåll fattningen precis som ryttaren gör fram till nästa gångartsbyte.
+	local led = s.stilSida or sida
+	local fyr = false
+	if driv then
+		local lage = Core.Gangfas.faltLage(s.rig.root, Config.STUDS_PER_METRE)
+		local k = Core.Gangfas.komplex()
+		-- Första hämtning av platsmodulen kan vänta in en laddning.
+		-- Kontrollera därför att samma ritt fortfarande är aktiv.
+		if sessions[model] ~= s or s.rider ~= player or s.rittId ~= ritt or s.ridVersion ~= version
+			or (s.stilTid and s.stilTid >= nu) then return end
+		local spar = k and k.faltspar
+		s.stilDriv = lage > 0 and (lage == 2 or s.stilDriv == true)
+			and s.energi >= spar.energi
+		-- Använd serverns mätning mellan hjärtslagen. Farten från
+		-- StateSync ensam kan aldrig öppna fyrtakten.
+		local fart = s.observerad / Config.STUDS_PER_METRE
+		-- Hästen måste faktiskt färdas åt det håll den är vänd längs
+		-- långsidan. En förflyttning i sidled räcker inte.
+		local kursZ = s.observeradKursZ or 0
+		fyr = s.stilDriv == true and fart >= spar.byte
+			and fart <= Gaits.BY_NAME.canter.max + Gaits.HYSTERESIS
+			and math.abs(kursZ) >= spar.kurs and kursZ * s.rig.root.CFrame.LookVector.Z > 0
+	else
+		s.stilDriv = false
+	end
+	s.stilTid, s.stilSida = nu, led
+	local bild = Core.Gangfas.stilmarke(s.rittId, s.ridVersion, led, fyr)
+	if model:GetAttribute("Ridstil") ~= bild then model:SetAttribute("Ridstil", bild) end
+end
+
 --[[ ── Validering av den fart klienten rapporterar ────────────────────
 
      REMOTEN BÄR INGEN GÅNGART LÄNGRE (#233 Fas 4b). Argumentet är farten
@@ -1849,6 +1907,7 @@ function HorseService.start()
 		return ok, skal
 	end
 	Net.get("StateSync").OnServerEvent:Connect(onStateSync)
+	Net.get("Ridstil").OnServerEvent:Connect(onRidstil)
 	--[[ INFRA-2B2: hinderregistret läser de byggda bommarna. Världen är byggd
 		före HorseService (se `Start.luau`), och senare bommar fångas av
 		`DescendantAdded`. ]]
@@ -1873,6 +1932,7 @@ function HorseService.start()
 		local step = accumulator
 		accumulator = 0
 		for _, session in sessions do
+			if session.stilTid and os.clock() - session.stilTid > 0.6 then rensaStil(session) end
 			stepStamina(session, step)
 			local lesson = session.voltLektion
 			if lesson and session.rider and lesson.rittId == session.rittId then

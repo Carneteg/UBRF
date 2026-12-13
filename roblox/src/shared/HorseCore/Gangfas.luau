@@ -156,4 +156,48 @@ function Gangfas.yttreFram(varv: string?): string?
 	return nil
 end
 
+-- Samma speglade tomt och spelgränser för ryttare, server och åskådare.
+-- I en värld utan geometri ska ingen få fyrsprång.
+local karta: any = nil
+function Gangfas.komplex(): any
+	if not karta then
+		local modul = game:GetService("ReplicatedStorage"):FindFirstChild("UBRFKomplex")
+		if modul then karta = require(modul :: any) end
+	end
+	return karta
+end
+
+-- 0 spärr, 1 bara pågående fyrsprång, 2 även ny begäran.
+function Gangfas.faltLage(rot: BasePart, M: number): number
+	local K = Gangfas.komplex()
+	local stor = K and K.banor and K.banor.paddock
+	local spar = K and K.faltspar
+	if not stor or not spar then return 0 end
+	local fram = -rot.CFrame.LookVector.Z
+	local x, y = rot.Position.X/M - stor.x, K.djup - stor.y - rot.Position.Z/M
+	local sid = math.min(x, stor.w - x)
+	local kvar = if fram > 0 then stor.h - y else y
+	if not (sid >= spar.kant and sid <= spar.bredd and math.abs(fram) >= spar.kurs
+		and kvar > spar.broms and kvar <= stor.h - spar.start) then return 0 end
+	return if kvar >= spar.kvar then 2 else 1
+end
+
+-- Ett enda attribut för bildvalet. Mellan två replikerade attributbyten
+-- får ett gammalt bildval aldrig avläsas som den nya rittens.
+function Gangfas.stilmarke(ritt: string, version: number, sida: string, fyr: boolean): string
+	return ritt .. "/" .. tostring(version) .. "/" .. sida .. (if fyr then "4" else "3")
+end
+
+function Gangfas.lasStil(hast: Model): (string?, boolean)
+	local stil = hast:GetAttribute("Ridstil")
+	local ritt = hast:GetAttribute("RidSession")
+	local version = hast:GetAttribute("RidVersion")
+	if type(stil) == "string" and type(ritt) == "string" and type(version) == "number" then
+		local sida = if string.sub(stil,-5,-2) == "left" then "left" else "right"
+		local fyr = string.sub(stil,-1) == "4"
+		if stil == Gangfas.stilmarke(ritt,version,sida,fyr) then return sida,fyr end
+	end
+	return nil,false
+end
+
 return Gangfas
