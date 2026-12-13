@@ -203,6 +203,25 @@ function ridpanelInstallera() {
   #ridpanel .rpM i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
   #ridpanel .rpM i s{position:absolute;left:0;top:0;bottom:0;background:rgb(214,174,60)}
   #ridpanel .bbRad{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#FFE09C;margin:6px 0}
+  #ridpanel.rpKort .rpS{background:rgba(15,35,32,.94);border:1px solid #ffffff30;border-radius:14px;padding:8px 10px}
+  #ridpanel.rpKort .rpK,#ridpanel.rpKort .bbRad span{display:none}
+  #ridpanel.rpKort .rpH{margin:0 0 6px}
+  #ridpanel.rpKort .rpHt{padding-left:4px;font-size:14px}
+  #ridpanel.rpKort .bbRad{display:grid;grid-template-columns:1fr 1fr;margin:0}
+  #ridpanel.rpKort .bbRad button{justify-content:center;min-height:36px;font-weight:600}
+  #ridpanel.rpKort .bbRad [data-bb="pil"]{color:#FFDA86;border:1px solid #FFDA8655}
+  #ridpanel.rpKort .bbRad [data-bb="pil"][aria-pressed="true"]{background:#ffda86;color:#142c29}
+  #ridpanel.rpKort .bbRad [data-bb="karta"].pa{background:#28544b;color:#d9fff6;border:1px solid #6cad99}
+  #ridpanel.rpKort .bbRad [data-bb="karta"].pa::before{content:"✓"}
+  #ridpanel.rpKort button.rpQ{color:#faf4de;border:1px solid #ffffff36;border-radius:50%}
+  #ridpanel.rpKort .bbRad [data-bb="bygg"]:disabled{display:none}
+  #ridpanel.rpKort .bbRad [data-bb="bygg"]:disabled + button{grid-column:1/-1}
+  body.pek #ridpanel.rpVag button.rpQ{width:44px;height:44px}
+  #prot .kortResultat{display:none}
+  body:has(#ridpanel.rpKort:not([hidden])) #prot:has(.kortResultat){padding:9px 10px;background:#102622ed;border:1px solid #ffffff33;
+    box-shadow:none;width:auto;color:#fff4d8;font:600 13px system-ui}
+  body:has(#ridpanel.rpKort:not([hidden])) #prot .kortResultat{display:block}
+  body:has(#ridpanel.rpKort:not([hidden])) #prot:has(.kortResultat)>div{display:none}
   #ridpanel .bbRad button.pa{background:#FFDA86;color:#142C29}
   body.pek #ridpanel .bbRad button.skSmal{min-width:44px;min-height:44px}
   /* Samma övre hörn används för kameraval, hoppresultat och kartan. */
@@ -243,25 +262,34 @@ function ridpanelRita(tvinga) {
   const medd = ridpanelMeddelande(extra);
   const knappar = ridpanelKnappar(extra);
   const rubrik = ridpanelRubrik();
-  const karna = typeof kontrollRidrader === "function" ? kontrollRidrader() : [];
+  // Hjälpen på en egen väg följer den ritten. En lektion eller
+  // avsittning tar alltid tillbaka sin vanliga panel.
+  const bana = typeof bbPanel==="function" ? bbPanel() : "";
+  const vag = bana && G.egenBana?.mal?.length && !extra?.ersatt ? G.egenBana : null;
+  const hjalp = vag ? !!vag.hjalp : RIDPANEL.hjalpUt;
+  const kort = !!vag && !hjalp;
+  const visaLarare = !kort || !!vag.lamna;
+  const visaInst = visaLarare && RIDPANEL.installOppen;
+  const karna = !kort && typeof kontrollRidrader === "function" ? kontrollRidrader() : [];
   /* Bakom `?`: det vardagliga först, hjälperna under «Avancerat» (#273 S1). */
-  const alla = RIDPANEL.hjalpUt && typeof kontrollListrader === "function"
+  const alla = hjalp && typeof kontrollListrader === "function"
     ? kontrollListrader().filter(r => !(typeof KONTROLL_KARNA !== "undefined" && KONTROLL_KARNA.includes(r.nyckel))) : [];
   const I = typeof LararInstallning !== "undefined" ? LararInstallning : null;
   const sv = typeof SPRAKET === "undefined" || SPRAKET !== "en";
-  const matare = RIDPANEL.hjalpUt && G.aids ? [
+  const matare = hjalp && G.aids ? [
     ["hjalp.webb.m_skankel", G.aids.skankel], ["hjalp.webb.m_tygel", G.aids.tygel],
     ["hjalp.webb.m_sits", (G.aids.sits + 1) / 2], ["hjalp.styr", (G.aids.styrning + 1) / 2]] : [];
-  const bana = typeof bbPanel==="function" ? bbPanel() : "";
   const sig = [bana, medd, rubrik, knappar.map(k => k.text + (k.paTur ? "*" : "")).join("|"), karna.map(r => r.vad + r.reglage).join("|"),
     alla.map(r => r.vad + r.reglage).join("|"), RIDPANEL.hjalpUt, RIDPANEL.installOppen, I ? I.kommentarer() + I.detalj() : "",
-    sv, matare.map(m => Math.round(m[1] * 40)).join(",")].join("§");
+    sv, kort, visaLarare, hjalp, matare.map(m => Math.round(m[1] * 40)).join(",")].join("§");
   el.hidden = false;
   if (!tvinga && sig === RIDPANEL.sig) return;
   RIDPANEL.sig = sig;
+  el.classList.toggle("rpVag",!!vag);
+  el.classList.toggle("rpKort",kort);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let inst = "";
-  if (RIDPANEL.installOppen && I) {
+  if (visaInst && I) {
     const grupp = (namn, varden, nu) => `<div class="rpInstG">${varden.map(v =>
       `<button data-inst="${namn}:${v}" class="${v === nu ? "vald" : ""}">${esc(rpT("installning." + namn + "." + v))}</button>`).join("")}</div>`;
     inst = `<div class="rpInst"><div class="rpInstR">${esc(rpT("installning.rubrik_kommentarer"))}</div>`
@@ -270,15 +298,15 @@ function ridpanelRita(tvinga) {
       + grupp("detalj", ["detaljerad", "kort"], I.detalj())
       + `<button class="rpKlar" data-instklar="1">${esc(rpT("installning.klar"))}</button></div>`;
   }
-  el.innerHTML = `<div class="skU"><div class="skUh"><span class="skUt">${esc(rpT("ugneta.titel"))}</span>`
+  el.innerHTML = (visaLarare ? `<div class="skU"><div class="skUh"><span class="skUt">${esc(rpT("ugneta.titel"))}</span>`
     + `<button class="skSmal${RIDPANEL.installOppen ? " pa" : ""}" data-text="1" title="${esc(rpT("installning.tips"))}" aria-label="${esc(rpT("installning.tips"))}">${esc(rpT("installning.knapp"))}</button>`
     + `<button class="skSmal" data-sprak="1" aria-label="${esc(rpT("sprak.byt"))}" title="${esc(rpT("sprak.byt"))}">`
     + `<span class="skFl ${sv ? "sv" : "en"}"></span>${esc(rpT("sprak.nuvarande"))}</button></div>`
-    + (medd ? `<div class="skUi">${esc(medd)}</div>` : "") + inst + `</div>`
+    + (medd ? `<div class="skUi">${esc(medd)}</div>` : "") + inst + `</div>` : "")
     + `<div class="rpS"><div class="rpH"><span class="rpHt">${esc(rubrik)}</span>`
-    + `<button class="rpQ${RIDPANEL.hjalpUt ? " pa" : ""}" data-hjalp="1" aria-label="${esc(rpT("panel.hjalp"))}" title="${esc(rpT("panel.hjalp"))}">?</button></div>`
+    + `<button class="rpQ${hjalp ? " pa" : ""}" aria-expanded="${hjalp}" data-hjalp="1" aria-label="${esc(rpT("panel.hjalp"))}" title="${esc(rpT("panel.hjalp"))}">?</button></div>`
     + `<div class="rpK">${karna.map(r => `<div class="rpRad"><span>${esc(r.vad)}</span><b>[${esc(r.reglage)}]</b></div>`).join("")}`
-    + (RIDPANEL.hjalpUt ? `<div class="rpAlla">${alla.map(r => r.rubrik
+    + (hjalp ? `<div class="rpAlla">${alla.map(r => r.rubrik
         ? `<div class="rpRad rpAvancerat"><span>${esc(r.vad)}</span></div>`
         : `<div class="rpRad"><span>${esc(r.vad)}</span><b>[${esc(r.reglage)}]</b></div>`).join("")}`
       + matare.map(m => `<div class="rpM"><span>${esc(rpT(m[0]))}</span><i><s style="width:${Math.round(Math.max(0, Math.min(1, m[1])) * 100)}%"></s></i></div>`).join("")
@@ -291,7 +319,15 @@ function ridpanelRita(tvinga) {
     b.onclick = () => { const k = knappar[+b.dataset.i]; if (k && k.gor) k.gor(); ridpanelRita(true); };
   if(bana)bbBind(el);
   const q = el.querySelector("button[data-hjalp]");
-  if (q) q.onclick = () => { RIDPANEL.hjalpUt = !RIDPANEL.hjalpUt; ridpanelRita(true); };
+  if (q) q.onclick = () => {
+    if(vag){
+      if(vag!==G.egenBana)return;
+      vag.hjalp=!hjalp;
+      if(!vag.hjalp)RIDPANEL.installOppen=false;
+    }else RIDPANEL.hjalpUt=!hjalp;
+    ridpanelRita(true);
+    el.querySelector("[data-hjalp]")?.focus({preventScroll:true});
+  };
   const tb = el.querySelector("button[data-text]");
   if (tb) tb.onclick = () => { RIDPANEL.installOppen = !RIDPANEL.installOppen; ridpanelRita(true); };
   const kl = el.querySelector("button[data-instklar]");

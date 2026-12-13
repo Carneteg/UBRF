@@ -2563,6 +2563,7 @@ return {
 				kant = 0.1,
 				tak = 0.38,
 				botten = 0.74,
+				hinder = 0.44,
 			},
 			maxMal = 24,
 			radie = 2.8,

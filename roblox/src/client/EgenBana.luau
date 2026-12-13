@@ -210,6 +210,7 @@ local function byggKarta(mal)
 		local bok=etikett(ram,p.tx-11,p.ty-11,22,22,p.b)
 		bok.Name="Skylt"..p.b
 		bok.Font=Enum.Font.GothamBold
+		if p~=mal and p~=sedan then bok.TextColor3=Color3.fromRGB(171,189,182) end
 		if p==mal then
 			bok.BackgroundColor3=guld
 			bok.BackgroundTransparency=0
@@ -409,7 +410,7 @@ function Egen.panel(extra)
 		elseif s.index>#s.ordning then t.klartTips
 		elseif s.visaKarta then t.karttips..(if s.ordning[s.index+1] then " "..t.sedan else "")
 		else t.tips
-	return {ersatt=true, text=tips, ovning="", vantar=false,
+	return {ersatt=true, text=tips, ovning="", vantar=false, egenVag=#s.ordning>0 and not s.lamna,
 		knappar=if extra then extra.kompakt or extra.knappar or {} else {}}
 end
 -- Utgå från kameran så att även den som rider med sidovy kan hitta målet.
@@ -420,7 +421,7 @@ local function visaMal(mal)
 	local v=T.visare
 	local p=punkt(mal.x,v.hojd,mal.y)
 	local pix=cam:WorldToScreenPoint(p)
-	local x,y=pix.X/vy.X,math.clamp(pix.Y/vy.Y,v.tak,v.botten)
+	local x,y=pix.X/vy.X,math.clamp(pix.Y/vy.Y,v.tak,if antalHinder(s.delar)>0 then v.hinder else v.botten)
 	local str=mal.b
 	if pix.Z<=0 then
 		x,y=0.5,v.tak
@@ -498,7 +499,8 @@ function Egen.steg(dt,pos,loco,blockerad,fram)
 	if s.index<=#s.ordning then
 		knapp(s.rad,3,3,122,40,t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning,
 			not s.utanPil,function() s.utanPil=not s.utanPil; s.signatur=nil end)
-		knapp(s.rad,326,3,62,40,t.karta,s.visaKarta,function() s.visaKarta=not s.visaKarta; s.signatur=nil end)
+		local karta=knapp(s.rad,326,3,62,40,t.karta,false,function() s.visaKarta=not s.visaKarta; s.signatur=nil end)
+		if s.visaKarta then karta.BackgroundColor3=Color3.fromRGB(40,84,75) end
 	elseif #s.ordning>0 then
 		knapp(s.rad,4,4,119,38,t.klart.." ↻",true,function()
 			if s.index<=#s.ordning then return end

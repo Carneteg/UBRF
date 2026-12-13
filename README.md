@@ -16,6 +16,8 @@ Fatta galopp och rid rakt längs någon av de båda långsidorna. När Ugneta vi
 
 Gör halt i ridhuset under fri ridning. Öppna **Min bana**, tryck på bokstäver i önskad ordning och välj **Rid banan**. Prova A → K → M → C → A. Följ nästa bokstav ända till skylten vid sargen. Pilen visar vägen när skylten inte syns. Tryck på **Rid mot A** eller motsvarande mål i panelen för att dölja eller visa hjälpen. Du styr hela tiden själv. Du kan också ställa ut hinder, markbommar och koner och välja sits och galoppsida.
 
+På din egen bokstavsväg ser du häst, gångart och nästa mål. Tryck på **?** för att visa Ugnetas tips, språk och reglage. Om du har lagt ut hinder visar webben hinder och fel på en rad. Öppna **?** för hela protokollet.
+
 Välj **Karta** under ritten för att se var du är. Den turkosa pricken följer hästen och det korta strecket visar riktningen. Rid mot den gula bokstaven. Den vita ringen visar nästa mål. Du kan stänga kartan och pilen var för sig. Om du väljer **Rid igen** vid första bokstaven behöver du rida bort från den och tillbaka.
 
 Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsmarkeringar under ritten. Roblox Studio är `NOT_TESTED`. Jacks egen modell används på webben. Roblox försöker visa den för ryttaren och för spelare i närheten om enheten och spelet stöder det. Annars behålls den tidigare hästen. [Vad som har provats och vad som återstår](docs/JACK-RIDVAG-KONTRAKT.md).

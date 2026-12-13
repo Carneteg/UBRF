@@ -2095,12 +2095,15 @@ rita = function()
 		     två gånger. Lektionens VAL (Prova igen, Se ritten, Gå vidare) är
 		     handlingar och står kvar i panelens valsektion, med sina
 		     befintliga handlingar och sin befintliga vakt. ]]
-		local kropp = table.concat(rader2, "\n")
+		local ug = UgnetaController.panel(MAX_VAL)
+		local egenVag = ug.egenVag == true
+		UgnetaController.kortRidvy(egenVag and not hjalpUt)
+		-- Den utfällda hjälpen innehåller redan alla kärnrader.
+		local kropp = if egenVag then "" else table.concat(rader2, "\n")
 		if stegEtikett then
 			stegEtikett.Text = kropp
 			stegEtikett.Visible = kropp ~= ""
 		end
-		local ug = UgnetaController.panel(MAX_VAL)
 		visaAterkoppling(nil)
 		--[[ Ledningens ingång TILL FOTS (sekundär) hör aldrig till ridningens
 			rader, även om ingen ridlektionspanel råkar vara installerad. ]]
@@ -2558,6 +2561,7 @@ end
 --[[ Ridningen äger skärmen medan den pågår. Sätts från `init.client`,
 	samma väg som `DinHast.satDold`. ]]
 function Naromrade.satRider(v: boolean)
+	if not v then UgnetaController.kortRidvy(false) end
 	rider = v
 	rita()
 end
@@ -2690,6 +2694,7 @@ function Naromrade.start()
 end
 
 function Naromrade.stopp()
+	UgnetaController.kortRidvy(false)
 	--[[ Lämna aldrig ett öppet håll — eller en släckt prompt — efter sig. ]]
 	slappHall()
 	for _, k in ipairs(inmatning) do k:Disconnect() end

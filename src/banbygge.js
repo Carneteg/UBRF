@@ -364,7 +364,7 @@ function bbSikte(b,bas,oga){
   const x=.5+.5*sida/(z*bas.asp*bas.tanF);
   if(x<v.kant||x>1-v.kant)
     return {x:x<.5?v.kant:1-v.kant,y:v.tak,pil:x<.5?"←":"→",b:m.b};
-  return {x,y:clamp(.5-.5*punkt(bas.upp)/(z*bas.tanF),v.tak,v.botten),pil:"",b:m.b};
+  return {x,y:clamp(.5-.5*punkt(bas.upp)/(z*bas.tanF),v.tak,b.hinder?.length?v.hinder:v.botten),pil:"",b:m.b};
 }
 /* Översikt i samma riktning som byggvyn, oberoende av kameran.
    Alla symboler är spelgrafik i den exporterade kartans skala. */
@@ -406,7 +406,7 @@ function bbRitaKarta(){
   for(const p of skyltar){
     if(p===mal)prick(p.tx,p.ty,11,guld);
     if(p===sedan){prick(p.tx,p.ty,10,vit);prick(p.tx,p.ty,9,mork);}
-    cx.fillStyle=p===mal?mork:vit;
+    cx.fillStyle=p===mal?mork:p===sedan?vit:"#ABBDB6";
     cx.fillText(p.b,p.tx,p.ty);
   }
   cx.translate(x,y);cx.rotate(-G.rikt);

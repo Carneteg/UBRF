@@ -1350,9 +1350,16 @@ local function lararMeddelande(): string?
 	return nil
 end
 
+-- Under egen ridordning finns tips och inställningar under frågetecknet.
+-- Säkerhet vid avsittning går alltid före den kompakta visningen.
+local kortRidvy = false
 local function ritaLarare()
 	local l = larare
-	if not l or not l.Visible then return end
+	if not l then return end
+	if vard and dockMal then
+		l.Visible = not kortRidvy or (sakerNyckel ~= nil and os.clock() - sakerTid < RAD_FARSK)
+	end
+	if not l.Visible then return end
 	local t = lararTitel
 	if t then t.Text = Sprak.t("ugneta.titel") end
 	local sv = Sprak.eget() == "sv"
@@ -1519,9 +1526,16 @@ end
 --[[ Säkerhetsraden (Batch 0.11), som NYCKEL. Matas varje bildruta medan
      den gäller; slutar matningen försvinner raden av sig själv, så den
      kan aldrig bli stående över en ritt som tagit slut. ]]
+function UgnetaController.kortRidvy(pa: boolean)
+	if kortRidvy == pa then return end
+	kortRidvy = pa
+	ritaLarare()
+end
+
 function UgnetaController.sakerhetsrad(nyckel: string?)
 	sakerNyckel = nyckel
 	sakerTid = if nyckel then os.clock() else -math.huge
+	if kortRidvy then ritaLarare() end
 end
 
 --[[ Ridraden utanför lektionen, som NYCKEL och argument. Matas varje

@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Lugnare ridvy
+
+`codex/lugn-ridvy-20261213` bygger på kartan i [#314](https://github.com/Carneteg/UBRF/pull/314) vid `4ac0078`. [Proven av nästa bokstav, hjälp och hoppresultat](JACK-RIDVAG-KONTRAKT.md#utfall-för-lugnare-ridvy) gäller ett separat provbygge. M1 är **BUILT_NOT_VERIFIED / TESTS_DEFERRED**.
+
 ## 2026-12-13 · Ridkarta och omstart
 
 [#313](https://github.com/Carneteg/UBRF/pull/313) är nu sammanslagen med `main` vid `c460531`. Vercel rapporterade färdig publicering. [Roblox serverprov på testplatsen](https://github.com/Carneteg/UBRF/actions/runs/49123326731) kördes på version 88. Ordinarie startplats är oförändrad.

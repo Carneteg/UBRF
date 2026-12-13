@@ -103,8 +103,23 @@ async function prova(pek){
     return r.width>0 && (r.top>16+(k.h+2*k.kant)*zoom || r.right<CW-14-(k.w+2*k.kant)*zoom);
   });
   assert.ok(await fritt(),"hoppresultatet täcker kartan");
-  assert.ok((await p.innerText("#ridpanel")).includes("vita ringen"));
+  const hjalp="#ridpanel [data-hjalp]";
+  await p.waitForSelector("#ridpanel.rpKort");
+  assert.equal(await p.locator("#ridpanel .skU").count(),0);
+  assert.equal(await p.locator("#ridpanel .rpRad").count(),0);
+  assert.ok((await p.locator("#ridpanel").boundingBox()).height<180);
+  assert.match(await p.innerText("#prot"),/Hinder 1\/1 · 0 fel/);
+  assert.ok(!/Olydnader/.test(await p.innerText("#prot")));
   await bild("ridkarta");
+  await p.click(hjalp);
+  await p.waitForSelector("#ridpanel .skU");
+  assert.ok((await p.locator("#ridpanel .rpRad").count())>=4);
+  assert.ok(await p.isVisible("#ridpanel [data-sprak]"));
+  assert.match(await p.innerText("#prot"),/Olydnader/);
+  assert.ok((await p.innerText("#ridpanel")).includes("vita ringen"));
+  await bild("hjalp");
+  await p.click(hjalp);
+  await p.waitForSelector("#ridpanel.rpKort");
   await p.evaluate(()=>{vaxlaVy();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
   assert.equal(await p.evaluate(()=>G.vy),"2d");
   assert.deepEqual(await kartprov(),[[100,239,229],[255,218,134]]);
@@ -121,6 +136,7 @@ async function prova(pek){
   await p.click(karta);
   await p.click(pil);
   await p.waitForSelector(pil+'[aria-pressed="true"]');
+  assert.ok(await p.evaluate(()=>bbSikte(G.egenBana,GL.kamBas,GL.ogaPos).y<=EGEN_TRANING.visare.hinder));
   await bild("ritt");
   const prov=await p.evaluate(()=>{
     const r=G.egenBana,out=[];
@@ -215,7 +231,8 @@ async function prova(pek){
   assert.deepEqual(skritt.slice(1),[1,"presentation","K"]);
   await p.waitForFunction(()=>document.querySelector('[data-bb="pil"]')?.textContent.includes("K"));
   assert.deepEqual(await kartprov(),[[100,239,229],[255,218,134]]);
-  assert.ok(!(await p.innerText("#ridpanel")).includes("vita ringen"));
+  assert.ok(!await p.evaluate(()=>bbTips(G.egenBana).includes("vita ringen")));
+  assert.ok(await p.isVisible("#ridpanel.rpKort"));
   await bild("mot-K");
   console.log("Skritt A → K",skritt);
   assert.deepEqual(errors,[]);

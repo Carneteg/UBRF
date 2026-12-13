@@ -1147,11 +1147,16 @@ function uppdateraProt(){
      0,85 m och protokollet påstod 0,60 hela ritten. */
   const bana=aktivBana(), n=bana.hinder.length;
   const hojd=((bana&&bana.hojd)||0.60).toFixed(2).replace(".",",");
-  let rows=`<div class="lbl" style="margin-bottom:6px">Protokoll · ${G.egenBana?"egen bana":hojd+" m"}</div>`;
-  rows+=`<div class="r"><span>Hinder</span><b>${Math.min(G.nastaHinder,n)} / ${n}</b></div>`;
-  rows+=`<div class="r ${dom.hinderfel?"bad":""}"><span>Fel</span><b>${dom.hinderfel}</b></div>`;
-  rows+=`<div class="r"><span>Olydnader</span><b>${dom.olydnader}</b></div>`;
-  rows+=`<div class="r"><span>Tid</span><b>${(G.t-G.banStart).toFixed(0)} s</b></div>`;
+  const en=G.egenBana && typeof SPRAKET!=="undefined" && SPRAKET==="en";
+  let rows=`<div class="lbl" style="margin-bottom:6px">${en?"Scorecard":"Protokoll"} · ${G.egenBana?(en?"my course":"egen bana"):hojd+" m"}</div>`;
+  rows+=`<div class="r"><span>${en?"Fence":"Hinder"}</span><b>${Math.min(G.nastaHinder,n)} / ${n}</b></div>`;
+  rows+=`<div class="r ${dom.hinderfel?"bad":""}"><span>${en?"Faults":"Fel"}</span><b>${dom.hinderfel}</b></div>`;
+  rows+=`<div class="r"><span>${en?"Disobediences":"Olydnader"}</span><b>${dom.olydnader}</b></div>`;
+  rows+=`<div class="r"><span>${en?"Time":"Tid"}</span><b>${(G.t-G.banStart).toFixed(0)} s</b></div>`;
+  if(G.egenBana?.mal?.length){
+    const fel=dom.hinderfel;
+    rows+=`<span class="kortResultat">${en?"Fence":"Hinder"} ${Math.min(G.nastaHinder,n)}/${n} · ${fel} ${en?(fel===1?"fault":"faults"):"fel"}</span>`;
+  }
   el.innerHTML=rows;
 }
 function flash(txt){const f=document.getElementById("faults");
