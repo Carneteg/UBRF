@@ -17,11 +17,13 @@ Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsm
 Bygg först för att få med hästmodeller och material.
 
 ```sh
-python3 tools/build.py
-python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+python3 tools/bygg-webb.py
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/webb
 ```
 
-Öppna [ridskolan.html](http://127.0.0.1:4173/ridskolan.html).
+Öppna [spelet](http://127.0.0.1:4173/). Webbpaketet innehåller bara `dist/webb/index.html`. Sand, sarg, stallgång och fasader får egenritade material. Referensfoton och filmer stannar utanför. Skåpen och planscherna använder spelets tidigare ritade reservversioner.
+
+`python3 tools/build.py` är det separata utvecklingsbygget för befintliga materialprov. Det kan innehålla fotoutsnitt. Publicera aldrig den filen, hela `dist` eller hela repot. Nya bilder och modeller behöver granskas mot källförteckningen och integritetsreglerna innan deras filavtryck läggs till i `tools/webb-material.sha256`. Kontrollera med `python3 tools/testa-webbpaket.py`.
 
 ## Din ryttare
 

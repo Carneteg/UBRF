@@ -540,10 +540,11 @@ const GL={
      index.html, inget manifest) läser assets/textures/. */
   _bild:{},
   bildTextur(namn,reserv,upprepa){
-    const gl=this.gl, t=this.textur(reserv,upprepa);               // RESERVEN
-    const post=this._bild[namn]={lage:"saknas",tex:t,b:reserv.width,h:reserv.height};
     const finns=typeof window!=="undefined", data=finns?window.TEXTUR_DATA:undefined;
     const uri=data?(data[namn]&&data[namn].uri):(finns&&typeof Image!=="undefined"?"assets/textures/"+namn:null);
+    const egen=data&&!uri&&upprepa&&typeof egenYta==="function"?egenYta(namn):null;
+    const duk=egen||reserv, gl=this.gl, t=this.textur(duk,upprepa);
+    const post=this._bild[namn]={lage:egen?"ritad":"saknas",tex:t,b:duk.width,h:duk.height};
     if(!uri)return t;
     post.lage="vantar";
     const img=new Image();

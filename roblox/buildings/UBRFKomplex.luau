@@ -2717,6 +2717,11 @@ return {
 			y0 = 40.88,
 			y1 = 44.68,
 		},
+		sargYta = {
+			sockelH = 0.26,
+			panel = Color3.fromRGB(233, 229, 220),
+			sockel = Color3.fromRGB(46, 46, 44),
+		},
 		laktare = {
 			x0 = 0.6,
 			y0 = 0.15,
