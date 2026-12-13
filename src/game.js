@@ -1669,6 +1669,7 @@ function loop(now){
       ridHoppSteg(dt);
     }
     if(G.vy==="2d"){gl3dLage(false);draw2D(G);}else draw3D(G);
+    if(G.vy==="2d"&&typeof bbRitaKarta==="function")bbRitaKarta();
     ritaHUD(); ritaVaxer();
   } else if(G.scen==="gard"||G.scen==="stallinne"||G.scen==="ridhusinne"){
     gl3dLage(false);

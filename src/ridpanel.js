@@ -203,6 +203,14 @@ function ridpanelInstallera() {
   #ridpanel .rpM i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
   #ridpanel .rpM i s{position:absolute;left:0;top:0;bottom:0;background:rgb(214,174,60)}
   #ridpanel .bbRad{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#FFE09C;margin:6px 0}
+  #ridpanel .bbRad button.pa{background:#FFDA86;color:#142C29}
+  body.pek #ridpanel .bbRad button.skSmal{min-width:44px;min-height:44px}
+  /* Samma övre hörn används för kameraval, hoppresultat och kartan. */
+  body.pek.ridpanelUppe:has(#ridpanel [data-bb="karta"].pa) #viewToggle{right:158px}
+  body.ridpanelUppe:has(#ridpanel [data-bb="karta"].pa) #protWrap{top:314px!important}
+  @media(max-height:740px){
+    body.ridpanelUppe:has(#ridpanel [data-bb="karta"].pa) #protWrap{top:62px!important;right:158px}
+  }
   #ridpanel .skV{display:grid;gap:6px}
   #ridpanel .skV button,#ridpanel .rpInstG button,#ridpanel .rpKlar{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;
     padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.07);color:#EDEAE3;font:inherit;line-height:1.25;min-height:36px}

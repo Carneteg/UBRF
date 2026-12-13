@@ -1,13 +1,15 @@
 /* Isolerad lokalkopia. Starta vid Jacks uppsittning. Testlägen är
-   observationer på valda punkter, inte en provritt på fysisk enhet. */
+   observationer på valda punkter, inte en provritt på fysisk enhet.
+   node tools/egen-ridvag-test.mjs dist/webb/index.html [--pek] */
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 const html=fs.readFileSync(process.argv[2]||"dist/ridskolan.html");
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM,
   args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
-try{
-  const p=await browser.newPage({viewport:{width:1280,height:800},serviceWorkers:"block",locale:"sv-SE"});
+async function prova(pek){
+  const p=await browser.newPage({viewport:pek?{width:1024,height:768}:{width:1280,height:800},
+    hasTouch:pek,serviceWorkers:"block",locale:"sv-SE"});
   const errors=[];
   p.setDefaultTimeout(12000);
   p.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
@@ -19,6 +21,39 @@ try{
   const bygg='[data-bb="bygg"]';
   await p.waitForSelector(bygg);
   assert.equal(await p.evaluate(()=>G.hastId),"blackrock_jack");
+  // Peklayouten lägger vyknapparna i samma hörn som kartan.
+  // Kontrollera också med ett hoppresultat och efter rotation.
+  if(pek){
+    assert.ok(await p.evaluate(()=>document.body.classList.contains("pek")));
+    await p.tap(bygg);
+    for(const id of "AKMCA")await p.tap('[data-b="'+id+'"]');
+    await p.tap('[data-t="kryss"]');
+    await p.locator("#bbYta").tap({position:{x:66,y:220}});
+    await p.tap("#bbRid");
+    const knapp='[data-bb="karta"]';
+    await p.tap(knapp);
+    await p.waitForSelector(knapp+'[aria-pressed="true"]');
+    for(const [width,height] of [[1024,768],[768,1024]]){
+      await p.setViewportSize({width,height});
+      await p.waitForFunction(w=>CW===w,width);
+      const fri=await p.evaluate(()=>{
+        const k=G.egenBana.traning.karta,zoom=Math.min(1,CH*.46/(k.h+2*k.kant));
+        const x=CW-14-(k.w+2*k.kant)*zoom,y=16+(k.h+2*k.kant)*zoom;
+        return ["#viewToggle","#protWrap","#pekRitt"].map(id=>{
+          const r=document.querySelector(id).getBoundingClientRect();
+          return [id,r.width>0 && (r.top>y || r.right<x)];
+        });
+      });
+      await bild("pek-"+width);
+      for(const [id,ok] of fri)assert.ok(ok,id+" skymmer kartan "+width);
+      assert.ok((await p.locator(knapp).boundingBox()).height>=44);
+    }
+    await p.tap('[data-bb="slut"]');
+    await p.waitForFunction(()=>!G.egenBana);
+    assert.deepEqual(errors,[]);
+    console.log("OK · Pekstyrning · karta · hinder · kamera · liggande och stående");
+    return;
+  }
   await p.click(bygg);
   for(const id of "AKMCA")await p.click('[data-b="'+id+'"]');
   assert.equal(await p.innerText("#bbVag"),"A → K → M → C → A");
@@ -47,6 +82,43 @@ try{
   }),["A","","→","←","↶","↷"]);
   await p.click(pil);
   assert.equal(await p.evaluate(()=>bbSikte(G.egenBana,GL.kamBas,GL.ogaPos)),null);
+  // Karta och pil ska fungera var för sig. Läs de ritade pixlarna.
+  const karta='[data-bb="karta"]';
+  assert.equal(await p.getAttribute(karta,"aria-pressed"),"false");
+  await p.click(karta);
+  await p.waitForSelector(karta+'[aria-pressed="true"]');
+  const kartprov=()=>p.evaluate(()=>{
+    const b=G.egenBana,k=b.traning.karta, m=b.mal[b.index];
+    const zoom=Math.min(1,CH*.46/(k.h+2*k.kant));
+    function farg(x,y){
+      const vx=CW-14+(x-k.w-2*k.kant)*zoom,vy=16+y*zoom;
+      return [...cx.getImageData(Math.floor(vx*DPR),Math.floor(vy*DPR),1,1).data].slice(0,3);
+    }
+    return [farg(k.kant+G.px*k.skala,k.kant+k.h-G.py*k.skala),farg(m.tx-8,m.ty)];
+  });
+  assert.deepEqual(await kartprov(),[[100,239,229],[255,218,134]]);
+  const fritt=()=>p.evaluate(()=>{
+    const r=document.getElementById("protWrap").getBoundingClientRect();
+    const k=G.egenBana.traning.karta,zoom=Math.min(1,CH*.46/(k.h+2*k.kant));
+    return r.width>0 && (r.top>16+(k.h+2*k.kant)*zoom || r.right<CW-14-(k.w+2*k.kant)*zoom);
+  });
+  assert.ok(await fritt(),"hoppresultatet täcker kartan");
+  assert.ok((await p.innerText("#ridpanel")).includes("vita ringen"));
+  await bild("ridkarta");
+  await p.evaluate(()=>{vaxlaVy();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+  assert.equal(await p.evaluate(()=>G.vy),"2d");
+  assert.deepEqual(await kartprov(),[[100,239,229],[255,218,134]]);
+  await p.evaluate(()=>vaxlaVy());
+  await p.setViewportSize({width:1024,height:690});
+  await p.waitForFunction(()=>CW===1024);
+  assert.ok(await fritt(),"hoppresultatet täcker kartan på låg skärm");
+  await bild("ridkarta-lag");
+  await p.setViewportSize({width:1280,height:800});
+  await p.waitForFunction(()=>CW===1280);
+  await p.click(karta);
+  await p.waitForSelector(karta+'[aria-pressed="false"]');
+  assert.equal(await p.evaluate(()=>G.egenBana.utanPil),true);
+  await p.click(karta);
   await p.click(pil);
   await p.waitForSelector(pil+'[aria-pressed="true"]');
   await bild("ritt");
@@ -59,8 +131,22 @@ try{
   });
   assert.deepEqual(prov,[0,1,1,2,3,3,4,5,5]);
   assert.equal(await p.evaluate(()=>bbSikte(G.egenBana,GL.kamBas,GL.ogaPos)),null);
+  assert.deepEqual(await p.evaluate(()=>{
+    const r=banaTillRitt({delar:[],ordning:["A"]});
+    bbSteg(r,10,1);
+    bbOm(r,10,1);
+    for(let i=0;i<30;i++)bbSteg(r,10,1);
+    const ut=[r.index,bbTips(r)];
+    bbSteg(r,10,4);
+    ut.push(r.index);
+    bbSteg(r,10,1);
+    return [...ut,r.index];
+  }),[0,"Rid bort från A och kom tillbaka för att börja om.",0,1]);
+  await p.waitForSelector('[data-bb="om"]');
+  assert.equal(await p.locator(karta).count(),0);
   await p.click('[data-bb="om"]');
   assert.equal(await p.evaluate(()=>G.egenBana.index),0);
+  await p.waitForSelector(karta+'[aria-pressed="true"]');
   await p.click('[data-bb="slut"]');
   assert.deepEqual(await p.evaluate(()=>[G.egenBana,G.hinderAktiva]),[null,false]);
   assert.deepEqual(await p.evaluate(()=>[
@@ -79,6 +165,8 @@ try{
   await p.click("#bbRensa");
   await p.click("#bbRid");
   await p.waitForSelector('[data-bb="slut"]');
+  assert.equal(await p.innerText(karta),"Map");
+  assert.equal(await p.getAttribute(karta,"aria-pressed"),"false");
   assert.equal(await p.evaluate(()=>S3.hastModell?.fil),"jack.glb");
   await p.evaluate(()=>Kameralage.begar(Kameralage.ritten,"sits","prov"));
   await p.waitForFunction(()=>Kameralage.las(Kameralage.ritten).vikt>0.95);
@@ -112,6 +200,8 @@ try{
   for(const id of "AK")await p.click('[data-b="'+id+'"]');
   await p.click("#bbRid");
   await p.waitForSelector(pil);
+  await p.click(karta);
+  await p.waitForSelector(karta+'[aria-pressed="true"]');
   await p.keyboard.down("KeyW");
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   await p.keyboard.up("KeyW");
@@ -124,8 +214,11 @@ try{
   assert.ok(skritt[0]>440);
   assert.deepEqual(skritt.slice(1),[1,"presentation","K"]);
   await p.waitForFunction(()=>document.querySelector('[data-bb="pil"]')?.textContent.includes("K"));
+  assert.deepEqual(await kartprov(),[[100,239,229],[255,218,134]]);
+  assert.ok(!(await p.innerText("#ridpanel")).includes("vita ringen"));
   await bild("mot-K");
   console.log("Skritt A → K",skritt);
   assert.deepEqual(errors,[]);
   console.log("OK · Blackrock Jack · A K M C A · skylt-C · kon + kryss · omstart · avslut · SV/EN");
-}finally{await browser.close()}
+}
+try{await prova(process.argv.includes("--pek"));}finally{await browser.close()}

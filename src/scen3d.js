@@ -1859,6 +1859,7 @@ function s3ByggPlats(plats){
   S3.statiskt=[];
   if(S3.ridOppningar){GL.fritt(S3.ridOppningar.nat);S3.ridOppningar=null;}
   S3.ridOrigo=null;
+  S3.ridMarkY=0;
   /* RIDA I DET RIKTIGA RIDHUSET (Tobias 2026-12-06: «ja» till att rida i
      samma ridhus som man går i). Ridscenen bygger inte längre en egen hall
      på 30 × 72 m — den bygger gångvärldens ridhus (v3dRidhus, husets
@@ -1892,18 +1893,18 @@ function s3ByggPlats(plats){
     if(typeof V3D!=="undefined")V3D.plats=null;
     return;
   }
-  /* DEN LILLA UTEBANAN VID HAGARNA (Tobias 2026-12-06). Ridscenen ute är
+  /* UTEBANORNA. Ridscenen ute är
      gårdens riktiga värld (v3dGard: staket, skjul, master, träd, hagar),
-     förskjuten så att ridramens (0, 0) ligger i UTEBANA:s hörn — samma
+     förskjuten så att ridramens (0, 0) ligger i sandytans hörn — samma
      läsriktning som ridhuset (x längs kortsidan, y längs långsidan).
      Den generiska banan på 20 × 60 nedan är reserv utan varld3d.js. */
   if((plats==="utebana"||plats==="stor")&&typeof v3dGard==="function"&&typeof UTEBANA!=="undefined"){
     v3dTexturer(); if(!S3.tex.skyltar)s3Texturer();
     const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
     const opp=new Bygge();
-    v3dGard(lagg,opp);
-    if(opp.antal)S3.ridOppningar={nat:GL.nat(opp)};
     const ute=plats==="stor"?PADDOCK:UTEBANA;
+    S3.ridMarkY=v3dGard(lagg,opp,ute);
+    if(opp.antal)S3.ridOppningar={nat:GL.nat(opp)};
     S3.ridOrigo=[ute.x,ute.y];
     S3.rum=null;
     s3Himmel([ute.w/2,ute.h/2]);
@@ -2480,7 +2481,9 @@ function rita3D(Gs){
     /* Det riktiga ridhuset, förskjutet till ridramen. Glas och
        halvgenomskinligt i ett andra pass, som i gångvärlden; granskningens
        abstraktionsytor ritas inte i sadeln. */
-    const M=M4.translation(-S3.ridOrigo[0],0,-S3.ridOrigo[1]), glas=[];
+    // Flytta hela gården tillsammans så även hinder och skuggor
+    // möter sanden utan att hästen, kameran eller banans mått ändras.
+    const M=M4.translation(-S3.ridOrigo[0],-S3.ridMarkY,-S3.ridOrigo[1]), glas=[];
     for(const s of S3.statiskt){
       if(s.abstraktion)continue;
       if(s.nat.box&&!GL.isikte(s.nat.box,-S3.ridOrigo[0],-S3.ridOrigo[1]))continue;
@@ -2556,6 +2559,7 @@ function draw3D(Gs){
   if(rita3D(Gs)){
     gl3dLage(true);
     cx.clearRect(0,0,CW,CH);
+    if(typeof bbRitaKarta==="function")bbRitaKarta();
     if(typeof bbRitaSikte==="function")bbRitaSikte();
     if(G.plats!=="ridhus"&&G.vader&&G.vader.typ==="regn"){
       cx.strokeStyle="rgba(210,226,238,.30)";cx.lineWidth=1;

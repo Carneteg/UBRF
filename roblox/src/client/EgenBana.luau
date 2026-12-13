@@ -152,6 +152,95 @@ local function stallFram()
 	end
 end
 
+local function linje(parent,a,b,farg,bredd)
+	local mitt=(a+b)/2
+	local obj=ruta(parent,"Frame",mitt.X,mitt.Y,(a-b).Magnitude,bredd,farg)
+	obj.AnchorPoint=Vector2.new(0.5,0.5)
+	obj.Rotation=math.deg(math.atan2(b.Y-a.Y,b.X-a.X))
+	return obj
+end
+-- Skyltarnas kartläge räknas vid export, även för C på sargen.
+-- Bygg de fasta delarna en gång per delsträcka. Bara riktning, linje
+-- och ryttare flyttas för varje bildruta.
+local function taBortKarta()
+	if s.karta then s.karta.ram:Destroy(); s.karta=nil end
+end
+local function kartpunkt(x,y)
+	local k=T.karta
+	return Vector2.new(k.kant+x*k.skala,k.kant+k.h-y*k.skala)
+end
+local function kartlinje(obj,a,b)
+	local mitt=(a+b)/2
+	obj.Position=UDim2.fromOffset(mitt.X,mitt.Y)
+	obj.Size=UDim2.fromOffset((a-b).Magnitude,2)
+	obj.Rotation=math.deg(math.atan2(b.Y-a.Y,b.X-a.X))
+end
+local turkos=Color3.fromRGB(100,239,229)
+local function byggKarta(mal)
+	local k=T.karta
+	local ram=ruta(s.gui,"Frame",0,0,k.w+k.kant*2,k.h+k.kant*2,mork)
+	ram.Name="Ridkarta"
+	ram.AnchorPoint=Vector2.new(1,0)
+	ram.Position=UDim2.new(1,-12,0,66)
+	ram.BackgroundTransparency=.07
+	local skala=skapa("UIScale",ram,{})
+	ruta(ram,"Frame",k.kant,k.kant,k.w,k.h,Color3.fromRGB(118,92,70))
+	for _,d in ipairs(s.delar) do
+		local q=kartpunkt(d.x,d.y)
+		if d.typ=="kon" then
+			ruta(ram,"Frame",q.X-3,q.Y-3,6,6,Color3.fromRGB(255,131,58))
+		else
+			local ax=Vector2.new(math.sin(d.rot),math.cos(d.rot))*7
+			linje(ram,q-ax,q+ax,if hinder(d) then Color3.fromRGB(157,203,255) else ljus,3)
+		end
+	end
+	local sedan=skylt(s.ordning[s.index+1])
+	local dit=Vector2.new(mal.kx,mal.ky)
+	if sedan then
+		local nasta=linje(ram,dit,Vector2.new(sedan.kx,sedan.ky),ljus,2)
+		nasta.BackgroundTransparency=.4
+	end
+	local vag=linje(ram,dit,dit,guld,2)
+	ruta(ram,"Frame",dit.X-4,dit.Y-4,8,8,guld)
+	for _,p in ipairs(T.skyltar) do
+		if p==sedan then
+			ruta(ram,"Frame",p.tx-10,p.ty-10,20,20,ljus)
+			ruta(ram,"Frame",p.tx-9,p.ty-9,18,18,mork)
+		end
+		local bok=etikett(ram,p.tx-11,p.ty-11,22,22,p.b)
+		bok.Name="Skylt"..p.b
+		bok.Font=Enum.Font.GothamBold
+		if p==mal then
+			bok.BackgroundColor3=guld
+			bok.BackgroundTransparency=0
+			bok.TextColor3=mork
+		end
+	end
+	local jag=ruta(ram,"Frame",0,0,12,12,mork)
+	jag.Name="Ryttare"
+	jag.AnchorPoint=Vector2.new(.5,.5)
+	local rikt=ruta(jag,"Frame",6,4,11,4,turkos)
+	ruta(jag,"Frame",2,2,8,8,turkos)
+	s.karta={ram=ram,skala=skala,mal=mal,dit=dit,vag=vag,jag=jag,rikt=rikt}
+end
+local function visaKarta(mal,fram)
+	if not s.visaKarta or not mal then taBortKarta(); return end
+	if not s.karta or s.karta.mal~=mal then taBortKarta(); byggKarta(mal) end
+	local k=s.karta
+	local vy=s.gui.AbsoluteSize
+	k.skala.Scale=math.clamp(vy.Y*.46/(T.karta.h+2*T.karta.kant),.45,1)
+	local p=kartpunkt(s.x,s.y)
+	k.jag.Position=UDim2.fromOffset(p.X,p.Y)
+	k.rikt.Visible=fram~=nil
+	if fram then
+		k.jag.Rotation=math.deg(math.atan2(-fram:Dot(s.ram.motC),fram:Dot(s.ram.tvars)*s.tecken))
+	end
+	kartlinje(k.vag,p,k.dit)
+end
+local function vid(p)
+	return Vector2.new(s.x-p.x,s.y-p.y).Magnitude<=T.radie
+end
+
 local rita
 local function stang()
 	if s.editor then s.editor:Destroy(); s.editor=nil end
@@ -160,6 +249,7 @@ end
 local function oppna()
 	if not s.halt or s.editor then return end
 	s.pil.Visible=false
+	taBortKarta()
 	s.utkast={}
 	for i,d in ipairs(s.delar) do s.utkast[i]=table.clone(d) end
 	s.vag=table.clone(s.ordning)
@@ -172,12 +262,6 @@ local function oppna()
 	s.editor.Position=UDim2.fromScale(0.5,0.5)
 	s.skala=skapa("UIScale",s.editor,{})
 	rita()
-end
-local function linje(parent,a,b,farg,bredd)
-	local mitt=(a+b)/2
-	local obj=ruta(parent,"Frame",mitt.X,mitt.Y,(a-b).Magnitude,bredd,farg)
-	obj.AnchorPoint=Vector2.new(0.5,0.5)
-	obj.Rotation=math.deg(math.atan2(b.Y-a.Y,b.X-a.X))
 end
 rita=function()
 	local e,t=s.editor,text()
@@ -270,6 +354,7 @@ rita=function()
 	knapp(v,357,470,183,42,t.start,true,function()
 		if not s.halt then return end
 		s.delar,s.ordning,s.index=s.utkast,s.vag,1
+		s.visaKarta,s.lamna=false,false
 		s.sits,s.fattning=s.val.sits,s.val.fattning
 		stang()
 		stallFram()
@@ -279,6 +364,8 @@ end
 local function avsluta()
 	rensaVarld()
 	s.delar,s.ordning,s.index={},{},1
+	taBortKarta()
+	s.visaKarta,s.lamna=false,false
 	s.pil.Visible=false
 	s.utanPil=false
 	s.sits,s.fattning=nil,nil
@@ -290,7 +377,7 @@ function Egen.start(hus,spelare)
 	local pg=spelare:FindFirstChildOfClass("PlayerGui")
 	if not pg then return end
 	s={hus=hus,dolda={},delar={},ordning={},index=1,tid=0}
-	s.gui=skapa("ScreenGui",pg,{Name="EgenBana",ResetOnSpawn=false,DisplayOrder=12})
+	s.gui=skapa("ScreenGui",pg,{Name="EgenBana",ResetOnSpawn=false,DisplayOrder=12,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 	s.pil=etikett(s.gui,0,0,62,34,"")
 	s.pil.AnchorPoint=Vector2.new(0.5,1)
 	s.pil.BackgroundTransparency=0.05
@@ -301,6 +388,7 @@ function Egen.start(hus,spelare)
 	s.rad.AnchorPoint=Vector2.new(0.5,0)
 	s.rad.Position=UDim2.new(0.5,0,0,10)
 	s.rad.Visible=false
+	s.radSkala=skapa("UIScale",s.rad,{})
 end
 -- Läs bara det bekräftade valet, aldrig ett öppet utkast.
 function Egen.val()
@@ -316,7 +404,11 @@ end
 function Egen.panel(extra)
 	if not Egen.aktiv() or (extra and extra.ersatt) then return extra end
 	local t=text()
-	local tips=if #s.ordning==0 then t.delTips elseif s.index<=#s.ordning then t.tips else t.klartTips
+	local tips=if s.lamna then string.gsub(t.tillbaka,"{b}",s.ordning[1])
+		elseif #s.ordning==0 then t.delTips
+		elseif s.index>#s.ordning then t.klartTips
+		elseif s.visaKarta then t.karttips..(if s.ordning[s.index+1] then " "..t.sedan else "")
+		else t.tips
 	return {ersatt=true, text=tips, ovning="", vantar=false,
 		knappar=if extra then extra.kompakt or extra.knappar or {} else {}}
 end
@@ -338,12 +430,19 @@ local function visaMal(mal)
 	elseif x>1-v.kant then
 		x,y,str=1-v.kant,v.tak,str.." →"
 	end
+	if s.karta then
+		local k=T.karta
+		local zoom=s.karta.skala.Scale
+		if vy.Y*y-34<66+(k.h+2*k.kant)*zoom then
+			x=math.min(x,1-((k.w+2*k.kant)*zoom+48)/vy.X)
+		end
+	end
 	s.pil.Position=UDim2.fromScale(x,y)
 	s.pil.Size=UDim2.fromOffset(if str==mal.b then 36 else 62,34)
 	s.pil.Text=str
 	s.pil.Visible=true
 end
-function Egen.steg(dt,pos,loco,blockerad)
+function Egen.steg(dt,pos,loco,blockerad,fram)
 	if not s then return end
 	s.pil.Visible=false
 	s.tid-=dt
@@ -372,28 +471,40 @@ function Egen.steg(dt,pos,loco,blockerad)
 		return
 	end
 	local mal=skylt(s.ordning[s.index])
-	if mal then
+	if #s.ordning>0 then
 		local p=Plats.tillLokal(s.ram,pos)
-		if Vector2.new(p.X*s.tecken+B/2-mal.x,p.Z-mal.y).Magnitude<=T.radie then s.index+=1 end
+		s.x,s.y=p.X*s.tecken+B/2,p.Z
+		if mal and not vid(mal) then s.lamna=false
+		elseif mal and not s.lamna then s.index+=1 end
 	end
-	visaMal(skylt(s.ordning[s.index]))
+	mal=skylt(s.ordning[s.index])
+	visaKarta(mal,fram)
+	visaMal(mal)
+	local bredd=if mal then 392 elseif s.grupp then 326 else 128
+	local vy=s.gui.AbsoluteSize
+	if vy and vy.X>0 then s.radSkala.Scale=math.clamp((vy.X-12)/bredd,.6,1) end
 	s.rad.Visible=s.halt or s.grupp~=nil
 	local sig=table.concat({Sprak.eget(), tostring(s.halt), tostring(s.index), tostring(s.grupp~=nil)},":")
 	if sig==s.signatur then return end
 	s.signatur=sig
-	for _,barn in ipairs(s.rad:GetChildren()) do if barn.ClassName~="UICorner" then barn:Destroy() end end
+	for _,barn in ipairs(s.rad:GetChildren()) do if barn.ClassName~="UICorner" and barn~=s.radSkala then barn:Destroy() end end
 	local t=text()
 	if not s.grupp then
 		s.rad.Size=UDim2.fromOffset(128,46)
 		knapp(s.rad,4,4,120,38,t.rubrik,true,oppna)
 		return
 	end
-	s.rad.Size=UDim2.fromOffset(326,46)
+	s.rad.Size=UDim2.fromOffset(bredd,46)
 	if s.index<=#s.ordning then
 		knapp(s.rad,3,3,122,40,t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning,
 			not s.utanPil,function() s.utanPil=not s.utanPil; s.signatur=nil end)
+		knapp(s.rad,326,3,62,40,t.karta,s.visaKarta,function() s.visaKarta=not s.visaKarta; s.signatur=nil end)
 	elseif #s.ordning>0 then
-		knapp(s.rad,4,4,119,38,t.klart.." ↻",true,function() s.index=1 end)
+		knapp(s.rad,4,4,119,38,t.klart.." ↻",true,function()
+			if s.index<=#s.ordning then return end
+			s.lamna=vid(skylt(s.ordning[1]))
+			s.index=1
+		end)
 	else
 		etikett(s.rad,3,3,122,40,#s.delar.." "..t.del)
 	end

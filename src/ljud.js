@@ -316,7 +316,7 @@ const LJUD_UTE=new Set(["grus","sand","gras","aker","asfalt","betong","okand"]);
    förut, och våt sand, vått gräs och våt asfalt behåller sin egen klang
    under plasket. */
 function ljudHov(underlag,tung,nar,vat){
-  const v=tung?1.25:1;
+  const v=tung?HOV_BETONING:1;
   if(underlag==="vat"){underlag="grus";vat=true;}       // gamla anropare
   const y=LJUD_YTA[underlag]||LJUD_YTA.okand;
   const blott=vat&&LJUD_UTE.has(underlag in LJUD_YTA?underlag:"okand");
