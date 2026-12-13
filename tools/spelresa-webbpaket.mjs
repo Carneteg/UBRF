@@ -7,7 +7,8 @@ const html=fs.readFileSync(process.argv[2]||"dist/webb/index.html","utf8");
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,
   args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 try {
-  for(const pek of [false,true]){
+  for(const styrning of ["KeyW","ArrowUp","hållen W","pek"]){
+    const pek=styrning==="pek";
     const page=await browser.newPage({hasTouch:pek,locale:"sv-SE",viewport:{width:1024,height:768}});
     page.setDefaultTimeout(90000);
     const errors=[];
@@ -23,11 +24,11 @@ try {
     assert.equal(await page.evaluate(()=>G.hastId),"blackrock_jack");
     const start=await page.evaluate(()=>[G.px,G.py]);
     if(pek)await val("#pekDriv");
-    else {
+    else if(styrning==="hållen W"){
       await page.keyboard.down("KeyW");
       await page.waitForFunction(()=>G.ride.tempo>0.1);
       await page.keyboard.up("KeyW");
-    }
+    } else await page.keyboard.press(styrning);
     await page.waitForFunction(([x,y])=>G.ride.gangart==="skritt"&&Math.hypot(G.px-x,G.py-y)>1,start);
     await rid("#pekBroms","KeyS");
     await page.waitForFunction(()=>G.ride.gangart==="halt"&&G.ride.tempo<0.05);
@@ -46,6 +47,6 @@ try {
     assert.equal(await page.evaluate(()=>SPAR.pass),1);
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log("OK",pek?"pek och egen eftervård":"tangentbord och stallets hjälp");
+    console.log("OK",styrning,pek?"pek och egen eftervård":"tangentbord och stallets hjälp");
   }
 } finally { await browser.close(); }

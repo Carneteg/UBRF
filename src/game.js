@@ -94,7 +94,9 @@ function ridNollstallHjalp(){
    BROMS går genom den befintliga halvhaltskanalen i inputlagret. Ingen
    ridfysik ändras: det är samma förlopp som F, och modellens egen spärr
    (K.HH_COOLDOWN, K.CUE_SPARR) gör att den som hamrar inte hoppar över en
-   gångart. DRIV är pekknappens skänkelimpuls; W/↑ rider som förut. */
+   gångart. DRIV ger också en minsta skänkel
+   för W/↑ i huvudritten. Annars försvinner ett tryck mellan två bildrutor.
+   Hålls tangenten längre tar den vanliga skänkeln vid utan nytt tillslag. */
 const DRIV_PULS=0.24;      // sekunder skänkeln ligger på efter ett tryck
 function ridBroms(){
   if(!iSadeln())return false;
@@ -109,7 +111,7 @@ function ridDriv(){
 
 function ridAvsiktTillHjalp(){
   const r=RIDIN, k=IN.kan;
-  /* Pekknappen DRIV håller skänkeln på så länge impulsen varar (#273). */
+  /* DRIV håller skänkeln på så länge impulsen varar (#273). */
   const sk = IN.driv>0 ? 1 : r.skankel;
   k.skankel.mal = sk>=0
     ? 0.42+sk*(0.78-0.42)
@@ -159,6 +161,10 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyE"&&!wasDown&&
      (G.scen==="gard"||G.scen==="stallinne"||G.scen==="ridhusinne")&&
      !overlayUppe())InputImpulse.press("KeyE",G.scen);
+  if((e.code==="KeyW"||e.code==="ArrowUp")&&!wasDown&&G.p3&&iSadeln()){
+    if(overlayUppe()||ridAvsittVantar())return;
+    ridDriv();
+  }
   switch(e.code){
     /* ↑/↓ är samma som W/S i sadeln (Roblox binder båda, P3 § 3). */
     case"ArrowUp":if(!iSadeln())break;e.preventDefault();IN.ned.KeyW=true;RIDIN.skankel=1;RIDIN.pek=false;break;
