@@ -167,3 +167,7 @@ Tobias har därefter valt A för fyrsprång i spelet. Båda långsidorna inne p�
 ### Sammanslagning och publicering 2026-12-13
 
 Tobias har skrivit ”Merge and publish och bygg klart spelet” efter leveransen av `82e0664`. Det ersätter det tidigare stoppet för sammanslagning och publicering av den leveransen. Fortsatt bygge sker på egen gren. Använd befintligt webbpaket och befintlig Roblox-testplats. Originalstartplatsen är separat skyddad i arbetsavtalet. Inga ändrade behörigheter, köp, uppladdningar av referensmaterial eller ändringar av verkliga spelardata. Produktacceptans kvarstår hos Tobias.
+
+### 2026-12-13 · Ridkartan
+
+Tobias har uttryckligen begärt sammanslagning och publicering av `4ac0078` via befintlig webbpublicering och Roblox testplats, samt fortsatt bygge. Han har pekat ut mängden information i ridvyn med två bilder. Nästa förbättring görs på egen gren. Tidigare skydd för ordinarie Roblox-startplats, data och inköp kvarstår.

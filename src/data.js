@@ -110,7 +110,8 @@ const EGEN_TRANING={
   sitsVal:["auto","seated","light","other"],
   fattningVal:["auto","left","right"],
   // Siktpunkt i spelets vy ovanför bokstaven, inget skyltmått.
-  visare:{hojd:1.75, kant:.10, tak:.38, botten:.74},
+  // Lämna bildens mitt fri för bommar när egna hinder är utställda.
+  visare:{hojd:1.75, kant:.10, tak:.38, botten:.74, hinder:.44},
   maxMal:24, radie:2.8, maxDelar:30, maxHinder:12, minHojd:0.30, maxHojd:1,
   // Banbyggarens befintliga spelgeometri i meter. Samma mitt på krysset.
   matt:{halvBom:1.6,halvHinder:1.75,oxerDjup:0.9,bakre:1.02,undre:0.55,
