@@ -2,9 +2,17 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Planering för webb och Roblox
+
+[Arbetsavtalet](WORKING-AGREEMENT.md) och [planen](PLAN-STRIDEWAY-KLASS.md) gäller för detta uppdrag. Tobias har begärt ett nulägesprov på webben och källgranskning av Roblox. Ingen implementation före ”kör”. Första föreslagna leveransen samlar häst, ryttare, ridhus och stallgång på båda plattformarna. Kontrollera åter grenarna och öppna förslag före bygge. #310 är mergad. #306 berör starten vid boxen.
+
+## Äldre arbetslägen och kvarstående prov
+
+Grenar, roller och order nedan avser respektive datum. De återstartas inte av planen.
+
 Status date: 2026-09-28. This document records the current delivery gate. It is **not** product acceptance.
 
-## Current active work
+### Work recorded on 2026-09-28
 
 - Active issue: **#266** — riding quality, constructive teaching and competition-day progression.
 - Active branch: **`codex/circle-lesson-20260926`**.
@@ -14,7 +22,7 @@ Status date: 2026-09-28. This document records the current delivery gate. It is 
 - Coordination source of truth: GitHub issue #266 + the remote branch.
 - Claude review handoff marker: **`HANDOFF_READY_FOR_CHATGPT`**.
 
-## Also active, 2026-11-23: webb-realism-utvecklingsplanen (Steg 0)
+### Spår från 2026-11-23: webb-realism-utvecklingsplanen (Steg 0)
 
 Tobias bad om och godkände en utvecklingsplan (genom `ExitPlanMode`) för att
 föra webbspelet från Minecraft-aktigt till verklighetstroget, byggd på en

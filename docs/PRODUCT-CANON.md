@@ -146,6 +146,8 @@ Plattformskontrakt:
 
 ### Tidsbegränsat produktbeslut 2026-09-22: Roblox först
 
+> Historik. Webbpausen upphörde 2026-09-28. Tobias bekräftade samtidig leverans 2026-12-13.
+
 **Under etappen fram till verifierad First Playable är Roblox det enda aktiva
 leveransmålet.** Beslutet är Tobias och förmedlat i PR #264, kommentar
 `5779749429`. Det tar tillfälligt företräde framför kravet ovan att en ny
@@ -243,7 +245,7 @@ NPC-medtävlare och multiplayer.
 - kravet att #264 ska vara accepterad och mergad innan #266 påbörjas. Det
   gäller för implementation, inte för release.
 
-**Gäller fortfarande:** pausen för webbfeatures och undantaget i punkt 2.
+**Historik.** Webbpausen som gällde 2026-09-26 upphörde 2026-09-28. Punkt 2 om gemensamma källor och regressionsskydd består.
 
 Status, grindar och slutprovfall per komponent finns i den låsta
 leveransmatrisen, `docs/LEVERANSMATRIS.md`.
@@ -412,6 +414,10 @@ sparat lokalt.
   medan den rids.
 - **Plattformsundantag (Tobias uttryckliga val «webben, sparas lokalt»):**
   banbyggaren finns bara på webben. Roblox har ingen motsvarighet.
+
+### Produktbeslut 2026-12-13 om paritet och rörelse
+
+Både Roblox och webb är aktiva. Tobias bekräftar 2026-09-28 års regel om samma leverans och gör realistiska rörelser och ridstilar till uttryckliga mål. Styrningen ska vara lätt och rolig. Tidigare särskilda plattformsbeslut bedöms var för sig. Se [arbetsavtalet](WORKING-AGREEMENT.md) och [förslaget till avgränsning](PLAN-STRIDEWAY-KLASS.md).
 
 ## Beslutsfilter
 
