@@ -13,6 +13,7 @@ const hast=vm.runInContext(las("src/spel/hastar.js").toString()+"\nHORSES.blackr
 export const C=X.s3HmFor(hast), m=X.glbLas(C.fil), V=X.glbVila(m);
 assert.equal(C.fil,"jack.glb");
 export const trans=X.s3JackTrans(), tygel=X.S3_TYGEL;
+export const falt=vm.runInNewContext(las("src/site.js").toString()+"\nFALTSPAR",{clamp:ctx.clamp});
 export const monster=X.GANGFAS, ben=X.GANGBEN;
 export const sadelNat=X.s3JackSadel(), bygel=X.S3_JACK_BYGEL;
 export const sadel=X.S3_SADELLAGE;
@@ -22,8 +23,10 @@ export const vektor=(M,x,y,z)=>[0,1,2].map(i=>M[i]*x+M[4+i]*y+M[8+i]*z+M[12+i]);
 // framåt −Z och vänster −X. Behåll vänster även för ben i spegelbild.
 export const tillRoblox=([x,y,z])=>[-z,y,-x];
 export function pos(rad,fas,cykel,banlut=0,hud=false){
-  const galopp=rad.startsWith("galopp_");
-  const o={hast,gangart:galopp?"galopp":rad,fas,cykel,banlut,x:0,z:0,rikt:0,
+  const fyrsprang=rad.startsWith("fyrsprang_");
+  const galopp=fyrsprang||rad.startsWith("galopp_");
+  if(fyrsprang)cykel??=falt.cykel;
+  const o={hast,fyrsprang,gangart:galopp?"galopp":rad,fas,cykel,banlut,x:0,z:0,rikt:0,
     fattning:galopp?rad.split("_")[1]:null};
   if(rad==="sprang"){
     // Roblox-rotens fysik står för lyftet. Ta bara ledvinklarna från webben.

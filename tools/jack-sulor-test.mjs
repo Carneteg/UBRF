@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {pos,sulor,vektor,stod} from "./jack-rorelse.mjs";
 const fel=[];
-for(const rad of ["skritt","trav","galopp_hoger","galopp_vanster"]){
+for(const rad of ["skritt","trav","galopp_hoger","galopp_vanster","fyrsprang_hoger","fyrsprang_vanster"]){
   for(const lut of [0,.068,-.068]){
     let max=0, skillnad=0, lyft=Infinity;
     for(let k=0;k<128;k++){

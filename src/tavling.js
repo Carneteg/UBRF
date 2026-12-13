@@ -85,7 +85,7 @@ function visaTavlingsval(){
   document.getElementById("bTavTillbaka").onclick=visaMeny;
 }
 
-/* ── Uppsittning — ett ställe för alla tre platserna ──────────── */
+/* ── Uppsittning — ett ställe för alla platser ──────────── */
 function sittUpp(plats){
   /* Paritetspasset: samma grind som Roblox provaUppsittning. Ett
      välfärdsstopp stoppar uppsittningen på alla ställen. */
@@ -118,8 +118,11 @@ function sittUppDirekt(plats){
     return;
   }
   G.plats=plats;hudLage("ritt");
-  /* Den lilla utebanan (18 × 24): sitt upp vid grinden på kortsidan,
-     vänd in mot banan — ridhusets startläge (10, 52) ligger utanför den. */
+  /* Ute sitter man upp vid rätt grind, vänd in mot banan. */
+  if(plats==="stor"){
+    G.px=storGrind().p[0]-PADDOCK.x;
+    G.py=1.5; G.rikt=Math.PI/2;
+  }
   if(plats==="utebana"&&typeof UTEBANA!=="undefined"){G.px=UTEBANA.w/2;G.py=1.5;G.rikt=Math.PI/2;}
   ridSittUpp(G.hastId,plats);          // G02-A: tillståndet FÖRE lektionen, se ovan
   /* #273 S1: kontrollistan öppnas ALDRIG av sig själv. Ridpanelens fyra
@@ -130,7 +133,8 @@ function sittUppDirekt(plats){
   if(G.egenBana&&G.egenBana.hinder.length)startaBana();
   /* Ute är det fri ridning: ingen lektionsgrupp på spåret (det är byggt
      för 20 × 60 och skulle rida genom staketet på den lilla banan). */
-  if(plats==="utebana")G.npcs=[];
+  if(plats==="utebana"||plats==="stor")G.npcs=[];
+  if(plats==="stor"){G.sagaT=0;document.getElementById("saga").classList.remove("on");}
 }
 
 /* ── Sekretariatet: startordningen ropas upp ──────────────────── */

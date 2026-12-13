@@ -2082,6 +2082,9 @@ rita = function()
 			gangText = gangText .. "  ·  " .. (if lage.lead == "left"
 				then Sprak.t("galopp.vanster") else Sprak.t("galopp.hoger"))
 		end
+		if gang == "gallop" then
+			gangText ..= "  ·  " .. Sprak.t("sits.latt")
+		end
 		if rubrikEtikett then rubrikEtikett.Text = rubrikFor(hastnamn, gangText) end
 		local rader2 = {}
 		for _, r in ipairs(KontrollHjalp.ridrader()) do
@@ -2567,7 +2570,9 @@ function Naromrade.ridlage(loco: any)
 		ridLage = nil
 		return
 	end
-	ridLage = { gait = loco.gait, targetGait = loco.targetGait, lead = loco.lead,
+	ridLage = { gait = if loco.fyrsprang then "gallop" else loco.gait,
+		targetGait = if loco.fyrsprang then "gallop" else loco.targetGait,
+		lead = loco.lead,
 		latt = loco.valdSits=="light" or (loco.seatAxis or 0)<-0.5,
 		djup = loco.valdSits=="seated" or (loco.seatAxis or 0)>0.5 }
 	ridLageTid = os.clock()

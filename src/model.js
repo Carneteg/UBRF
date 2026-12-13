@@ -618,7 +618,11 @@ function stepRide(s,a,h,ctx,dt){
       framåtbjudning höll alltså aldrig en riktig halt. Hästen är fortsatt
       inte ett dött ting i halt — spänning/olydnad syns i andra kanaler
       (t.ex. ryck/sido) — men just TEMPOT hon jagar mot ska vara exakt 0. */
-   const mal=gm.norm<=0?0:clamp(eget+begaran+s.spanning*0.8*h.framatbjudning,0,9);
+   let mal=gm.norm<=0?0:clamp(eget+begaran+s.spanning*0.8*h.framatbjudning,0,9);
+   if(s.gangart==="galopp"&&s.malGangart==="galopp"){
+     if(ctx.falt)mal=Math.min(gm.max,FALTSPAR.tempo);
+     else if(ctx.sakta)mal=Math.min(mal,gm.norm);
+   }
    /* Trögheten: en olydig häst svarar segare på skänkeln. Hon blir inte
       omöjlig, hon kräver att du ber tydligare och håller kvar. */
    const tr=(1.6+1.4*h.tyngd)*D.tröghet;

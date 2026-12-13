@@ -223,14 +223,17 @@ function stegkortKort(antaNara) {
           skAterkoppla(r[0] ? "" : skAvslag(r));
         } })) };
 
-  /* Hon står i ridhuset (efter «Rida nu» eller First Ride): kortet säger
-     bara att det är dags att sitta upp. Ingen ledning finns att visa. */
+  /* Ordinarie uppsittning i ridhuset. Under Fler handlingar kan stallet
+     ta ekipaget till stora banan för fri ridning via samma välfärdsgrind. */
   /* #297: kortet bär en TRYCKBAR «Sitt upp» — på touch ska den synliga knappen räcka, utan att
      spelaren behöver hitta hålltangenten i världen. Samma grind som världens prompt (`sittUpp`). */
   if (G.hastPlats === "leds")
     return { id: "sittupp", rubrik: tSpr("guide.sittupp_rubrik", n), text: tSpr("guide.sittupp_text", n),
       val: [{ id: "sittupp:sitt_upp", text: tSpr("guide.sittupp_rubrik", n), primar: true,
-        gor() { sittUpp("ridhus"); } }] };
+        gor() { sittUpp("ridhus"); } }],
+      fler: G.tavling || G.stege ? [] : [
+        { id: "sittupp:stor", text: tSpr("falt.upp"), gor() { sittUpp("stor"); } }
+      ] };
 
   const nara = antaNara || stegkortNara();
   if (!nara)

@@ -31,14 +31,16 @@ Gangfas.BEN = { "LF", "RF", "LH", "RH" }
 
 --[[ Vilken rad en rörelse läser. Halt och luft har ingen: då bär alla fyra
 	och ingen benföljd ska ritas eller höras. Ryggning har en egen rad så
-	att framåtgångens kontaktmodell aldrig används baklänges. Fyrsprånget
-	är inte spelbart i den här leveransen; kommer det ändå hit ritas det
-	som galopp, inte som något påhittat. ]]
+	att framåtgångens kontaktmodell aldrig används baklänges. Fyrsprång är en
+	variant av galopp vid rak ridning på stora banans långsidor. ]]
 function Gangfas.monsterNamn(gait: string?, lead: string?, ryggar: boolean?): string?
 	if ryggar then return "rygga" end
 	if gait == "walk" then return "skritt" end
 	if gait == "trot" then return "trav" end
-	if gait == "canter" or gait == "gallop" then
+	if gait == "gallop" then
+		return if lead == "left" then "fyrsprang_vanster" else "fyrsprang_hoger"
+	end
+	if gait == "canter" then
 		return if lead == "left" then "galopp_vanster" else "galopp_hoger"
 	end
 	return nil

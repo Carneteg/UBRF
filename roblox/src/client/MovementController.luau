@@ -113,21 +113,28 @@ end
 	valts. ]]
 local banMitt: Vector3? = nil
 local banRekt: { x0: number, z0: number, x1: number, z1: number }? = nil
+local stor: any = nil
+local spar: any = nil
 local banLast = false
 local function ridbanan(): (Vector3?, any)
 	if banLast then return banMitt, banRekt end
 	banLast = true
 	pcall(function()
 		local K = require(game:GetService("ReplicatedStorage"):FindFirstChild("UBRFKomplex") :: any)
-		local hus
-		for _, b in ipairs(K.byggnader) do
-			if b.id == "ridhus" then hus = b end
+		-- Anlaggningen speglar HELA modellen med BuildKit.speglaModell.
+		-- Norr är därför -Z, med sydkanten vid K.djup.
+		local M = Config.STUDS_PER_METRE
+		local b = K.banor and K.banor.paddock
+		if b then
+			stor = { x=b.x, z=K.djup-b.y, w=b.w, h=b.h,
+				mitt=Vector3.new((b.x+b.w/2)*M, 0, (K.djup-b.y-b.h/2)*M) }
+			spar = K.faltspar
 		end
-		local bana = K.ridhus and K.ridhus.bana
-		if hus and bana then
-			local M = Config.STUDS_PER_METRE
-			local x0, z0 = (hus.rekt.x + bana.x) * M, (hus.rekt.y + bana.y) * M
-			local x1, z1 = x0 + bana.w * M, z0 + bana.h * M
+		local R = K.ridhus
+		if R and R.origo and R.bana then
+			local x0 = (R.origo.x + R.bana.x) * M
+			local z1 = (K.djup - R.origo.y - R.bana.y) * M
+			local x1, z0 = x0 + R.bana.w * M, z1 - R.bana.h * M
 			banRekt = { x0 = x0, z0 = z0, x1 = x1, z1 = z1 }
 			banMitt = Vector3.new((x0 + x1) / 2, 0, (z0 + z1) / 2)
 		end
@@ -142,11 +149,29 @@ function MovementController._satBanaForProv(x0: number, z0: number, x1: number, 
 	banMitt = Vector3.new((x0 + x1) / 2, 0, (z0 + z1) / 2)
 end
 
+-- Samma lokala meter och gränser som faltLage i src/site.js.
+-- 0 spärr, 1 bara pågående fyrsprång, 2 även ny begäran.
+local function faltLage(pos: Vector3, fram: number): number
+	if not stor or not spar then return 0 end
+	local M = Config.STUDS_PER_METRE
+	local x, y = pos.X / M - stor.x, stor.z - pos.Z / M
+	local sid = math.min(x, stor.w - x)
+	local kvar = if fram > 0 then stor.h - y else y
+	if not (sid >= spar.kant and sid <= spar.bredd and math.abs(fram) >= spar.kurs
+		and kvar > spar.broms and kvar <= stor.h - spar.start) then return 0 end
+	return if kvar >= spar.kvar then 2 else 1
+end
+
 function MovementController._varvOchLedande(loco: any, pos: Vector3, framat: Vector3,
 	forraGangart: string?)
 	local mitt, rekt = ridbanan()
 	local varv: string? = nil
-	if mitt and rekt and pos.X >= rekt.x0 and pos.X <= rekt.x1
+	local M = Config.STUDS_PER_METRE
+	local ute = stor and pos.X >= stor.x*M and pos.X <= (stor.x+stor.w)*M
+		and pos.Z >= (stor.z-stor.h)*M and pos.Z <= stor.z*M
+	if ute then
+		varv = Gangfas.varv(pos, framat, stor.mitt)
+	elseif mitt and rekt and pos.X >= rekt.x0 and pos.X <= rekt.x1
 		and pos.Z >= rekt.z0 and pos.Z <= rekt.z1 then
 		varv = Gangfas.varv(pos, framat, mitt)
 	end
@@ -154,7 +179,7 @@ function MovementController._varvOchLedande(loco: any, pos: Vector3, framat: Vec
 	     så länge hon är kvar på banan; utanför banan är det okänt. ]]
 	if varv ~= nil then
 		loco.varv = varv
-	elseif not (mitt and rekt and pos.X >= rekt.x0 and pos.X <= rekt.x1
+	elseif not ute and not (mitt and rekt and pos.X >= rekt.x0 and pos.X <= rekt.x1
 		and pos.Z >= rekt.z0 and pos.Z <= rekt.z1) then
 		loco.varv = nil
 	end
@@ -573,6 +598,26 @@ function MovementController:step(intent: Types.Intent, dt: number)
 		target = math.clamp(target, gait.min, gait.max) * (0.85 + 0.30 * stats.Speed)
 	end
 
+	-- gaitUp är en impuls. Att hålla kvar hjälpen som gav galopp
+	-- eller att återvända in på spåret ger aldrig ett nytt fyrsprång.
+	ridbanan()
+	local fri = spar and not self.faltSparrat and loco.gait == "canter" and loco.targetGait == "canter"
+		and loco.beddGangart == "canter" and not self._ov and not self._vantar
+		and loco.grounded and not loco.airborne and not intent.jump
+		and not intent.gaitDown and not paradNu and intent.forward >= 0
+		and (intent.seat or 0) <= 0.5 and (intent.rein or 0) <= 0.5
+		and (loco.energi or 0) >= spar.energi
+	local lage = if fri then faltLage(rig.root.Position, -rig.root.CFrame.LookVector.Z) else 0
+	if loco.faltDrar and lage == 0 then self.faltSaktar = true end
+	if self.faltSaktar and loco.speed < spar.byte and intent.forward <= 0 then self.faltSaktar = false end
+	loco.faltDrar = lage > 0 and (loco.faltDrar == true or (lage == 2 and intent.gaitUp == true))
+	loco.faltRedo = lage == 2 and not loco.faltDrar
+	if loco.faltDrar then
+		target = math.min(gait.max, spar.tempo)
+	elseif self.faltSaktar and loco.targetGait == "canter" then
+		target = math.min(target, gait.norm)
+	end
+
 	local accelScale = (0.65 + 0.70 * stats.Acceleration) * self.temperament.accelBias
 	local ov = self._ov
 	if ov and ov.t < ov.langd then
@@ -869,7 +914,9 @@ function MovementController:step(intent: Types.Intent, dt: number)
 	     med tillryggalagd sträcka oavsett riktning. Det är just därför
 	     `BackUp`-klippet går på klockan och inte på fasen — men ljudet
 	     ska följa marken, och då behöver fasen ticka. ]]
-	local cycle = if loco.ryggar then Config.RYGGNING.CycleLength
+	loco.fyrsprang = loco.faltDrar == true and loco.gait == "canter"
+		and loco.grounded and not loco.airborne and loco.speed >= spar.byte
+	local cycle = if loco.fyrsprang then spar.cykel elseif loco.ryggar then Config.RYGGNING.CycleLength
 		else Gaits.cycleLength(loco.gait)
 	if cycle > 0 then
 		local steg = (moved / Config.STUDS_PER_METRE) / cycle
@@ -953,6 +1000,8 @@ function MovementController:setEnergi(energi: number)
 end
 
 function MovementController:release()
+	self.faltSaktar = false
+	self.loco.faltDrar, self.loco.fyrsprang, self.loco.faltRedo = false, false, false
 	self.steerInput = 0
 	self.curvature = 0
 	--[[ Pinnen får inte överleva ritten: nästa uppsittning ska inte börja

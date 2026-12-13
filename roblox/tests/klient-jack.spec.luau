@@ -207,8 +207,10 @@ for i,l in ipairs(JackSteg.leder) do
 end
 local skriv=...=="--spar"
 for _,rad in ipairs({{"halt","halt"},{"skritt","walk"},{"trav","trot"},{"galopp_hoger","canter","right"},
-	{"galopp_vanster","canter","left"},{"rygga","halt"},{"sprang","canter","left"}}) do
+	{"galopp_vanster","canter","left"},{"fyrsprang_hoger","canter","right"},
+	{"fyrsprang_vanster","canter","left"},{"rygga","halt"},{"sprang","canter","left"}}) do
 	local namn=rad[1]
+	loco.fyrsprang=namn:match("^fyrsprang")~=nil
 	loco.gait,loco.lead,loco.ryggar,loco.airborne=rad[2],rad[3],namn=="rygga",namn=="sprang"
 	loco.speed=if namn=="halt" then 0 else 3
 	local n=JackSteg.klipp[namn].antal

@@ -550,10 +550,30 @@ function ridBanMatt(KB){
     const D=RIDHUSINNE.dressyr||RIDHUSINNE.bana, b=RIDHUSINNE.bana;
     return {B:b.w, L:b.y+b.h-D.y};
   }
+  if(G.plats==="stor")return {B:PADDOCK.w,L:PADDOCK.h};
   if(G.plats==="utebana"&&typeof UTEBANA!=="undefined")return {B:UTEBANA.w, L:UTEBANA.h};
   return {B, L};
 }
 
+// En extra framåthjälp i etablerad galopp på rak långsida.
+// Håll inte kvar begäran genom ett hörn, en avsittning eller en paus.
+function ridFalt(r){
+  const driv=RIDIN.skankel>.5||IN.driv>0;
+  const ny=driv&&!r.faltDriv;
+  r.faltDriv=driv;
+  const fri=G.plats==="stor"&&!G.tavling&&!G.egenBana&&!G.auto&&!G.paus&&
+    !ridAvsittVantar()&&!(G.luft>0)&&!r._ov&&!r._vantar&&RIDIN.skankel>=0&&
+    !G.aids.parad&&!G.stege&&!hastminne(G.hastId).rehab&&
+    !(RIDIN.parad>0||RIDIN.tygel>.5||RIDIN.sits>.5)&&
+    r.gangart==="galopp"&&r.malGangart==="galopp"&&r.beddGangart==="galopp"&&
+    r.energi>=FALTSPAR.energi;
+  const lage=fri?faltLage(G.px,G.py,Math.sin(G.rikt)):0;
+  // En kvarhållen skänkel får inte motverka avsaktningen.
+  if(r.faltDrar&&!lage)r.faltSaktar=true;
+  if(r.tempo<FALTSPAR.byte&&!driv)r.faltSaktar=false;
+  r.faltDrar=lage>0&&(!!r.faltDrar||ny&&lage===2);
+  r.faltRedo=lage===2&&!r.faltDrar;
+}
 function stegaRitt(dt){
   G.aids=stegaInput(dt);
   if(G.egenBana&&G.p3&&Lektionsmeny.lektion())bbSlut();
@@ -659,7 +679,9 @@ function stegaRitt(dt){
   /* Färdigheter plus de valda egenskaperna, i ett anrop — modellen ska
      inte behöva veta att lutningen har två källor. */
   const F=fardighetsModMedJag();
-  stepRide(G.ride,G.aids,h,{svangradie:clamp(radie,3,1000),underlag,stallro:G.stallro,
+  if(G.plats==="stor")ridFalt(G.ride);
+  stepRide(G.ride,G.aids,h,{falt:G.plats==="stor"&&G.ride.faltDrar,
+    sakta:G.plats==="stor"&&G.ride.faltSaktar,svangradie:clamp(radie,3,1000),underlag,stallro:G.stallro,
     utomhus:ute,fard:F,
     avdrift:hastAvdrift(h,G.humor===undefined?0.6:G.humor,F.halla)},dt);
   /* Färdigheterna växer av det som just hände. Returnerar ett id när en
@@ -825,7 +847,12 @@ function stegaRitt(dt){
       modellen ännu säger «halt», och då ska fasen stegas med skrittens
       cykellängd i stället för att frysa. */
    const V=G.visGang||(G.visGang=ridVisNy());
-   let cykelLangd=G.ride.steglangd;
+   const r=G.ride;
+   r.fyrsprang=G.plats==="stor"&&r.faltDrar&&r.gangart==="galopp"&&
+     r.tempo>=FALTSPAR.byte&&faltLage(G.px,G.py,Math.sin(G.rikt))>0;
+   // Tona mellan tretakt och fyrtakt utan att starta om steget.
+   if(G.plats==="stor")r.faltVikt=clamp((r.faltVikt||0)+(r.fyrsprang?1:-1)*dt/.2,0,1);
+   let cykelLangd=r.fyrsprang?FALTSPAR.cykel:G.ride.steglangd;
    ridVisGang(V,G.ride.gangart,strackaSteg/Math.max(dt,1e-4),G.ride.tempo,cykelLangd,dt);
    if(!(cykelLangd>0.05)&&V.mal==="skritt")
      cykelLangd=Gait.steglangd(h.kategori,"skritt",G.ride.skala.schvung,G.ride.spanning);
@@ -881,7 +908,7 @@ function stegaRitt(dt){
   /* Hovslagen följer det som RITAS (den visuella gångarten och dess
      fattning) och tystnar i luften — ljud och ben läser samma rad i
      GANGFAS med samma fas. */
-  ljudRittSteg(G.gaitFas,G.luft>0?"halt":(G.visGang?G.visGang.mal:G.ride.gangart),
+  ljudRittSteg(G.gaitFas,G.luft>0?"halt":G.ride.fyrsprang?"fyrsprang":(G.visGang?G.visGang.mal:G.ride.gangart),
     ytaForRitt(G.plats),G.fattning||G.visFattning||null,dt,
     /* Regnet ligger OVANPÅ underlaget och når inte in i ridhuset. */
     !!(G.vader&&G.vader.typ==="regn")&&G.plats!=="ridhus");
@@ -1223,8 +1250,10 @@ function startaRidP3(){
   G.hinderAktiva=false;G.hadeBana=false;
   document.getElementById("protWrap").hidden=true;
   const id=RittLektion.start();
-  FriPass.nyttPass();
-  Lektionsmeny.start(id,()=>FriPass.nyttPass());
+  // Stora banan är fri ridning. Ingen tidtagning för ridhusets övningar.
+  const fri=()=>G.plats==="stor"?FriPass.avbryt():FriPass.nyttPass();
+  fri();
+  Lektionsmeny.start(id,fri);
   G.p3CueTid=G.ride?G.ride.cueTid:null;G.p3Parad=0;G.p3Fore=null;G.p3BromsN=IN.bromsN;G.p3DrivN=IN.drivN;
   if(typeof RIDPANEL!=="undefined"){RIDPANEL.hjalpUt=false;RIDPANEL.installOppen=false;RIDPANEL.radLage=null;}
   if(typeof vyEfterFlytt==="function")vyEfterFlytt("lektion");
@@ -1321,7 +1350,7 @@ function ridAvsittningNu(){
 }
 function visaMoment(){
   const m=G.moment;
-  const platsTxt=G.plats==="utebana"?" · uteridbanan":G.plats==="stig"?" · skogsstigen":"";
+  const platsTxt=G.plats==="stor"?" · stora banan":G.plats==="utebana"?" · uteridbanan":G.plats==="stig"?" · skogsstigen":"";
   /* Dagens tema står kvar i rubriken hela lektionen. Hon säger det en
      gång, sex sekunder in, och sedan är det borta — men det är den enda
      saken hon bedömer, så det ska gå att läsa av när som helst. En
@@ -1630,6 +1659,10 @@ function loop(now){
     /* PAUS: världen ritas fortfarande — spelaren ska se var hon står —
        men ingenting stegas. Utan det red hästen vidare medan replayen
        låg öppen, och försöket hon just tittade på hann bli ogiltigt. */
+    if(G.paus&&G.plats==="stor"&&G.ride){
+      G.ride.faltDrar=G.ride.fyrsprang=G.ride.faltRedo=false;
+      G.ride.faltDriv=RIDIN.skankel>.5||IN.driv>0;
+    }
     if(!G.paus){
       stegaRitt(dt);stegaNPC(dt);
       if(G.p3)stegaP3(dt);else stegaLektion(dt);
