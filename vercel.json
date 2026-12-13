@@ -1,0 +1,4 @@
+{
+  "buildCommand": "python3 tools/bygg-webb.py",
+  "outputDirectory": "dist/webb"
+}

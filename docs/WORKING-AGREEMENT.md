@@ -149,3 +149,7 @@ Physical iPad/iPhone remain deferred, not passed.
 Current work is indexed in [ACTIVE-GATE](ACTIVE-GATE.md). Dated snapshots under
 history are evidence, never new execution orders. Do not silently reinterpret
 old mandatory push, old roles or old immediate gameplay orders as current.
+
+### Fortsatt arbete 2026-12-13
+
+Tobias har skrivit ”Merga o fortsätt” om `codex/jack-ridvag-20261213` vid `2e55dc4`. Det ersätter det tidigare stoppet för just denna sammanslagning. Fortsätt på egen gren. Produktacceptans, inköp, spärren för fyrsprång och övriga avgränsningar är oförändrade. Sammanslagningen går att göra lokalt. En uppdatering av GitHubs huvudgren startar även Roblox testpublicering och kan uppdatera webben. Separat besked om publicering efterfrågat.

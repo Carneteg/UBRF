@@ -92,6 +92,19 @@ function luau(v, indent, nyckel) {
   return "{\n" + rader.join("\n") + "\n" + pad + "}";
 }
 
+/* Sockelns höjd är befintlig spelgeometri [ASSUMPTION]. Den ligger
+   ännu i den separat förvaltade webbritaren. Läs just dess två anrop
+   tills parametern kan flyttas till site.js. Avbryt om de skiljer sig. */
+function sockelHojd(){
+  const webb=las("src/varld3d.js");
+  const matt=[...webb.matchAll(/sargS\.lada\(len,([0-9.]+),/g)];
+  const ovan=[...webb.matchAll(/sargB\.lada\(len,R\.sargH-([0-9.]+),/g)];
+  const h=Number(matt[0]?.[1]);
+  if(matt.length!==1||ovan.length!==1||Number(ovan[0][1])!==h||!(h>0&&h<RIDHUSINNE.sargH))
+    throw new Error("Kontrollera sargens sockel i v3dRidhus före export");
+  return h;
+}
+
 /* ── Vad som exporteras ───────────────────────────────────────────────
    Byggnadsmassan, marken under den, dörrarna som binder ihop husen, och
    INSIDORNAS strukturella fakta — planformen, gångarna, de namngivna rummen,
@@ -157,6 +170,7 @@ const ut = {
     dressyrBokstaver: DRESSYRBOKSTAVER,
     egenTraning: egenTraning(RIDHUSINNE),
     sargGrind: RIDHUSINNE.sargGrind,
+    sargYta:{sockelH:sockelHojd(), panel:RIDHUSINNE.vagg, sockel:RIDHUSINNE.sockel},
     laktare: RIDHUSINNE.laktare, kortanda: RIDHUSINNE.kortanda,
     domarbas: RIDHUSINNE.domarbas, cafe: RIDHUSINNE.cafe,
     trappor: RIDHUSINNE.trappor, ovreGang: RIDHUSINNE.ovreGang,   // vertikala förbindelser (PO 2026-09-03)
