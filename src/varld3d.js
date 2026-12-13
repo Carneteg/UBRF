@@ -2629,13 +2629,14 @@ function v3dRidhus(lagg,opp){
      for(const [z0,z1] of ridhusFalt(R)){
        const b=Math.min(FB.faltBredd||3.0,(z1-z0)-1.0), zm=(z0+z1)/2;
        if(b<0.8)continue;
-       pan.lada(0.08,FB.h-0.10,b,"#2A2E33",M4.translation(fx+inat*0.26,fy,zm));
+       // Den mörka karmen ska ligga bakom glaset sett inifrån.
+       pan.lada(0.08,FB.h-0.10,b,"#2A2E33",M4.translation(fx-inat*0.08,fy,zm));
        pan.lada(FB.tjocklek,FB.h,b,FB.glas,M4.translation(fx,fy,zm));
        /* Poster och karmar står UT ur glaslivet, annars syns de inte. */
        for(let z=zm-b/2;z<=zm+b/2+0.01;z+=FB.postDelning)
-         pan.lada(FB.tjocklek+0.16,FB.h,0.13,FB.karm,M4.translation(fx-inat*0.06,fy,Math.min(z,zm+b/2)));
+         pan.lada(FB.tjocklek+0.16,FB.h,0.13,FB.karm,M4.translation(fx+inat*0.06,fy,Math.min(z,zm+b/2)));
        for(const dy of [-FB.h/2,FB.h/2])
-         pan.lada(FB.tjocklek+0.16,0.13,b,FB.karm,M4.translation(fx-inat*0.06,fy+dy,zm));
+         pan.lada(FB.tjocklek+0.16,0.13,b,FB.karm,M4.translation(fx+inat*0.06,fy+dy,zm));
      }
    }
    /* PELARNA — mörka träpelare där takstolarna landar, på BÅDA

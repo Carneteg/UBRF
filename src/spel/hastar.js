@@ -317,6 +317,8 @@ function harledPronomen(besk){
   return {subj:null, obj:null, poss:null, kalla:han&&hon?"besk_motsagelse":"REFERENCE_GAP"};
 }
 
+/* Spelgrafik, separat från fakta och avlästa färger. */
+const EGNA_MODELLER={blackrock_jack:"jack.glb"};
 const HORSES={};
 for(const fakta of HASTFAKTA){
   const legacy=LEGACY_GAMEPLAY[fakta.id];
@@ -324,6 +326,7 @@ for(const fakta of HASTFAKTA){
   const foto=UTSEENDE_FOTO[fakta.id];
   HORSES[fakta.id]={
     ...fakta,
+    ...(EGNA_MODELLER[fakta.id]?{egenModell:EGNA_MODELLER[fakta.id]}:{}),
     kategori:fakta.typ==="hast"?"hast":(fakta.kategoriKalla||"C"),
     kategoriStatus:fakta.typ==="hast"?"MODEL":(fakta.kategoriKalla?"VERIFIED":"ASSUMPTION"),
     ...BAS_GAMEPLAY,

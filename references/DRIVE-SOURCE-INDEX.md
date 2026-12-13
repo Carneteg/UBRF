@@ -2,7 +2,7 @@
 
 Syfte: ge Claude Code och andra implementatörer ett textbaserat, spårbart index över originalmaterial som finns i Google Drive-mappen `UBRF`.
 
-**Originalfilerna i Drive är facit.** Detta dokument ersätter inte foton/video; det sammanfattar endast sådant som faktiskt har öppnats och verifierats. Bygg inte osedda detaljer från denna text.
+**Källordning 2026-12-13 enligt Tobias.** Börja i Carneteg/UBRF på GitHub. Använd Drive bara för kontrollerade luckor och redovisa exakta filer. Detta index sammanfattar tidigare granskning av originalen. Bygg inte osedda detaljer från denna text.
 
 Verifierad av: ChatGPT, 2026-08-29.
 

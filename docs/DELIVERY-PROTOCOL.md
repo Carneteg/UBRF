@@ -244,9 +244,9 @@ Status ska då vara `CHANGES_REQUESTED` eller motsvarande blockerad status, aldr
 
 Roblox är primär spelplattform. HTML/webb är parallell spelbar distribution och snabb testyta.
 
-Kärnregler, hästkunskap, ansvar, UBRF-värld och centrala gameplayparametrar ska hållas i avsiktlig paritet. **Under det tidsbegränsade produktbeslutet 2026-09-22 (Roblox först) är kravet på samtidig webbimplementation pausat; avsaknaden redovisas som avvikelse med hänvisning till `docs/PRODUCT-CANON.md`, aldrig som uppnådd paritet.**
+Kärnregler, hästkunskap, ansvar, UBRF-värld och centrala gameplayparametrar ska hållas i avsiktlig paritet. Pausen från 2026-09-22 upphörde 2026-09-28. Tobias bekräftade 2026-12-13 att spelarpåverkande ändringar ska genomföras och verifieras på både webb och Roblox i samma leverans. Redovisa bevis per plattform och varje dokumenterat undantag som Tobias uttryckligen godkänt.
 
-En ändring får inte kallas levererad om den bryter den aktiva plattformens huvudloop eller gör den andra plattformens motsvarande upplevelse omöjlig utan att detta uttryckligen beslutats.
+En leverans förutsätter att huvudflödet fungerar på båda plattformarna. Saknade bevis redovisas som `NOT_TESTED`.
 
 ---
 

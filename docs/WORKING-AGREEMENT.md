@@ -1,12 +1,38 @@
 # Current working agreement
 
-Current authority: Tobias' decisions and confirmed handover on 2026-09-26.
+## Tobias uttryckliga beslut 2026-12-13 (har företräde vid konflikt)
+
+1. Codex (GPT-6.3 Astra) får bygga i UBRF. Modellkostnaden för detta arbete är godkänd. Det innebär inget godkännande av inköp.
+2. Spelet ska vara spelbart på **både webb och Roblox**. Paritetsregeln i CLAUDE.md från 2026-09-28 bekräftas. Gemensamma regler och geometri ska ha en källa.
+3. Realistiska rörelser och ridstilar är ett uttryckligt mål som går längre än den tidigare gränsen mot avancerad biomekanik. Codex ska föreslå en gräns som gör ridningen lätt och rolig att styra och fråga Tobias innan den fastställs.
+4. Codex får ställa frågor. Fråga hellre en gång för mycket än att gissa om känsla, realism, omfattning eller kostnad. Samla frågorna, även under bygget.
+
+### Tobias svar och byggstart 2026-12-13
+
+Tobias har skrivit **”kör”**. Planeringsstoppet är hävt. Ingen merge eller publicering. Tobias godkände därefter push av bygget på egen GitHub-gren även med öppna prov, samt avgränsade lokala prov av nya delar på webben och Roblox-kod utan riktiga spelardata. Hela spelresan körs fortfarande sist.
+
+- 1A, 2A. Verklighetstrogen rörelse med enkel styrning och valfri egen kontroll av sits, diagonal och fattning. Dressyr och hoppning först, terräng senare.
+- 3A, 4B. Egen modell och egna rörelser ersätter HRAG som väg framåt. Högst 3 000 kr sammanlagt för modeller, animationer och ljud till första milstolpen. Tobias godkännande krävs före varje köp.
+- 5B, 6A. Snabb fältgalopp med tydligt fyrsprång bara på dokumenterad, lämplig verklig sträcka vid UBRF. Tobias pekar senare ut sträckan på karta eller film. Fyrsprång är tills vidare spärrat.
+- 7A. Bygg belagda delar, håll okända utrymmen stängda i väntan på underlag.
+- 8B. **Star Stable** är kvalitetsreferensen. Viktigt att kunna bygga egna banor och välja egen ridordning efter uppsatta bokstäver. Webbens tidigare lokala banbyggare behålls. Gemensamma nya funktioner gäller båda plattformarna.
+- 9B. **Blackrock Jack** är första hästen, med alla gångarter, rätt sits, ridhus och stallgång i hög kvalitet på webb och Roblox.
+
+Övriga regler i AGENTS.md, PRODUCT-CANON.md och DELIVERY-PROTOCOL.md kvarstår. UBRF är den verkliga anläggningen. Hitta aldrig på mått eller hästfakta. Markera REFERENCE GAP och ASSUMPTION. NOT_TESTED är aldrig PASS. Bilder med personer, registreringsskyltar eller namn är bara referenser och får aldrig publiceras eller läggas i spelet.
+
+Källordning, förtydligad av Tobias 2026-12-13. Använd GitHub-repot Carneteg/UBRF som huvudkälla för foton, filmer, byggnadskort och situationsplan. Kontrollera först vad som saknas i repot. Använd Google Drive bara för sådana luckor och lista de exakta filerna i planen.
+
+Tobias har uttryckligen beställt ett avgränsat nulägesprov med Playwright på webben, lokalt och om möjligt på Netlify, samt genomgång av Roblox-koden. Det undantaget gäller bara planunderlaget. Uppskjutna slutprov, produktacceptans och övriga behörigheter ändras inte.
+
+## Earlier authority where consistent with the decision above
+
+Tobias' decisions and confirmed handover on 2026-09-26 apply subject to later decisions.
 This is the single operational source for roles, permissions and test policy.
 Product requirements remain in [PRODUCT-CANON](PRODUCT-CANON.md); evidence
 rules remain in [DELIVERY-PROTOCOL](DELIVERY-PROTOCOL.md).
 New explicit Tobias decisions take precedence and must be recorded here.
 
-## Latest product priority
+## Earlier product priorities
 
 Tobias approved acting on the project assessment at 18:01 UTC on 2026-09-26,
 including the next end-to-end circle lesson. Existing infrastructure is frozen
@@ -49,7 +75,7 @@ The full catalogue remains; this is a priority amendment, not abandonment.
   (3695fbae) is the sole writer and Codex has production STOP and reviews
   independently. The roles above apply again after that package's review.
 - No parallel writer, new/resumed/forked implementer, extra agent or model cost
-  is authorized by the handover. Preserve other writers' existing work.
+  is authorized by the handover. The separate decision of 2026-12-13 covers Codex and its model cost for this work. Preserve other writers' existing work.
   Historical Replit assignments do not authorize overwriting its files.
 
 ## Delivery
@@ -87,7 +113,7 @@ A code/doc cleanup request does not authorize deleting retained artifacts.
 
 ## Tests and product gates
 
-**Latest testing policy, 2026-09-27 10:40 UTC**
+**Baseline testing policy, 2026-09-27 10:40 UTC**
 ([decision](https://github.com/Carneteg/UBRF/pull/264#issuecomment-5855114357)):
 Tobias playtests the whole at the end. Until then build without running tests:
 no automated suites, mutations, full chain, engine probes or manual gameplay.
@@ -123,3 +149,7 @@ Physical iPad/iPhone remain deferred, not passed.
 Current work is indexed in [ACTIVE-GATE](ACTIVE-GATE.md). Dated snapshots under
 history are evidence, never new execution orders. Do not silently reinterpret
 old mandatory push, old roles or old immediate gameplay orders as current.
+
+### Fortsatt arbete 2026-12-13
+
+Tobias har skrivit ”Merga o fortsätt” om `codex/jack-ridvag-20261213` vid `2e55dc4`. Det ersätter det tidigare stoppet för just denna sammanslagning. Fortsätt på egen gren. Produktacceptans, inköp, spärren för fyrsprång och övriga avgränsningar är oförändrade. Sammanslagningen går att göra lokalt. En uppdatering av GitHubs huvudgren startar även Roblox testpublicering och kan uppdatera webben. Tobias har därefter svarat ja till sammanslagning på GitHub med det avgränsade webbpaketet i `eba23cd`, inklusive automatiska uppdateringar av webben och Roblox testmiljö. Det gäller inte manuell publicering eller Roblox ordinarie spelplats. Tobias prioriterar Blackrock Jack i fortsatt arbete. Fyrsprång inväntar fortfarande sträckan.

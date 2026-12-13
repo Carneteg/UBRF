@@ -947,6 +947,35 @@ do
 			bana.y, bana.y + bana.h, rh.y, rh.y + rh.h) or nil)
 end
 
+-- Samma fotavtryck även efter utskärning av portarna. Extra eller
+-- kvarlämnade socklar får inte stänga en tidigare öppen passage.
+do
+	local R = UBRFKomplex.ridhus
+	local Y = R.sargYta
+	local antal, under = 0, 0
+	for _, d in ipairs(delar) do
+		if d.Name:match("^Sargfot ") then under += 1 end
+		if d.Name:match("^Sarg ") then
+			local p = fot(d)
+			antal += 1
+			local par = 0
+			for _, s in ipairs(delar) do
+				if s.Name ~= "Sargfot " .. d.Name:sub(6) then continue end
+				local q = fot(s)
+				if math.abs(p.x-q.x)+math.abs(p.y-q.y)+math.abs(p.w-q.w)+math.abs(p.h-q.h) < 0.001 then
+					par += 1
+					check("mörk sockel på golvet, " .. d.Name,
+						math.abs(q.z0)<0.001 and math.abs(q.z1-Y.sockelH)<0.001
+						and math.abs(p.z0-q.z1)<0.001 and sammaFarg(s.Color,Y.sockel))
+				end
+			end
+			check("ljus panel med en matchande sockel, " .. d.Name,
+				par==1 and math.abs(p.z1-R.sargH)<0.001 and sammaFarg(d.Color,Y.panel))
+		end
+	end
+	check("sargen följer båda grindarna utan extra delar", antal>=6 and antal==under)
+end
+
 --[[ Norra sargen i två stycken med spelets gap emellan. Gapet är en
 	SPELABSTRAKTION (ingen bild visar en grind; bredden vald) och ska
 	byggas MÄRKT som sådan: en markördel med klass och fidelity som

@@ -139,10 +139,10 @@ Bygg inte en ny JS-only kärnfeature eller Roblox-only kärnfeature. Miljöändr
 
 ## Scope guardrail
 
-Målet är ett **bra, lätt, responsivt ridspel** — inte en avancerad hästsimulator.
+Tobias beslut 2026-12-13 gör realistiska rörelser och ridstilar till ett uttryckligt mål på båda plattformarna. Styrningen ska förbli lätt, rolig och responsiv. [Planen](docs/PLAN-STRIDEWAY-KLASS.md) föreslår gränsen för biomekaniken. Tobias avgör den före byggstart.
 
 Bygg inte utan uttryckligt beslut:
-- avancerad biomekanik,
+- biomekanik utöver den gräns Tobias godkänner,
 - simulatornivå på dressyrfysik,
 - onödiga state machines/abstraktionslager,
 - stora egna fysikmotorer,
@@ -150,7 +150,7 @@ Bygg inte utan uttryckligt beslut:
 
 ## Häst/ridning — release blocker
 
-- kontroll först, smoothness därefter, realism sist,
+- lätt styrning, mjuka övergångar och referensriktiga rörelser tillsammans,
 - snabb men mjuk styrrespons,
 - bra low-speed precision,
 - ingen creep/jitter,

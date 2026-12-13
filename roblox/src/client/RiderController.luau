@@ -181,12 +181,17 @@ function RiderController:_gangartsSits(loco: Types.Locomotion, dt: number)
 	local lyft, gung, vagg = 0, 0, 0
 	local sits = "seated"
 	local tpi = math.pi * 2
+	local latt = loco.valdSits=="light" or (loco.seatAxis or 0)<-0.5
+	local djup = loco.valdSits=="seated" or (loco.seatAxis or 0)>0.5
 	if monster and not loco.ryggar and loco.grounded and not loco.airborne then
-		if loco.gait == "trot" then
+		if latt then
+			sits="light"
+		elseif loco.gait == "trot" and not djup then
 			--[[ Okänt varv (utanför banan): behåll senast giltiga yttre ben.
 			     Det bedöms aldrig som rätt eller fel här. ]]
 			local yttre = Gangfas.yttreFram(loco.varv) or self.yttre or "LF"
 			self.yttre = yttre
+			if loco.valdSits=="other" then yttre=if yttre=="LF" then "RF" else "LF" end
 			lyft = Gangfas.lattridning(monster, loco.phase, yttre)
 			sits = "rising"
 		elseif loco.gait == "canter" or loco.gait == "gallop" then
@@ -206,6 +211,10 @@ function RiderController:_gangartsSits(loco: Types.Locomotion, dt: number)
 	local vill = if sits == "rising" then 1 else 0
 	local mjuk = 1 - math.exp(-dt / SITS_TAU)
 	self.lyftVikt = (self.lyftVikt or 0) + (vill - (self.lyftVikt or 0)) * mjuk
+	-- [ASSUMPTION] Bildmässig lätt sits, inga krafter till hästen.
+	if loco.airborne then sits="light" end
+	local mal=if sits=="light" then 1 else 0
+	self.avlastning=(self.avlastning or 0)+(mal-(self.avlastning or 0))*mjuk
 	self.sits = sits
 	if sits == "rising" then
 		self.uppe = lyft * self.lyftVikt
@@ -215,13 +224,13 @@ function RiderController:_gangartsSits(loco: Types.Locomotion, dt: number)
 	end
 	local w = self:_sitsSvets()
 	if w and self.svetsBas then
-		local dy = self.uppe * RidKanon.LATTRIDNING.hojd_m * Config.STUDS_PER_METRE
+		local dy = (self.uppe+self.avlastning*0.6) * RidKanon.LATTRIDNING.hojd_m * Config.STUDS_PER_METRE
 		--[[ I SÄTETS RUM, alltså FÖRE basen. Mätt i Studio: K3:s SeatWeld.C0
 		     är vriden 90° kring X, och `bas * CFrame.new(0, dy, 0)` flyttade
 		     därför ryttaren längs svetsens lokala Y — i världens Z-led —
 		     medan hon skulle upp. Bänkens CFrame-stubbe har ingen riktig
 		     rotationsmatris och kunde inte se det. ]]
-		w.C0 = CFrame.new(0, dy, 0) * CFrame.Angles(gung, 0, vagg) * (self.svetsBas :: CFrame)
+		w.C0 = CFrame.new(0, dy, 0) * CFrame.Angles(gung-self.avlastning*0.26, 0, vagg) * (self.svetsBas :: CFrame)
 	end
 end
 
@@ -238,6 +247,7 @@ function RiderController:release()
 	if w and self.svetsBas and w.Parent then
 		w.C0 = self.svetsBas :: CFrame
 	end
+	self.avlastning=0
 	self.svets, self.svetsBas, self.sits, self.uppe, self.lyftVikt = nil, nil, nil, 0, 0
 	for _, control in self.controls do
 		control:Destroy()

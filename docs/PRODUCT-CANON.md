@@ -146,6 +146,8 @@ Plattformskontrakt:
 
 ### Tidsbegränsat produktbeslut 2026-09-22: Roblox först
 
+> Historik. Webbpausen upphörde 2026-09-28. Tobias bekräftade samtidig leverans 2026-12-13.
+
 **Under etappen fram till verifierad First Playable är Roblox det enda aktiva
 leveransmålet.** Beslutet är Tobias och förmedlat i PR #264, kommentar
 `5779749429`. Det tar tillfälligt företräde framför kravet ovan att en ny
@@ -243,7 +245,7 @@ NPC-medtävlare och multiplayer.
 - kravet att #264 ska vara accepterad och mergad innan #266 påbörjas. Det
   gäller för implementation, inte för release.
 
-**Gäller fortfarande:** pausen för webbfeatures och undantaget i punkt 2.
+**Historik.** Webbpausen som gällde 2026-09-26 upphörde 2026-09-28. Punkt 2 om gemensamma källor och regressionsskydd består.
 
 Status, grindar och slutprovfall per komponent finns i den låsta
 leveransmatrisen, `docs/LEVERANSMATRIS.md`.
@@ -398,7 +400,7 @@ Tobias, 2026-12-06:
 Referens: Drive-bilderna av banorna, flyttade till `references/` (de utan
 personer). Roblox rider redan i det byggda ridhuset; webben kommer ikapp.
 
-### Produktbeslut 2026-12-06: spelaren bygger egna banor (bara webben)
+### Produktbeslut 2026-12-06: spelaren bygger egna banor (ursprunglig webbversion)
 
 Tobias, 2026-12-06: «gör så att spelaren kan bygga sina egna banor också».
 Han valde hinder och koner, i ridhuset och på utebanan, bara webben,
@@ -411,7 +413,13 @@ sparat lokalt.
   ordning och tid. Ridhusets framställda hinder och koner står inte kvar
   medan den rids.
 - **Plattformsundantag (Tobias uttryckliga val «webben, sparas lokalt»):**
-  banbyggaren finns bara på webben. Roblox har ingen motsvarighet.
+  lokal sparning och utebana på webben. Beslutet om ridhuset utökades 13 december.
+
+### Produktbeslut 2026-12-13 om paritet och rörelse
+
+Både Roblox och webb är aktiva. Tobias bekräftar 2026-09-28 års regel om samma leverans och gör realistiska rörelser och ridstilar till uttryckliga mål. Styrningen ska vara lätt och rolig. Tidigare särskilda plattformsbeslut bedöms var för sig. Se [arbetsavtalet](WORKING-AGREEMENT.md) och [planen](PLAN-STRIDEWAY-KLASS.md).
+
+Star Stable är kvalitetsreferens. Blackrock Jack är först, med egen modell. Enkel styrning och valfri kontroll av sits, diagonal och fattning. Dressyr och hoppning först. Fyrsprång väntar på Tobias kart- eller filmunderlag. I ridhuset ska spelaren kunna bygga och rida en egen bana samt välja en följd av de uppsatta bokstäverna på båda plattformarna. En egen ridväg är frivillig träning, utan ny betygsättning. [Delbyggets status och skillnader](JACK-RIDVAG-KONTRAKT.md).
 
 ## Beslutsfilter
 

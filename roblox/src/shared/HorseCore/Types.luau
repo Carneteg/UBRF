@@ -80,6 +80,9 @@ export type Locomotion = {
 	     ryttare läser. ]]
 	varv: string?,
 	lead: string?,
+	valdFattning: string?,
+	valdSits: string?,
+	seatAxis: number?,
 	airborne: boolean,
 	grounded: boolean,
 	slope: Vector3,      -- markens normal, utjämnad

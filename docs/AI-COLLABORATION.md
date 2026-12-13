@@ -75,4 +75,5 @@ For riding, verify the relevant input -> intent -> motion -> observation ->
 feedback path, including analog values on touch. Report missing engine,
 game-feel and physical-device evidence honestly, under the working agreement's
 staged test policy. Shared web/Roblox sources and existing regressions remain
-protected; new web features are paused.
+protected. Implement and verify player-facing changes on both web and Roblox
+in the same delivery, subject to explicit exceptions in PRODUCT-CANON.md.

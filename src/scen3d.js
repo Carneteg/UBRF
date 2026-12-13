@@ -398,13 +398,26 @@ function s3BygHast(){
   D.blas=nyNat(new Bygge().klot(1,"#F2EFE6",M4.skala(0.19,0.030,0.048),12));
   D.sadel=nyNat((()=>{
     const b=new Bygge();
-    b.klot(1,"#4A3526",M4.mul(M4.translation(0,0.03,0),M4.skala(0.26,0.075,0.20)),12);
-    b.lada(0.56,0.028,0.48,"#3E6B47",M4.translation(-0.03,-0.05,0));  // grönt schabrak
+    // Schabraket följer bålen. Kantband, kåpor, fram- och bakvalv
+    // är lokala modellformer, inte mått på en viss UBRF-sadel.
+    const kudde=(x,y,z,rx,ry,rz,farg,v=0)=>b.klot(1,farg,
+      M4.mul(M4.translation(x,y,z),M4.mul(M4.rotX(v),M4.skala(rx,ry,rz))),16);
+    kudde(-.02,-.025,0,.346,.064,.244,"#254C49");
+    for(const sida of [-1,1]){
+      kudde(-.035,-.168,sida*.258,.359,.245,.053,"#DCCCAF",-sida*.49);
+      kudde(-.035,-.164,sida*.262,.351,.238,.054,"#345B52",-sida*.49);
+      kudde(.043,-.119,sida*.266,.197,.202,.048,"#39271D",-sida*.46);
+      kudde(.169,-.104,sida*.284,.066,.148,.038,"#5C3C2B",-sida*.38);
+    }
+    kudde(0,.026,0,.272,.058,.193,"#442D22");
+    kudde(-.212,.067,0,.084,.061,.182,"#563A29");
+    kudde(.203,.058,0,.084,.053,.143,"#523625");
     return b;})());
   D.tacke=nyNat(new Bygge().klot(1,"#7A2E33",M4.skala(0.90,0.38,0.33),14));
   s3BygRyttare();
   D.led=nyNat(new Bygge().klot(0.042,"#FFFFFF",null,9));
   D.hand=nyNat(new Bygge().klot(1,"#2B2620",M4.skala(0.046,0.050,0.038),9));
+  D.bygel=nyNat(new Bygge().cyl(0.009,0.009,1,"#E1D8BF",null,8));
   D.rem=nyNat(new Bygge().cyl(0.012,0.012,1,"#241A12",null,S(5,4)));
   /* Hinder och stolpar. */
   D.bom=nyNat(new Bygge().cyl(0.055,0.055,1,vit,null,S(8,6)));
@@ -612,7 +625,7 @@ function s3Hov(fas,gangart,i,fattning,cykel){
   const namn=gangMonsterNamn(gangart,fattning), m=namn&&GANGFAS[namn];
   if(!m)return {x:0,lyft:0};
   const {u,stod}=gangBen(m,GANGBEN[i],fas);
-  const S=stod*cykel;
+  const S=stod*cykel*(namn==="rygga"?-1:1);
   if(u<stod)return {x:S*(0.5-u/Math.max(stod,1e-3)), lyft:0};
   const q=(u-stod)/Math.max(1-stod,1e-3), sn=Math.sin(Math.PI*q);
   /* Hermite från −S/2 till +S/2 med stödets lutning i ändarna (kapad,
@@ -833,7 +846,18 @@ function s3HmModell(p,c){c=c||S3HM; return [-p[2]/(c.d*c.s), p[1]/c.s, c.Z0+(p[0
 function s3HmLokal(q,c){c=c||S3HM; return [c.X0+c.d*c.s*(q[2]-c.Z0), c.s*q[1], -c.d*c.s*q[0]];}
 /* Vilken modell en häst ritas med: ponnyer med ponnymodellen när den
    finns i bygget, allt annat med hästmodellen. */
+// Jack, egen UBRF-rigg. Modellpunkter från tools/gor-jack.py, inte
+// kroppsmått på ponnyn. D-ponnyns befintliga kategoriskala ligger utanpå.
+const S3_SADELLAGE=[0.10,1.52,0];
+const S3HM_JACK=s3HmKonfig({fil:"jack.glb",d:1,s:1,X0:0,Z0:0,
+  ben:[
+    ...["L","R"].map(s=>({ked:[s+"Shoulder",s+"Carpus",s+"FrontFetlock",s+"FrontHoof"],a:0,b:1,c:2,fram:true})),
+    ...["L","R"].map(s=>({ked:[s+"Hip",s+"Stifle",s+"Hock",s+"HindFetlock",s+"HindHoof"],lar:true,a:1,b:2,c:3,fram:false}))],
+  hals:["Neck","Poll"],huvud:["Poll","Muzzle"],svans:["Tail","Tip"],
+  trans:{bett:[.107,1.48,1.40],nos:[.113,1.596,1.336],nosTopp:[0,1.659,1.43],
+    kind:[.151,1.752,1.18],nacke:[.122,1.995,1.02],panna:[.142,1.962,1.16],pannaMitt:[0,1.992,1.249]}});
 function s3HmFor(h){
+  if(h?.egenModell===S3HM_JACK.fil&&typeof glbLas==="function"&&glbLas(S3HM_JACK.fil))return S3HM_JACK;
   if(h&&h.typ==="ponny"&&typeof glbLas==="function"&&glbLas(S3HM_PONNY.fil))return S3HM_PONNY;
   return S3HM;
 }
@@ -862,8 +886,11 @@ function s3RotY(v,t){const c=Math.cos(t),s=Math.sin(t);return [v[0]*c+v[2]*s,v[1
    de mål benen löstes mot — provet läser `mal` och mäter hovarna. */
 function s3HastStyr(m,V,o,K,bas,C){
   C=C||S3HM;
-  const N=m.nod, sikta={}, flytta={}, behall={}, s=C.s, vikt=s3Vikter(o), golv=o.golv||0;
+  const N=m.nod, sikta={}, flytta={}, behall={}, plan={}, s=C.s, vikt=s3Vikter(o), golv=o.golv||0;
   const tuck=K.luft>0?s3BenPunkter(o,K,bas):null;
+  // Golvets normal i Jacks modellrum. Både bogens gung och lutning i
+  // kurvan påverkar den. Alla tre axlar har samma skala.
+  const upp=C===S3HM_JACK&&!tuck?[-bas[9]/K.M,bas[5]/K.M,bas[1]/K.M]:null;
   const mal=[];
   for(let i=0;i<4;i++){
     const B=C.ben[i], ked=B.ked, bak=!!B.lar;
@@ -888,6 +915,15 @@ function s3HastStyr(m,V,o,K,bas,C){
       const kx=vila[0]+x, kz=vila[2];
       const ySula=(golv-bas[13]-bas[1]*kx-bas[9]*kz)/bas[5];
       T=s3HmModell([kx, ySula+lyft+hc*s, kz],C);
+      if(upp){
+        // Sätt kotan över den önskade markpunkten, inte över den i
+        // hästens lutande koordinatsystem. Tona ut när hoven lyfter.
+        const w=clamp(1-lyft/.045,0,1), andel=w*w*(3-2*w);
+        const normal=s3p([0,1,0],s3v(upp,[0,1,0]),andel);
+        const n=s3Len(normal);
+        for(let j=0;j<3;j++)T[j]+=hc*(normal[j]/n-(j===1?1:0));
+        plan[N[ked[B.c]]]=normal;
+      }
       glid=BEN_GLID*x/s;                       // bogen/knäleden glider med
     }
     mal.push(T);
@@ -895,11 +931,18 @@ function s3HastStyr(m,V,o,K,bas,C){
     /* Modellens ben är nästan raka i vila och räcker inte till stödets
        ändlägen. Den svepta hästen töjer benet; här sjunker i stället
        bogen/höften mot hoven (skulderbladet och bäckenet vrids), högst
-       S3_ROT_SANK [antagande]. */
+       15 cm i Jacks skala, S3_ROT_SANK i äldre modeller [ASSUMPTION]. */
     let rot=[rot0[0],rot0[1],rot0[2]+C.d*glid];
     {
       const P0=bak?s3p(rot,s3v(led1,rot0),1):rot, d=s3v(T,P0), dist=s3Len(d), nar=(l1+l2)*0.995;
-      if(dist>nar){const k=Math.min(dist-nar,S3_ROT_SANK)/dist; rot=s3p(rot,d,k);}
+      if(C===S3HM_JACK){
+        // Tona in skuldrans/höftens förflyttning innan kedjan blir rak.
+        // Annars tvärstannar knäleden från en bildruta till nästa.
+        // [ASSUMPTION] Övergångsbredd i modellens koordinater.
+        const q=dist-nar, band=.025;
+        const folj=q<=-band?0:q>=band?q:(q+band)**2/(4*band);
+        if(folj>0)rot=s3p(rot,d,Math.min(folj,.15)/dist);
+      }else if(dist>nar)rot=s3p(rot,d,Math.min(dist-nar,S3_ROT_SANK)/dist);
     }
     let P;
     if(bak){
@@ -915,7 +958,7 @@ function s3HastStyr(m,V,o,K,bas,C){
     }
     const ik=s3Ik2(P,l1,l2,T,[0,0,B.fram?C.d:-C.d]);
     sikta[N[ked[B.a]]]=ik.Q; sikta[N[ked[B.b]]]=ik.R;
-    behall[N[ked[B.c]]]=1;                   // hoven står plant
+    behall[N[ked[B.c]]]=1;                   // utgå från hovens vila
   }
   /* Halsen och huvudet: samma vridning från grundläget som s3HuvudLokal.
      Halsens ben vrids som en stel kedja kring sin första led; huvudet
@@ -944,7 +987,7 @@ function s3HastStyr(m,V,o,K,bas,C){
     const d=s3v(t1,t0), l=s3Len(d);
     sikta[N[C.svans[0]]]=[t1[0]+sv*1.2*l, t1[1]+0.35*ga*l, t1[2]];
   }
-  return {styr:{sikta,flytta,behall}, mal};
+  return {styr:{sikta,flytta,behall,plan}, mal};
 }
 
 /* En pool av instanser per bildruta: samma häst får samma instans nästa
@@ -954,12 +997,12 @@ const S3_HASTPOOL={};
 function s3RitaHastModell(o){
   const C=s3HmFor(o.hast);
   const m=typeof glbLas==="function"&&glbLas(C.fil);
-  if(!m||!m.region)return false;
+  if(!m||(!m.region&&!m.rgb))return false;
   S3.tex.hastar=S3.tex.hastar||{};
   if(!S3.tex.hastar[C.fil]){
     const c=document.createElement("canvas"); c.width=c.height=4;
-    const k=c.getContext("2d"); k.fillStyle="#CCCCCC"; k.fillRect(0,0,4,4);
-    S3.tex.hastar[C.fil]=GL.bildTextur(m.textur,c,false);
+    const k=c.getContext("2d"); k.fillStyle=m.rgb?"#FFFFFF":"#CCCCCC"; k.fillRect(0,0,4,4);
+    S3.tex.hastar[C.fil]=m.rgb?GL.textur(c,false):GL.bildTextur(m.textur,c,false);
   }
   /* En pool per modell: en instans har en modells buffertar. */
   const pool=S3_HASTPOOL[C.fil]=S3_HASTPOOL[C.fil]||{bild:-1,n:0,lista:[]};
@@ -999,7 +1042,7 @@ function s3RitaHastModell(o){
     rita(D.fjader,M4.translation(k[0],k[1]-0.10,k[2]),st[i]?"#F6F3EA":glMorka(h.man,1.0));}
   if(o.tacke)rita(D.tacke,M4.translation(-0.02,1.18,0),"#FFFFFF");
   if(o.sadel){
-    rita(D.sadel,M4.translation(0.10,1.52,0),"#FFFFFF");
+    rita(D.sadel,M4.translation(...S3_SADELLAGE),"#FFFFFF");
     for(const sd of [-1,1])   // gjorden runt bålen, ner under buken
       rita(D.rem,s3Segment([0.10,1.48,sd*0.17],[0.10,0.86,sd*0.21],1),"#4A3526");
     /* Tränset: nosgrimma, kindstycken, nackstycke och pannband. */
@@ -1012,7 +1055,7 @@ function s3RitaHastModell(o){
   }
   if(o.ryttare){
     const bett=[(tr.bettV[0]+tr.bettH[0])/2,(tr.bettV[1]+tr.bettH[1])/2,(tr.bettV[2]+tr.bettH[2])/2];
-    s3RitaRyttare(bas,{...o,fas:K.fas,gangart:K.gangart,luft:K.luft,u:K.u,bage:K.bage,banlut:o.banlut||0,huvudPos:bett});
+    s3RitaRyttare(bas,{...o,fas:K.fas,gangart:K.gangart,luft:K.luft,u:K.u,bage:K.bage,banlut:o.banlut||0,huvudPos:bett,bettV:tr.bettV,bettH:tr.bettH});
   }
   return true;
 }
@@ -1195,12 +1238,13 @@ function s3Sits(o){
   const yttre=gangYttreFram(o.varv)||"LF";
   const lattBen=a.diagonal===0?(yttre==="LF"?"RF":"LF"):yttre;
   const vikt=s3Vikter(o);
-  const latt=(vikt.trav||0)>0&&a.lattridning
+  const avlastad=a.sits<0||o.luft>0;
+  const latt=(vikt.trav||0)>0&&a.lattridning&&!avlastad&&a.sits<0.7
     ? (vikt.trav||0)*LATTRIDNING.hojd_m*gangLattridning(GANGFAS.trav,o.fas||0,lattBen) : 0;
   /* Sitsen: Ctrl djupt ner, Shift lätt sits framåt. Språng = framåt.
      Det här är den PEDAGOGISKA sitsen — den ryttaren väljer — och den
      ändras inte av det som läggs till nedan. */
-  let lutning=0.16+0.42*(0.5-clamp(a.sits,0,1));
+  let lutning=0.14+0.34*(0.2-clamp(a.sits??.2,-.6,.85));
   if(o.luft>0)lutning=0.55*(o.bage||0)+0.16;
 
   /* ── Sekundärrörelsen ─────────────────────────────────────────────
@@ -1230,14 +1274,15 @@ function s3Sits(o){
   const troghet=(o.jag&&typeof G!=="undefined"&&G.ryttarPitch)||0;
   const balans=(o.jag&&typeof G!=="undefined"&&G.ryttarRoll)||0;
 
-  const satY=1.64+latt+rytm, satX=0.06+lutning*0.10;
+  const lyft=0.6*LATTRIDNING.hojd_m*Math.max(clamp(-(a.sits??.2)/.6,0,1),o.bage||0);
+  const satY=1.64+latt+rytm+lyft, satX=0.06+lutning*0.10+latt*.39;
   /* Huvudet blickar dit hästen ska; håret följer med. Huvudet håller
      sig stillare än överkroppen — en ryttare stabiliserar blicken, och
      det är också det som skiljer en ryttare från en säck. */
   const hx=satX+0.04+Math.sin(lutning)*0.50, hy=satY+0.28+Math.cos(lutning)*0.33;
   const huvM=M4.mul(M4.mul(M4.translation(hx,hy,0),
     M4.rotZ(-lutning*0.6-troghet*0.35)), M4.rotX(balans*0.4));
-  return {a,latt,lutning,rytm,troghet,balans,satX,satY,hx,hy,huvM};
+  return {a,latt,lyft,lutning,rytm,troghet,balans,satX,satY,hx,hy,huvM};
 }
 
 /* Ögonpunkten i huvudets EGET rum.
@@ -1358,7 +1403,7 @@ function s3MittEkipage(){
     /* Bågens FORM räknas i den gamla skalan (0,55 s); dess verkliga
        längd och höjd kommer ur farten och hindret (ridHoppMatt). */
     luft:ridLuftNorm(), hoppLyft:G.hoppLyft||0,
-    banlut:G.banLut||0, aids:G.aids,
+    banlut:G.banLut||0, aids:G.egenBana?.sits==="light"?{...G.aids,sits:-.6}:G.aids,
     /* Blandningen mellan gångarter och den cykellängd fasen stegas med
        (stegaRitt). Fattningen hålls kvar medan galoppen tonas ut, så
        att benen inte byter sida i övergången. */
@@ -1445,7 +1490,7 @@ function s3RitaRyttareModell(bas,o,S){
   /* Vilken sida som är modellens vänstra (−z eller +z i sitt rum). */
   const VS=Math.sign(vila.LeftUpLeg[2])||-1;
   const {a,lutning,troghet,balans,satX,satY}=S;
-  const sadY=satY-S.latt-S.rytm;
+  const sadY=satY-S.latt-S.rytm-S.lyft;
   const N=m.nod, sikta={}, flytta={}, skala={};
   flytta[N.Hips]=[satX+0.03,satY-0.02,0];
   /* Överkroppen: framåt med lutning och tröghet, åt sidan med balansen. */
@@ -1458,14 +1503,15 @@ function s3RitaRyttareModell(bas,o,S){
   /* Benen: lår mot knät, vad mot hälen, foten framåt med hälen ner. */
   for(const s of [-1,1]){
     const sida=s===VS?"Left":"Right";
-    const kna=[satX-0.02+0.30,sadY-0.02-0.26,s*0.30];
-    const hal=[kna[0]-0.05,kna[1]-0.42,s*0.30];
+    const kna=[satX+0.268,sadY-0.28,s*0.396];
+    const hal=[0.119,kna[1]-0.42,s*0.38];
     sikta[N[sida+"UpLeg"]]=kna; sikta[N[sida+"Leg"]]=hal;
     sikta[N[sida+"Foot"]]=[hal[0]+0.25,hal[1]-0.02,s*0.30];
   }
   /* Armarna: armbågen vid sidan, händerna framför manken på tygeln. */
   const drag=clamp(a.tygel,0,1);
-  const hand=[satX+0.44-drag*0.06, satY+0.06-lutning*0.10, 0];
+  const hand=[satX+0.44-drag*0.06+(o.bage||0)*0.16,
+    sadY+0.06+S.latt*0.18-lutning*0.10, 0];
   for(const s of [-1,1]){
     const sida=s===VS?"Left":"Right";
     const bage=[satX+0.10,(satY+0.44+hand[1])/2+0.05,s*0.19];
@@ -1480,13 +1526,18 @@ function s3RitaRyttareModell(bas,o,S){
   /* Tygeln från modellens egna händer till bettet. */
   if(o.huvudPos)for(const s of [-1,1]){
     const p=glbNodLage(m,(s===VS?"Left":"Right")+"Hand"); if(!p)continue;
-    GL.rita(S3.del.rem,M4.mul(bas,s3Segment(p,
-      [o.huvudPos[0],o.huvudPos[1],(o.huvudPos[2]||0)+s*0.075],1)),{ton:"#3A2E20"});
+    const bett=(s>0?o.bettV:o.bettH)||[o.huvudPos[0],o.huvudPos[1],(o.huvudPos[2]||0)+s*0.075];
+    // Tygeln löper utanför halsen från handen till respektive bettring.
+    const mitt=[(p[0]+bett[0])/2,(p[1]+bett[1])/2-.055*(1-drag),s*.249];
+    for(const [a,b] of [[p,mitt],[mitt,bett]])GL.rita(S3.del.rem,M4.mul(bas,s3Segment(a,b,.72)),{ton:"#A88658"});
   }
-  /* Stigbyglarna hänger i sadeln, under hälen. */
   for(const s of [-1,1]){
     const p=glbNodLage(m,(s===VS?"Left":"Right")+"Foot"); if(!p)continue;
-    GL.rita(S3.del.rem,M4.mul(bas,s3Segment([satX+0.02,sadY-0.06,s*0.26],p,1)),{ton:"#9A9AA0"});
+    const topp=[p[0]+.064,p[1]+.077,p[2]+s*.04];
+    GL.rita(S3.del.rem,M4.mul(bas,s3Segment([.16,sadY-.104,s*.301],topp,1.05)),{ton:"#AB815A"});
+    const kant=d=>[topp[0]+.028,p[1]-.065,topp[2]+d*.071];
+    for(const [a,b] of [[topp,kant(-1)],[topp,kant(1)],[kant(-1),kant(1)]])
+      GL.rita(S3.del.bygel,M4.mul(bas,s3Segment(a,b,1)),{});
   }
   return true;
 }
@@ -1534,11 +1585,11 @@ function s3RitaRyttare(bas,o){
      lyfte ur stigbygeln varje steg. I verkligheten står hon i
      stigbygeln och öppnar knä- och höftvinkeln — bara höften reser sig.
      Detsamma gäller bäckenets lilla rytm: den är sätets, inte sadelns. */
-  const sadY=satY-S.latt-S.rytm;
+  const sadY=satY-S.latt-S.rytm-S.lyft;
   for(const s of [-1,1]){
     const hoft=[satX-0.02,satY-0.02,s*0.19];
-    const kna=[satX-0.02+0.30,sadY-0.02-0.26,s*0.30];
-    const hal=[kna[0]-0.05,kna[1]-0.42,s*0.30];
+    const kna=[satX+0.268,sadY-0.28,s*0.396];
+    const hal=[0.119,kna[1]-0.42,s*0.38];
     rita(D.lar,s3Segment(hoft,kna,1),"#FFFFFF");
     rita(D.vad,s3Segment(kna,hal,1),"#FFFFFF");
     rita(D.stovel,M4.translation(hal[0]+0.03,hal[1]-0.03,hal[2]),"#FFFFFF");
@@ -1549,7 +1600,8 @@ function s3RitaRyttare(bas,o){
      Axelleden är vit i nätet och färgas här, så den följer kavajen. */
   const kavajTon=(o.jag&&typeof jagFarg==="function")?jagFarg().kavaj:"#33465F";
   const drag=clamp(a.tygel,0,1);
-  const hand=[satX+0.44-drag*0.06, satY+0.06-lutning*0.10, 0];
+  const hand=[satX+0.44-drag*0.06+(o.bage||0)*0.16,
+    sadY+0.06+S.latt*0.18-lutning*0.10, 0];
   for(const s of [-1,1]){
     const axel=[satX+0.01,satY+0.44,s*0.145];
     const bage=[axel[0]+0.09,(axel[1]+hand[1])/2+0.05,s*0.155];
@@ -1827,20 +1879,21 @@ function s3ByggPlats(plats){
 
 /* ── Hindren ──────────────────────────────────────────────────── */
 function s3RitaHinder(){
-  const D=S3.del, bana=aktivBana(), egen=!!G.egenBana;
+  const A=EGEN_TRANING.matt, D=S3.del, bana=aktivBana(), egen=!!G.egenBana;
   for(const h of bana.hinder){
     const riven=G.rivna.has(h.nr), nasta=G.nastaHinder===h.nr;
     /* Påskhoppets hinder är 4 m breda; banbyggarens 3,5 m (ridhusets). */
-    const L=egen?1.75:2.0, dx=Math.cos(h.rot+Math.PI/2)*L, dz=Math.sin(h.rot+Math.PI/2)*L;
+    const L=egen?A.halvHinder:2.0, dx=Math.cos(h.rot+Math.PI/2)*L, dz=Math.sin(h.rot+Math.PI/2)*L;
     const H=hinderHojd(h);
+    const stod=h.typ==="kryss"?Math.max(H+A.stodTillagg,H*2-A.kryssFot+.08):H+A.stodTillagg;
     for(const s of [-1,1]){        // stöden
       const x=h.x+dx*s, z=h.y+dz*s;
-      const m=M4.mul(M4.translation(x,(H+0.35)/2,z),M4.skala(1,H+0.35,1));
+      const m=M4.mul(M4.translation(x,(stod)/2,z),M4.skala(1,stod,1));
       GL.rita(egen?D.stodVit:D.stod,m,{});
       GL.skugga(D.stod,m,0);
       if(h.typ==="oxer"){          // oxerns bakre stödpar
-        const bx=Math.cos(h.rot)*0.9, bz=Math.sin(h.rot)*0.9;
-        const m2=M4.mul(M4.translation(x+bx,(H+0.35)/2,z+bz),M4.skala(1,H+0.35,1));
+        const bx=Math.cos(h.rot)*A.oxerDjup, bz=Math.sin(h.rot)*A.oxerDjup;
+        const m2=M4.mul(M4.translation(x+bx,(stod)/2,z+bz),M4.skala(1,stod,1));
         GL.rita(egen?D.stodVit:D.stod,m2,{});
       }
     }
@@ -1856,11 +1909,11 @@ function s3RitaHinder(){
     const gul=nasta?"#E7C86B":(egen?"#3E7FB8":"#D6AE3C");
     if(riven)bom(0.06,"#7A5A50",true);
     else if(h.typ==="kryss"){      // två korslagda bommar, mitten på höjden
-      bom(0.15,gul,false,H*2-0.15); bom(H*2-0.15,"#E6E4DE",false,0.15);
+      bom(A.kryssFot,gul,false,H*2-A.kryssFot); bom(H*2-A.kryssFot,"#E6E4DE",false,A.kryssFot);
     }else{
       bom(H,gul);
-      bom(H*0.55,"#E6E4DE");
-      if(h.typ==="oxer")bom(H*1.02,gul,false,undefined,0.9);
+      bom(H*A.undre,"#E6E4DE");
+      if(h.typ==="oxer")bom(H*A.bakre,gul,false,undefined,A.oxerDjup);
     }
   }
   /* Banbyggarens markbommar och koner — bara bild, ingen bedömning. */
@@ -1869,8 +1922,8 @@ function s3RitaHinder(){
       const m=M4.translation(d.x,0,d.y);
       GL.rita(D.kon,m,{}); GL.skugga(D.kon,m,0);
     }else if(d.typ==="bom"){
-      const ex=Math.cos(d.rot+Math.PI/2)*1.6, ez=Math.sin(d.rot+Math.PI/2)*1.6;
-      const m=s3Segment([d.x-ex,0.06,d.y-ez],[d.x+ex,0.06,d.y+ez],1);
+      const ex=Math.cos(d.rot+Math.PI/2)*A.halvBom, ez=Math.sin(d.rot+Math.PI/2)*A.halvBom;
+      const m=s3Segment([d.x-ex,A.mark,d.y-ez],[d.x+ex,A.mark,d.y+ez],1);
       GL.rita(D.bom,m,{ton:"#3E7FB8"}); GL.skugga(D.bom,m,0);
     }
   }
@@ -2283,7 +2336,7 @@ function rita3D(Gs){
     if(u&&!modell)GL.rita(S3.del.ugneta,M4.mul(M4.translation(u.x,0,u.y),M4.skala(1)),{});
   }
   if(G.hinderAktiva||G.egenBana)s3RitaHinder();
-  if(plats==="ridhus"&&G.p3)s3RitaLektion();
+  if(plats==="ridhus"&&G.p3&&!G.egenBana)s3RitaLektion();
   /* NPC-ekipagen. */
   for(const n of G.npcs)
     s3RitaHast({hast:HORSES[n.hast]||{typ:"hast",farg:n.farg,man:"#2B1E15"},
@@ -2310,6 +2363,7 @@ function draw3D(Gs){
   if(rita3D(Gs)){
     gl3dLage(true);
     cx.clearRect(0,0,CW,CH);
+    if(typeof bbRitaSikte==="function")bbRitaSikte();
     if(G.plats!=="ridhus"&&G.vader&&G.vader.typ==="regn"){
       cx.strokeStyle="rgba(210,226,238,.30)";cx.lineWidth=1;
       const off=(G.t*640)%CH;

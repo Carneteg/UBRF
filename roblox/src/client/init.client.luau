@@ -34,6 +34,7 @@ local MovementController = require(script.MovementController)
      drivs procedurellt härifrån. Modulen rör bara `Motor6D.Transform`,
      som är lokalt och oreplikerat — den kan inte påverka lokomotionen. ]]
 local HastGang = require(script.HastGang)
+local JackVisuell = require(script.JackVisuell)
 local AnimationController = require(script.AnimationController)
 local CameraController = require(script.CameraController)
 local SoundController = require(script.SoundController)
@@ -43,6 +44,8 @@ local InteractionController = require(script.InteractionController)
 local PreparationController = require(script.PreparationController)
 local UgnetaController = require(script.UgnetaController)
 local LektionController = require(script.LektionController)
+local EgenBana = require(script.EgenBana)
+local ValdLektion = require(script.VoltLektionController)
 local KontrollHjalp = require(script.KontrollHjalp)
 --[[ #264 GAIT_READABILITY_AND_UGNETA: Ugnetas ridrad utanför lektionen. ]]
 local UgnetaRad = require(script.UgnetaRad)
@@ -192,6 +195,8 @@ local function dismount(skal: Slutskal?)
 	     uppsittningen. Lärarytan släcks här, i samma andetag som resten av
 	     ekipaget rivs, så att "Bra rytm" aldrig blir kvar på skärmen. ]]
 	local summering = LektionController.avbryt(skal)
+	JackVisuell.slut()
+	EgenBana.slut()
 	--[[ Batch 0.11: «vi stannar först» hör till en ritt som pågår. Den
 	     släcks här och väntar inte på att matningen ska bli gammal. ]]
 	UgnetaController.sakerhetsrad(nil)
@@ -488,6 +493,8 @@ local function mount(model: Model, rittId: string?)
 	     (BuildKit.newBuilding i roblox/buildings/Anlaggningen.luau).
 	     Ridbanan och sargen hänger direkt under den. ]]
 	local anlaggning = workspace:FindFirstChild("Anläggning")
+	JackVisuell.start(rig)
+	EgenBana.start(anlaggning and anlaggning:FindFirstChild("UBRF"),player)
 	--[[ HÄSTEN FÖRE LEKTIONEN. `UgnetaTema` behöver veta vem hon är för
 	     att kunna säga «det där kom från henne», och behöver hennes lynne
 	     för att kunna avgöra OM det gjorde det.
@@ -528,7 +535,7 @@ local function mount(model: Model, rittId: string?)
 	     den vet om en ny uppsittning är samma ritt igen — en
 	     återförening efter ett nekat nej — eller en ny. ]]
 	LektionController.start(anlaggning and anlaggning:FindFirstChild("UBRF"),
-		ride and ride.rittId)
+		ride and ride.rittId, EgenBana)
 	--[[ #273 S1: kontrollistan öppnas inte av sig själv vid uppsittningen.
 	     Vänstermenyns fyra kärnrader står redan där. ]]
 
@@ -1323,8 +1330,11 @@ RunService.RenderStepped:Connect(function(dt)
 		     kroppslutning. Ingen ny rörelsekod, ingen ny trimning. ]]
 		ride.movement:release()
 		local loco = ride.movement.loco
+		EgenBana.steg(dt,ride.rig.root.Position,loco,true)
+		loco.valdSits,loco.valdFattning=nil,nil
 		ride.animation:step(loco, dt)
 		HastGang.mata(ride.rig.model, loco)
+		JackVisuell.steg(loco,dt)
 		ride.rider:step(loco, dt)
 		ride.camera:step(loco, dt)
 		return
@@ -1365,6 +1375,10 @@ RunService.RenderStepped:Connect(function(dt)
 	local trappaFore = Ridtrappa.index(
 		ride.movement.loco.beddGangart, ride.movement.ryggar)
 
+	local sitsVal,fattningVal=EgenBana.val()
+	if ValdLektion.lektion() or avsittVantar then sitsVal,fattningVal=nil,nil end
+	ride.movement.loco.valdFattning=fattningVal
+	ride.movement.loco.valdSits=sitsVal
 	ride.movement:step(intent, dt)
 
 	if hjalp then
@@ -1409,10 +1423,11 @@ RunService.RenderStepped:Connect(function(dt)
 	     annat i den här ordningen: den ska se bildrutans mätning, inte
 	     förra bildrutans, och den rör varken rörelse eller kamera. ]]
 	LektionController.steg(dt, ride.telemetri, poseAv(ride.rig))
+	EgenBana.steg(dt,ride.rig.root.Position,loco,avsittVantar or ValdLektion.lektion())
 	--[[ #276: hopphandlingen följer lektionens läge, efter att lektionen
 	     läst bildrutans serverbild. Binds den kläs pekknappen; rivs den
 	     tar `UnbindAction` knappen med sig. ]]
-	if Input.satHopp(LektionController.hoppRelevant()) and Input.hoppBunden() then
+	if Input.satHopp(LektionController.hoppRelevant() or EgenBana.hoppRelevant()) and Input.hoppBunden() then
 		TouchControls.klaHopp()
 	end
 	--[[ #264 GAIT_READABILITY_AND_UGNETA: panelens gångartsrad och Ugnetas
@@ -1428,6 +1443,8 @@ RunService.RenderStepped:Connect(function(dt)
 			driv = KontrollHjalp.reglageFor("hjalp.hogre_gangart"),
 			travTillaten = type(tak) == "string" and Core.Gaits.index(tak) >= Core.Gaits.index("trot"),
 		})
+		if nyckel=="ugneta.rad.lattridning" and (loco.gait~="trot" or sitsVal=="seated"
+			or sitsVal=="light" or math.abs(loco.seatAxis or 0)>0.5) then nyckel,args=nil,nil end
 		UgnetaController.ridrad(nyckel, args)
 	end
 
@@ -1435,6 +1452,7 @@ RunService.RenderStepped:Connect(function(dt)
 	--[[ #264: ett ekipage, en klocka. Benen i `HastGang` läser samma fas
 	     och gångart som ljudet och ryttaren nedan. ]]
 	HastGang.mata(ride.rig.model, loco)
+	JackVisuell.steg(loco,dt)
 	ride.rider:step(loco, dt)
 	ride.sound:step(loco, dt)
 	ride.effects:step(loco, dt)

@@ -83,8 +83,12 @@ function ridpanelRubrik() {
   let txt = GANG[g] ? rpT(GANG[g]) : rpT("hud.du_rider");
   if (GANG[g] && GANG[mal] && mal !== g && mal !== "halt" && g !== "halt")
     txt = rpT("gangart.byte", rpT(GANG[g]), rpT(GANG[mal]).toLowerCase());
-  else if (g === "trav")
-    txt += "  ·  " + rpT(typeof IN !== "undefined" && IN.latt ? "sits.lattridning" : "sits.sittande");
+  else if (g === "trav") {
+    const latt=G.egenBana?.sits==="light"||G.aids?.sits<0;
+    const sittande=G.aids?.sits>=.7||!(G.aids?.lattridning??(typeof IN!=="undefined"&&IN.latt));
+    txt += "  ·  " + rpT(latt?"sits.latt":sittande?"sits.sittande":"sits.lattridning");
+  } else if (g === "galopp" && G.fattning)
+    txt += "  ·  " + rpT(G.fattning==="vanster"?"galopp.vanster":"galopp.hoger");
   if (!namn) return txt;
   return txt.includes(namn) ? txt : namn + "  ·  " + txt;
 }
@@ -95,6 +99,7 @@ function ridpanelMeddelande(extra) {
      avsittning står det här, före lektionens och ridradens text. */
   if (typeof ridAvsittVantar === "function" && ridAvsittVantar()) return rpT("avsittning.bromsar");
   if (extra && extra.ersatt) return extra.text || null;
+  if(G.egenBana)return bbTips(G.egenBana);
   const chip = typeof FriPass !== "undefined" ? FriPass.chip() : null;
   if (chip) return chip;
   const kort = typeof FriPass !== "undefined" ? FriPass.kortRad() : null;
@@ -110,6 +115,7 @@ function ridpanelMeddelande(extra) {
 function ridpanelKnappar(extra) {
   const MAX_VAL = 4;
   if (extra && extra.ersatt) return (extra.knappar || []).slice(0, MAX_VAL);
+  if(G.egenBana)return extra?.kompakt||extra?.knappar||[];
   const knappar = typeof FriPass !== "undefined" ? FriPass.knappar() : [];
   if (extra) {
     let lista = extra.knappar || [];
@@ -130,6 +136,8 @@ function ridpanelSteg(dt) {
     gait: typeof RittLektion !== "undefined" ? RittLektion.tillRoblox(G.ride && G.ride.gangart) : null,
     driv: typeof kontrollReglageFor === "function" ? kontrollReglageFor("hjalp.webb.driv") : null,
     travTillaten: !rehab });
+  if(RIDPANEL.rad?.nyckel==="ugneta.rad.lattridning"&&
+      (!G.aids?.lattridning||G.aids.sits<0||G.aids.sits>=.7||G.ride?.gangart!=="trav"))RIDPANEL.rad=null;
 }
 
 function ridpanelInstallera() {
@@ -183,6 +191,7 @@ function ridpanelInstallera() {
   #ridpanel .rpM{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:center;font-size:12px}
   #ridpanel .rpM i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
   #ridpanel .rpM i s{position:absolute;left:0;top:0;bottom:0;background:rgb(214,174,60)}
+  #ridpanel .bbRad{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#FFE09C;margin:6px 0}
   #ridpanel .skV{display:grid;gap:6px}
   #ridpanel .skV button,#ridpanel .rpInstG button,#ridpanel .rpKlar{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;
     padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.07);color:#EDEAE3;font:inherit;line-height:1.25;min-height:36px}
@@ -224,7 +233,8 @@ function ridpanelRita(tvinga) {
   const matare = RIDPANEL.hjalpUt && G.aids ? [
     ["hjalp.webb.m_skankel", G.aids.skankel], ["hjalp.webb.m_tygel", G.aids.tygel],
     ["hjalp.webb.m_sits", (G.aids.sits + 1) / 2], ["hjalp.styr", (G.aids.styrning + 1) / 2]] : [];
-  const sig = [medd, rubrik, knappar.map(k => k.text + (k.paTur ? "*" : "")).join("|"), karna.map(r => r.vad + r.reglage).join("|"),
+  const bana = typeof bbPanel==="function" ? bbPanel() : "";
+  const sig = [bana, medd, rubrik, knappar.map(k => k.text + (k.paTur ? "*" : "")).join("|"), karna.map(r => r.vad + r.reglage).join("|"),
     alla.map(r => r.vad + r.reglage).join("|"), RIDPANEL.hjalpUt, RIDPANEL.installOppen, I ? I.kommentarer() + I.detalj() : "",
     sv, matare.map(m => Math.round(m[1] * 40)).join(",")].join("§");
   el.hidden = false;
@@ -254,11 +264,13 @@ function ridpanelRita(tvinga) {
         : `<div class="rpRad"><span>${esc(r.vad)}</span><b>[${esc(r.reglage)}]</b></div>`).join("")}`
       + matare.map(m => `<div class="rpM"><span>${esc(rpT(m[0]))}</span><i><s style="width:${Math.round(Math.max(0, Math.min(1, m[1])) * 100)}%"></s></i></div>`).join("")
       + `</div>` : "") + `</div>`
+    + bana
     + (knappar.length ? `<div class="skV">${knappar.map((k, i) =>
         `<button data-i="${i}" class="${k.paTur ? "primar" : ""}">${esc(k.text)}</button>`).join("")}</div>` : "")
     + `</div>`;
   for (const b of el.querySelectorAll("button[data-i]"))
     b.onclick = () => { const k = knappar[+b.dataset.i]; if (k && k.gor) k.gor(); ridpanelRita(true); };
+  if(bana)bbBind(el);
   const q = el.querySelector("button[data-hjalp]");
   if (q) q.onclick = () => { RIDPANEL.hjalpUt = !RIDPANEL.hjalpUt; ridpanelRita(true); };
   const tb = el.querySelector("button[data-text]");
