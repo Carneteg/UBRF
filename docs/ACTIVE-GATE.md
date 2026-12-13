@@ -2,6 +2,12 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Publicering och uppsittning på stora banan
+
+[#312](https://github.com/Carneteg/UBRF/pull/312) gick in i `main` med `dacda83`. Vercel rapporterade färdig produktionspublicering. Direkt åtkomst för kontroll av webbsidan saknades. Netlifys förhandsbygge misslyckades. Roblox [körde serverproven](https://github.com/Carneteg/UBRF/actions/runs/49120073116) på testplatsen i version 87. 187 mätningar, nio ej mätbara. Ordinarie startplats är oförändrad.
+
+Uppföljning på `codex/stora-banan-uppsittning-20261213`. Roblox får samma val av uppsittning som webben och fri ridning på stora banan. [Kontrakt och prov](JACK-RIDVAG-KONTRAKT.md). **BUILT_NOT_VERIFIED / TESTS_DEFERRED** för M1. Två samtidiga spelare i Studio, fysisk enhet, F02, oberoende granskning och full spelresa kvarstår.
+
 ## 2026-12-13 · Jack sedd av en annan spelare i Roblox
 
 Gren `codex/jack-askadare-20261213` ovanpå `f70c682`. Åskådarens vy använder Jacks modell när den går att ladda. Servern kontrollerar ritt, galoppsida och villkoren för fyrsprång på stora banan. Samma rörelsekälla som på webben. [Kontrakt och lokala prov](JACK-RIDVAG-KONTRAKT.md). **BUILT_NOT_VERIFIED / TESTS_DEFERRED** för M1. Studio med två spelare, verklig nätfördröjning och fysisk enhet är **NOT_TESTED**. F02, oberoende granskning och Tobias bedömning kvarstår. Ingen sammanslagning eller publicering.

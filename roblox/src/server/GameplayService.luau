@@ -1767,7 +1767,7 @@ function GameplayService._vyForProv(player: Player)
 	return vyFor(player)
 end
 
-function GameplayService.farSittaUpp(player: Player, modell: Model): (boolean, string?, string?)
+function GameplayService.farSittaUpp(player: Player, modell: Model, stor: boolean?): (boolean, string?, string?)
 	local s = state[player]
 	--[[ Krav 6 och 7 avgörs av regeln, inte här. Kvar i tjänsten är bara
 		det instansnära: att modellen dessutom är den vi FAKTISKT bundit,
@@ -1805,7 +1805,7 @@ function GameplayService.farSittaUpp(player: Player, modell: Model): (boolean, s
 			Kroken ägs av `ForstaRitten` och svarar ur beständig
 			sparning, inte ur ett klientargument. Saknas kroken — ingen
 			`ForstaRitten.start()` — är grenen stängd. ]]
-		if not forstaRittenSlapper(player, modell, s, skal) then
+		if stor or not forstaRittenSlapper(player, modell, s, skal) then
 			return false, skal, arg
 		end
 	end

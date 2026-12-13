@@ -167,6 +167,22 @@ function Gangfas.komplex(): any
 	return karta
 end
 
+-- Från ridhuset till webbspelets uppsittningspunkt innanför grinden.
+-- Båda ytorna ligger på samma markplan i spelet [ASSUMPTION].
+function Gangfas.storStart(pos: Vector3, M: number): CFrame?
+	local k = Gangfas.komplex()
+	local r = k and k.ridhus
+	local b = k and k.banor and k.banor.paddock
+	local s = k and k.faltspar
+	if not (r and r.origo and r.bana and b and s and s.grindX and s.innanfor) then return nil end
+	local x = pos.X/M - r.origo.x - r.bana.x
+	local y = k.djup - pos.Z/M - r.origo.y - r.bana.y
+	if not (x >= 0 and x <= r.bana.w and y >= 0 and y <= r.bana.h
+		and s.grindX > b.x and s.grindX < b.x+b.w and s.innanfor > 0 and s.innanfor < b.h) then return nil end
+	local p = Vector3.new(s.grindX*M, pos.Y, (k.djup - b.y - s.innanfor)*M)
+	return CFrame.lookAt(p, p + Vector3.new(0,0,-1))
+end
+
 -- 0 spärr, 1 bara pågående fyrsprång, 2 även ny begäran.
 function Gangfas.faltLage(rot: BasePart, M: number): number
 	local K = Gangfas.komplex()

@@ -504,6 +504,37 @@ do
 	prova("inga fler bildval efter avsittning",fore==#kanal._skickat)
 end
 
+-- Uteritten ska inte starta en dold övning i ridhuset.
+do
+	__ReplicatedStorage.UBRFKomplex={__modul=UBRFKomplex}
+	local h=nyHast()
+	h:SetAttribute("GaitCeiling","canter")
+	local byt=Net.get("MountChanged").OnClientEvent
+	local k=UBRFKomplex
+	local m=Config.STUDS_PER_METRE
+	local rot=h:FindFirstChild("HumanoidRootPart")
+	local start=Vector3.new(k.faltspar.grindX*m,4,(k.djup-k.banor.paddock.y-k.faltspar.innanfor)*m)
+	rot.Position=start
+	rot.CFrame=CFrame.lookAt(start,start+Vector3.new(0,0,-1))
+	byt:Fire(h,player,"stor")
+	bildrutor(6)
+	prova("ingen ridhusövning på stora banan",not LektionController.pagar() and not LektionController.vantar())
+	prova("styrningen finns även ute",bundna()==3)
+	local rad=UgnetaController._larare().text
+	prova("Ugneta förklarar långsidan i halt",rad==Sprak.t("falt.rid"),rad)
+	h:SetAttribute("GaitCeiling","trot")
+	bildrutor(6)
+	prova("inget galoppråd vid travtak",UgnetaController._larare().text~=Sprak.t("falt.rid"))
+	byt:Fire(h,nil)
+	bildrutor(3)
+	local ny=nyHast()
+	byt:Fire(ny,player,"ridhus")
+	bildrutor(6)
+	prova("ridhuset får övningen tillbaka",LektionController.pagar())
+	byt:Fire(ny,nil)
+	bildrutor(3)
+end
+
 UIS.TouchEnabled = foreTouch
 cam.ViewportSize = foreVp
 

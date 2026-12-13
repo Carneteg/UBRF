@@ -224,7 +224,8 @@ huvudboken, inte de tre rader man råkar titta på:
 | `ButtonX` | `init.client.luau` | se ritten | i sadeln |
 | `ButtonX` | `InteractionController.luau` | **sitt upp** (prompten) | på marken |
 | `DPadDown` | `init.client.luau` | sitt av | i sadeln |
-| `DPadRight` | `InteractionController.luau` | **rida nu** (prompten) | på marken |
+| `DPadRight` | `InteractionController.luau` | **Rida nu** | vid hästen före förberedelserna |
+| `DPadRight` | `InteractionController.luau` | **Sitt upp på stora banan** (B eller håll raden på pekskärm) | vid redo häst i ridhuset när Rida nu försvunnit |
 | `DPadLeft` | `InteractionController.luau` | **led / släpp** (prompten) | på marken |
 | `DPadUp` | `KontrollHjalp` via `init.client.luau` | kontrollhjälpen | **alltid** |
 | `ButtonY` | `InteractionController.luau` | **sadla** (prompten) | på marken |
