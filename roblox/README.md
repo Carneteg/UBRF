@@ -3,13 +3,7 @@
 Ett ridsystem för Roblox Studio, byggt för riggade skinnade hästmodeller. Systemet
 bygger aldrig en häst av delar; det tar emot en färdig modell och kör den.
 
-**Det här är ett eget spår.** Resten av repot är ett HTML5-spel i JavaScript och
-delar ingen kod med den här mappen. Det som *är* gemensamt är siffrorna: gångarternas
-tempoband är portade rakt av från `src/model.js`, som i sin tur var en port från
-Luau. Samma häst, samma takt, två motorer.
-
-`roblox/buildings/` är ett tredje, fristående spår: byggstenar för att bygga
-anläggningens hus i Studio. Det delar ingen kod med hästsystemet.
+**Roblox och webb utvecklas tillsammans.** Båda ska vara spelbara och verifieras i samma leverans. Hästsystemet och byggnaderna använder gemensamma källor för ridregler, hästdata och geometri via `tools/exportera-ridkanon.mjs`, `tools/exportera-spel.js` och `tools/exportera-geometri.js`. Se [produktbesluten](../docs/PRODUCT-CANON.md) och [arbetsavtalet](../docs/WORKING-AGREEMENT.md) före arbete i Studio.
 
 ## Installation
 

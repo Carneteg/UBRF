@@ -109,6 +109,8 @@ function glbLas(namn){
   const skin=J.skins[0];
   const m={namn,
     pos:glbAccessor(g,at.POSITION), nor:glbAccessor(g,at.NORMAL), uv,
+    // Jack har målad färg per hörn och en vit grund i stället för en bild.
+    rgb:at.COLOR_0!==undefined?glbAccessor(g,at.COLOR_0):null,
     led:glbAccessor(g,at.JOINTS_0), vikt:glbAccessor(g,at.WEIGHTS_0),
     idx:glbAccessor(g,pr.indices),
     ibm:glbAccessor(g,skin.inverseBindMatrices), leder:skin.joints,
@@ -230,6 +232,14 @@ function glbPose(m,t,ai,w,styr){
     const W=V[i];
     if(fl&&fl[i]){W[12]=fl[i][0]; W[13]=fl[i][1]; W[14]=fl[i][2];}
     if(bh&&bh[i]){const R=VM[i]; for(let c=0;c<12;c++)if(c!==3&&c!==7&&c!==11)W[c]=R[c];}
+    if(styr?.plan?.[i]){
+      // Rikta viloposens uppaxel mot underlagets normal genom leden.
+      const q=glbVridMellan([0,1,0],styr.plan[i]);
+      if(q){
+        const R=glbMul(glbTRS([0,0,0],q,[1,1,1]),W);
+        W.set(R.subarray(0,12));
+      }
+    }
     if(si&&si[i]){
       const b=m.noder[i].barn[0]; if(b===undefined)continue;
       const ct=trs[b].t;
@@ -326,6 +336,11 @@ function glbSkinna(m,t,ai,w,mal,styr){
 const GLB_REG=["annat","kavaj","byxa","stovel","hy","hjalm","har"];
 function glbFarger(m,farger){
   const c=new Float32Array(m.antal*3).fill(1);
+  if(m.rgb){
+    const steg=m.rgb.length/m.antal;
+    for(let i=0;i<m.antal;i++)for(let j=0;j<3;j++)c[3*i+j]=m.rgb[steg*i+j];
+    return c;
+  }
   if(!m.region||!m.ref||!farger)return c;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   const kvot=(m.regNamn||GLB_REG).map(r=>{

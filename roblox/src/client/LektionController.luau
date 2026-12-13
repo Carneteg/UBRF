@@ -272,7 +272,13 @@ function LektionController.dagsform(): number?
 	return if k then k.dagsform else nil
 end
 
-function LektionController.start(ridhus: Instance?, marke: any)
+-- Valfri koppling. Även den fristående lektionsklienten använder modulen.
+local egenBana: any = nil
+local function egenAktiv(): boolean
+	return egenBana ~= nil and egenBana.aktiv()
+end
+function LektionController.start(ridhus: Instance?, marke: any, bana: any?)
+	egenBana = bana
 	--[[ SAMMA RITT SOM NYSS REVS? Då fortsätter lektionen där den var.
 	     Utan märke — fallet för varje anropare som inte vet om någon
 	     ritt — blir det ett nytt pass, precis som förut.
@@ -321,7 +327,11 @@ function LektionController.start(ridhus: Instance?, marke: any)
 		inspelare, senasteOvning = nil, nil
 		inspelningar = {}
 	end)
-	UgnetaController.satLektionsVal(VoltLektionController.panel)
+	UgnetaController.satLektionsVal(function()
+		local extra = VoltLektionController.panel()
+		if egenBana then return egenBana.panel(extra) end
+		return extra
+	end)
 end
 
 function LektionController.pagar(): boolean
@@ -346,7 +356,7 @@ end
      tolkar tangenten, så att samma knapp kan betyda något annat när
      inget kort står uppe. ]]
 function LektionController.vantar(): boolean
-	if VoltLektionController.tarOver() then return false end
+	if egenAktiv() or VoltLektionController.tarOver() then return false end
 	return pass ~= nil and UgnetaController.vantar()
 end
 
@@ -354,7 +364,7 @@ end
      går in genom knappens eget Activated. Returnerar false när det inte
      fanns någon väntan — då har tangenten inte betytt något här. ]]
 function LektionController.fortsatt(): boolean
-	if VoltLektionController.tarOver() then return false end
+	if egenAktiv() or VoltLektionController.tarOver() then return false end
 	if not pass then return false end
 	return UgnetaController.fortsatt()
 end
@@ -363,13 +373,13 @@ end
      `fortsatt`: returnerar false när det inte fanns något val att göra, så
      att tangenten faller igenom till sin vanliga betydelse. ]]
 function LektionController.replay(): boolean
-	if VoltLektionController.tarOver() then return false end
+	if egenAktiv() or VoltLektionController.tarOver() then return false end
 	if not pass then return false end
 	return UgnetaController.replay()
 end
 
 function LektionController.gaVidare(): boolean
-	if VoltLektionController.tarOver() then return false end
+	if egenAktiv() or VoltLektionController.tarOver() then return false end
 	if not pass then return false end
 	return UgnetaController.gaVidare()
 end
@@ -445,7 +455,7 @@ function LektionController.steg(dt: number, tm: { [string]: any }?,
 	     bundna rittens rot, räknad av init.client i samma bildruta. ]]
 	UgnetaGestalt.steg(dt, pose)
 	VoltLektionController.steg(dt)
-	if VoltLektionController.tarOver() then return end
+	if egenAktiv() or VoltLektionController.tarOver() then return end
 	local p = pass
 	if not p or p.klar then return end
 	UgnetaController.steg(dt)
@@ -556,6 +566,7 @@ end
      chipet släcks, kortet stängs, den väntande fortsättningen kastas och
      gestalten tas bort. ]]
 function LektionController.avbryt(skal: string?)
+	egenBana = nil
 	local separatLektion = VoltLektionController.tarOver()
 	VoltLektionController.avbryt()
 	--[[ ── EFTERRITTENS SUMMERING (Teaching Loop) ──────────────────

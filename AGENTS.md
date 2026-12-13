@@ -6,7 +6,7 @@ decision takes precedence; historical orders do not restart themselves.
 
 ## Read for the task
 
-- [Product canon](docs/PRODUCT-CANON.md): Roblox first, fun, learning and care.
+- [Product canon](docs/PRODUCT-CANON.md): Roblox and web, fun, learning and care.
 - [Delivery protocol](docs/DELIVERY-PROTOCOL.md): acceptance contract and evidence.
 - [Active work](docs/ACTIVE-GATE.md): current scope and deferred acceptance.
 - [Delivery matrix](docs/LEVERANSMATRIS.md): catalogue, dependencies and gaps.
@@ -17,8 +17,10 @@ decision takes precedence; historical orders do not restart themselves.
 
 ## Product and engineering rules
 
-Roblox PC is the active target. Preserve existing web, touch, SV/EN and positive
-female Ugneta. No new web features without a new product decision.
+Roblox and web are both active playable targets. Implement and verify shared
+player outcomes in the same delivery under the 2026-09-28 parity rule,
+reaffirmed 2026-12-13. Preserve approved exceptions, touch, SV/EN and
+positive female Ugneta.
 Shared rules and geometry keep their canonical source; do not introduce a
 second Luau truth or weaken existing regression checks.
 

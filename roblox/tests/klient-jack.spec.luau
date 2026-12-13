@@ -1,0 +1,198 @@
+--!nonstrict
+-- Isolerad klient. Granskar det riktiga anropsflödet, inte Roblox-rendering.
+-- Verktyget jack-overforing-test.mjs jämför ledvärdena mot webbens modell.
+local function ny(klass,namn,parent)
+	local d=Instance.new(klass)
+	d.Name=namn
+	d.Parent=parent
+	return d
+end
+local hast=ny("Model","Provhäst",workspace)
+hast:SetAttribute("VisuellProfil","k3")
+local root=ny("Part","HumanoidRootPart",hast)
+root.Size=Vector3.new(2,2,4)
+root.CFrame=CFrame.new(0,3,0)
+local nat=ny("Model","Nät",ny("Folder","Visual",hast))
+local kropp=ny("Part","UpperBody",nat)
+local tack=ny("Folder","Tack",hast)
+local sadel=ny("Part","Sadel",tack)
+local trans=ny("Part","Träns",tack)
+kropp.LocalTransparencyModifier=.15
+trans.LocalTransparencyModifier=.2
+sadel.LocalTransparencyModifier=.3
+local rig={model=hast,root=root,humanoid={HipHeight=2,JumpPower=40},
+	attachments={Saddle={WorldPosition=Vector3.new(0,4,0)},
+	LeftHandAttachment={WorldPosition=Vector3.new(-.5,5,-1)},
+	RightHandAttachment={WorldPosition=Vector3.new(.5,5,-1)}}}
+local vy="Blackrock Jack · lokal ritt"
+local function aterstalld()
+	assert(kropp.LocalTransparencyModifier==.15 and trans.LocalTransparencyModifier==.2)
+	assert(sadel.LocalTransparencyModifier==.3 and not workspace:FindFirstChild(vy))
+end
+
+-- Läs exportens exakta byte med en fristående avkodare.
+local alfabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local varde={}
+for i=1,64 do varde[alfabet:byte(i)]=i-1 end
+__services.EncodingService={Base64Decode=function(_,buf)
+	local s=buffer.tostring(buf):gsub("=+$","")
+	local ut=buffer.create(math.floor(#s*6/8))
+	local tal,n,i=0,0,0
+	for k=1,#s do
+		tal=tal*64+varde[s:byte(k)]
+		n+=6
+		if n>=8 then
+			n-=8
+			buffer.writeu8(ut,i,math.floor(tal/2^n))
+			tal%=2^n
+			i+=1
+		end
+	end
+	return ut
+end}
+Content={fromObject=function(nat) return nat end}
+local mode="ok"
+local antal,natNu,del=0,nil,nil
+local function skapa()
+	antal+=1
+	if mode=="minne" then return nil end
+	if mode=="nekad" then error("saknar API") end
+	local n={b=0,v=0,t=0,c=0,no=0,y=0,f=0}
+	natNu=n
+	function n:AddBone(x)
+		assert(x.Virtual==false and (self.b==0 or x.ParentId<=self.b))
+		self.b+=1; return self.b
+	end
+	function n:AddVertex(p)
+		assert(p.Magnitude<10)
+		self.v+=1; return self.v
+	end
+	function n:AddColor(c,a) self.c+=1; assert(a==1); return self.c end
+	function n:AddNormal(norm) self.no+=1; return self.no end
+	function n:SetVertexBones(id,l)
+		assert(#l>=1 and #l<=4 and id==self.v)
+		for _,i in ipairs(l) do assert(i>=1 and i<=self.b) end
+		self.len=#l
+	end
+	function n:SetVertexBoneWeights(id,w)
+		local sum=0
+		for _,v in ipairs(w) do sum+=v end
+		assert(#w==self.len and math.abs(sum-1)<1e-6 and id==self.v)
+	end
+	function n:AddTriangle(a,b,c)
+		assert(math.min(a,b,c)>0 and math.max(a,b,c)<=self.v and a~=b and a~=c and b~=c)
+		self.t+=1; return self.t
+	end
+	function n:SetFaceColors(t,c) assert(t==self.t and #c==3); self.f+=1 end
+	function n:SetFaceNormals(t,l) assert(t==self.t and #l==3); self.y+=1 end
+	function n:Destroy() assert(not self.borta); self.borta=true end
+	return n
+end
+__services.AssetService={CreateEditableMesh=skapa,CreateMeshPartAsync=function(_,n)
+	assert(n.b==24 and n.v==8938 and n.t==17656 and n.no==n.v and n.f==n.t and n.y==n.t)
+	del=Instance.new("MeshPart")
+	del.HasSkinnedMesh=mode~="stel"
+	return del
+end}
+
+hast:SetAttribute("HorseId","annan")
+JackVisuell.start(rig)
+assert(antal==0)
+hast:SetAttribute("HorseId","blackrock_jack")
+JackVisuell.start(rig)
+assert(antal==0)
+hast:SetAttribute("EgenModell","okand.glb")
+JackVisuell.start(rig)
+assert(antal==0)
+hast:SetAttribute("EgenModell","jack.glb")
+for _,id in ipairs({"nekad","minne","stel"}) do
+	mode=id
+	JackVisuell.start(rig)
+	aterstalld()
+end
+assert(antal==3 and natNu.borta)
+mode="ok"
+__schemaPa(true)
+JackVisuell.start(rig)
+__schemaSteg()
+local avbruten=natNu
+assert(not avbruten.borta and avbruten.v>0 and avbruten.t==0)
+JackVisuell.slut()
+JackVisuell.start(rig)
+__schemaTomKo(100)
+__schemaPa(false)
+assert(avbruten.borta and not natNu.borta)
+aterstalld()
+
+-- Stubbens CFrame tappar kvaternioner. Bevara dem för jämförelsen och
+-- interpolera kortaste bågen mellan närliggande nycklar i provet.
+local cf=CFrame.new
+local function utvidga(x,y,z,a,b,c,d)
+	local f=cf(x,y,z)
+	if not d then return f end
+	f.q={a,b,c,d}
+	function f:Lerp(g,t)
+		local v=self.Position:Lerp(g.Position,t)
+		local p,q=self.q,g.q
+		local dot=0
+		for i=1,4 do dot+=p[i]*q[i] end
+		local vinkel=math.acos(math.min(1,math.abs(dot)))
+		local l,r=1-t,t
+		if vinkel>1e-6 then
+			l=math.sin(vinkel*(1-t))/math.sin(vinkel)
+			r=math.sin(vinkel*t)/math.sin(vinkel)
+		end
+		if dot<0 then r=-r end
+		local s={}
+		for i=1,4 do s[i]=l*p[i]+r*q[i] end
+		return utvidga(v.X,v.Y,v.Z,table.unpack(s))
+	end
+	return f
+end
+CFrame.new=utvidga
+local loco={gait="halt",phase=0,speed=0}
+JackVisuell.steg(loco,1/60)
+assert(workspace:FindFirstChild(vy) and del.Parent and not del.CanCollide and not del.CanQuery and not del.CanTouch)
+assert(kropp.LocalTransparencyModifier==1 and trans.LocalTransparencyModifier==1 and sadel.LocalTransparencyModifier==.3)
+local ben={}
+for i,l in ipairs(JackSteg.leder) do
+	local b=assert(del:FindFirstChild(l[1],true))
+	assert(b.Parent==(ben[l[2]] or del))
+	ben[i]=b
+end
+local skriv=...=="--spar"
+for _,rad in ipairs({{"halt","halt"},{"skritt","walk"},{"trav","trot"},{"galopp_hoger","canter","right"},
+	{"galopp_vanster","canter","left"},{"rygga","halt"},{"sprang","canter","left"}}) do
+	local namn=rad[1]
+	loco.gait,loco.lead,loco.ryggar,loco.airborne=rad[2],rad[3],namn=="rygga",namn=="sprang"
+	loco.speed=if namn=="halt" then 0 else 3
+	local n=JackSteg.klipp[namn].antal
+	local steg=if namn=="sprang" then 2*(n-1) else 2*n
+	for j=0,steg do
+		loco.phase=j/steg
+		root.AssemblyLinearVelocity=Vector3.new(0,40*(1-2*loco.phase),0)
+		JackVisuell.steg(loco,if j==0 then .5 else 1/60)
+		local ut={"POSE",namn,tostring(loco.phase),tostring(JackSteg.klipp[namn].cykel)}
+		for _,b in ipairs(ben) do
+			local f=b.Transform
+			assert(f and f.q and f.Position.Magnitude<3)
+			if skriv then
+				local p=f.Position/Config.STUDS_PER_METRE
+				table.insert(ut,table.concat({p.X,p.Y,p.Z,table.unpack(f.q)},","))
+			end
+		end
+		if skriv then print(table.concat(ut," ")) end
+	end
+end
+CFrame.new=cf
+JackVisuell.slut()
+aterstalld()
+assert(natNu.borta)
+JackVisuell.start(rig)
+JackVisuell.steg(loco,.01)
+assert(workspace:FindFirstChild(vy))
+hast:SetAttribute("HorseId","annan")
+JackVisuell.steg(loco,.01)
+aterstalld()
+assert(natNu.borta)
+print("OK · modell, utrustning, rörelse, minne, nekad åtkomst, avbrott, ny ritt och hästbyte")

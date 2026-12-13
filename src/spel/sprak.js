@@ -74,6 +74,7 @@ const SPRAK = {
   /* #264 GAIT_READABILITY_AND_UGNETA: gångartens läge i panelen. Sitsen
      är assisterad och får inte låta som en prestation. */
   "sits.lattridning": { sv: "lättridning (assisterad)", en: "rising trot (assisted)" },
+  "sits.latt": { sv: "lätt sits", en: "light seat" },
   "sits.sittande": { sv: "sittande", en: "seated" },
   "galopp.hoger": { sv: "höger galopp", en: "right lead" },
   "galopp.vanster": { sv: "vänster galopp", en: "left lead" },

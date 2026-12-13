@@ -1185,7 +1185,6 @@ local INRE = {
 	box     = Color3.fromRGB(126, 96, 66),
 	front   = Color3.fromRGB(150, 150, 155),
 	sand    = Color3.fromRGB(206, 186, 148),
-	sarg    = Color3.fromRGB(228, 226, 218),
 	laktare = Color3.fromRGB(112, 84, 60),
 	glas    = Color3.fromRGB(170, 205, 225),
 	rum     = Color3.fromRGB(186, 180, 170),
@@ -2258,20 +2257,27 @@ local function byggRidhusInre(model: Model, base: CFrame)
 
 	-- Sargen runt banan, med porten som en lucka i norra kortsidan.
 	local sh = R.sargH
-	BK.box(model, base, "Sarg väst", o.x + b.x - 0.1, 0, o.y + b.y, 0.1, sh, b.h, INRE.sarg)
+	-- Vit liggande panel på mörk sockel (ridhus-inne-14, -31, -43).
+	-- Dela exakt den tidigare volymen. Portarnas utskärning nedan
+	-- träffar båda delarna även längs den södra gaveln.
+	local function sargbit(namn, x, z, w, d)
+		local yta = R.sargYta
+		local h = yta.sockelH
+		BK.box(model, base, "Sargfot " .. namn:sub(6), x, 0, z, w, h, d, yta.sockel, Enum.Material.Wood)
+		BK.box(model, base, namn, x, h, z, w, sh-h, d, yta.panel, Enum.Material.WoodPlanks)
+	end
+	sargbit("Sarg väst", o.x + b.x - 0.1, o.y + b.y, 0.1, b.h)
 	-- Östra långsidan i två stycken: grinden mot hästgången är gapet. Utan den
 	-- går det inte att leda hästen mellan banan och gången, och gången blir
 	-- dekoration. Webbens vägsökning fällde precis det.
 	local gr = R.sargGrind
 	if gr then
-		BK.box(model, base, "Sarg öst syd", o.x + b.x + b.w, 0, o.y + b.y,
-			0.1, sh, gr.y0 - b.y, INRE.sarg)
-		BK.box(model, base, "Sarg öst norr", o.x + b.x + b.w, 0, o.y + gr.y1,
-			0.1, sh, b.y + b.h - gr.y1, INRE.sarg)
+		sargbit("Sarg öst syd", o.x + b.x + b.w, o.y + b.y, 0.1, gr.y0 - b.y)
+		sargbit("Sarg öst norr", o.x + b.x + b.w, o.y + gr.y1, 0.1, b.y + b.h - gr.y1)
 	else
-		BK.box(model, base, "Sarg öst", o.x + b.x + b.w, 0, o.y + b.y, 0.1, sh, b.h, INRE.sarg)
+		sargbit("Sarg öst", o.x + b.x + b.w, o.y + b.y, 0.1, b.h)
 	end
-	BK.box(model, base, "Sarg syd",  o.x + b.x, 0, o.y + b.y - 0.1, b.w, sh, 0.1, INRE.sarg)
+	sargbit("Sarg syd", o.x + b.x, o.y + b.y - 0.1, b.w, 0.1)
 	--[[ Norra kortsidan i två stycken. Gapet mellan dem är SPELABSTRAKTIONEN
 		sargport (G.spelabstraktioner, src/site.js): ingen bild visar en
 		grind i sargen och bredden är vald, så den är inte fidelity-geometri
@@ -2279,10 +2285,8 @@ local function byggRidhusInre(model: Model, base: CFrame)
 		plus en genomskinlig, okolliderande markör med klass som attribut,
 		så att Studio visar VAD den är. (Senior Re-review 2026-09-03.) ]]
 	local sp = G.spelabstraktioner.ridhus.sargport
-	BK.box(model, base, "Sarg norr väst", o.x + b.x, 0, o.y + b.y + b.h,
-		sp.x0 - b.x, sh, 0.1, INRE.sarg)
-	BK.box(model, base, "Sarg norr öst", o.x + sp.x1, 0, o.y + b.y + b.h,
-		b.x + b.w - sp.x1, sh, 0.1, INRE.sarg)
+	sargbit("Sarg norr väst", o.x + b.x, o.y + b.y + b.h, sp.x0 - b.x, 0.1)
+	sargbit("Sarg norr öst", o.x + sp.x1, o.y + b.y + b.h, b.x + b.w - sp.x1, 0.1)
 	--[[ MARKÖREN ÄR QA-GEOMETRI (#176). Gapet ovan ÄR sargporten; den här
 		gula genomskinliga plattan är bara etiketten som säger vad gapet är.
 

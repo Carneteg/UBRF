@@ -1,5 +1,7 @@
 # UBRF — Asset & Source of Truth
 
+**Beslut 2026-12-13 för första hästen.** Tobias har valt egen modell, egen rigg och egna rörelser för Blackrock Jack. Det ersätter HRAG som krav för M1. Äldre HRAG-uppgifter beskriver ett fortsatt blockerat licensspår. Ingen ny sökning. [Källa och provgräns](JACK-RIDVAG-KONTRAKT.md) · [Beslut](WORKING-AGREEMENT.md).
+
 Status: CANONICAL
 
 ## Grundregel

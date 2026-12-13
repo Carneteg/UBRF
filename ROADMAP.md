@@ -1,5 +1,9 @@
 # Utvecklingsplan — Ridskolan
 
+**Aktuell inriktning 2026-12-13.** [Planen för Strideway-klass](docs/PLAN-STRIDEWAY-KLASS.md) föreslår den första spelbara delen för webb och Roblox tillsammans. [Produktbesluten](docs/PRODUCT-CANON.md) gäller framför äldre steg, exempelvis om ”Rida nu” och borttagen ledning och manuell förberedelse. Byggstart inväntar Tobias ”kör”.
+
+## Historisk färdplan
+
 Spelets idé: du är ryttaren och gör **alla** momenten — sköter hästen,
 städar, tränar, får instruktioner och lär dig. Du börjar längst ner i
 kedjan och utvecklas. Anläggningen är UBRF på Husbyvägen 1A.
@@ -139,8 +143,7 @@ egna mått, stallgången med boxfronter, galler, namnskyltar och
 hästhuvuden över dörrarna, och ridhuset invändigt med sarg, läktare,
 sponsorvägg och cafeteria. Figuren går i tredjeperson.
 
-**Kvar att ta vidare:** Roblox-porten finns fortfarande som möjlighet
-— modellen, anläggningen och övningarna följer med oavsett motor.
+Webb och Roblox är nu båda spelbara mål med gemensamma regler och geometri.
 
 ## ✅ Din egen ryttare
 

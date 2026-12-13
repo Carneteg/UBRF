@@ -1,5 +1,7 @@
 # UBRF — låst leveransmatris (completion first)
 
+**Beslut 2026-12-13 för första hästen.** Tobias har valt egen modell, egen rigg och egna rörelser för Blackrock Jack. Det ersätter HRAG som krav för M1. Äldre HRAG-uppgifter beskriver ett fortsatt blockerat licensspår. Ingen ny sökning. [Källa och provgräns](JACK-RIDVAG-KONTRAKT.md) · [Beslut](WORKING-AGREEMENT.md).
+
 **Beslut:** Tobias, förmedlat i PR #264, kommentar `5843082008`
 (COMPLETION_FIRST_INFRA1_20260926), som ersätter planeringsstoppet i
 `5842944422`. Planen som den bygger på: `5842982274`.
@@ -32,8 +34,8 @@ måste finnas och mätas innan en konsument (instruktörens råd, domaren)
 bygger på den.
 
 **Scope:** hela anläggningen och alla 22 arbetspaket i #266 (A1–F3),
-inklusive NPC-medtävlare och multiplayer. Inga nya webbfeatures; Roblox PC
-först. Det gamla kravet att #264 ska vara produktaccepterad och mergad före
+inklusive NPC-medtävlare och multiplayer. Webb och Roblox levereras och verifieras
+samtidigt enligt beslutet 2026-09-28, bekräftat 2026-12-13. Det gamla kravet att #264 ska vara produktaccepterad och mergad före
 #266 är ersatt för *implementation*, inte för *release*.
 
 ## Statusnivåer

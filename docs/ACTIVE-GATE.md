@@ -2,9 +2,37 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Blackrock Jack och egen ridväg
+
+Tobias har sagt ”kör”. [Arbetsavtal](WORKING-AGREEMENT.md) · [Plan](PLAN-STRIDEWAY-KLASS.md) · [Kontrakt, prov och kvarstående arbete](JACK-RIDVAG-KONTRAKT.md). Gren `codex/jack-ridvag-20261213`, ovanpå planens `667b32e`. **BUILT_NOT_VERIFIED / TESTS_DEFERRED**. Del av M1. Separat gren och avgränsade lokala prov godkända. Ingen merge, uppladdning av tillgångar eller publicering.
+
+I delbygget ingår Jacks modell med förbättrad hovkontakt, lokal visning för ryttaren i Roblox när motorn stöder den, egen bana och valbar vägvisning. Roblox Studio är **NOT_TESTED**. Vid uteblivet stöd och för andra spelare behålls den äldre hästen. Fyrsprång inväntar Tobias sträcka. Platsgranskning och F02 återstår.
+
+Vid integrering krävs ny kontroll av #306 (start vid boxen) och #272 (Ugneta), inklusive nygenererad byggidentitet för den samlade koden. #307 gäller verktygsinställning. #310 finns i basen `3b72e5d`. Inget annat arbete har införlivats.
+
+## Ridhus och stall · ytor vid integration av 2e55dc4
+
+Kontrakt före kod 2026-12-13. JEV_DECISION: JEV_NOT_NEEDED. Den nuvarande publiceringskatalogen för Netlify är hela repot. Den inbakade webbsidan har även texturer tagna ur foton. Vid en webbleverans får bara en självständig spelfil följa med. Inga referensfoton, filmer, planschbilder, råmodeller eller filer med personuppgifter. Utgå från KALLOR.tsv och granskade filavtryck. Testa isolerat att en tillagd fil, ändrat bildinnehåll eller extra filer i målmappen inte slinker med. Behåll källkontroll, storleksgränser och lokala utvecklingsprov. Ingen manuell publicering eller ändring av behörigheter.
+
+Målet i ridhuset är att kunna urskilja vit liggande panel, mörk sockel och sand vid skyltarna. På Roblox är sargen nu enhetligt ljus. I stallet ska gångens sten skilja sig från boxfronternas panel och metall även utan foto. Källor är byggnadskorten, ridhus-inne-14, -26, -31, -43, stall-inne-05 och IMG_0153 i references/buildings samt befintlig spelgeometri. Färger från befintlig modell, ådring och slitage [ASSUMPTION]. Inga nya verkliga mått. Skyltarnas lägen, dörrpassager, framkomlighet, kameran och fysiken ska bevaras. Lokalt prov på isolerad HTML och Luau med byggda delar. Webbläsarbild är inte Studio-bevis. Oberoende granskning, Tobias visuella bedömning, F02 och hela spelresan återstår.
+
+### Lokala resultat på codex/ridhus-ytor-20261213
+
+**BUILT_NOT_VERIFIED / TESTS_DEFERRED**. Lokal sammanslagning av Jacks gren från `3b72e5d` till `2e55dc4` utan konflikt. Det här delbygget utgår från den senare versionen.
+
+- `python3 tools/bygg-webb.py` ger en fristående `dist/webb/index.html`. SHA-256 `0f984b853eadabc24d94f0fe6334ee4c7eea13261ed4d1659c185c67573e8916`. Bara den katalogen anges för Vercel och Netlify. Kontrollen `python3 tools/testa-webbpaket.py` avkodade och jämförde 17 texturer och 18 modeller mot tillåtna filavtryck. Inga av de 17 fototexturerna var inbakade. Extra filer i rotkatalogen lämnades utanför. Ändrat material och extra fil i målmappen stoppades.
+- I Chromium med Playwright kördes `tools/webb-ytor-test.mjs` mot den fristående filen. Markstenens mörka fogar sänkte först medelvärdet med 7,66 färgsteg. Korrigerad mot färgkortet. Samtliga 14 ritade material klarade kontrollen av färg och variation. Visuell stickkontroll inne i stallgången och ridhuset. Även `tools/egen-ridvag-test.mjs dist/webb/index.html` gick igenom med A → K → M → C → A vid provpunkter och skritt fram till A med byte av mål till K. Skåp och planscher kan se enklare ut. Höger och vänster skyltläge och rörelser behöver fortsatt oberoende granskning.
+- I Roblox följer sockeln samma utskärningar som panelen. Färger från `src/site.js`. Höjden kommer från befintlig spelgeometri i `v3dRidhus` [ASSUMPTION]. Exportören läser de två delarna och stoppar vid avvikelse. Flytta på sikt höjden till `src/site.js` tillsammans med den som förvaltar `src/varld3d.js`. Den filen är orörd.
+- Luau lokalt med isolerade data, källhash `82aec3c487f0bff4142a63fb2b32ab7805933a30bece5217a87ef642e07e70e1`. Första försöket räknade mörka och vita delar tillsammans i äldre namnkontroll. Sockeln har nu ett eget namn. `bygge`, `bygge-dressyrbokstaver`, `ridhusplats` och `klient-egen-bana` gick igenom. Byte från `yta.sockel` till `yta.panel` i isolerad kopia gav åtta väntade fel. Kontrollerad byggidentitet, Jack och geometri.
+- **NOT_TESTED** för Roblox Studio, verklig webbdistribution, fysisk pekskärm och full spelresa. Ingen granskning av vad tidigare webbdistributioner faktiskt serverar. Inga ändrade produktionsbehörigheter, inga nya mått och inga inköp.
+
+## Äldre arbetslägen och kvarstående prov
+
+Grenar, roller och order nedan avser respektive datum. De återstartas inte av planen.
+
 Status date: 2026-09-28. This document records the current delivery gate. It is **not** product acceptance.
 
-## Current active work
+### Work recorded on 2026-09-28
 
 - Active issue: **#266** — riding quality, constructive teaching and competition-day progression.
 - Active branch: **`codex/circle-lesson-20260926`**.
@@ -14,7 +42,7 @@ Status date: 2026-09-28. This document records the current delivery gate. It is 
 - Coordination source of truth: GitHub issue #266 + the remote branch.
 - Claude review handoff marker: **`HANDOFF_READY_FOR_CHATGPT`**.
 
-## Also active, 2026-11-23: webb-realism-utvecklingsplanen (Steg 0)
+### Spår från 2026-11-23: webb-realism-utvecklingsplanen (Steg 0)
 
 Tobias bad om och godkände en utvecklingsplan (genom `ExitPlanMode`) för att
 föra webbspelet från Minecraft-aktigt till verklighetstroget, byggd på en

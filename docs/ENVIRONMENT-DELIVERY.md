@@ -8,12 +8,9 @@ Replit/Claude-tilldelningarna är historik, inte parallella skrivmandat.
 
 UBRF är ett lätt, roligt ridspel där spelaren lär sig hästkunskap och ansvar genom att göra. Den verkliga anläggningen är facit. Roblox är primär spelplattform och HTML/webb är en fullvärdig, parallell spelbar distribution. Ingen av dem får reduceras till en senare port, statisk demo eller enbart QA-yta. Miljö, hästar, lektioner, interaktioner och centrala regler ska motsvara varandra; renderer, UI och inputadapter får vara plattformsspecifika.
 
-> **Tidsbegränsat produktbeslut 2026-09-22 — Roblox först.** Fram till
-> verifierad First Playable är Roblox enda aktiva leveransmålet, och kravet på
-> samtidig webbimplementation är pausat. Det räknas som den uttryckligt
-> godkända avvikelsen nedan och ska redovisas som en avvikelse, aldrig som
-> genomförd paritet. Webben bevaras i befintligt skick. Se
-> `docs/PRODUCT-CANON.md`, «Tidsbegränsat produktbeslut 2026-09-22».
+> **Paritet från 2026-09-28, bekräftad 2026-12-13.** Genomför och verifiera
+> miljöändringar på både webb och Roblox i samma leverans. Pausen från
+> 2026-09-22 är avslutad. Se [PRODUCT-CANON](PRODUCT-CANON.md).
 
 > **Ägarskap efter överlämning 2026-09-26:** aktuell ensam skrivare och
 > oberoende reviewer följer arbetsöverenskommelsen. Skydda Replits och andra
