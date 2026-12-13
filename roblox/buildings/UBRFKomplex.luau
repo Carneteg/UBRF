@@ -1016,6 +1016,18 @@ return {
 		},
 		gangSten = Color3.fromRGB(134, 125, 108),
 		gangSpan = Color3.fromRGB(167, 150, 121),
+		remsor = {
+			{
+				x = 4.389,
+				b = 2.604,
+				rb = 0.36456,
+			},
+			{
+				x = 14.427,
+				b = 2.583,
+				rb = 0.36162,
+			},
+		},
 		serviceGolv = Color3.fromRGB(174, 162, 140),
 		gaveloppning = {
 			x = 4.6,
@@ -2794,6 +2806,12 @@ return {
 			y1 = 44.68,
 		},
 		sargYta = {
+			list = {
+				h = 0.07,
+				djup = 0.18,
+				farg = Color3.fromRGB(207, 200, 188),
+				mitt = 0.03,
+			},
 			sockelH = 0.26,
 			panel = Color3.fromRGB(233, 229, 220),
 			sockel = Color3.fromRGB(46, 46, 44),
