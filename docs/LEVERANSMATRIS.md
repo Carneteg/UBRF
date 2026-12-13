@@ -32,8 +32,8 @@ måste finnas och mätas innan en konsument (instruktörens råd, domaren)
 bygger på den.
 
 **Scope:** hela anläggningen och alla 22 arbetspaket i #266 (A1–F3),
-inklusive NPC-medtävlare och multiplayer. Inga nya webbfeatures; Roblox PC
-först. Det gamla kravet att #264 ska vara produktaccepterad och mergad före
+inklusive NPC-medtävlare och multiplayer. Webb och Roblox levereras och verifieras
+samtidigt enligt beslutet 2026-09-28, bekräftat 2026-12-13. Det gamla kravet att #264 ska vara produktaccepterad och mergad före
 #266 är ersatt för *implementation*, inte för *release*.
 
 ## Statusnivåer

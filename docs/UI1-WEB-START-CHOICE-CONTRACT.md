@@ -4,7 +4,9 @@
 
 Status: contract written before code, 2026-09-28.
 Order: #264 comments [5872220574](https://github.com/Carneteg/UBRF/issues/264#issuecomment-5872220574) (the UI correction) and [5872572178](https://github.com/Carneteg/UBRF/issues/264#issuecomment-5872572178) ("web/Vercel in the same delivery").
-Decision: TOBIAS_DECISION_WEB_PARITY_UI_20260928 (#264 5872636980). The Roblox-first pause is lifted **for this UI component only**. Claude builds, tests and pushes; **Tobias deploys to Vercel. Claude triggers no deploy.**
+Historical component decision, superseded in scope by the general parity rule in [PRODUCT-CANON](PRODUCT-CANON.md) on 2026-09-28, reaffirmed 2026-12-13. Original record follows.
+
+TOBIAS_DECISION_WEB_PARITY_UI_20260928 (#264 5872636980). The Roblox-first pause is lifted **for this UI component only**. Claude builds, tests and pushes; **Tobias deploys to Vercel. Claude triggers no deploy.**
 Base: `eb9dc0f` (Roblox UI-1, `docs/UI1-START-CHOICE-CONTRACT.md`). UI-2 (the Ugneta box) and UI-3 (the language gate) are separate packages.
 
 ## Today on the web (read in the source at `eb9dc0f`)

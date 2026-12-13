@@ -1,12 +1,29 @@
 # Current working agreement
 
-Current authority: Tobias' decisions and confirmed handover on 2026-09-26.
+## Tobias uttryckliga beslut 2026-12-13 (har företräde vid konflikt)
+
+1. Codex (GPT-6.3 Astra) får bygga i UBRF. Modellkostnaden för detta arbete är godkänd. Det innebär inget godkännande av inköp.
+2. Spelet ska vara spelbart på **både webb och Roblox**. Paritetsregeln i CLAUDE.md från 2026-09-28 bekräftas. Gemensamma regler och geometri ska ha en källa.
+3. Realistiska rörelser och ridstilar är ett uttryckligt mål som går längre än den tidigare gränsen mot avancerad biomekanik. Codex ska föreslå en gräns som gör ridningen lätt och rolig att styra och fråga Tobias innan den fastställs.
+4. Codex får ställa frågor. Fråga hellre en gång för mycket än att gissa om känsla, realism, omfattning eller kostnad. Samla frågorna, även under bygget.
+
+Nu gäller bara planering på egen gren med commit och push. Ingen produktionskod före Tobias **”kör”**, ingen merge eller publicering. Första planerade milstolpen är en häst i alla gångarter med rätt rörelser och sits, ridhus och stallgång i hög kvalitet, spelbar på båda plattformarna. Strideway är kvalitetsreferens.
+
+Övriga regler i AGENTS.md, PRODUCT-CANON.md och DELIVERY-PROTOCOL.md kvarstår. UBRF är den verkliga anläggningen. Hitta aldrig på mått eller hästfakta. Markera REFERENCE GAP och ASSUMPTION. NOT_TESTED är aldrig PASS. Bilder med personer, registreringsskyltar eller namn är bara referenser och får aldrig publiceras eller läggas i spelet.
+
+Källordning, förtydligad av Tobias 2026-12-13. Använd GitHub-repot Carneteg/UBRF som huvudkälla för foton, filmer, byggnadskort och situationsplan. Kontrollera först vad som saknas i repot. Använd Google Drive bara för sådana luckor och lista de exakta filerna i planen.
+
+Tobias har uttryckligen beställt ett avgränsat nulägesprov med Playwright på webben, lokalt och om möjligt på Netlify, samt genomgång av Roblox-koden. Det undantaget gäller bara planunderlaget. Uppskjutna slutprov, produktacceptans och övriga behörigheter ändras inte.
+
+## Earlier authority where consistent with the decision above
+
+Tobias' decisions and confirmed handover on 2026-09-26 apply subject to later decisions.
 This is the single operational source for roles, permissions and test policy.
 Product requirements remain in [PRODUCT-CANON](PRODUCT-CANON.md); evidence
 rules remain in [DELIVERY-PROTOCOL](DELIVERY-PROTOCOL.md).
 New explicit Tobias decisions take precedence and must be recorded here.
 
-## Latest product priority
+## Earlier product priorities
 
 Tobias approved acting on the project assessment at 18:01 UTC on 2026-09-26,
 including the next end-to-end circle lesson. Existing infrastructure is frozen
@@ -49,7 +66,7 @@ The full catalogue remains; this is a priority amendment, not abandonment.
   (3695fbae) is the sole writer and Codex has production STOP and reviews
   independently. The roles above apply again after that package's review.
 - No parallel writer, new/resumed/forked implementer, extra agent or model cost
-  is authorized by the handover. Preserve other writers' existing work.
+  is authorized by the handover. The separate decision of 2026-12-13 covers Codex and its model cost for this work. Preserve other writers' existing work.
   Historical Replit assignments do not authorize overwriting its files.
 
 ## Delivery
@@ -87,7 +104,7 @@ A code/doc cleanup request does not authorize deleting retained artifacts.
 
 ## Tests and product gates
 
-**Latest testing policy, 2026-09-27 10:40 UTC**
+**Baseline testing policy, 2026-09-27 10:40 UTC**
 ([decision](https://github.com/Carneteg/UBRF/pull/264#issuecomment-5855114357)):
 Tobias playtests the whole at the end. Until then build without running tests:
 no automated suites, mutations, full chain, engine probes or manual gameplay.
