@@ -976,7 +976,7 @@ function s3HastStyr(m,V,o,K,bas,C){
     sikta[N[C.huvud[0]]]=s3p(nacke,vr(s3v(hv[1],hv[0]),dN),1);
   }
   /* Svansen svänger med takten, som den svepta (svSv). */
-  const t0=V[C.svans[0]], t1=V[C.svans[1]];
+  const t0=V[C.svans[0]], t1=V[C.svans[1]], vrid={};
   if(t0&&t1){
     /* Takten svänger svansen (starkare i galopp, där den också bärs
        högre); vilar hon slår den då och då mot flugorna. */
@@ -986,8 +986,18 @@ function s3HastStyr(m,V,o,K,bas,C){
       sv+=o.idle*0.45*Math.sin(2*Math.PI*1.7*t)*Math.pow(Math.max(0,Math.sin(2*Math.PI*t/7)),4);}
     const d=s3v(t1,t0), l=s3Len(d);
     sikta[N[C.svans[0]]]=[t1[0]+sv*1.2*l, t1[1]+0.35*ga*l, t1[2]];
+    if(C===S3HM_JACK){
+      // Taglets tyngd bromsar riktningsbytet. Böj nedre leden i
+      // svansrotens rum. Fasförskjutning och utslag är spelvärden
+      // [ASSUMPTION]. Ingen bildhistorik, så även omstart fungerar.
+      const fas=(K.fas||0)*2*Math.PI;
+      const vikt=1-(vk.halt||0);
+      const styrka=(.088+.036*ga)*vikt;
+      const halv=styrka*(Math.sin(fas-.95)-Math.sin(fas))*.5;
+      vrid[N[C.svans[1]]]=[0,0,Math.sin(halv),Math.cos(halv)];
+    }
   }
-  return {styr:{sikta,flytta,behall,plan}, mal};
+  return {styr:{sikta,flytta,behall,plan,vrid}, mal};
 }
 
 /* En pool av instanser per bildruta: samma häst får samma instans nästa

@@ -89,7 +89,7 @@ local function skapa()
 	return n
 end
 __services.AssetService={CreateEditableMesh=skapa,CreateMeshPartAsync=function(_,n)
-	assert(n.b==24 and n.v==8938 and n.t==17656 and n.no==n.v and n.f==n.t and n.y==n.t)
+	assert(n.b==24 and n.v==9771 and n.t==19262 and n.t<20000 and n.no==n.v and n.f==n.t and n.y==n.t)
 	del=Instance.new("MeshPart")
 	del.HasSkinnedMesh=mode~="stel"
 	return del

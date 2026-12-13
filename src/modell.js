@@ -202,6 +202,7 @@ function glbBlanda(a,b,w){
                               sits: lår mot knät, vad mot hälen, överarm
                               mot armbågen, underarm mot handen. Föräldern
                               räknas före barnet, så kedjan följer med.
+     vrid   {nod: [x,y,z,w]} lokal kvaternion relativt föräldern.
      flytta {nod: [x,y,z]}    nodens läge i modellens rum (bäckenet i
                               sadeln);
      behall {nod: 1}          nodens vridning i modellens rum hålls som
@@ -227,7 +228,7 @@ function glbPose(m,t,ai,w,styr){
   for(const i of m.ordning){
     let sc=trs[i].s;
     if(sk&&sk[i]!==undefined){const f=sk[i]; sc=[sc[0]*f,sc[1]*f,sc[2]*f];}
-    glbTRS(trs[i].t,trs[i].r,sc,lok);
+    glbTRS(trs[i].t,styr?.vrid?.[i]||trs[i].r,sc,lok);
     if(m.forald[i]<0)V[i].set(lok); else glbMul(V[m.forald[i]],lok,V[i]);
     const W=V[i];
     if(fl&&fl[i]){W[12]=fl[i][0]; W[13]=fl[i][1]; W[14]=fl[i][2];}
