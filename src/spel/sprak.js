@@ -225,6 +225,8 @@ const SPRAK = {
   "forb.stopp_ingen_frisk": { sv: "Ridläraren har ingen frisk häst åt dig just nu. Kom tillbaka nästa dag — du kan fortfarande sköta om hästarna i stallet.",
     en: "The instructor has no healthy horse for you right now. Come back tomorrow — you can still look after the horses in the stable." },
   "hud.ta_hand_om_henne": { sv: "Ta hand om hästen", en: "Take care of your horse" },
+  "hud.passet_osparat": { sv: "Passet är klart men inte sparat", en: "Session complete but not saved" },
+  "lektionsminne.nasta_pass": { sv: "Nästa gång kan du välja ”%s” hos Ugneta.", en: "Next time, try “%s” with Ugneta." },
   "hud.passet_sparat": { sv: "Passet är klart och sparat", en: "The session is done and saved" },
   "hud.bra_jobbat": { sv: "Bra jobbat. Du har ridit ditt pass idag.",
     en: "Well done. You have ridden your session today." },

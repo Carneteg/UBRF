@@ -943,6 +943,7 @@ InteractionController.setSadlaCheck(function(_model: Model): boolean return fals
      bara knappen. ]]
 -- Produktbeslut 2026-10-04: stallet tränsar åt spelaren, ingen «Transa»-knapp.
 InteractionController.setTransaCheck(function(_model: Model): boolean return false end)
+PreparationController.satNastaPass(ValdLektion.nastaPass)
 PreparationController.start()
 DinHast.start()
 --[[ #235: den gemensamma touchytan. Returnerar direkt utan pekskarm. ]]
