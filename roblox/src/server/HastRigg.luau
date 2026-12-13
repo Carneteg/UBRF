@@ -564,6 +564,7 @@ function JackRigg.placera(hastId: string): (Model?, string?)
 	local hd = dataFor(hastId)
 	local egenHojd = Utseende.mankhojd(hd or {})
 	local modell = JackRigg.bygg(hastId, namnFor(hastId), lage, egenHojd)
+	if hd and hd.egenModell then modell:SetAttribute("EgenModell", hd.egenModell) end
 
 	--[[ ══ DET VISUELLA LAGRET ═══════════════════════════════════════
 

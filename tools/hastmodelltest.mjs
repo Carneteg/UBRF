@@ -93,7 +93,8 @@ prova("ponnyerna är mindre efter kategori: B < C < D < häst",
   X.s3Mankhojd({ typ: "ponny", kategori: "D" }) < X.s3Mankhojd({ typ: "hast" }),
   ["B", "C", "D"].map(k => `${k} ${X.s3Mankhojd({ typ: "ponny", kategori: k })} m`).join(" · ") + ` · häst ${X.s3Mankhojd({ typ: "hast" })} m`);
 
-const JACK = { ...PONNY, id:"blackrock_jack", kategori:"D" };
+const JACK=vm.runInNewContext(las("src/spel/hastar.js")+"\nHORSES.blackrock_jack");
+prova("id utan modell väljer vanlig ponny", X.s3HmFor({...JACK,egenModell:undefined})===X.S3HM_PONNY);
 prova("Jack har egen modell", X.s3HmFor(JACK) === X.S3HM_JACK);
 if (arg.has("--muter-jack")) {
   const b=X.S3HM_JACK.ben;
