@@ -171,3 +171,7 @@ Tobias har skrivit ”Merge and publish och bygg klart spelet” efter leveranse
 ### 2026-12-13 · Ridkartan
 
 Tobias har uttryckligen begärt sammanslagning och publicering av `4ac0078` via befintlig webbpublicering och Roblox testplats, samt fortsatt bygge. Han har pekat ut mängden information i ridvyn med två bilder. Nästa förbättring görs på egen gren. Tidigare skydd för ordinarie Roblox-startplats, data och inköp kvarstår.
+
+### Fortsatt färdigställande 2026-12-13
+
+Tobias vill att bygget fortsätter tills spelet är färdigbyggt. Fortsatt arbete utgår från den lugnare vyn på egen gren. Tidigare skydd och villkor för publicering, granskning, inköp och prov kvarstår.

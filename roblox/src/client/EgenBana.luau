@@ -101,6 +101,26 @@ local function bom(a,b,tjock,farg)
 		CFrame=CFrame.lookAt(mitt,b, if math.abs((b-a).Unit.Y)>0.99 then Vector3.xAxis else Vector3.yAxis),
 	})
 end
+-- Privat ordningshjälp. Ingen poäng, dom eller kommunikation med servern.
+local function nastaHinder(loco)
+	local h=s.hinder[s.nr]
+	if not h then return nil end
+	local x,y=s.x-h.x,s.y-h.y
+	local c,sn=math.cos(h.rot), math.sin(h.rot)
+	local fram,sida=x*c+y*sn,y*c-x*sn
+	local fore=s.fore
+	if fore and fore.fram<0 and fram>=0 and fore.luft and loco.airborne and not loco.ryggar then
+		local andel=-fore.fram/(fram-fore.fram)
+		local passage=fore.sida+(sida-fore.sida)*andel
+		if math.abs(passage)<A.halvHinder then
+			s.nr=s.nr%#s.hinder+1
+			s.fore=nil
+			return s.hinder[s.nr]
+		end
+	end
+	s.fore={fram=fram,sida=sida,luft=loco.airborne==true}
+	return h
+end
 local function stallFram()
 	rensaVarld()
 	s.grupp=skapa("Folder",workspace,{Name="Min träningsbana"})
@@ -111,6 +131,7 @@ local function stallFram()
 			p.LocalTransparencyModifier=1
 		end
 	end
+	s.nr,s.hinder,s.fore=1,{},nil
 	local nr=0
 	for _,d in ipairs(s.delar) do
 		local c,sn=math.cos(d.rot),math.sin(d.rot)
@@ -125,6 +146,9 @@ local function stallFram()
 			bom(p(-A.halvBom,A.mark),p(A.halvBom,A.mark),A.bomDiameter,Color3.fromRGB(131,194,225))
 		else
 			nr+=1
+			local k=T.karta
+			s.hinder[nr]={x=d.x,y=d.y,b=tostring(nr),rot=d.rot,
+				kx=k.kant+d.x*k.skala,ky=k.kant+k.h-d.y*k.skala}
 			local stolpe
 			local bredd=A.halvHinder
 			local stod=d.hojd+A.stodTillagg
@@ -200,8 +224,17 @@ local function byggKarta(mal)
 		local nasta=linje(ram,dit,Vector2.new(sedan.kx,sedan.ky),ljus,2)
 		nasta.BackgroundTransparency=.4
 	end
-	local vag=linje(ram,dit,dit,guld,2)
-	ruta(ram,"Frame",dit.X-4,dit.Y-4,8,8,guld)
+	local vag
+	if mal.rot then
+		local a=T.anridning
+		local u=Vector2.new(math.cos(mal.rot),-math.sin(mal.rot))
+		local v=Vector2.new(-u.Y,u.X)
+		linje(ram,dit-u*a.avstand,dit,guld,3).Name="Anridning"
+		for _,i in ipairs({-1,1}) do linje(ram,dit,dit-u*a.spets+v*(i*a.vinge),guld,3) end
+	else
+		vag=linje(ram,dit,dit,guld,2)
+		ruta(ram,"Frame",dit.X-4,dit.Y-4,8,8,guld)
+	end
 	for _,p in ipairs(T.skyltar) do
 		if p==sedan then
 			ruta(ram,"Frame",p.tx-10,p.ty-10,20,20,ljus)
@@ -236,7 +269,7 @@ local function visaKarta(mal,fram)
 	if fram then
 		k.jag.Rotation=math.deg(math.atan2(-fram:Dot(s.ram.motC),fram:Dot(s.ram.tvars)*s.tecken))
 	end
-	kartlinje(k.vag,p,k.dit)
+	if k.vag then kartlinje(k.vag,p,k.dit) end
 end
 local function vid(p)
 	return Vector2.new(s.x-p.x,s.y-p.y).Magnitude<=T.radie
@@ -249,6 +282,7 @@ local function stang()
 end
 local function oppna()
 	if not s.halt or s.editor then return end
+	s.fore=nil
 	s.pil.Visible=false
 	taBortKarta()
 	s.utkast={}
@@ -295,7 +329,13 @@ rita=function()
 		local q=xy(d)
 		local ax=Vector2.new(-math.sin(d.rot),-math.cos(d.rot))*(if d.typ=="kon" then 3 else 11)
 		linje(yta,q-ax,q+ax,if s.vald==i then guld elseif d.typ=="kon" then Color3.fromRGB(245,113,51) else ljus,5)
-		if hinder(d) then nr+=1; etikett(yta,q.X-9,q.Y-20,18,16,tostring(nr)) end
+		if hinder(d) then
+			nr+=1
+			local u=Vector2.new(math.cos(d.rot),-math.sin(d.rot))
+			local start=q-u*T.anridning.avstand
+			linje(yta,start,q,guld,2)
+			etikett(yta,start.X-9,start.Y-8,18,16,tostring(nr)).BackgroundTransparency=0.1
+		end
 	end
 	yta.Activated:Connect(function(input)
 		if not s or s.innevy~=v or not s.halt then return end
@@ -365,6 +405,7 @@ end
 local function avsluta()
 	rensaVarld()
 	s.delar,s.ordning,s.index={},{},1
+	s.hinder,s.nr,s.fore={},1,nil
 	taBortKarta()
 	s.visaKarta,s.lamna=false,false
 	s.pil.Visible=false
@@ -377,7 +418,7 @@ function Egen.start(hus,spelare)
 	Egen.slut()
 	local pg=spelare:FindFirstChildOfClass("PlayerGui")
 	if not pg then return end
-	s={hus=hus,dolda={},delar={},ordning={},index=1,tid=0}
+	s={hus=hus,dolda={},delar={},ordning={},index=1,tid=0,hinder={},nr=1}
 	s.gui=skapa("ScreenGui",pg,{Name="EgenBana",ResetOnSpawn=false,DisplayOrder=12,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 	s.pil=etikett(s.gui,0,0,62,34,"")
 	s.pil.AnchorPoint=Vector2.new(0.5,1)
@@ -406,11 +447,12 @@ function Egen.panel(extra)
 	if not Egen.aktiv() or (extra and extra.ersatt) then return extra end
 	local t=text()
 	local tips=if s.lamna then string.gsub(t.tillbaka,"{b}",s.ordning[1])
+		elseif #s.ordning==0 and #s.hinder>0 then t.hopptips
 		elseif #s.ordning==0 then t.delTips
 		elseif s.index>#s.ordning then t.klartTips
 		elseif s.visaKarta then t.karttips..(if s.ordning[s.index+1] then " "..t.sedan else "")
 		else t.tips
-	return {ersatt=true, text=tips, ovning="", vantar=false, egenVag=#s.ordning>0 and not s.lamna,
+	return {ersatt=true, text=tips, ovning="", vantar=false, egenVag=(#s.ordning>0 or #s.hinder>0) and not s.lamna,
 		knappar=if extra then extra.kompakt or extra.knappar or {} else {}}
 end
 -- Utgå från kameran så att även den som rider med sidovy kan hitta målet.
@@ -472,20 +514,20 @@ function Egen.steg(dt,pos,loco,blockerad,fram)
 		return
 	end
 	local mal=skylt(s.ordning[s.index])
-	if #s.ordning>0 then
+	if #s.ordning>0 or #s.hinder>0 then
 		local p=Plats.tillLokal(s.ram,pos)
 		s.x,s.y=p.X*s.tecken+B/2,p.Z
 		if mal and not vid(mal) then s.lamna=false
 		elseif mal and not s.lamna then s.index+=1 end
 	end
-	mal=skylt(s.ordning[s.index])
+	mal=if #s.ordning>0 then skylt(s.ordning[s.index]) else nastaHinder(loco)
 	visaKarta(mal,fram)
 	visaMal(mal)
 	local bredd=if mal then 392 elseif s.grupp then 326 else 128
 	local vy=s.gui.AbsoluteSize
 	if vy and vy.X>0 then s.radSkala.Scale=math.clamp((vy.X-12)/bredd,.6,1) end
 	s.rad.Visible=s.halt or s.grupp~=nil
-	local sig=table.concat({Sprak.eget(), tostring(s.halt), tostring(s.index), tostring(s.grupp~=nil)},":")
+	local sig=table.concat({Sprak.eget(), tostring(s.halt), tostring(s.index), tostring(s.nr), tostring(s.grupp~=nil)},":")
 	if sig==s.signatur then return end
 	s.signatur=sig
 	for _,barn in ipairs(s.rad:GetChildren()) do if barn.ClassName~="UICorner" and barn~=s.radSkala then barn:Destroy() end end
@@ -496,8 +538,10 @@ function Egen.steg(dt,pos,loco,blockerad,fram)
 		return
 	end
 	s.rad.Size=UDim2.fromOffset(bredd,46)
-	if s.index<=#s.ordning then
-		knapp(s.rad,3,3,122,40,t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning,
+	if mal then
+		local namn=if mal.rot then t.hinder.." "..s.nr.."/"..#s.hinder
+			else t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning
+		knapp(s.rad,3,3,122,40,namn,
 			not s.utanPil,function() s.utanPil=not s.utanPil; s.signatur=nil end)
 		local karta=knapp(s.rad,326,3,62,40,t.karta,false,function() s.visaKarta=not s.visaKarta; s.signatur=nil end)
 		if s.visaKarta then karta.BackgroundColor3=Color3.fromRGB(40,84,75) end

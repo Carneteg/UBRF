@@ -50,13 +50,21 @@ function bbSlut(){
   G.egenBana=null; G.hoppVantar=null; G.hinderAktiva=false; G.egenResultat=null;
   G.rivna.clear(); G.handelser=[]; G.p3Fore=null;
   document.getElementById("protWrap").hidden=true;
+  document.getElementById("approach").textContent="";
 }
 function bbKanBygga(){
   return G.p3&&!G.tavling&&G.scen==="lektion"&&G.plats==="ridhus"&&G.ride&&
     G.ride.gangart==="halt"&&!ridAvsittVantar()&&!Lektionsmeny.lektion();
 }
+// En vald bokstavsväg behåller företrädet även efter sista skylten.
+function bbMal(b){
+  if(!b||b.mal?.length)return b?.mal?.[b.index];
+  if(b!==G.egenBana||G.plats!=="ridhus"||!G.hinderAktiva)return;
+  return b.hinder?.[G.nastaHinder-1];
+}
 function bbTips(b){
   const t=bbOrd();
+  if(bbMal(b)?.nr)return t.hopptips;
   if(b.lamna)return t.tillbaka.replace("{b}",b.mal[0].b);
   if(b.visaKarta&&b.mal?.[b.index])return t.karttips+(b.mal[b.index+1]?" "+t.sedan:"");
   return b.mal?.length?(b.index<b.mal.length?t.tips:t.klartTips):t.delTips;
@@ -71,8 +79,9 @@ function bbPanel(){
       <span>${b.mal.slice(b.index+1,b.index+4).map(q=>" → "+q.b).join("")}</span>`
       :`<strong>${t.klart}</strong> <button class="skSmal" data-bb="om">↻ ${t.om}</button>`;
   }
+  else if(bbMal(b))rad=`<button class="skSmal" data-bb="pil" aria-pressed="${!b.utanPil}">${t.hinder} ${G.nastaHinder}/${b.hinder.length}</button>`;
   return `<div class="bbRad">${rad}
-    ${b?.mal?.[b.index]?`<button class="skSmal${b.visaKarta?" pa":""}" data-bb="karta" aria-pressed="${!!b.visaKarta}">${t.karta}</button>`:""}
+    ${bbMal(b)?`<button class="skSmal${b.visaKarta?" pa":""}" data-bb="karta" aria-pressed="${!!b.visaKarta}">${t.karta}</button>`:""}
     <button class="skSmal" data-bb="bygg" ${halt?"":"disabled"}>${halt?t.rubrik:t.halt}</button>
     ${b?`<button class="skSmal" data-bb="slut">${t.slut}</button>`:""}</div>`;
 }
@@ -82,7 +91,7 @@ function bbBind(el){
     if(!ridpanelAktiv()||b!==G.egenBana||ridAvsittVantar())return;
     if(knapp.dataset.bb==="bygg"&&bbKanBygga())banbyggeOppna("ridhus",true);
     if(knapp.dataset.bb==="pil"&&b)b.utanPil=!b.utanPil;
-    if(knapp.dataset.bb==="karta"&&b?.mal?.[b.index])b.visaKarta=!b.visaKarta;
+    if(knapp.dataset.bb==="karta"&&bbMal(b))b.visaKarta=!b.visaKarta;
     if(knapp.dataset.bb==="om"&&b)bbOm(b,G.px,G.py);
     if(knapp.dataset.bb==="slut"&&b)bbSlut();
   };
@@ -131,8 +140,14 @@ function banaTillRitt(b){
   const hinder=b.delar.filter(d=>BANDEL_HINDER.has(d.typ)).slice(0,BANA_HINDER_MAX)
     .map(d=>({nr:++nr, x:d.x, y:d.y, rot:d.rot, typ:d.typ==="oxer"?"oxer":d.typ==="kryss"?"kryss":"rattupp", hojd:d.hojd}));
   const ordning=bbOrdning(b.ordning,"ridhus");
-  const traning=ordning.length?egenTraning(RIDHUSINNE):null;
+  const traning=ordning.length||hinder.length?egenTraning(RIDHUSINNE):null;
   const skyltar=traning?.skyltar||[];
+  for(const h of hinder){
+    const k=traning.karta;
+    h.b=String(h.nr);
+    h.kx=k.kant+h.x*k.skala;
+    h.ky=k.kant+k.h-h.y*k.skala;
+  }
   return {traning, namn:b.namn, sits:b.sits, fattning:b.fattning, mal:ordning.map(id=>skyltar.find(p=>p.b===id)), index:0, hojd:0.6, hinder, delar:b.delar.filter(d=>!BANDEL_HINDER.has(d.typ))};
 }
 
@@ -355,7 +370,7 @@ if(typeof window!=="undefined")window.Banbygge={oppna:banbyggeOppna, lagg:banbyg
 /* Kamerakoordinater, inte hästens färdriktning. Sidovyn ska också peka
    mot rätt skylt. Normalisera till skärmytan efter perspektivdelningen. */
 function bbSikte(b,bas,oga){
-  const m=b?.mal?.[b.index];
+  const m=bbMal(b);
   if(!m||b.utanPil||!bas||!oga)return null;
   const v=EGEN_TRANING.visare;
   const punkt=a=>(m.x-oga[0])*a[0]+(v.hojd-oga[1])*a[1]+(m.y-oga[2])*a[2];
@@ -371,7 +386,7 @@ function bbSikte(b,bas,oga){
 function bbRitaKarta(){
   const b=G.egenBana;
   if(!b?.visaKarta||!b.traning||G.plats!=="ridhus"||!G.p3||G.paus||ridAvsittVantar())return;
-  const mal=b.mal[b.index], sedan=b.mal[b.index+1];
+  const mal=bbMal(b), sedan=b.mal[b.index+1];
   if(!mal)return;
   const {karta:k,skyltar}=b.traning;
   const w=k.w+k.kant*2,h=k.h+k.kant*2,zoom=Math.min(1,CH*.46/h);
@@ -400,8 +415,16 @@ function bbRitaKarta(){
   }
   if(sedan)linje(mal.kx,mal.ky,sedan.kx,sedan.ky,"#FFF9E899",2);
   const x=X(G.px),y=Y(G.py);
-  linje(x,y,mal.kx,mal.ky,guld,2);
-  prick(mal.kx,mal.ky,4,guld);
+  if(mal.nr){
+    const {avstand,spets,vinge}=EGEN_TRANING.anridning;
+    const u=Math.cos(mal.rot),v=-Math.sin(mal.rot);
+    const a=mal.kx-u*avstand,b=mal.ky-v*avstand;
+    linje(a,b,mal.kx,mal.ky,guld,3);
+    for(const i of [-1,1])linje(mal.kx,mal.ky,mal.kx-u*spets-i*v*vinge,mal.ky-v*spets+i*u*vinge,guld,3);
+  }else{
+    linje(x,y,mal.kx,mal.ky,guld,2);
+    prick(mal.kx,mal.ky,4,guld);
+  }
   cx.textAlign="center";cx.textBaseline="middle";cx.font="bold 14px system-ui";
   for(const p of skyltar){
     if(p===mal)prick(p.tx,p.ty,11,guld);

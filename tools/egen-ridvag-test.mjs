@@ -21,6 +21,59 @@ async function prova(pek){
   const bygg='[data-bb="bygg"]';
   await p.waitForSelector(bygg);
   assert.equal(await p.evaluate(()=>G.hastId),"blackrock_jack");
+  if(process.argv.includes("--hinder")){
+    const klick=sel=>pek?p.tap(sel):p.click(sel);
+    await klick(bygg);
+    for(const [typ,x,y] of [["kon",45,105],["kryss",66,220],["rakt",100,125]]){
+      await klick('[data-t="'+typ+'"]');
+      const yta=p.locator("#bbYta"), position={x,y};
+      if(pek)await yta.tap({position});else await yta.click({position});
+    }
+    await klick("#bbRid");
+    const pil='[data-bb="pil"]',karta='[data-bb="karta"]';
+    await p.waitForSelector("#ridpanel.rpKort");
+    assert.equal(await p.innerText(pil),"Hinder 1/2");
+    await klick(karta);
+    await p.waitForSelector(karta+'[aria-pressed="true"]');
+    await p.waitForFunction(()=>document.querySelector("#prot .kortResultat")?.innerText==="0 fel");
+    await bild(pek?"pek-hinder":"hinder");
+    assert.deepEqual(await p.evaluate(()=>{
+      const b=G.egenBana,h=bbMal(b),old=[G.px,G.py,G.rikt,G.ride.tempo,G.sisteHopp];
+      G.px=h.x;G.py=h.y-.2;G.rikt=h.rot;G.ride.tempo=0;G.sisteHopp=G.t-2;
+      stegaBana(.05);
+      const ut=[G.nastaHinder,G.handelser.length,bbSikte(b,GL.kamBas,GL.ogaPos).b];
+      // Samma domare som under ridning. Lås bara slumpen i detta isolerade prov.
+      const utfall=Approach.utfall;
+      try{
+        Approach.utfall=()=>({resultat:"felfritt",kommentar:""});
+        G.ride.tempo=4;
+        G.px=h.x+EGEN_TRANING.matt.halvHinder+.1;
+        stegaBana(.05);
+        ut.push(G.nastaHinder);
+        G.px=h.x;
+        G.rikt+=Math.PI;
+        stegaBana(.05);
+        ut.push(G.nastaHinder);
+        G.rikt=h.rot;
+        stegaBana(.05);
+        ut.push(G.nastaHinder,bbMal(b).b);
+      }finally{
+        Approach.utfall=utfall;
+        [G.px,G.py,G.rikt,G.ride.tempo,G.sisteHopp]=old;
+      }
+      return ut;
+    }),[1,0,"1",1,1,2,"2"]);
+    await p.waitForFunction(()=>document.querySelector('[data-bb="pil"]').innerText==="Hinder 2/2");
+    await klick(pil);
+    assert.equal(await p.evaluate(()=>bbSikte(G.egenBana,GL.kamBas,GL.ogaPos)),null);
+    await klick('[data-bb="slut"]');
+    await p.waitForFunction(()=>!G.egenBana);
+    await p.waitForSelector(karta,{state:"detached"});
+    assert.equal(await p.locator(karta).count(),0);
+    assert.deepEqual(errors,[]);
+    console.log("OK · Hinder utan bokstäver · halt · nytt mål · avslut",pek);
+    return;
+  }
   // Peklayouten lägger vyknapparna i samma hörn som kartan.
   // Kontrollera också med ett hoppresultat och efter rotation.
   if(pek){

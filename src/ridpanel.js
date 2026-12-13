@@ -265,7 +265,7 @@ function ridpanelRita(tvinga) {
   // Hjälpen på en egen väg följer den ritten. En lektion eller
   // avsittning tar alltid tillbaka sin vanliga panel.
   const bana = typeof bbPanel==="function" ? bbPanel() : "";
-  const vag = bana && G.egenBana?.mal?.length && !extra?.ersatt ? G.egenBana : null;
+  const vag = bana && (G.egenBana?.mal?.length || bbMal(G.egenBana)) && !extra?.ersatt ? G.egenBana : null;
   const hjalp = vag ? !!vag.hjalp : RIDPANEL.hjalpUt;
   const kort = !!vag && !hjalp;
   const visaLarare = !kort || !!vag.lamna;
