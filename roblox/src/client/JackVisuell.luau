@@ -1,0 +1,291 @@
+--!nonstrict
+-- Jack under den egna ritten. En lokal vy ovanpå K3. Varken fysik, säte,
+-- serverns utrustning, andra hästar eller andra spelares vy ska ändras.
+-- Inga tjänsteinställningar ändras om EditableMesh saknas eller nekas.
+local RS = game:GetService("ReplicatedStorage")
+local Config = require(RS.HorseCore.Config)
+local Gangfas = require(RS.HorseCore.Gangfas)
+local M = Config.STUDS_PER_METRE
+local JackVisuell = {}
+local aktiv
+
+local function v(p)
+	return Vector3.new(p[1],p[2],p[3])*M
+end
+
+local function las3(b,k)
+	return Vector3.new(buffer.readi16(b,k),buffer.readi16(b,k+2),buffer.readi16(b,k+4))*(M/10000)
+end
+
+local function slapp(s)
+	for d,tidigare in pairs(s.dold) do
+		if d.Parent and d.LocalTransparencyModifier==1 then d.LocalTransparencyModifier=tidigare end
+	end
+	table.clear(s.dold)
+	if s.grupp then s.grupp:Destroy(); s.grupp=nil end
+	if s.mesh then s.mesh:Destroy(); s.mesh=nil end
+end
+
+function JackVisuell.slut()
+	local s=aktiv
+	aktiv=nil
+	if s and not s.laddar then slapp(s) end
+end
+
+local function aktuell(s)
+	return s==aktiv and s.rig.model.Parent~=nil and s.rig.root.Parent~=nil
+		and s.rig.model:GetAttribute("HorseId")=="blackrock_jack"
+end
+
+-- Bygget delas över bildrutor. Är ritten redan över stannar det här.
+local function vila(s)
+	task.wait()
+	assert(aktuell(s),"ritten avslutad")
+end
+
+local function fyll(s)
+	local data=s.data
+	local kod=game:GetService("EncodingService")
+	local function bin(str,n)
+		local b=kod:Base64Decode(buffer.fromstring(str))
+		assert(buffer.len(b)==n,"ofullständig modell")
+		return b
+	end
+	local H=bin(require(script.Parent.JackHorn),data.horn*9)
+	local V=bin(require(script.Parent.JackVikt),data.horn*11)
+	local F=bin(require(script.Parent.JackYtor),data.ytor*6)
+	local antal=0
+	for _,k in pairs(data.klipp) do antal+=k.antal end
+	s.poser=bin(data.poser,antal*#data.leder*14)
+
+	local nat=s.mesh
+	local ben={}
+	for i,l in ipairs(data.leder) do
+		ben[i]=nat:AddBone({Name=l[1],ParentId=ben[l[2]],Virtual=false,CFrame=CFrame.new(v(l[3])-s.mitt)})
+	end
+	local horn,norm,farg,palett={},{},{},{}
+	for i=1,data.horn do
+		if i%512==0 then vila(s) end
+		local j,k=(i-1)*9,(i-1)*11
+		local id=nat:AddVertex(las3(H,j)-s.mitt)
+		horn[i]=id
+		local n=Vector3.new(buffer.readi8(H,j+6),buffer.readi8(H,j+7),buffer.readi8(H,j+8))
+		norm[i]=nat:AddNormal(if n.Magnitude>0 then n.Unit else Vector3.yAxis)
+		local r,g,b=buffer.readu8(V,k),buffer.readu8(V,k+1),buffer.readu8(V,k+2)
+		local key=r*65536+g*256+b
+		if not palett[key] then palett[key]=nat:AddColor(Color3.fromRGB(r,g,b),1) end
+		farg[i]=palett[key]
+		local ids,vikt={},{}
+		for h=k+3,k+9,2 do
+			local w=buffer.readu8(V,h+1)
+			if w>0 then
+				table.insert(ids,ben[buffer.readu8(V,h)])
+				table.insert(vikt,w/255)
+			end
+		end
+		nat:SetVertexBones(id,ids)
+		nat:SetVertexBoneWeights(id,vikt)
+	end
+	for i=1,data.ytor do
+		if i%1024==0 then vila(s) end
+		local k=(i-1)*6
+		local a,b,c=buffer.readu16(F,k),buffer.readu16(F,k+2),buffer.readu16(F,k+4)
+		local t=nat:AddTriangle(horn[a],horn[b],horn[c])
+		nat:SetFaceNormals(t,{norm[a],norm[b],norm[c]})
+		nat:SetFaceColors(t,{farg[a],farg[b],farg[c]})
+	end
+end
+
+local function yta(s,d)
+	d.Anchored=true
+	d.CanCollide=false
+	d.CanQuery=false
+	d.CanTouch=false
+	d.Material=Enum.Material.SmoothPlastic
+	d.Parent=s.grupp
+	return d
+end
+
+local function bygg(s)
+	local service=game:GetService("AssetService")
+	s.mesh=assert(service:CreateEditableMesh(),"inget utrymme för nät")
+	s.data=require(script.Parent.JackSteg)
+	s.mitt=v(s.data.mitt)
+	fyll(s)
+	s.grupp=Instance.new("Model")
+	s.grupp.Name="Blackrock Jack · lokal ritt"
+	local d=service:CreateMeshPartAsync(Content.fromObject(s.mesh))
+	s.del=yta(s,d)
+	d.Name="Jack"
+	d.Color=Color3.fromRGB(255,255,255)
+	assert(aktuell(s),"avbruten montering")
+	assert(d.HasSkinnedMesh,"nätet saknar rigg")
+	s.ben={}
+	for i,l in ipairs(s.data.leder) do
+		local parent=s.ben[l[2]] or d
+		local ben=d:FindFirstChild(l[1],true) or Instance.new("Bone")
+		ben.Name=l[1]
+		local p=if l[2]>0 then v(s.data.leder[l[2]][3]) else s.mitt
+		ben.CFrame=CFrame.new(v(l[3])-p)
+		ben.Parent=parent
+		s.ben[i]=ben
+		if l[1]=="Poll" then s.nacke=ben end
+	end
+	assert(s.nacke)
+	local f=s.rig.attachments
+	local sadel=f.SaddleAttachment or f.Saddle
+	assert(sadel and f.LeftHandAttachment and f.RightHandAttachment,"saknar utrustningsfästen")
+	-- Linjera sadeln längs hästen en gång. Läs marken från det orörda
+	-- kollisionshöljet, inte från ett guppande sadelfäste.
+	s.fram=s.rig.root.CFrame:PointToObjectSpace(sadel.WorldPosition).Z-v(s.data.sadel).Z
+	s.remmar={}
+	local function rem(a,b,hand)
+		local r=yta(s,Instance.new("Part"))
+		r.Name=if hand then "Tygel" else "Träns"
+		r.Color=Color3.fromRGB(63,40,26)
+		table.insert(s.remmar,{del=r,a=a,b=b,hand=hand})
+	end
+	local t=s.data.trans
+	for _,sida in ipairs({-1,1}) do
+		local function p(namn)
+			local q=v(t[namn])
+			return Vector3.new(sida*q.X,q.Y,q.Z)
+		end
+		rem(p("nos"),p("nosTopp"))
+		rem(p("bett"),p("kind"))
+		rem(p("kind"),p("nacke"))
+		rem(p("panna"),p("pannaMitt"))
+		rem(p("bett"),nil,if sida<0 then f.LeftHandAttachment else f.RightHandAttachment)
+	end
+	local nack=v(t.nacke)
+	rem(nack,Vector3.new(-nack.X,nack.Y,nack.Z))
+end
+
+-- Studioklienten läser samma lokala ledposer som webben räknade fram.
+-- Endast de använda bildrutorna packas upp. Inga nya klockor för hovslag.
+local function bild(s,n)
+	if s.cache[n] then return s.cache[n] end
+	local b=s.poser
+	local ut={}
+	for j=1,#s.ben do
+		local k=(n*#s.ben+j-1)*14
+		local p=las3(b,k)
+		local x,y,z,w=buffer.readi16(b,k+6),buffer.readi16(b,k+8),buffer.readi16(b,k+10),buffer.readi16(b,k+12)
+		local l=math.sqrt(x*x+y*y+z*z+w*w)
+		assert(l>0)
+		ut[j]=CFrame.new(p.X,p.Y,p.Z,x/l,y/l,z/l,w/l)
+	end
+	s.cache[n]=ut
+	return ut
+end
+
+local function posera(s,loco,dt)
+	local namn=Gangfas.monsterNamn(loco.gait,loco.lead,loco.ryggar) or "halt"
+	local fas=loco.phase%1
+	if loco.airborne then
+		-- Använd hastigheten i den faktiska språngbågen. Ingen extra
+		-- förflyttning eller dubbelt lyft när fysiken redan lyfter roten.
+		local upp=s.rig.humanoid.JumpPower
+		local vy=s.rig.root.AssemblyLinearVelocity.Y
+		if upp>0 and (vy>0 or s.namn=="sprang") then
+			namn="sprang"
+			fas=math.clamp(.5*(1-vy/upp),0,1)
+		end
+	end
+	local klipp=s.data.klipp[namn]
+	local hopp=namn=="sprang"
+	local k=fas*(if hopp then klipp.antal-1 else klipp.antal)
+	local i=math.floor(k)
+	local a=bild(s,klipp.start+i)
+	local b=bild(s,klipp.start+(if hopp then math.min(i+1,klipp.antal-1) else (i+1)%klipp.antal))
+	if namn~=s.namn then
+		-- [ASSUMPTION] Tona från den pose som faktiskt visades, också
+		-- vid en avbruten övergång. Behåll klockan för det nya steget.
+		s.fran=table.clone(s.nu)
+		s.byte=if not s.namn then 1 else 0
+		s.tid=if hopp or s.namn=="sprang" then .07
+			else math.clamp(.5*klipp.cykel/math.max(math.abs(loco.speed),.3),.15,.45)
+		s.namn=namn
+	end
+	s.byte=math.min(1,s.byte+dt/s.tid)
+	local w=s.byte*s.byte*(3-2*s.byte)
+	for j,ben in ipairs(s.ben) do
+		local cf=a[j]:Lerp(b[j],k-i)
+		if w<1 then cf=s.fran[j]:Lerp(cf,w) end
+		ben.Transform=cf
+		s.nu[j]=cf
+	end
+end
+
+local function visa(s,loco,dt)
+	local rig=s.rig
+	local rot=rig.root
+	local mark=-rot.Size.Y/2-rig.humanoid.HipHeight
+	s.del.CFrame=rot.CFrame*CFrame.new(s.mitt+Vector3.new(0,mark,s.fram))
+	posera(s,loco,dt)
+	-- Läs den NYA huvudposen direkt. Motorn kan uppdatera en bones
+	-- TransformedWorldCFrame först efter att bildrutan har ritats.
+	local huvud=s.nacke
+	local cf=huvud.CFrame*huvud.Transform
+	while huvud.Parent~=s.del do
+		huvud=huvud.Parent
+		cf=huvud.CFrame*huvud.Transform*cf
+	end
+	cf=s.del.CFrame*cf
+	for _,r in ipairs(s.remmar) do
+		local a=cf:PointToWorldSpace(r.a)
+		local b=if r.hand then r.hand.WorldPosition else cf:PointToWorldSpace(r.b)
+		local t=if r.hand then .023 else .038
+		r.del.Size=Vector3.new(t,t,(a-b).Magnitude)
+		r.del.CFrame=CFrame.lookAt((a+b)*.5,b)
+	end
+	if not s.visas then
+		local visual=assert(rig.model:FindFirstChild("Visual"))
+		local nat=assert(visual:FindFirstChild("Nät"))
+		local tack=assert(rig.model:FindFirstChild("Tack"))
+		local function dolj(d)
+			s.dold[d]=d.LocalTransparencyModifier
+			d.LocalTransparencyModifier=1
+		end
+		-- Allt är byggt och poserat innan den gamla formen göms.
+		s.grupp.Parent=workspace
+		for _,d in ipairs(nat:GetDescendants()) do
+			if d:IsA("BasePart") then dolj(d) end
+		end
+		for _,d in ipairs(tack:GetChildren()) do
+			if d:IsA("BasePart") and (d.Name=="Tygel" or d.Name:match("^Träns")) then dolj(d) end
+		end
+		s.visas=true
+	end
+end
+
+function JackVisuell.start(rig)
+	JackVisuell.slut()
+	if rig.model:GetAttribute("HorseId")~="blackrock_jack" or not rig.humanoid
+		or rig.model:GetAttribute("VisuellProfil")~="k3" then return end
+	local s={rig=rig,laddar=true,dold={},cache={},nu={}}
+	aktiv=s
+	task.spawn(function()
+		local ok,fel=pcall(bygg,s)
+		s.laddar=false
+		if not ok or not aktuell(s) then
+			if aktiv==s then
+				aktiv=nil
+				warn("[Jack] Behåller ordinarie häst: "..tostring(fel))
+			end
+			slapp(s)
+		end
+	end)
+end
+
+function JackVisuell.steg(loco,dt)
+	local s=aktiv
+	if not s or s.laddar then return end
+	if not aktuell(s) then JackVisuell.slut(); return end
+	local ok,fel=pcall(visa,s,loco,dt)
+	if not ok then
+		JackVisuell.slut()
+		warn("[Jack] Återställde ordinarie häst: "..tostring(fel))
+	end
+end
+return JackVisuell

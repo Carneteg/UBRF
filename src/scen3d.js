@@ -625,7 +625,7 @@ function s3Hov(fas,gangart,i,fattning,cykel){
   const namn=gangMonsterNamn(gangart,fattning), m=namn&&GANGFAS[namn];
   if(!m)return {x:0,lyft:0};
   const {u,stod}=gangBen(m,GANGBEN[i],fas);
-  const S=stod*cykel;
+  const S=stod*cykel*(namn==="rygga"?-1:1);
   if(u<stod)return {x:S*(0.5-u/Math.max(stod,1e-3)), lyft:0};
   const q=(u-stod)/Math.max(1-stod,1e-3), sn=Math.sin(Math.PI*q);
   /* Hermite från −S/2 till +S/2 med stödets lutning i ändarna (kapad,
@@ -848,6 +848,7 @@ function s3HmLokal(q,c){c=c||S3HM; return [c.X0+c.d*c.s*(q[2]-c.Z0), c.s*q[1], -
    finns i bygget, allt annat med hästmodellen. */
 // Jack, egen UBRF-rigg. Modellpunkter från tools/gor-jack.py, inte
 // kroppsmått på ponnyn. D-ponnyns befintliga kategoriskala ligger utanpå.
+const S3_SADELLAGE=[0.10,1.52,0];
 const S3HM_JACK=s3HmKonfig({fil:"jack.glb",d:1,s:1,X0:0,Z0:0,
   ben:[
     ...["L","R"].map(s=>({ked:[s+"Shoulder",s+"Carpus",s+"FrontFetlock",s+"FrontHoof"],a:0,b:1,c:2,fram:true})),
@@ -885,8 +886,11 @@ function s3RotY(v,t){const c=Math.cos(t),s=Math.sin(t);return [v[0]*c+v[2]*s,v[1
    de mål benen löstes mot — provet läser `mal` och mäter hovarna. */
 function s3HastStyr(m,V,o,K,bas,C){
   C=C||S3HM;
-  const N=m.nod, sikta={}, flytta={}, behall={}, s=C.s, vikt=s3Vikter(o), golv=o.golv||0;
+  const N=m.nod, sikta={}, flytta={}, behall={}, plan={}, s=C.s, vikt=s3Vikter(o), golv=o.golv||0;
   const tuck=K.luft>0?s3BenPunkter(o,K,bas):null;
+  // Golvets normal i Jacks modellrum. Både bogens gung och lutning i
+  // kurvan påverkar den. Alla tre axlar har samma skala.
+  const upp=C===S3HM_JACK&&!tuck?[-bas[9]/K.M,bas[5]/K.M,bas[1]/K.M]:null;
   const mal=[];
   for(let i=0;i<4;i++){
     const B=C.ben[i], ked=B.ked, bak=!!B.lar;
@@ -911,6 +915,15 @@ function s3HastStyr(m,V,o,K,bas,C){
       const kx=vila[0]+x, kz=vila[2];
       const ySula=(golv-bas[13]-bas[1]*kx-bas[9]*kz)/bas[5];
       T=s3HmModell([kx, ySula+lyft+hc*s, kz],C);
+      if(upp){
+        // Sätt kotan över den önskade markpunkten, inte över den i
+        // hästens lutande koordinatsystem. Tona ut när hoven lyfter.
+        const w=clamp(1-lyft/.045,0,1), andel=w*w*(3-2*w);
+        const normal=s3p([0,1,0],s3v(upp,[0,1,0]),andel);
+        const n=s3Len(normal);
+        for(let j=0;j<3;j++)T[j]+=hc*(normal[j]/n-(j===1?1:0));
+        plan[N[ked[B.c]]]=normal;
+      }
       glid=BEN_GLID*x/s;                       // bogen/knäleden glider med
     }
     mal.push(T);
@@ -918,11 +931,18 @@ function s3HastStyr(m,V,o,K,bas,C){
     /* Modellens ben är nästan raka i vila och räcker inte till stödets
        ändlägen. Den svepta hästen töjer benet; här sjunker i stället
        bogen/höften mot hoven (skulderbladet och bäckenet vrids), högst
-       11 cm i Jacks skala, S3_ROT_SANK i äldre modeller [ASSUMPTION]. */
+       15 cm i Jacks skala, S3_ROT_SANK i äldre modeller [ASSUMPTION]. */
     let rot=[rot0[0],rot0[1],rot0[2]+C.d*glid];
     {
       const P0=bak?s3p(rot,s3v(led1,rot0),1):rot, d=s3v(T,P0), dist=s3Len(d), nar=(l1+l2)*0.995;
-      if(dist>nar){const k=Math.min(dist-nar,C===S3HM_JACK ? .11 : S3_ROT_SANK)/dist; rot=s3p(rot,d,k);}
+      if(C===S3HM_JACK){
+        // Tona in skuldrans/höftens förflyttning innan kedjan blir rak.
+        // Annars tvärstannar knäleden från en bildruta till nästa.
+        // [ASSUMPTION] Övergångsbredd i modellens koordinater.
+        const q=dist-nar, band=.025;
+        const folj=q<=-band?0:q>=band?q:(q+band)**2/(4*band);
+        if(folj>0)rot=s3p(rot,d,Math.min(folj,.15)/dist);
+      }else if(dist>nar)rot=s3p(rot,d,Math.min(dist-nar,S3_ROT_SANK)/dist);
     }
     let P;
     if(bak){
@@ -938,7 +958,7 @@ function s3HastStyr(m,V,o,K,bas,C){
     }
     const ik=s3Ik2(P,l1,l2,T,[0,0,B.fram?C.d:-C.d]);
     sikta[N[ked[B.a]]]=ik.Q; sikta[N[ked[B.b]]]=ik.R;
-    behall[N[ked[B.c]]]=1;                   // hoven står plant
+    behall[N[ked[B.c]]]=1;                   // utgå från hovens vila
   }
   /* Halsen och huvudet: samma vridning från grundläget som s3HuvudLokal.
      Halsens ben vrids som en stel kedja kring sin första led; huvudet
@@ -967,7 +987,7 @@ function s3HastStyr(m,V,o,K,bas,C){
     const d=s3v(t1,t0), l=s3Len(d);
     sikta[N[C.svans[0]]]=[t1[0]+sv*1.2*l, t1[1]+0.35*ga*l, t1[2]];
   }
-  return {styr:{sikta,flytta,behall}, mal};
+  return {styr:{sikta,flytta,behall,plan}, mal};
 }
 
 /* En pool av instanser per bildruta: samma häst får samma instans nästa
@@ -1022,7 +1042,7 @@ function s3RitaHastModell(o){
     rita(D.fjader,M4.translation(k[0],k[1]-0.10,k[2]),st[i]?"#F6F3EA":glMorka(h.man,1.0));}
   if(o.tacke)rita(D.tacke,M4.translation(-0.02,1.18,0),"#FFFFFF");
   if(o.sadel){
-    rita(D.sadel,M4.translation(0.10,1.52,0),"#FFFFFF");
+    rita(D.sadel,M4.translation(...S3_SADELLAGE),"#FFFFFF");
     for(const sd of [-1,1])   // gjorden runt bålen, ner under buken
       rita(D.rem,s3Segment([0.10,1.48,sd*0.17],[0.10,0.86,sd*0.21],1),"#4A3526");
     /* Tränset: nosgrimma, kindstycken, nackstycke och pannband. */

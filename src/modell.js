@@ -232,6 +232,14 @@ function glbPose(m,t,ai,w,styr){
     const W=V[i];
     if(fl&&fl[i]){W[12]=fl[i][0]; W[13]=fl[i][1]; W[14]=fl[i][2];}
     if(bh&&bh[i]){const R=VM[i]; for(let c=0;c<12;c++)if(c!==3&&c!==7&&c!==11)W[c]=R[c];}
+    if(styr?.plan?.[i]){
+      // Rikta viloposens uppaxel mot underlagets normal genom leden.
+      const q=glbVridMellan([0,1,0],styr.plan[i]);
+      if(q){
+        const R=glbMul(glbTRS([0,0,0],q,[1,1,1]),W);
+        W.set(R.subarray(0,12));
+      }
+    }
     if(si&&si[i]){
       const b=m.noder[i].barn[0]; if(b===undefined)continue;
       const ct=trs[b].t;

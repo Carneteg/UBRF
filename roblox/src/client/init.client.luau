@@ -34,6 +34,7 @@ local MovementController = require(script.MovementController)
      drivs procedurellt härifrån. Modulen rör bara `Motor6D.Transform`,
      som är lokalt och oreplikerat — den kan inte påverka lokomotionen. ]]
 local HastGang = require(script.HastGang)
+local JackVisuell = require(script.JackVisuell)
 local AnimationController = require(script.AnimationController)
 local CameraController = require(script.CameraController)
 local SoundController = require(script.SoundController)
@@ -194,6 +195,7 @@ local function dismount(skal: Slutskal?)
 	     uppsittningen. Lärarytan släcks här, i samma andetag som resten av
 	     ekipaget rivs, så att "Bra rytm" aldrig blir kvar på skärmen. ]]
 	local summering = LektionController.avbryt(skal)
+	JackVisuell.slut()
 	EgenBana.slut()
 	--[[ Batch 0.11: «vi stannar först» hör till en ritt som pågår. Den
 	     släcks här och väntar inte på att matningen ska bli gammal. ]]
@@ -491,6 +493,7 @@ local function mount(model: Model, rittId: string?)
 	     (BuildKit.newBuilding i roblox/buildings/Anlaggningen.luau).
 	     Ridbanan och sargen hänger direkt under den. ]]
 	local anlaggning = workspace:FindFirstChild("Anläggning")
+	JackVisuell.start(rig)
 	EgenBana.start(anlaggning and anlaggning:FindFirstChild("UBRF"),player)
 	--[[ HÄSTEN FÖRE LEKTIONEN. `UgnetaTema` behöver veta vem hon är för
 	     att kunna säga «det där kom från henne», och behöver hennes lynne
@@ -1331,6 +1334,7 @@ RunService.RenderStepped:Connect(function(dt)
 		loco.valdSits,loco.valdFattning=nil,nil
 		ride.animation:step(loco, dt)
 		HastGang.mata(ride.rig.model, loco)
+		JackVisuell.steg(loco,dt)
 		ride.rider:step(loco, dt)
 		ride.camera:step(loco, dt)
 		return
@@ -1448,6 +1452,7 @@ RunService.RenderStepped:Connect(function(dt)
 	--[[ #264: ett ekipage, en klocka. Benen i `HastGang` läser samma fas
 	     och gångart som ljudet och ryttaren nedan. ]]
 	HastGang.mata(ride.rig.model, loco)
+	JackVisuell.steg(loco,dt)
 	ride.rider:step(loco, dt)
 	ride.sound:step(loco, dt)
 	ride.effects:step(loco, dt)
