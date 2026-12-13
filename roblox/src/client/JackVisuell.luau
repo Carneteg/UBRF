@@ -60,7 +60,11 @@ local function fyll(s,nat,data,mitt,stel)
 	if not stel then
 		local antal=0
 		for _,k in pairs(data.klipp) do antal+=k.antal end
-		s.poser=bin(data.poser,antal*#data.leder*14)
+		local storlek=antal*#data.leder*14
+		local grans=data.klipp.fyrsprang_hoger.start*#data.leder*14
+		s.poser=buffer.create(storlek)
+		buffer.copy(s.poser,0,bin(data.poser,grans))
+		buffer.copy(s.poser,grans,bin(require(script.Parent.JackFalt),storlek-grans))
 		for i,l in ipairs(data.leder) do
 			ben[i]=nat:AddBone({Name=l[1],ParentId=ben[l[2]],Virtual=false,CFrame=CFrame.new(v(l[3])-mitt)})
 		end
@@ -212,7 +216,7 @@ local function bild(s,n)
 end
 
 local function posera(s,loco,dt)
-	local namn=Gangfas.monsterNamn(loco.gait,loco.lead,loco.ryggar) or "halt"
+	local namn=Gangfas.monsterNamn(if loco.fyrsprang then "gallop" else loco.gait,loco.lead,loco.ryggar) or "halt"
 	local fas=loco.phase%1
 	if loco.airborne then
 		-- Använd hastigheten i den faktiska språngbågen. Ingen extra

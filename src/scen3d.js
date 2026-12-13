@@ -608,7 +608,7 @@ const BEN_VILA=[0.02,0.02,-0.03,-0.03];  // hovens viloläge fram/bak om fästet
    det räcker ett 1 m långt ben inte till ett 1 m långt stöd. */
 const BEN_GLID=0.30;
 const BEN_TOJ_MIN=0.97, BEN_TOJ_MAX=1.12;
-const HOV_LYFT={skritt:0.10, trav:0.16, galopp_hoger:0.20, galopp_vanster:0.20, rygga:0.07};
+const HOV_LYFT={fyrsprang_hoger:.225,fyrsprang_vanster:.225,skritt:0.10, trav:0.16, galopp_hoger:0.20, galopp_vanster:0.20, rygga:0.07};
 /* Cykellängd när ingen skickats med (andra hästar än din): normtempots
    värden ur Gait.steglangd, se src/model.js. */
 const CYKEL_RESERV={skritt:1.61, trav:2.21, galopp:3.50};
@@ -664,8 +664,15 @@ function s3BenForskjut(o,K,i,vikt){
   for(const g in vikt){
     const w=vikt[g]; if(!(w>0))continue;
     const cykel=(o.cykel>0.05?o.cykel:(CYKEL_RESERV[g]||1.6))/K.M;
-    const h=s3Hov(K.fas,g,i,o.fattning,cykel);
-    x+=w*h.x; lyft+=w*h.lyft;
+    const andel=g==="galopp"?(o.faltVikt??(o.fyrsprang?1:0)):0;
+    if(andel<1){
+      const h=s3Hov(K.fas,g,i,o.fattning,cykel);
+      x+=w*(1-andel)*h.x; lyft+=w*(1-andel)*h.lyft;
+    }
+    if(andel>0){
+      const h=s3Hov(K.fas,"fyrsprang",i,o.fattning,cykel);
+      x+=w*andel*h.x; lyft+=w*andel*h.lyft;
+    }
   }
   return {x,lyft};
 }
@@ -1546,16 +1553,20 @@ function s3HuvudPunkt(o){
 function s3MittEkipage(){
   const h=(typeof HORSES!=="undefined")&&HORSES[G.hastId];
   if(!h)return null;
+  const faltVikt=G.plats==="stor"?(G.ride?.faltVikt||0):0;
+  const sits=G.aids?.sits??.2;
+  const aids=faltVikt>0?{...G.aids,sits:sits+(-.6-sits)*faltVikt}
+    :G.egenBana?.sits==="light"?{...G.aids,sits:-.6}:G.aids;
   /* Samlingen stod förut bara i ritanropet, inte här: kameran och
      renderaren läste då två olika halsar. Nu finns alla fält som avgör
      var kropp, hals och ryttare är på ETT ställe, och ritanropet i
      rita3D sprider den här beskrivningen. */
   return {hast:h, jag:true, x:G.px, z:G.py, rikt:G.rikt,
-    gangart:G.ride?G.ride.gangart:"halt", fas:G.gaitFas,
+    gangart:G.ride?G.ride.gangart:"halt", fas:G.gaitFas, faltVikt,
     /* Bågens FORM räknas i den gamla skalan (0,55 s); dess verkliga
        längd och höjd kommer ur farten och hindret (ridHoppMatt). */
     luft:ridLuftNorm(), hoppLyft:G.hoppLyft||0,
-    banlut:G.banLut||0, aids:G.egenBana?.sits==="light"?{...G.aids,sits:-.6}:G.aids,
+    banlut:G.banLut||0, aids,
     /* Blandningen mellan gångarter och den cykellängd fasen stegas med
        (stegaRitt). Fattningen hålls kvar medan galoppen tonas ut, så
        att benen inte byter sida i övergången. */
@@ -1886,15 +1897,16 @@ function s3ByggPlats(plats){
      förskjuten så att ridramens (0, 0) ligger i UTEBANA:s hörn — samma
      läsriktning som ridhuset (x längs kortsidan, y längs långsidan).
      Den generiska banan på 20 × 60 nedan är reserv utan varld3d.js. */
-  if(plats==="utebana"&&typeof v3dGard==="function"&&typeof UTEBANA!=="undefined"){
+  if((plats==="utebana"||plats==="stor")&&typeof v3dGard==="function"&&typeof UTEBANA!=="undefined"){
     v3dTexturer(); if(!S3.tex.skyltar)s3Texturer();
     const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
     const opp=new Bygge();
     v3dGard(lagg,opp);
     if(opp.antal)S3.ridOppningar={nat:GL.nat(opp)};
-    S3.ridOrigo=[UTEBANA.x,UTEBANA.y];
+    const ute=plats==="stor"?PADDOCK:UTEBANA;
+    S3.ridOrigo=[ute.x,ute.y];
     S3.rum=null;
-    s3Himmel([UTEBANA.w/2,UTEBANA.h/2]);
+    s3Himmel([ute.w/2,ute.h/2]);
     S3.plats=plats;
     S3.vaderNyckel=(G.vader&&G.vader.typ)||"sol";
     if(typeof V3D!=="undefined")V3D.plats=null;

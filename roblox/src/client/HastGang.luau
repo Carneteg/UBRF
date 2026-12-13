@@ -92,7 +92,7 @@ local TAU_LED = 0.075
 
 --[[ Benens svängvinkel per gångart (radianer i skuldra/lår). Större steg i
 	trav och galopp; ryggningen kort. Stiliserade tal för visuell granskning. ]]
-local AMPLITUD = { skritt = 0.40, trav = 0.50, galopp_hoger = 0.58,
+local AMPLITUD = { fyrsprang_hoger = 0.58, fyrsprang_vanster = 0.58, skritt = 0.40, trav = 0.50, galopp_hoger = 0.58,
 	galopp_vanster = 0.58, rygga = 0.30 }
 
 type Tillstand = {
@@ -238,7 +238,7 @@ local function steg(dt: number, kamera: Vector3)
 				local namn: string?
 				local luft = false
 				if loco then
-					namn = Gangfas.monsterNamn(loco.gait, loco.lead, loco.ryggar)
+					namn = Gangfas.monsterNamn(if loco.fyrsprang then "gallop" else loco.gait, loco.lead, loco.ryggar)
 					luft = loco.airborne == true
 					t.fas = loco.phase % 1
 					t.fart = math.abs(loco.speed or 0) * Config.STUDS_PER_METRE
@@ -293,7 +293,8 @@ local function steg(dt: number, kamera: Vector3)
 				if namn == "trav" then
 					gung = svang(t.fas * 2) * 1.35
 					nick = gung * 0.35
-				elseif namn == "galopp_hoger" or namn == "galopp_vanster" then
+				elseif namn == "fyrsprang_hoger" or namn == "fyrsprang_vanster"
+					or namn == "galopp_hoger" or namn == "galopp_vanster" then
 					rull = svang(t.fas - 0.12)
 					gung = rull * 0.9
 					nick = rull * 1.4

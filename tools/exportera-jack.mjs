@@ -3,7 +3,7 @@
    Kör node tools/exportera-jack.mjs [--kontrollera]. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {m,trans,tygel,C,V,skala,sadel,sadelNat,bygel,tillRoblox,pos} from "./jack-rorelse.mjs";
+import {m,trans,tygel,C,V,skala,sadel,sadelNat,bygel,tillRoblox,pos,falt} from "./jack-rorelse.mjs";
 const url=f=>new URL("../roblox/src/"+f,import.meta.url);
 const las=f=>fs.readFileSync(url(f),"utf8");
 const kontroll=process.argv.includes("--kontrollera");
@@ -103,7 +103,8 @@ function cykel(id){
 }
 const bak=Number(las("shared/HorseCore/Config.luau").match(/RYGGNING = \{\s*CycleLength = ([.0-9]+)/)[1]);
 const klipp={halt:[1,0],skritt:[72,cykel("walk")],trav:[72,cykel("trot")],
-  galopp_hoger:[72,cykel("canter")],galopp_vanster:[72,cykel("canter")],rygga:[32,bak],sprang:[65,0]};
+  galopp_hoger:[72,cykel("canter")],galopp_vanster:[72,cykel("canter")],rygga:[32,bak],sprang:[65,0],
+  fyrsprang_hoger:[72,falt.cykel],fyrsprang_vanster:[72,falt.cykel]};
 const faser=[], data=[];
 for(const [namn,[antal,L]] of Object.entries(klipp)){
   faser.push("    "+namn+"={start="+data.length+",antal="+antal+",cykel="+L+"},");
@@ -113,6 +114,9 @@ const saker=Object.entries(C.trans).map(([k,p])=>"    "+k+"="+rad(diff(meter(p),
 skriv("JackHorn",b64(horn));
 skriv("JackVikt",b64(vikt));
 skriv("JackYtor",b64(tri));
+// Håll varje enskild modul under Roblox gräns.
+const extra=klipp.fyrsprang_hoger[0]+klipp.fyrsprang_vanster[0];
+skriv("JackFalt",b64(Buffer.concat(data.splice(-extra))));
 skriv("JackSteg",[
   "{","  mitt="+rad(mitt)+", sadel="+rad(mul(tillRoblox(sadel),skala))+",",
   "  horn="+antal+", ytor="+index/3+",",

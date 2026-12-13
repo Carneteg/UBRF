@@ -131,7 +131,7 @@ for(const line of ut.split("\n").filter(l=>l.startsWith("POSE "))){
     }
   }
 }
-assert.equal(Object.keys(resultat).length,7);
+assert.equal(Object.keys(resultat).length,9);
 for(const [rad,r] of Object.entries(resultat)){
   console.log(rad,r.bilder,"bilder · största avvikelse i mm (led, mellanläge, stödsula, tagel)",
     ...[r.nyckel,r.mellan,r.sula,r.tagel].map(x=>(1000*x).toFixed(2)));

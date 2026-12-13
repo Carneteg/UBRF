@@ -1306,6 +1306,8 @@ RunService.RenderStepped:Connect(function(dt)
 	     sann, så försöket kan inte bli ogiltigt av att hon rider under
 	     tiden. Att FRYSA hästen var aldrig det som skyddade mätningen. ]]
 	if LektionController.replayAktiv() then
+		local l = ride.movement.loco
+		l.faltDrar, l.fyrsprang, l.faltRedo = false, false, false
 		--[[ ══ PAUSEN MÅSTE STANNA HÄSTEN, INTE BARA SLUTA STYRA HENNE ══
 
 		     Stycket ovanför säger "hästen stegas inte", och det stämde —
@@ -1377,6 +1379,7 @@ RunService.RenderStepped:Connect(function(dt)
 
 	local sitsVal,fattningVal=EgenBana.val()
 	if ValdLektion.lektion() or avsittVantar then sitsVal,fattningVal=nil,nil end
+	ride.movement.faltSparrat = avsittVantar or ValdLektion.lektion() or EgenBana.aktiv()
 	ride.movement.loco.valdFattning=fattningVal
 	ride.movement.loco.valdSits=sitsVal
 	ride.movement:step(intent, dt)
@@ -1445,6 +1448,8 @@ RunService.RenderStepped:Connect(function(dt)
 		})
 		if nyckel=="ugneta.rad.lattridning" and (loco.gait~="trot" or sitsVal=="seated"
 			or sitsVal=="light" or math.abs(loco.seatAxis or 0)>0.5) then nyckel,args=nil,nil end
+		if loco.faltDrar then nyckel,args="falt.rakt",nil
+		elseif loco.faltRedo then nyckel,args="falt.driv",nil end
 		UgnetaController.ridrad(nyckel, args)
 	end
 

@@ -176,12 +176,12 @@ function RiderController:_sitsSvets(): Weld?
 end
 
 function RiderController:_gangartsSits(loco: Types.Locomotion, dt: number)
-	local namn = Gangfas.monsterNamn(loco.gait, loco.lead, loco.ryggar)
+	local namn = Gangfas.monsterNamn(if loco.fyrsprang then "gallop" else loco.gait, loco.lead, loco.ryggar)
 	local monster = Gangfas.monster(namn)
 	local lyft, gung, vagg = 0, 0, 0
 	local sits = "seated"
 	local tpi = math.pi * 2
-	local latt = loco.valdSits=="light" or (loco.seatAxis or 0)<-0.5
+	local latt = loco.fyrsprang or loco.valdSits=="light" or (loco.seatAxis or 0)<-0.5
 	local djup = loco.valdSits=="seated" or (loco.seatAxis or 0)>0.5
 	if monster and not loco.ryggar and loco.grounded and not loco.airborne then
 		if latt then

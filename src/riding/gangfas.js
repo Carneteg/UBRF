@@ -41,6 +41,13 @@ const GANGFAS = (() => {
     takt: 3,
     ben: { LH: ben(0.00, 0.30), RH: ben(0.25, 0.32), LF: ben(0.25, 0.32), RF: ben(0.50, 0.25) },
   };
+  // Fyrsprång, separat stöd för vardera hoven och sväv efter det
+  // ledande frambenet. Muybridge 1878, bild 1–11, se planen.
+  // Normaliserad timing och stödandelar är spelvärden [ASSUMPTION].
+  const fyrHoger = {
+    takt: 4,
+    ben: { LH: ben(0.00, 0.22), RH: ben(0.19, 0.21), LF: ben(0.32, 0.22), RF: ben(0.54, 0.21) },
+  };
   /* Spegelbilden räknas, den skrivs inte av: vänster galopp ÄR höger
      galopp med sidorna bytta, och två handskrivna rader kunde glida isär. */
   const spegla = g => ({
@@ -53,7 +60,8 @@ const GANGFAS = (() => {
     takt: 2,
     ben: { LH: ben(0.00, 0.50), RF: ben(0.00, 0.50), RH: ben(0.50, 0.50), LF: ben(0.50, 0.50) },
   };
-  return { skritt, trav, galopp_hoger: galoppHoger, galopp_vanster: spegla(galoppHoger), rygga };
+  return { skritt, trav, galopp_hoger: galoppHoger, galopp_vanster: spegla(galoppHoger),
+    fyrsprang_hoger: fyrHoger, fyrsprang_vanster: spegla(fyrHoger), rygga };
 })();
 
 /* Lättridning: EN uppresning per hel travcykel. Ryttaren reser sig medan
@@ -76,6 +84,7 @@ const GANGBEN = ["LF", "RF", "LH", "RH"];
 function gangMonsterNamn(gangart, fattning) {
   if (gangart === "skritt") return "skritt";
   if (gangart === "trav") return "trav";
+  if (gangart === "fyrsprang") return fattning === "vanster" ? "fyrsprang_vanster" : "fyrsprang_hoger";
   if (gangart === "galopp") return fattning === "vanster" ? "galopp_vanster" : "galopp_hoger";
   if (gangart === "galopp_hoger" || gangart === "galopp_vanster" || gangart === "rygga") return gangart;
   return null;

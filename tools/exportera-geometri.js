@@ -32,8 +32,8 @@ vm.createContext(ctx);
    möblerna i STALLINNE/RIDHUSINNE) — samma ordning som index.html. */
 vm.runInContext(las("src/model.js") + "\n" + las("src/data.js") + "\n" + las("src/site.js")
   + "\n" + las("src/inredning.js"), ctx);
-const { egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR } =
-  vm.runInContext("({egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR})", ctx);
+const { egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR } =
+  vm.runInContext("({egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR})", ctx);
 
 /* ── Luau-serialisering ────────────────────────────────────────────────
    Två fällor som redan slagit till i det här repot (roblox/buildings/README):
@@ -158,6 +158,7 @@ const ut = {
      spelets vy in i samma rektanglar, så att tester och byggare kan fråga
      antingen "vilken yta i verkligheten" eller "vilken yta i spelet". */
   traningsytor: TRANINGSYTOR,
+  faltspar: FALTSPAR,
   banor: { uteridbanan: UTEBANA, paddock: PADDOCK },
   staket: ANL.staket,
   props: ANL.props,
@@ -206,7 +207,7 @@ const huvud = `--!strict
 -- Källa: src/site.js. Kör om med:  node tools/exportera-geometri.js
 --
 -- Anläggningens geometri, i METER. Origo i sydväst, +x öster, +y norr.
--- I Roblox blir spelets y byggnadens z; BuildKit.M räknar om meter till studs.
+-- Efter BuildKit.speglaModell är världens Z = (djup - y) * BuildKit.M.
 --
 -- Det här är samma tal som webbspelet bygger sin värld av, uträknade ur samma
 -- kod — inte avskrivna. Roblox och webben kan därför inte glida isär om

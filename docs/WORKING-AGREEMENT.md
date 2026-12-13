@@ -13,7 +13,7 @@ Tobias har skrivit **”kör”**. Planeringsstoppet är hävt. Ingen merge elle
 
 - 1A, 2A. Verklighetstrogen rörelse med enkel styrning och valfri egen kontroll av sits, diagonal och fattning. Dressyr och hoppning först, terräng senare.
 - 3A, 4B. Egen modell och egna rörelser ersätter HRAG som väg framåt. Högst 3 000 kr sammanlagt för modeller, animationer och ljud till första milstolpen. Tobias godkännande krävs före varje köp.
-- 5B, 6A. Snabb fältgalopp med tydligt fyrsprång bara på dokumenterad, lämplig verklig sträcka vid UBRF. Tobias pekar senare ut sträckan på karta eller film. Fyrsprång är tills vidare spärrat.
+- 5B, 6A. Snabb fältgalopp med tydligt fyrsprång bara på dokumenterad, lämplig verklig sträcka vid UBRF. Tobias har därefter valt båda långsidorna på stora banan med avsaktning före hörnen. Se beslutet om banunderlag nedan.
 - 7A. Bygg belagda delar, håll okända utrymmen stängda i väntan på underlag.
 - 8B. **Star Stable** är kvalitetsreferensen. Viktigt att kunna bygga egna banor och välja egen ridordning efter uppsatta bokstäver. Webbens tidigare lokala banbyggare behålls. Gemensamma nya funktioner gäller båda plattformarna.
 - 9B. **Blackrock Jack** är första hästen, med alla gångarter, rätt sits, ridhus och stallgång i hög kvalitet på webb och Roblox.

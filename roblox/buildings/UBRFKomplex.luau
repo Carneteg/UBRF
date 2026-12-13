@@ -4,7 +4,7 @@
 -- Källa: src/site.js. Kör om med:  node tools/exportera-geometri.js
 --
 -- Anläggningens geometri, i METER. Origo i sydväst, +x öster, +y norr.
--- I Roblox blir spelets y byggnadens z; BuildKit.M räknar om meter till studs.
+-- Efter BuildKit.speglaModell är världens Z = (djup - y) * BuildKit.M.
 --
 -- Det här är samma tal som webbspelet bygger sin värld av, uträknade ur samma
 -- kod — inte avskrivna. Roblox och webben kan därför inte glida isär om
@@ -2041,6 +2041,18 @@ return {
 			h = 24,
 			matt = "REFERENCE GAP",
 		},
+	},
+	faltspar = {
+		kant = 1,
+		bredd = 5.5,
+		start = 3,
+		broms = 13,
+		kvar = 20,
+		kurs = 0.97,
+		tempo = 8,
+		byte = 6.9,
+		cykel = 4,
+		energi = 0.35,
 	},
 	banor = {
 		uteridbanan = {
