@@ -997,7 +997,7 @@ function aktivBana(){ return (G.egenBana&&G.egenBana.hinder)?G.egenBana:BANA; }
 function hinderHojd(h){ return (h&&h.hojd>0)?h.hojd:aktivBana().hojd; }
 function startaBana(){
   G.hinderAktiva=true;G.nastaHinder=1;G.rivna.clear();G.handelser=[];
-  G.banStart=G.t;G.vagranStopp=0;
+  G.banStart=G.t;G.vagranStopp=0;G._losning=null;
   G.rngHopp=Approach.rng(G.seed*7919+13);
   document.getElementById("protWrap").hidden=false;
   uppdateraProt();
@@ -1097,6 +1097,12 @@ function stegaBana(dt){
   if(G.vagranStopp>0){G.vagranStopp-=dt;return;}
   const bana=aktivBana(), h=bana.hinder.find(x=>x.nr===G.nastaHinder), hojd=hinderHojd(h);
   if(!h)return;
+  // En paus för att bygga eller vända om vid ett hinder är inget hoppförsök.
+  if(G.egenBana && G.ride.tempo<=0){
+    document.getElementById("approach").textContent="";
+    G._losning=null;
+    return;
+  }
   const rel=hinderRel(h);
   const avst=rel.fram; // >0 = före hindret
   const ap=document.getElementById("approach");
@@ -1109,7 +1115,11 @@ function stegaBana(dt){
   } else ap.textContent="";
   // passage av avsprångszonen?
   const zon=Approach.zon(Math.max(G.ride.steglangd,0.6),hojd);
-  if(avst<zon&&avst>-1&&riktMot&&Math.abs(rel.sida)<2.6&&G.t-G.sisteHopp>1.2){
+  // Egen bana: en sned anridning måste också sikta mellan stöden.
+  // Behåll tävlingens tidigare tolerans på den fasta banan.
+  const mellan=G.egenBana ? riktMot&&Math.abs(rel.sida-avst*Math.tan(G.rikt-h.rot))<EGEN_TRANING.matt.halvHinder
+    : Math.abs(rel.sida)<2.6;
+  if(avst<zon&&avst>-1&&riktMot&&mellan&&G.t-G.sisteHopp>1.2){
     G.sisteHopp=G.t;
     const los=G._losning||Approach.los(Math.max(avst,zon),Math.max(G.ride.steglangd,0.6),hojd);
     const q=Approach.kvalitet(los,G.ride.skala,G.ride.spanning,G.dagsform);
@@ -1132,7 +1142,7 @@ function stegaBana(dt){
         const domR=domaRitt(G.handelser,G.t-G.banStart,true);
         if(domR.utesluten){avslutaBana(domR);return;}}
       else if(q>0.8)saga(utfall.kommentar,2.2);
-      G.nastaHinder++;
+      G.nastaHinder++; G._losning=null;
       if(G.nastaHinder>bana.hinder.length){
         avslutaBana(domaRitt(G.handelser,G.t-G.banStart,true));return;}
     }
@@ -1153,9 +1163,10 @@ function uppdateraProt(){
   rows+=`<div class="r ${dom.hinderfel?"bad":""}"><span>${en?"Faults":"Fel"}</span><b>${dom.hinderfel}</b></div>`;
   rows+=`<div class="r"><span>${en?"Disobediences":"Olydnader"}</span><b>${dom.olydnader}</b></div>`;
   rows+=`<div class="r"><span>${en?"Time":"Tid"}</span><b>${(G.t-G.banStart).toFixed(0)} s</b></div>`;
-  if(G.egenBana?.mal?.length){
+  if(G.egenBana && (G.egenBana.mal?.length || G.plats==="ridhus")){
     const fel=dom.hinderfel;
-    rows+=`<span class="kortResultat">${en?"Fence":"Hinder"} ${Math.min(G.nastaHinder,n)}/${n} · ${fel} ${en?(fel===1?"fault":"faults"):"fel"}</span>`;
+    const nr=G.egenBana.mal?.length?`${en?"Fence":"Hinder"} ${Math.min(G.nastaHinder,n)}/${n} · `:"";
+    rows+=`<span class="kortResultat">${nr}${fel} ${en?(fel===1?"fault":"faults"):"fel"}</span>`;
   }
   el.innerHTML=rows;
 }

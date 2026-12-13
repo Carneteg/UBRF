@@ -20,6 +20,8 @@ På din egen bokstavsväg ser du häst, gångart och nästa mål. Tryck på **?*
 
 Välj **Karta** under ritten för att se var du är. Den turkosa pricken följer hästen och det korta strecket visar riktningen. Rid mot den gula bokstaven. Den vita ringen visar nästa mål. Du kan stänga kartan och pilen var för sig. Om du väljer **Rid igen** vid första bokstaven behöver du rida bort från den och tillbaka.
 
+**Bara hinder**. Lägg ut ett kryss och ett rakt hinder utan att välja bokstäver. Välj **Rid banan** och **Karta**. Rid i den gula pilens riktning mot hinder 1. På webben sköter hästen avsprånget. I Roblox hoppar du med mellanslag, A på handkontrollen eller hoppknappen. När du har tagit sista hindret börjar ordningen om. Om du även väljer bokstäver följer målvisaren bokstäverna.
+
 Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsmarkeringar under ritten. Roblox Studio är `NOT_TESTED`. Jacks egen modell används på webben. Roblox försöker visa den för ryttaren och för spelare i närheten om enheten och spelet stöder det. Annars behålls den tidigare hästen. [Vad som har provats och vad som återstår](docs/JACK-RIDVAG-KONTRAKT.md).
 
 ## Köra webbspelet lokalt

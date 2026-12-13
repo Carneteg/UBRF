@@ -2,6 +2,12 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Hinder utan bokstavsväg
+
+[#314](https://github.com/Carneteg/UBRF/pull/314) är sammanslagen vid `e1d5527`. Vercel rapporterade färdig publicering. [Roblox testplats](https://github.com/Carneteg/UBRF/actions/runs/49129396336) körde version 89. Den ordinarie Roblox-startplatsen är oförändrad.
+
+`codex/hindervag-20261213` bygger vidare på den lugnare vyn i `34774c2`. [Hinderordning och anridning](JACK-RIDVAG-KONTRAKT.md#egna-hinder-utan-bokstavsväg-2026-12-13) ingår i ett separat provbygge. M1 är **BUILT_NOT_VERIFIED / TESTS_DEFERRED**.
+
 ## 2026-12-13 · Lugnare ridvy
 
 `codex/lugn-ridvy-20261213` bygger på kartan i [#314](https://github.com/Carneteg/UBRF/pull/314) vid `4ac0078`. [Proven av nästa bokstav, hjälp och hoppresultat](JACK-RIDVAG-KONTRAKT.md#utfall-för-lugnare-ridvy) gäller ett separat provbygge. M1 är **BUILT_NOT_VERIFIED / TESTS_DEFERRED**.

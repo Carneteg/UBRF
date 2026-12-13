@@ -112,6 +112,8 @@ const EGEN_TRANING={
   // Siktpunkt i spelets vy ovanför bokstaven, inget skyltmått.
   // Lämna bildens mitt fri för bommar när egna hinder är utställda.
   visare:{hojd:1.75, kant:.10, tak:.38, botten:.74, hinder:.44},
+  // Symbol i kartans pixlar, på den sida man rider från.
+  anridning:{avstand:15,spets:6,vinge:4},
   maxMal:24, radie:2.8, maxDelar:30, maxHinder:12, minHojd:0.30, maxHojd:1,
   // Banbyggarens befintliga spelgeometri i meter. Samma mitt på krysset.
   matt:{halvBom:1.6,halvHinder:1.75,oxerDjup:0.9,bakre:1.02,undre:0.55,
@@ -121,6 +123,7 @@ const EGEN_TRANING={
   sv:{auto:"Auto",seated:"Nedsittning",light:"Lätt sits",other:"Byt diagonal",left:"Vänster",right:"Höger",
     sits:"Sits",fattning:"Galopp",rakt:"Rakt hinder",kryss:"Kryss",oxer:"Oxer",bom:"Markbom",kon:"Kon",
     tips:"Följ bokstäverna i din ordning. Tryck på målet i panelen för att visa eller dölja pilen.",
+    hinder:"Hinder", hopptips:"Följ numren. Den gula pilen på kartan visar från vilket håll du ska rida mot hindret.",
     karttips:"Du är den turkosa pricken. Rid mot den gula bokstaven.", sedan:"Den vita ringen visar vart du ska sedan.",
     karta:"Karta", tillbaka:"Rid bort från {b} och kom tillbaka för att börja om.",
     klartTips:"Du har följt hela ridvägen. Rid igen eller välj en ny väg.",
@@ -132,6 +135,7 @@ const EGEN_TRANING={
   en:{auto:"Auto",seated:"Sitting",light:"Light seat",other:"Other diagonal",left:"Left",right:"Right",
     sits:"Seat",fattning:"Canter",rakt:"Vertical",kryss:"Cross rail",oxer:"Oxer",bom:"Ground pole",kon:"Cone",
     tips:"Follow your letters in order. Tap the target in the panel to show or hide the arrow.",
+    hinder:"Fence", hopptips:"Follow the numbers. The gold arrow on the map shows which way to approach the fence.",
     karttips:"You are the turquoise dot. Ride to the gold letter.", sedan:"The white ring shows where to go next.",
     karta:"Map", tillbaka:"Ride away from {b} and return to start again.",
     klartTips:"You finished the route. Ride again or choose a new route.",
