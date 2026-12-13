@@ -832,9 +832,10 @@ function interaktioner(){
       L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:"Bygg bana på utebanan", gor(){banbyggeOppna("utebana");}});
     if(G.leder&&G.skotselRes&&G.hastId){
       /* Stallet för dit hästen när spelaren sitter upp — ingen ledning. */
-      /* Den lilla utebanan vid hagarna (Tobias 2026-12-06): uppsittningen
-         vid dess grind (site.js: grindar), inte i hörnet av den stora ytan.
-         Där rider man fritt; tävlingen och lektionsövningarna är i ridhuset. */
+      const port=storGrind();
+      if(port&&!G.stege&&!G.tavling)L.push({pos:[port.p[0],port.p[1]-.8],
+        text:tSpr("falt.upp"),
+        tangent:"KeyE",hall:.35,gor(){sittUpp("stor");}});
       L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:`Sitt upp på utebanan — fri ridning`,
         tangent:"KeyE", hall:0.35, gor(){sittUpp("utebana");}});
       const gIdx=GRUPPSTEGE.indexOf(G.grupp);

@@ -59,6 +59,8 @@ function mutera(kod, fran, till, vad) {
 
 function byggKontext(arg) {
   let fasKod = las("src/riding/gangfas.js"), ljudKod = las("src/ljud.js");
+  if (ARG.has("--muter-fyrsprang"))
+    fasKod = mutera(fasKod, "LF: ben(0.32, 0.22)", "LF: ben(0.19, 0.22)", "fyrsprångets delade diagonal");
   if (ARG.has("--muter-takt"))
     fasKod = mutera(fasKod, "RF: ben(0.50, 0.25) }", "RF: ben(0.66, 0.25) }", "galoppens tredje slag");
   if (ARG.has("--muter-klocka"))
@@ -164,6 +166,8 @@ function foljer(m, facit, tol) {
 const FACIT = [
   ["skritt", null, 1.11, [0.25, 0.25, 0.25, 0.25], "fyra jämna slag"],
   ["trav", null, 0.69, [0.5, 0.5], "två jämna slag"],
+  ["fyrsprang", "hoger", 0.5, [0.19, 0.13, 0.22, 0.46], "fyra skilda slag och en paus"],
+  ["fyrsprang", "vanster", 0.5, [0.19, 0.13, 0.22, 0.46], "fyra skilda slag och en paus"],
   ["galopp", "hoger", 0.625, [0.25, 0.25, 0.5], "tre slag och en paus"],
   ["galopp", "vanster", 0.625, [0.25, 0.25, 0.5], "tre slag och en paus"],
 ];
@@ -302,7 +306,7 @@ for (const [gangart, fattning, Tc, facit, ord] of FACIT) {
   prova(`underlaget läses ur markdatan på ${punkter.length} kända punkter (gård, stall, ridhus)`,
     felaktiga.length === 0, felaktiga.length ? felaktiga.join(" · ") : "alla rätt");
   prova("ritten: ridhuset är fiber, uteridbanan sand, skogsstigen obelagd",
-    ytaForRitt("ridhus") === "fiber" && ytaForRitt("utebana") === "sand" && ytaForRitt("stig") === "okand");
+    ytaForRitt("ridhus") === "fiber" && ytaForRitt("utebana") === "sand" && ytaForRitt("stor") === "sand" && ytaForRitt("stig") === "okand");
 
   const T = byggKontext({ ravakt: true });
   /* Väcks på båda sätten, så att den här delen inte faller på upplåsningen

@@ -403,6 +403,8 @@ KLIENT = SPEL + [
     ("JackHorn", "src/client/JackHorn.luau"),
     ("JackVikt", "src/client/JackVikt.luau"),
     ("JackYtor", "src/client/JackYtor.luau"),
+    ("JackSadel", "src/client/JackSadel.luau"),
+    ("JackFalt", "src/client/JackFalt.luau"),
     ("JackSteg", "src/client/JackSteg.luau"),
     ("JackVisuell", "src/client/JackVisuell.luau"),
     ("EgenBana",           "src/client/EgenBana.luau"),
@@ -931,6 +933,8 @@ def valjBunt(spec_rel: str):
         moduler, stubbar = KLIENT, "tests/stubs.luau"
     elif "driv-broms" in spec_rel:
         moduler, stubbar = KLIENT, "tests/stubs.luau"
+    elif "klient-fyrsprang" in spec_rel:
+        moduler, stubbar = KLIENT + [("BuildKit", "buildings/BuildKit.luau")], "tests/stubs.luau"
     elif "klient" in spec_rel:
         moduler, stubbar = KLIENT, "tests/stubs.luau"
     #[[ #264 INFRA-PLATS1: platsgrunden provas ovanpa det byggda, med

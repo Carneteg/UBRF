@@ -92,7 +92,7 @@ local TAU_LED = 0.075
 
 --[[ Benens svängvinkel per gångart (radianer i skuldra/lår). Större steg i
 	trav och galopp; ryggningen kort. Stiliserade tal för visuell granskning. ]]
-local AMPLITUD = { skritt = 0.40, trav = 0.50, galopp_hoger = 0.58,
+local AMPLITUD = { fyrsprang_hoger = 0.58, fyrsprang_vanster = 0.58, skritt = 0.40, trav = 0.50, galopp_hoger = 0.58,
 	galopp_vanster = 0.58, rygga = 0.30 }
 
 type Tillstand = {
@@ -102,6 +102,8 @@ type Tillstand = {
 	vikt: number,
 	led: { [Motor6D]: CFrame },
 	monster: string?,
+	ritt: string?,
+	luft: boolean?,
 }
 
 --[[ Den ridna hästens rörelse, matad av klientens ritloop. Läses bara om
@@ -182,7 +184,18 @@ end
 local hastar: { Model } = {}
 local sistaSok = 0
 
+local ledCache: { [Model]: any } = {}
+
 local function sokHastar()
+	-- En strömmad häst kan ha saknat sitt nät vid förra sökningen.
+	-- Försök igen när delarna finns och släpp hästar som försvunnit.
+	for _,hast in ipairs(hastar) do
+		if not hast.Parent or hast:GetAttribute("VisuellProfil")==nil then
+			tillstand[hast], matning[hast], ledCache[hast] = nil, nil, nil
+		elseif ledCache[hast] == false then
+			ledCache[hast] = nil
+		end
+	end
 	table.clear(hastar)
 	for _, m in ipairs(workspace:GetDescendants()) do
 		if m:IsA("Model") and m:GetAttribute("VisuellProfil") ~= nil then
@@ -194,8 +207,6 @@ end
 --[[ Lederna cachas per häst: `FindFirstChild(namn, true)` per ben och
 	bildruta är precis den sortens kostnad som inte syns förrän det står
 	trettiotre hästar i stallet. ]]
-local ledCache: { [Model]: any } = {}
-
 local function lederFor(hast: Model): any?
 	local c = ledCache[hast]
 	if c ~= nil then return c or nil end
@@ -204,7 +215,10 @@ local function lederFor(hast: Model): any?
 	return l
 end
 
+local visaJack: ((Model?, any, number) -> ())? = nil
 local function steg(dt: number, kamera: Vector3)
+	local jack: Model? = nil
+	local rorelse: any = nil
 	for _, hast in ipairs(hastar) do
 		local rot = hast.PrimaryPart or hast:FindFirstChild("HumanoidRootPart")
 		if rot and rot:IsA("BasePart") and (rot.Position - kamera).Magnitude < SYNAVSTAND then
@@ -224,7 +238,13 @@ local function steg(dt: number, kamera: Vector3)
 				local d = rot.Position - t.sistPos
 				local langd = Vector3.new(d.X, 0, d.Z).Magnitude
 				t.sistPos = rot.Position
-				t.fart = mjuk(t.fart, langd / math.max(dt, 1e-3), TAU_FART, dt)
+				-- Efter avståndsgränsen kan sistPos vara flera sekunder
+				-- gammal. Räkna inte ett lägeshopp som ett rusande ekipage.
+				if langd > 3 * Config.STUDS_PER_METRE then
+					t.fart = 0
+				else
+					t.fart = mjuk(t.fart, langd / math.max(dt, 1e-3), TAU_FART, dt)
+				end
 
 				--[[ VILKEN RAD, OCH VILKEN FAS. Den ridna hästen läser
 					rörelsemodulens egen fas och gångart (en klocka för ben,
@@ -238,26 +258,60 @@ local function steg(dt: number, kamera: Vector3)
 				local namn: string?
 				local luft = false
 				if loco then
-					namn = Gangfas.monsterNamn(loco.gait, loco.lead, loco.ryggar)
+					namn = Gangfas.monsterNamn(if loco.fyrsprang then "gallop" else loco.gait, loco.lead, loco.ryggar)
 					luft = loco.airborne == true
 					t.fas = loco.phase % 1
 					t.fart = math.abs(loco.speed or 0) * Config.STUDS_PER_METRE
 				else
+					local ritt = hast:GetAttribute("RidSession")
+					if ritt ~= t.ritt then
+						t.ritt, t.fas, t.vikt, t.fart = ritt, 0, 0, 0
+					end
 					local gang = hast:GetAttribute("Gait")
 					local ryggar = hast:GetAttribute("Ryggar") == true
 					if typeof(gang) ~= "string" or gang == "halt" then
 						gang = if t.fart > STILLA then "walk" else "halt"
 					end
-					namn = Gangfas.monsterNamn(gang :: string, nil, ryggar)
-					local cykel = if ryggar then Config.RYGGNING.CycleLength * Config.STUDS_PER_METRE
-						else Gaits.cycleLength(gang :: string) * Config.STUDS_PER_METRE
+					local sida: string? = nil
+					local fyr = false
+					local M = Config.STUDS_PER_METRE
+					local cykel = if ryggar then Config.RYGGNING.CycleLength * M
+						else Gaits.cycleLength(gang :: string) * M
+					if ritt then
+						local hum = hast:FindFirstChildOfClass("Humanoid")
+						if hum then
+							local tillstandNu = hum:GetState()
+							luft = tillstandNu == Enum.HumanoidStateType.Jumping
+								or tillstandNu == Enum.HumanoidStateType.Freefall
+						end
+						if gang == "canter" and not ryggar then
+							local led, begard = Gangfas.lasStil(hast)
+							sida = led
+							-- Kontrollera platsen även här. Ett sent paket får
+							-- inte förlänga fyrtakten genom ett hörn.
+							if begard and not luft and Gangfas.faltLage(rot, M) > 0 then
+								local spar = Gangfas.komplex().faltspar
+								-- Servern har mätt tempot. Ett glest nätpaket
+								-- ska inte byta takt vid varje bildruta.
+								fyr = t.fart > STILLA
+								if fyr then cykel = spar.cykel * M end
+							end
+						end
+					end
+					namn = Gangfas.monsterNamn(if fyr then "gallop" else gang :: string, sida, ryggar)
 					if cykel <= 0 then cykel = STEGLANGD end
 					--[[ FASEN stegas med FARTEN, inte med bildrutans hopp. Hon
 						går fortfarande exakt så långt som hon färdas i snitt —
 						det är det som håller hoven still i stödfasen — men en
 						trappa in ger inte längre en trappa ut. ]]
 					t.fas = (t.fas + (t.fart * dt) / cykel) % 1
+					if ritt and hast.Parent and hast:GetAttribute("EgenModell") == "jack.glb" then
+						jack = hast
+						rorelse = { gait=gang, phase=t.fas, lead=sida, fyrsprang=fyr,
+							airborne=luft, ryggar=ryggar, speed=t.fart/M }
+					end
 				end
+				t.luft = luft
 				t.monster = namn
 				local monster = Gangfas.monster(namn)
 
@@ -293,7 +347,8 @@ local function steg(dt: number, kamera: Vector3)
 				if namn == "trav" then
 					gung = svang(t.fas * 2) * 1.35
 					nick = gung * 0.35
-				elseif namn == "galopp_hoger" or namn == "galopp_vanster" then
+				elseif namn == "fyrsprang_hoger" or namn == "fyrsprang_vanster"
+					or namn == "galopp_hoger" or namn == "galopp_vanster" then
 					rull = svang(t.fas - 0.12)
 					gung = rull * 0.9
 					nick = rull * 1.4
@@ -326,9 +381,11 @@ local function steg(dt: number, kamera: Vector3)
 			end
 		end
 	end
+	if visaJack then visaJack(jack,rorelse,dt) end
 end
 
-function HastGang.start()
+function HastGang.start(visa: ((Model?, any, number) -> ())?)
+	visaJack = visa
 	sokHastar()
 	RunService.RenderStepped:Connect(function(dt)
 		if os.clock() - sistaSok > 3 then
@@ -350,13 +407,14 @@ end
 function HastGang._tillstand(hast: Model): { [string]: any }?
 	local t = tillstand[hast]
 	if not t then return nil end
-	return { fas = t.fas, fart = t.fart, vikt = t.vikt, monster = t.monster }
+	return { fas = t.fas, fart = t.fart, vikt = t.vikt, monster = t.monster, luft = t.luft }
 end
 
 --[[ Den ridna hästens rörelse. Anropas varje bildruta av ritloopen medan
 	hon rids; slutar matningen går hon tillbaka till sin egen fas. ]]
 function HastGang.mata(hast: Model?, loco: any)
 	if not hast then return end
+	if not loco then matning[hast] = nil; return end
 	matning[hast] = { loco = loco, tid = os.clock() }
 end
 

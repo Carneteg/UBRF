@@ -419,7 +419,7 @@ sparat lokalt.
 
 Både Roblox och webb är aktiva. Tobias bekräftar 2026-09-28 års regel om samma leverans och gör realistiska rörelser och ridstilar till uttryckliga mål. Styrningen ska vara lätt och rolig. Tidigare särskilda plattformsbeslut bedöms var för sig. Se [arbetsavtalet](WORKING-AGREEMENT.md) och [planen](PLAN-STRIDEWAY-KLASS.md).
 
-Star Stable är kvalitetsreferens. Blackrock Jack är först, med egen modell. Enkel styrning och valfri kontroll av sits, diagonal och fattning. Dressyr och hoppning först. Fyrsprång väntar på Tobias kart- eller filmunderlag. I ridhuset ska spelaren kunna bygga och rida en egen bana samt välja en följd av de uppsatta bokstäverna på båda plattformarna. En egen ridväg är frivillig träning, utan ny betygsättning. [Delbyggets status och skillnader](JACK-RIDVAG-KONTRAKT.md).
+Star Stable är kvalitetsreferens. Blackrock Jack är först, med egen modell. Enkel styrning och valfri kontroll av sits, diagonal och fattning. Dressyr och hoppning först. Tobias har valt båda långsidorna inne på stora banan vid Husbyvägen för fyrsprång i spelet. Sakta av före hörnen. Behåll spärren i ridhuset, på lilla banan och utanför dessa sträckor. I ridhuset ska spelaren kunna bygga och rida en egen bana samt välja en följd av de uppsatta bokstäverna på båda plattformarna. En egen ridväg är frivillig träning, utan ny betygsättning. [Delbyggets status och skillnader](JACK-RIDVAG-KONTRAKT.md).
 
 ## Beslutsfilter
 

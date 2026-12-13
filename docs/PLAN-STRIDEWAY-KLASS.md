@@ -156,7 +156,7 @@ Alla delar nedan ingår i **samma första milstolpe**. Börja efter ”kör” m
 - Vid boxen ska spelaren känna igen stallgången och kunna se hästen. ”Rida nu” sköter förberedelser automatiskt. Ett vårdstopp ska fortfarande hindra ritt. Sitt upp vid sargporten i det färdiga ridhuset. Behåll första rittens direktstart och eftervårdens val. Inga nya krav på att leda eller sadla manuellt.
 - Rid halt, skritt, trav, höger och vänster galopp samt beslutad fältgalopp med upp- och nedväxlingar. Se lättridning på båda diagonalerna, nedsittning och lätt sits. Visa en stor volt, rak linje och ett enstaka hinder med hela hoppet. Ingen ny tävlingsgren behövs för detta.
 - Bygg en egen bana och välj en egen följd av uppsatta bokstäver, med eller utan hinder. Följ exempelvis A → K → M → C → A. Kontrollera återbesök, omstart, byte till lektion och rätt sida av ridhuset på båda plattformarna.
-- **Fyrsprång är spärrat.** Tobias pekar först ut en verklig lämplig sträcka på karta eller film vid UBRF. Verifiera plats, fyrtakt och rörelsereferenser innan den öppnas. Ingen högfart i ridhuset. M1 är ofullständig tills detta är löst.
+- **Fyrsprång på stora banan.** Tobias har angett båda långsidorna och avsaktning före hörnen. Se tillägget om plats och rörelsekälla sist i planen. Prova åt båda håll. Kontrollera även att fyrsprång är spärrat på kortsidorna, i ridhuset och på lilla banan.
 - Visa samma ritt på webbdator och surfplatta samt i Roblox med tangentbord och pekstyrning. Behåll befintlig telefonspärr på webben. Låt också en andra Roblox-spelare se rätt galoppsida och språng. Granska lagg, skymmande gränssnitt, laddning och bildflyt på faktiska enheter. Programvarurenderingen i nulägesprovet räcker inte.
 - En ovan spelare ska kunna hitta hästen, komma i gång, styra en volt och stanna utan muntliga instruktioner. En ridkunnig ska kunna känna igen fotföljd, sits och rytm utan text. Tobias bedömer om stallgång, ridhus och ridkänsla håller ihop. Otydlig hovkontakt, fel sits, genomskärningar, kvarhängande uppmaningar eller saknad plattform kräver åtgärd eller redovisad lucka.
 
@@ -260,3 +260,9 @@ Dessa 26 foton öppnades inte i Drive. Inget motivbeslut i planen bygger på der
 - `UBRF/Stallhuset/IMG_0245.HEIC`
 - `UBRF/Stallhuset/IMG_0246.HEIC`
 - `UBRF/Stallhuset/IMG_0288.HEIC`
+
+## Tillägg 2026-12-13 · fyrsprång på stora banan
+
+Tobias har nu pekat ut båda långsidorna inne på den stora banan längs Husbyvägen. Sakta av före hörnen. Det ersätter den tidigare platsfrågan i M1. Satellitbilden, översiktskartan, `references/site/BANIDENTITET.md` samt `references/omnejd/banan-01..03` skiljer ytan från lilla utebanan. Det enda verifierade längdmåttet på stora banan är fortfarande kortsidan 33,57 m. Långsidans verkliga längd och hörnens exakta lägen är [REFERENCE GAP]. Behåll befintlig spelrektangel [ASSUMPTION]. Ingen bild läggs i spelet.
+
+Rörelsekälla för fyrsprång som saknas i anläggningens filmer är Eadweard Muybridge, [The Horse in Motion, Sallie Gardner, 1878](https://github.com/manya-dev/Ex02-if-else-the-horse-in-motion/blob/fdf73e82ec9c2e3f589abb53d8ad9be815d4633f/assets/Eadweard_Muybridge-Sallie_Gardner_1878.jpg). Originalplanschens bildföljd granskad. Bild 2–3 visar benen samlade i sväv. I 4–6 kommer bakhovarna ned efter varandra. Bild 7–10 visar skiftet till framhovarna och den sista framhovens stöd. Bild 12 är en ståbild. Silhuetten ensam identifierar inte höger och vänster. Använd planens tvärgalopp med sista frambenet som ledande och spegla hela följden vid vänster fattning. Bildserien gäller en annan häst. Använd inte dess uppmätta fart som hästfakta om Jack. Fasandelar, taktbyte och speltempo är [ASSUMPTION]. Oberoende rörelsegranskning kvarstår.

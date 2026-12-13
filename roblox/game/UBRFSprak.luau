@@ -65,6 +65,22 @@ Sprak.text = {
 		sv = "Galopp",
 		en = "Canter",
 	},
+	["falt.rakt"] = {
+		sv = "Håll rakt spår. Vi saktar av före hörnet.",
+		en = "Keep straight. We slow down before the corner.",
+	},
+	["falt.upp"] = {
+		sv = "Sitt upp på stora banan",
+		en = "Mount in the large arena",
+	},
+	["falt.rid"] = {
+		sv = "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.",
+		en = "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner.",
+	},
+	["falt.driv"] = {
+		sv = "Driv för fyrsprång",
+		en = "Ask for gallop",
+	},
 	["gangart.gallop"] = {
 		sv = "Fyrsprång",
 		en = "Gallop",

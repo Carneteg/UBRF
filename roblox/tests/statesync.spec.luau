@@ -413,6 +413,90 @@ do
 		tostring(modell:GetAttribute("Speed")))
 end
 
+-- Åskådaren. Använd produktionssignalen och den riktiga fartmätningen.
+do
+	__ReplicatedStorage.UBRFKomplex={__modul=UBRFKomplex}
+	local ryttare,hast=nyVarld("RyttareB",303)
+	assert(HorseService.tryMount(ryttare,hast))
+	local s=HorseService.sessionFor(hast)
+	local kanal=Networking.get("Ridstil").OnServerEvent
+	local ritt,version=s.rittId,s.ridVersion
+	local function skicka(sida,driv)
+		kanal:Fire(ryttare,ritt,version,sida,driv)
+	end
+	local function bild()
+		return hast:GetAttribute("Ridstil")
+	end
+	skicka("left",true)
+	check("halt kan inte visa galopp",bild()==nil)
+	accepteradGangart(s,"canter")
+	kanal:Fire(spelare,ritt,version,"left",true)
+	kanal:Fire(ryttare,"gammal",version,"left",true)
+	kanal:Fire(ryttare,ritt,version-1,"left",true)
+	skicka("fel",true)
+	skicka("left",1)
+	skicka({},true)
+	check("fel ryttare, ritt, version och värden lämnar bilden orörd",bild()==nil)
+	local b=UBRFKomplex.banor.paddock
+	local function flytt(x,y,framZ)
+		local p=vec((b.x+x)*Config.STUDS_PER_METRE,3,(UBRFKomplex.djup-b.y-y)*Config.STUDS_PER_METRE)
+		s.rig.root.CFrame=CFrame.lookAt(p,p+vec(0,0,framZ or -1))
+		hjartslag(.3)
+	end
+	flytt(3,5)
+	flytt(3,5.6)
+	sync(ryttare,8)
+	skicka("left",true)
+	local led,fyr=Gangfas.lasStil(hast)
+	check("påstådd fart ensam öppnar inte fyrtakten",led=="left" and not fyr)
+	local tid=s.stilTid
+	skicka("right",false)
+	check("omedelbar upprepning släpps",s.stilTid==tid and s.stilDriv)
+	for _,x in ipairs({3,b.w-3}) do
+		flytt(x,5)
+		flytt(x,7.4)
+		vanta(.08)
+		local fore=s.energi
+		skicka("right",true)
+		led,fyr=Gangfas.lasStil(hast)
+		check("uppmätt fart på långsidan ger fyrtakt med bibehållen fattning",fyr and led=="left",tostring(x))
+		check("bildvalet påverkar varken fart, energi eller gångart",fore==s.energi and hast:GetAttribute("Speed")==8
+			and hast:GetAttribute("Gait")=="canter" and s.stegIndex==Gaits.index("canter"))
+	end
+	for _,fall in ipairs({
+		{3,5,5.4,5,-1,false,"sidled"},
+		{3,8,3,5.6,-1,false,"bakåt"},
+		{3,b.h-5,3,b.h-7.4,1,true,"motsatt långsidesriktning"},
+		{3,5,3,7.4,-1,false,"låg energi"},
+	}) do
+		flytt(fall[1],fall[2],fall[5])
+		flytt(fall[3],fall[4],fall[5])
+		vanta(.08)
+		local fore=s.energi
+		if fall[7]=="låg energi" then s.energi=UBRFKomplex.faltspar.energi-.01 end
+		skicka("left",true)
+		led,fyr=Gangfas.lasStil(hast)
+		check(fall[7],led=="left" and fyr==fall[6])
+		s.energi=fore
+	end
+	for _,punkt in ipairs({{3,29},{b.w/2,10},{-15,9},{3,21}}) do
+		flytt(punkt[1],punkt[2]-2.4)
+		flytt(punkt[1],punkt[2])
+		vanta(.08)
+		skicka("left",true)
+		led,fyr=Gangfas.lasStil(hast)
+		check("hörn, mitt, fel bana eller för sent för ny begäran",led=="left" and not fyr)
+	end
+	vanta(.62)
+	hjartslag()
+	check("tystnad släcker bilden",bild()==nil)
+	skicka("right",false)
+	led,fyr=Gangfas.lasStil(hast)
+	check("ny färsk bild efter tystnad",led=="right" and not fyr)
+	assert(HorseService.dismount(ryttare))
+	check("avsittning rensar",bild()==nil and hast:GetAttribute("RidSession")==nil)
+end
+
 if fails > 0 then
 	print(string.format("\n%d mätning(ar) föll.", fails))
 	local avsluta = (os :: any).exit

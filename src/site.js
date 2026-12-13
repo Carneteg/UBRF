@@ -198,6 +198,21 @@ const TRANINGSYTOR = {
 /* Spelets uteridbana och paddock pekar in i listan ovan. En rad var. */
 const UTEBANA = TRANINGSYTOR.NO_LITEN;
 const PADDOCK = TRANINGSYTOR.NO_STOR;
+// Tobias 2026-12-13. Spelgränser på befintlig yta, inte uppmätta
+// avstånd vid UBRF. Ingen högre fart än galoppens befintliga tak.
+const FALTSPAR={kant:1,bredd:5.5,start:3,broms:13,kvar:20,kurs:.97,
+  tempo:8,byte:6.9,cykel:4,energi:.35};
+function storGrind(){
+  return ANL.staket.find(s=>s.sandkant&&s.p[0][0]===PADDOCK.x&&
+    s.p[0][1]===PADDOCK.y)?.grindar?.[0];
+}
+function faltLage(x,y,fram){
+  const k=FALTSPAR, sid=Math.min(x,PADDOCK.w-x);
+  const kvar=fram>0?PADDOCK.h-y:y;
+  if(!(sid>=k.kant&&sid<=k.bredd&&Math.abs(fram)>=k.kurs&&
+      kvar>k.broms&&kvar<=PADDOCK.h-k.start))return 0;
+  return kvar>=k.kvar?2:1;
+}
 
 const rektRunt = r => [[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h],[r.x,r.y]];
 const hornRunt = r => [[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]];
@@ -2725,6 +2740,6 @@ function ytaVid(scen,x,y,z){
    skogsstigen, som inte har något belagt underlag. */
 function ytaForRitt(plats){
   if(plats==="ridhus")return "fiber";
-  if(plats==="utebana")return "sand";
+  if(plats==="utebana"||plats==="stor")return "sand";
   return "okand";
 }
