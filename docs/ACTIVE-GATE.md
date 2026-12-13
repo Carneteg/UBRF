@@ -2,7 +2,17 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
-## 2026-12-13 · Blackrock Jack och egen ridväg
+## 2026-12-13 · Efter sammanslagning av #311
+
+Tobias godkände sammanslagningen med det avgränsade webbpaketet, inklusive automatiska uppdateringar av webben och Roblox testmiljö. GitHub sammanfogade `1993fef` till `6f1e334`. Båda obligatoriska kontrollerna gick igenom. Vercel rapporterade lyckad produktionsdistribution. Netlifys förhandsbygge av `1993fef` misslyckades, orsak okänd. Ingen uppgift om att Netlifys publika version är uppdaterad. Roblox automatiska motorprov gick igenom på huvudgrenen. Studio och manuell genomgång är fortfarande **NOT_TESTED**. Beslutet om sammanslagning gällde #311. Nästa del är Jack på `codex/jack-form-20261213`.
+
+### Rättelse av utvecklingsbyggets reservytor efter #311
+
+Ridprovet på 1993fef fann tre fel vid borttaget bildmanifest. Utvecklingsbygget visade de nya ritade ytorna även när den avsiktligt enkla färgreserven skulle visas. Ladda endast ritverktyget i det avgränsade webbpaketet. Kör samma fototexturprov lokalt, utan ändrade jämförelsegränser, och prova även att de 14 ritade ytorna finns i webbpaketet. Håll fotografier utanför webbpaketet även vid fel.
+
+Lokalt omprov på den nya grenen med Chromium och Playwright. `tools/fototexturtest.mjs` gick igenom med samma gränser och servern bunden till 127.0.0.1. `tools/webb-ytor-test.mjs` gick igenom för alla 14 material. Det avgränsade webbpaketets filavtryck med nya Jack var identiskt före och efter rättelsen. [Modell och prov](JACK-RIDVAG-KONTRAKT.md). Rättelsen och den nya närbildsmodellen ingår inte i #311.
+
+## 2026-12-13 · Blackrock Jack och egen ridväg före sammanslagningen
 
 Tobias har sagt ”kör”. [Arbetsavtal](WORKING-AGREEMENT.md) · [Plan](PLAN-STRIDEWAY-KLASS.md) · [Kontrakt, prov och kvarstående arbete](JACK-RIDVAG-KONTRAKT.md). Gren `codex/jack-ridvag-20261213`, ovanpå planens `667b32e`. **BUILT_NOT_VERIFIED / TESTS_DEFERRED**. Del av M1. Separat gren och avgränsade lokala prov godkända. Ingen merge, uppladdning av tillgångar eller publicering.
 
