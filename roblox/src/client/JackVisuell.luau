@@ -25,6 +25,7 @@ local function slapp(s)
 	table.clear(s.dold)
 	if s.grupp then s.grupp:Destroy(); s.grupp=nil end
 	if s.mesh then s.mesh:Destroy(); s.mesh=nil end
+	if s.sadelNat then s.sadelNat:Destroy(); s.sadelNat=nil end
 end
 
 function JackVisuell.slut()
@@ -44,31 +45,31 @@ local function vila(s)
 	assert(aktuell(s),"ritten avslutad")
 end
 
-local function fyll(s)
-	local data=s.data
+local function fyll(s,nat,data,mitt,stel)
 	local kod=game:GetService("EncodingService")
 	local function bin(str,n)
 		local b=kod:Base64Decode(buffer.fromstring(str))
 		assert(buffer.len(b)==n,"ofullständig modell")
 		return b
 	end
-	local H=bin(require(script.Parent.JackHorn),data.horn*9)
-	local V=bin(require(script.Parent.JackVikt),data.horn*11)
-	local F=bin(require(script.Parent.JackYtor),data.ytor*6)
-	local antal=0
-	for _,k in pairs(data.klipp) do antal+=k.antal end
-	s.poser=bin(data.poser,antal*#data.leder*14)
-
-	local nat=s.mesh
+	local steg=if stel then 3 else 11
+	local H=bin(data.H or require(script.Parent.JackHorn),data.horn*9)
+	local V=bin(data.V or require(script.Parent.JackVikt),data.horn*steg)
+	local F=bin(data.F or require(script.Parent.JackYtor),data.ytor*6)
 	local ben={}
-	for i,l in ipairs(data.leder) do
-		ben[i]=nat:AddBone({Name=l[1],ParentId=ben[l[2]],Virtual=false,CFrame=CFrame.new(v(l[3])-s.mitt)})
+	if not stel then
+		local antal=0
+		for _,k in pairs(data.klipp) do antal+=k.antal end
+		s.poser=bin(data.poser,antal*#data.leder*14)
+		for i,l in ipairs(data.leder) do
+			ben[i]=nat:AddBone({Name=l[1],ParentId=ben[l[2]],Virtual=false,CFrame=CFrame.new(v(l[3])-mitt)})
+		end
 	end
 	local horn,norm,farg,palett={},{},{},{}
 	for i=1,data.horn do
 		if i%512==0 then vila(s) end
-		local j,k=(i-1)*9,(i-1)*11
-		local id=nat:AddVertex(las3(H,j)-s.mitt)
+		local j,k=(i-1)*9,(i-1)*steg
+		local id=nat:AddVertex(las3(H,j)-mitt)
 		horn[i]=id
 		local n=Vector3.new(buffer.readi8(H,j+6),buffer.readi8(H,j+7),buffer.readi8(H,j+8))
 		norm[i]=nat:AddNormal(if n.Magnitude>0 then n.Unit else Vector3.yAxis)
@@ -76,6 +77,7 @@ local function fyll(s)
 		local key=r*65536+g*256+b
 		if not palett[key] then palett[key]=nat:AddColor(Color3.fromRGB(r,g,b),1) end
 		farg[i]=palett[key]
+		if stel then continue end
 		local ids,vikt={},{}
 		for h=k+3,k+9,2 do
 			local w=buffer.readu8(V,h+1)
@@ -107,12 +109,41 @@ local function yta(s,d)
 	return d
 end
 
+-- Sätet, fotmålen och serverns byglar sitter kvar. Byt bara den
+-- synliga sadeln och lädren om hela den nya utrustningen går att visa.
+local function sadelvy(s,service,f)
+	if not f.LeftStirrupAttachment or not f.RightStirrupAttachment then return end
+	local tack=s.rig.model:FindFirstChild("Tack")
+	if not tack or not tack:FindFirstChild("Sadel") then return end
+	local data=require(script.Parent.JackSadel)
+	local mitt=v(data.mitt)
+	s.sadelNat=assert(service:CreateEditableMesh(),"inget utrymme för sadel")
+	fyll(s,s.sadelNat,data,mitt,true)
+	local del=service:CreateMeshPartAsync(Content.fromObject(s.sadelNat))
+	s.sadelDel=del
+	assert(aktuell(s),"avbruten sadel")
+	del.Name="Jacks sadel"
+	del.Color=Color3.fromRGB(255,255,255)
+	yta(s,del)
+	s.sadelMitt=mitt-v(s.data.leder[1][3])
+	local p=v(data.faste)
+	s.lader={}
+	for _,sida in ipairs({-1,1}) do
+		local rem=yta(s,Instance.new("Part"))
+		rem.Name="Stigläder"
+		rem.Color=Color3.fromRGB(58,36,24)
+		local punkt=if sida<0 then f.LeftStirrupAttachment else f.RightStirrupAttachment
+		local fran=Vector3.new(sida*math.abs(p.X),p.Y,p.Z)-mitt
+		table.insert(s.lader,{del=rem,fran=fran,till=punkt})
+	end
+end
+
 local function bygg(s)
 	local service=game:GetService("AssetService")
 	s.mesh=assert(service:CreateEditableMesh(),"inget utrymme för nät")
 	s.data=require(script.Parent.JackSteg)
 	s.mitt=v(s.data.mitt)
-	fyll(s)
+	fyll(s,s.mesh,s.data,s.mitt,false)
 	s.grupp=Instance.new("Model")
 	s.grupp.Name="Blackrock Jack · lokal ritt"
 	local d=service:CreateMeshPartAsync(Content.fromObject(s.mesh))
@@ -151,6 +182,14 @@ local function bygg(s)
 	for _,sida in ipairs({-1,1}) do
 		local hand=if sida<0 then f.LeftHandAttachment else f.RightHandAttachment
 		table.insert(s.tyglar,{fram=tygel(),bak=tygel(),sida=sida,bett=Vector3.new(sida*q.X,q.Y,q.Z),hand=hand})
+	end
+	local ok,fel=pcall(sadelvy,s,service,f)
+	if not ok then
+		if s.sadelDel then s.sadelDel:Destroy(); s.sadelDel=nil end
+		if s.sadelNat then s.sadelNat:Destroy(); s.sadelNat=nil end
+		for _,rem in ipairs(s.lader or {}) do rem.del:Destroy() end
+		s.lader=nil
+		if aktuell(s) then warn("[Jack] Behåller ordinarie sadel: "..tostring(fel)) end
 	end
 end
 
@@ -210,8 +249,8 @@ local function posera(s,loco,dt)
 	end
 end
 
-local function spann(del,a,b)
-	del.Size=Vector3.new(.023,.023,(a-b).Magnitude)
+local function spann(del,a,b,bredd)
+	del.Size=Vector3.new(bredd or .023,bredd or .023,(a-b).Magnitude)
 	del.CFrame=CFrame.lookAt((a+b)*.5,b)
 end
 
@@ -221,6 +260,13 @@ local function visa(s,loco,dt,tygel)
 	local mark=-rot.Size.Y/2-rig.humanoid.HipHeight
 	s.del.CFrame=rot.CFrame*CFrame.new(s.mitt+Vector3.new(0,mark,s.fram))
 	posera(s,loco,dt)
+	if s.sadelDel then
+		local kropp=s.ben[1]
+		s.sadelDel.CFrame=s.del.CFrame*kropp.CFrame*kropp.Transform*CFrame.new(s.sadelMitt)
+		for _,rem in ipairs(s.lader) do
+			spann(rem.del,s.sadelDel.CFrame:PointToWorldSpace(rem.fran),rem.till.WorldPosition,.056)
+		end
+	end
 	-- Läs den NYA huvudposen direkt. Motorn kan uppdatera en bones
 	-- TransformedWorldCFrame först efter att bildrutan har ritats.
 	local huvud=s.nacke
@@ -254,7 +300,11 @@ local function visa(s,loco,dt,tygel)
 			if d:IsA("BasePart") then dolj(d) end
 		end
 		for _,d in ipairs(tack:GetChildren()) do
-			if d:IsA("BasePart") and (d.Name=="Tygel" or d.Name:match("^Träns")) then dolj(d) end
+			if not d:IsA("BasePart") then continue end
+			if d.Name=="Tygel" or d.Name:match("^Träns") or
+				(s.sadelDel and (d.Name:match("^Sadel") or d.Name:match("^Underlägg") or d.Name=="Stigläder")) then
+				dolj(d)
+			end
 		end
 		s.visas=true
 	end

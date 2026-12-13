@@ -3,7 +3,7 @@
    Kör node tools/exportera-jack.mjs [--kontrollera]. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {m,trans,tygel,C,V,skala,sadel,tillRoblox,pos} from "./jack-rorelse.mjs";
+import {m,trans,tygel,C,V,skala,sadel,sadelNat,bygel,tillRoblox,pos} from "./jack-rorelse.mjs";
 const url=f=>new URL("../roblox/src/"+f,import.meta.url);
 const las=f=>fs.readFileSync(url(f),"utf8");
 const kontroll=process.argv.includes("--kontrollera");
@@ -121,3 +121,30 @@ skriv("JackSteg",[
   "  trans={",...saker,"  },","  klipp={",...faser,"  },",
   "  poser="+b64(Buffer.concat(data))+",","}"
 ].join("\n"));
+
+// Sadel, gjord och schabrak rör sig som en enhet med bålen. Ett
+// separat nät kan falla tillbaka utan att klienten tappar Jack.
+function exporteraSadel(b){
+  const H=Buffer.alloc(b.antal*9), V=Buffer.alloc(b.antal*3), F=Buffer.alloc(b.i.length*2);
+  const min=[Infinity,Infinity,Infinity], max=min.map(x=>-x);
+  assert.ok(b.antal<65536&&b.i.length/3<20000);
+  for(let i=0;i<b.antal;i++){
+    const p=mul(tillRoblox(las3(b.p,i)),skala), n=tillRoblox(las3(b.n,i));
+    for(let j=0;j<3;j++){
+      fix(H,i*9+2*j,p[j],10000);
+      const q=H.readInt16LE(i*9+2*j)/10000;
+      min[j]=Math.min(min[j],q);
+      max[j]=Math.max(max[j],q);
+      H.writeInt8(Math.round(n[j]*127),i*9+6+j);
+      V[i*3+j]=Math.round(255*b.c[i*3+j]);
+    }
+  }
+  for(const [i,id] of b.i.entries())F.writeUInt16LE(id+1,2*i);
+  const mitt=min.map((x,i)=>(x+max[i])/2);
+  skriv("JackSadel",[
+    "{","  mitt="+rad(mitt)+", horn="+b.antal+", ytor="+b.i.length/3+",",
+    "  faste="+rad(mul(tillRoblox(bygel.faste),skala))+",",
+    "  H="+b64(H)+",","  V="+b64(V)+",","  F="+b64(F)+",","}"
+  ].join("\n"));
+}
+exporteraSadel(sadelNat);

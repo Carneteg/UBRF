@@ -53,12 +53,17 @@ end}
 Content={fromObject=function(nat) return nat end}
 local mode="ok"
 local antal,natNu,del=0,nil,nil
+local tillSadel=false
+local sadelNu=nil
 local function skapa()
 	antal+=1
+	local liten=tillSadel
+	tillSadel=false
+	if liten and mode=="sadelminne" then return nil end
 	if mode=="minne" then return nil end
 	if mode=="nekad" then error("saknar API") end
 	local n={b=0,v=0,t=0,c=0,no=0,y=0,f=0}
-	natNu=n
+	if liten then sadelNu=n else natNu=n end
 	function n:AddBone(x)
 		assert(x.Virtual==false and (self.b==0 or x.ParentId<=self.b))
 		self.b+=1; return self.b
@@ -89,6 +94,12 @@ local function skapa()
 	return n
 end
 __services.AssetService={CreateEditableMesh=skapa,CreateMeshPartAsync=function(_,n)
+	if n==sadelNu then
+		assert(n.b==0 and n.v==JackSadel.horn and n.t==JackSadel.ytor and n.no==n.v and n.f==n.t and n.y==n.t)
+		if mode=="avbrytSadel" then JackVisuell.slut() end
+		return Instance.new("MeshPart")
+	end
+	tillSadel=rig.attachments.LeftStirrupAttachment~=nil
 	assert(n.b==24 and n.v==9771+485 and n.t==19262+688 and n.t<20000 and n.no==n.v and n.f==n.t and n.y==n.t)
 	del=Instance.new("MeshPart")
 	del.HasSkinnedMesh=mode~="stel"
@@ -229,4 +240,39 @@ hast:SetAttribute("HorseId","annan")
 JackVisuell.steg(loco,.01)
 aterstalld()
 assert(natNu.borta)
+-- Den gamla sadeln ska vara kvar tills den nya finns i sin helhet.
+hast:SetAttribute("HorseId","blackrock_jack")
+local bygel=ny("Part","Stigbygel",tack)
+local lader=ny("Part","Stigläder",tack)
+local filt=ny("Part","Underläggets flik",tack)
+bygel.LocalTransparencyModifier=.1
+lader.LocalTransparencyModifier=.4
+filt.LocalTransparencyModifier=.25
+rig.attachments.LeftStirrupAttachment={WorldPosition=Vector3.new(-.95,3.5,0)}
+rig.attachments.RightStirrupAttachment={WorldPosition=Vector3.new(.95,3.5,0)}
+for _,prov in ipairs({"sadelminne","avbrytSadel","ok"}) do
+	mode=prov
+	JackVisuell.start(rig)
+	JackVisuell.steg(loco,.02)
+	local grupp=workspace:FindFirstChild(vy)
+	if mode=="avbrytSadel" then
+		assert(not grupp and sadelNu.borta and natNu.borta)
+	elseif mode=="sadelminne" then
+		assert(grupp and not grupp:FindFirstChild("Jacks sadel"))
+		assert(kropp.LocalTransparencyModifier==1 and sadel.LocalTransparencyModifier==.3)
+	else
+		local nySadel=assert(grupp:FindFirstChild("Jacks sadel"))
+		assert(nySadel.Anchored and not nySadel.CanCollide and not nySadel.CanQuery)
+		assert(sadel.LocalTransparencyModifier==1 and filt.LocalTransparencyModifier==1)
+		assert(lader.LocalTransparencyModifier==1 and bygel.LocalTransparencyModifier==.1)
+		local fore=nySadel.CFrame.Position
+		root.CFrame=CFrame.new(2,3,0)
+		JackVisuell.steg(loco,0)
+		assert(math.abs(nySadel.CFrame.Position.X-fore.X-2)<.0001)
+	end
+	JackVisuell.slut()
+	aterstalld()
+	assert(natNu.borta and (not sadelNu or sadelNu.borta))
+	assert(lader.LocalTransparencyModifier==.4 and filt.LocalTransparencyModifier==.25)
+end
 print("OK · modell, utrustning, rörelse, minne, nekad åtkomst, avbrott, ny ritt och hästbyte")
