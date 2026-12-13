@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {pos,tillRoblox,m,V,skala,stod,sulor} from "./jack-rorelse.mjs";
+import {pos,tillRoblox,m,V,skala,stod,sulor,vektor} from "./jack-rorelse.mjs";
 const cwd=new URL("../",import.meta.url);
 const run=(cmd,...args)=>execFileSync(cmd,args,{cwd,encoding:"utf8",maxBuffer:5e6});
 run("python3","roblox/tests/build.py","tests/klient-jack.spec.luau");
@@ -52,12 +52,18 @@ for(let i=0;i<m.idx.length;i+=3){
   for(const id of ids)riktad+=dot(n,[0,1,2].map(j=>horn.readInt8(id*9+6+j)/127))/3;
 }
 assert.ok(volym>0 && riktad/yta>.8,"Ytorna måste vara vända utåt");
+// En kontroll av ledpunkter ensamma missar vridningen i sista leden.
+// Prova även synliga hörn i spetsen och där båda lederna bär taglet.
+const tip=m.leder.indexOf(m.nod.Tip);
+const tagel=Array.from({length:m.antal},(_,j)=>j)
+  .filter(j=>vikt[j*11+5]===tip+1&&vikt[j*11+6]>0);
+assert.ok(tagel.some(j=>vikt[j*11+6]===255)&&tagel.some(j=>vikt[j*11+6]<255));
 const resultat={};
 for(const line of ut.split("\n").filter(l=>l.startsWith("POSE "))){
   const [,rad,t,cykel,...ben]=line.split(" "), fas=+t;
   const r=resultat[rad]??={bilder:0,nyckel:0,mellan:0,sula:0};
   const nyckel=(r.bilder++%2===0);
-  const W=pos(rad,fas,+cykel).leder;
+  const {leder:W,horn:hud,M}=pos(rad,fas,+cykel,0,true);
   const leder=ben.map(b=>b.split(",").map(Number));
   assert.equal(leder.length,bind.length);
   if(process.argv.includes("--byt-ben"))[leder[6],leder[15]]=[leder[15],leder[6]];
@@ -75,6 +81,22 @@ for(const line of ut.split("\n").filter(l=>l.startsWith("POSE "))){
     if(nyckel)r.nyckel=Math.max(r.nyckel,diff);
     else r.mellan=Math.max(r.mellan,diff);
   }
+  const q=leder[tip];
+  if(process.argv.includes("--stel-svans"))q.splice(3,4,0,0,0,1);
+  r.boj=Math.max(r.boj||0,Math.abs(q[5]));
+  if(fas===0)r.start=q;
+  if(fas===1&&rad!=="sprang")assert.ok(dist(q,r.start)<.0001,rad+" svans vid cykelskarv");
+  for(const j of tagel){
+    const bas=las(j);
+    let p=[0,0,0];
+    for(const k of [3,5]){
+      const b=vikt[11*j+k]-1, w=vikt[11*j+k+1]/255;
+      p=plus(p,gang(punkt(b,minus(bas,bind[b])),w));
+    }
+    const webb=tillRoblox(vektor(M,...hud.subarray(3*j,3*j+3)));
+    r.tagel=Math.max(r.tagel||0,dist(webb,p));
+    if(nyckel)assert.ok(dist(webb,p)<.001,rad+" svansspets");
+  }
   if(rad==="sprang"||rad==="halt")continue;
   for(const [i,hov] of sulor.entries()){
     if(!stod(rad,fas,i).bar)continue;
@@ -88,9 +110,12 @@ for(const line of ut.split("\n").filter(l=>l.startsWith("POSE "))){
 }
 assert.equal(Object.keys(resultat).length,7);
 for(const [rad,r] of Object.entries(resultat)){
-  console.log(rad,r.bilder,"bilder · största avvikelse i mm (led, mellanläge, stödsula)",
-    ...[r.nyckel,r.mellan,r.sula].map(x=>(1000*x).toFixed(2)));
+  console.log(rad,r.bilder,"bilder · största avvikelse i mm (led, mellanläge, stödsula, tagel)",
+    ...[r.nyckel,r.mellan,r.sula,r.tagel].map(x=>(1000*x).toFixed(2)));
 }
 for(const [rad,r] of Object.entries(resultat)){
+  if(rad==="halt")assert.equal(r.boj,0);
+  else if(rad!=="sprang")assert.ok(r.boj>.01,rad+" stel svans");
+  assert.ok(r.tagel<.02,rad+" tagel i mellanläge");
   assert.ok(r.nyckel<.001&&r.mellan<.02&&r.sula<.003,rad);
 }

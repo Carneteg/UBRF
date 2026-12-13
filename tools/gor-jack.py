@@ -6,6 +6,7 @@ Ingen extern mesh, bild, tjänst eller förinspelad rörelse.
 """
 import bpy
 import bmesh
+from mathutils.bvhtree import BVHTree
 import json
 import math
 import struct
@@ -69,7 +70,7 @@ skin([(.39,1.28,.26,.31),(.60,1.44,.253,.313),(.727,1.588,.205,.28),
 # Huvud, ganascher, avsmalnande nosrygg och mule
 skin([(1.005,1.94,.075,.08),(1.08,1.907,.14,.164),(1.144,1.85,.149,.181),
       (1.21,1.766,.132,.146),(1.275,1.68,.112,.113),(1.354,1.57,.097,.092),
-      (1.395,1.516,.109,.107),(1.43,1.475,.091,.087),(1.45,1.446,.058,.050)],
+      (1.395,1.516,.106,.114),(1.43,1.475,.093,.092),(1.461,1.437,.067,.067),(1.47,1.424,.041,.046)],
      n=26, axis=-.958)
 for side in [-1,1]:
     oval(.067*side,1.772,1.137,.085,.132,.133)
@@ -77,13 +78,13 @@ for side in [-1,1]:
     for front in [True,False]:
         x = side*(.163 if front else .186)
         if front:
-            rows=[(.47,1.456,.121,.156),(.56,1.293,.15,.203),(.59,1.12,.148,.166),
+            rows=[(.405,1.54,.038,.058),(.465,1.438,.115,.144),(.56,1.293,.15,.203),(.59,1.12,.148,.166),
                   (.52,.949,.112,.131),(.56,.825,.088,.093),(.60,.664,.058,.056),
                   (.626,.582,.068,.071),(.625,.526,.058,.063),(.61,.456,.044,.049),
                   (.605,.285,.041,.046),(.60,.218,.057,.063),(.614,.16,.048,.045),
                   (.65,.082,.054,.06)]
         else:
-            rows=[(-.735,1.444,.091,.173),(-.748,1.30,.135,.233),(-.721,1.105,.153,.245),
+            rows=[(-.7,1.50,.036,.086),(-.735,1.426,.107,.166),(-.748,1.30,.135,.233),(-.721,1.105,.153,.245),
                   (-.652,.957,.131,.205),(-.676,.866,.119,.162),(-.76,.725,.091,.121),
                   (-.833,.60,.064,.08),(-.85,.545,.063,.078),(-.845,.482,.055,.063),
                   (-.829,.374,.043,.048),(-.818,.235,.044,.048),(-.817,.203,.059,.067),
@@ -101,45 +102,114 @@ for kind in ("SMOOTH","TRIANGULATE","DECIMATE"):
         m.ratio=min(1.,11800/len(ob.data.polygons))
     bpy.ops.object.modifier_apply(modifier=m.name)
 body=ob.data
+yta=BVHTree.FromPolygons([v.co for v in body.vertices],[t.vertices[:] for t in body.polygons])
 verts,faces,groups=[],[],[]
 
+def ansikte(side, center, rings, turn, slope, n=18):
+    """Ringar från huden in mot mitten. Hålighet och ögonlock har egen profil."""
+    start=len(verts)
+    for i,(depth,w,h,tag) in enumerate(rings):
+        for j in range(n):
+            t=math.tau*j/n
+            u=w*math.cos(t)
+            v=h*math.sin(t)*(1-.26*abs(math.cos(t)))+slope*u
+            verts.append((side*(center[0]+depth-turn*u),center[1]+v,center[2]+u))
+            groups.append(tag)
+            if i:
+                a=start+i*n+j
+                b=start+i*n+(j+1)%n
+                faces.append((a-n,b-n,b,a))
+    faces.extend([tuple(range(start+n-1,start-1,-1)),tuple(range(len(verts)-n,len(verts)))])
+
 for side in [-1,1]:
-    # Öron med mörk insida, ögonlock, ögonvrå och glimt
-    skin([(1.056,1.998,.054,.066,.079*side),(1.057,2.073,.052,.052,.093*side),
-          (1.071,2.151,.04,.045,.112*side),(1.099,2.218,.008,.01,.126*side)],
-         "ear",12,math.pi/2)
-    oval(.107*side,2.118,1.107,.028,.063,.011,"inside",10)
-    oval(.139*side,1.887,1.205,.027,.039,.056,"lid")
-    oval(.157*side,1.88,1.214,.019,.027,.042,"eye")
-    oval(.174*side,1.889,1.228,.004,.006,.008,"light",8)
-    oval(.095*side,1.526,1.433,.013,.028,.041,"nostril",12)
+    # Skålformat öra. Insidan ligger i samma yta som ytterkanten.
+    start=len(verts)
+    skin([(1.049,1.995,.043,.049,.073*side),(1.054,2.053,.052,.044,.087*side),
+          (1.061,2.105,.046,.039,.102*side),(1.070,2.154,.035,.031,.116*side),
+          (1.082,2.18,.022,.021,.12*side),(1.091,2.193,.009,.009,.118*side)],
+         "ear",16,math.pi/2)
+    for i in range(1,5):
+        for j in range(9,16):
+            idx=start+16*i+j
+            x,y,z=verts[idx]
+            f=math.sin((j-8)*math.pi/8)
+            verts[idx]=(x,y,z-f*f*(.016,.046,.032,.009)[i-1])
+            groups[idx]="inside" if f>.65 else "rim"
+    # Ögonvrå, markerat övre lock och en liten ljusreflex.
+    ansikte(side,(.135,1.88,1.214),
+        [(-.031,.057,.043,"ear"),(.006,.055,.033,"brow"),(.012,.046,.025,"lid"),
+         (.013,.041,.020,"eye"),(.018,.029,.016,"iris"),(.019,.024,.009,"eye")],.21,-.19)
+    oval(.153*side,1.889,1.224,.0025,.0035,.005,"light",7)
+    ansikte(side,(.098,1.527,1.435),
+        [(-.019,.05,.034,"mule"),(.006,.043,.03,"mule"),(.01,.038,.025,"rim"),
+         (.006,.032,.019,"nostril"),(-.001,.025,.014,"nostril")],.28,.32)
+    # Mungipan följer mulens rundning.
+    # Lägg sömmen på det färdiga nätet även efter Blenders förenkling.
+    som=[]
+    for i in range(14):
+        t=i/13
+        v=t*math.pi/2
+        ut=Vector((side*math.cos(v),0,math.sin(v)))
+        mitt=Vector((0,1.477-.049*t,1.378+.051*t))
+        pos,normal,_,_=yta.ray_cast(mitt+ut*.3,-ut)
+        assert pos is not None
+        r=.0038 if i>0 else .001
+        som.append((pos.z,pos.y,r,r,pos.x))
+    start=len(verts)
+    skin(som,"lip",7,axis=0)
+    # Följ rundningen i horisontalplanet ända till mittlinjen.
+    for i,(z,y,r,_,x) in enumerate(som):
+        a=i*math.pi/26
+        for j in range(7):
+            t=math.tau*j/7
+            verts[start+i*7+j]=(x+r*math.cos(t)*math.cos(a),y+r*math.sin(t),
+                                  z+r*math.cos(t)*math.sin(a)*side)
     for z,x in [(.65,.163),(-.762,.186)]:
         skin([(z+.039,0,.077,.10,x*side),(z+.039,.017,.078,.10,x*side),
               (z+.02,.088,.065,.077,x*side),(z,.112,.058,.064,x*side)],
              "hoof",16,math.pi/2)
 
-# Tofsar över mankammen och en mjuk svans med enskilda silhuettstrån.
-for i in range(20):
-    t = i/19
-    z=.478+.526*t
-    y=1.604+.431*t+.046*math.sin(math.pi*t)
-    length=.17+.064*math.sin(i*1.72)
-    skin([(z-.027,y-.067,.039,.041,0),(z,y+.036,.055,.046,-.032),
-          (z-.019,y+.007,.052,.044,-.086),(z-.071,y-length*.5,.035,.037,-.146),
-          (z-.108,y-length,.004,.006,-.177)],"mane",8,axis=None)
-for i in range(6):
-    x=.024*(i-2.5)
-    skin([(1.046,2.002,.041,.038,x),(1.119,2.068,.034,.048,x),
-          (1.228,2.025,.032,.04,x-.01),(1.30,1.94+.026*math.cos(i),.004,.006,x-.02)],
-         "mane",8,axis=None)
-for i in range(12):
-    a=math.tau*i/12
-    x=.077*math.cos(a)
-    dz=.068*math.sin(a)
-    skin([(-.91,1.43,.05,.051,x*.42),(-1.048,1.395,.05,.067,x*.74),
-          (-1.133+dz*.66,1.17,.058,.069,x),(-1.18+dz,.86,.059,.068,x*.94),
-          (-1.18+dz,.62,.043,.062,x+.026),(-1.24+dz,.27+.13*math.cos(3*a),.008,.012,x+.041)],
-         "tail",9,axis=None)
+# Sammanhängande mankam och förskjutna, avsmalnande lockar.
+def kam(t):
+    return .448+.607*t,1.573+.458*t+.077*math.sin(math.pi*t)
+skin([(*kam(i/18),.052,.065,-.021) for i in range(19)],"mane",12,axis=None)
+for i in range(21):
+    t=i/21
+    z,y=kam(t)
+    f=math.sin(i*2.39)
+    length=.218+.056*math.sin(i*.8)+.022*f
+    x=-.214+.102*t-.006*f
+    skin([(z-.047,y-.058,.033,.039,0),(z,y+.026,.046,.047,-.032),
+          (z-.037,y+.016,.041,.045,-.076),
+          (z-.087,y-.049,.032,.044,x*.89),
+          (z-.128+.014*f,y-length*.66,.021,.032,x),
+          (z-.182+.032*f,y-length,.003,.004,x-.021)],"mane",8,axis=None)
+# Tunnare överhår följer manens naturliga fall.
+for i in range(13):
+    t=(i+.45)/13
+    z,y=kam(t)
+    f=math.sin(i*2.15)
+    x=-.22+.10*t
+    skin([(z,y,.021,.023,-.041),(z-.025,y+.038,.022,.023,-.076),
+          (z-.073,y+.008,.016,.022,x*.76),(z-.145,y-.109,.012,.017,x-.014),
+          (z-.192+.016*f,y-.231+.083*f,.002,.003,x-.032)],"mane",6,axis=None)
+for i in range(7):
+    x=.018*(i-3)
+    skin([(1.014,2.001,.027,.046,x),(1.1,2.032,.032,.063,x),
+          (1.199,2.011,.026,.05,x+.012),(1.265,1.989,.019,.02,x+.021),
+          (1.296,1.923+.031*math.cos(i*1.2),.003,.003,x+.032)],"mane",7,axis=None)
+
+for i in range(13):
+    a=math.tau*i/13
+    x=.067*math.cos(a)
+    dz=.06*math.sin(a)
+    u=math.sin(i*2.4)
+    skin([(-.91,1.43,.047,.05,x*.38),(-1.048,1.392,.053,.062,x*.7),
+          (-1.133+dz*.66,1.17,.055,.065,x),(-1.176+dz,.872,.061,.067,x),
+          (-1.164+dz,.636,.052,.058,x+.019),(-1.19+dz,.416+.04*u,.041,.045,x*.86+.028),
+          (-1.229+dz,.285+.069*u,.022,.023,x*.73+.034),
+          (-1.27+dz+.03*u,.211+.071*u,.003,.005,x*.72+.044+.021*u)],
+         "tail",8,axis=None)
 detail=object_from_rings().data
 
 bones=[]
@@ -151,7 +221,7 @@ def chain(*items):
 
 chain(("Root",(0,1.23,0)))
 chain(("Neck",(0,1.395,.5)),("Poll",(0,1.935,1.055)),("Muzzle",(0,1.48,1.417)))
-chain(("Tail",(0,1.442,-.93)),("Tip",(0,.4,-1.207)))
+chain(("Tail",(0,1.442,-.93)),("Tip",(0,.93,-1.159)))
 for sign,name in [(-1,"L"),(1,"R")]:
     f=.163*sign
     h=.186*sign
@@ -169,8 +239,10 @@ def ease(v):
 def weights(v,tag):
     x,y,z=v
     s="L" if x<0 else "R"
-    if tag=="tail": return {"Tail":1}
-    if tag in ("lid","eye","light","nostril","ear","inside"): return {"Poll":1}
+    if tag=="tail":
+        f=ease((1.2-y)/.58)
+        return {"Tail":1-f,"Tip":f}
+    if tag in ("lid","eye","light","nostril","ear","inside","rim","lip","brow","iris","mule"): return {"Poll":1}
     if y>1.31 and z>.2:
         neck=ease((z+y*.75-1.42)/.55)
         head=ease((z-.87)/.22)
@@ -194,6 +266,7 @@ coat,mane,muzzle=re.search(r'blackrock_jack:\{farg:"(#\w+)",man:"(#\w+)",mule:"(
 def rgb(code):
     return [int(code[i:i+2],16) for i in (1,3,5)]
 palette={"eye":"#130f0a","light":"#f8f2d4","lid":"#2e211b","nostril":"#100d0d","inside":"#211711",
+         "mule":muzzle,"brow":"#35251d","rim":"#332724","iris":"#362519","lip":"#170f0e",
          "hoof":"#463e39","tail":mane,"mane":mane,"ear":coat}
 
 def colour(v,tag):
@@ -203,7 +276,8 @@ def colour(v,tag):
     else: base=rgb(coat)
     k=1
     if tag=="coat":
-        k=.94+.30*ease((y-.82)/.62)+.095*math.sin(z*12+y*8)
+        k=.94+.30*ease((y-.82)/.62)+.05*math.sin(z*12+y*8)
+        k+=.09*math.sin(z*3+abs(x)*13+y*6)+.025*math.cos(y*85-z*29)
         k*=.69+.31*ease((y-.21)/.52)
     if tag in ("tail","mane"): k=1.25+.19*math.sin(x*109+z*48)
     return [min(255,round(a*k)) for a in base]+[255]

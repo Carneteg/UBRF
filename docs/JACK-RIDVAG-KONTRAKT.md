@@ -72,3 +72,19 @@ Starttipset för 22-sekunderspasset låg kvar under egen ridning. En hjälp för
 ### Katalogstyrt modellval vid integration
 
 GitHubs kontroll av generisk hästkod stoppade två direkta individjämförelser i Roblox. Båda motorerna ska läsa modellfil från hästkatalogen. Servern skickar valet tillsammans med hästen. Häst utan val, okänd fil och ändrad identitet under laddning ska behålla eller återfå ordinarie häst. Ingen ändring av rörelse, storlek eller hästfakta. Kontrollera export, generell hästkontroll, faktisk webbmodell, isolerad klient och återställning.
+
+## Nästa del · Jack i närbild · kontrakt före kod
+
+Bas 1993fef. Tobias prioriterar Jack. JEV_DECISION: JEV_NOT_NEEDED. I modellvyn sticker ögon och näsborrar ut som kulor, manen ser ut som en rad lika tofsar, bogen har en skarp kant och hela svansen vrids som ett stycke. I ryttarvyn syns främst man och öron. Förfina silhuett, mule, ögon och man. Ge svansens nedre del eftersläpning med befintliga leder utan att ändra stegtakt, bett, sits eller styrning.
+
+Källor: färg, man, mule och frånvaro av bläs enligt src/spel/hastar.js. Individuell form, tagellängd och rörelse är [REFERENCE GAP]. Modellens proportioner, materialvariation och eftersläpning är illustrativa [ASSUMPTION]. Inga påståenden om verkliga mått. Inga nya tecken, bildfiler, köpta tillgångar eller externa modeller. Samma glb ger båda motorerna formen och färgerna.
+
+Kontrollera egen modell jämfört med tidigare i profil och närbild, webb i sadelvy och sidovy, gångarter, markkontakt, överföring av svansens verkliga hörn till Luau, cykelskarv, återgång till halt och reservmodell. En stel svans ska ge fel i isolerat motprov. Håll Roblox under 20 000 trianglar och ordinarie gränser för filer. Ingen ändring av andra hästars poser. Studio, fysisk pekskärm, bedömning mot rörelsefilm och oberoende granskning kvarstår.
+
+### Genomfört på codex/jack-form-20261213 efter #311
+
+- [Närbild i Blender](../audits/bilder/jack-narbild-20261213.jpg) av spelets egen modell i vilopos med separat ljussättning. Bilden visar formen och ligger utanför webbpaketet. Slutlig likhet med Jack kräver mänsklig bedömning. Modellen är fortfarande stiliserad.
+- Öronens insida följer örats form. Ögonlock, ögonvrå, näsborre och mungipa har egna konturer. Vid närkontroll syntes glipa under pannluggen och en friliggande mungipa. Pannluggen har sänkts. Mungipan följer det färdiga nätet med strålprov. Mjukare övergång mellan bog och bål. Man i flera skikt. De nedersta svansstråna vägs mot en andra led som reagerar senare än roten. Samma befintliga 24 leder. Ingen styrändring.
+- Egen modell från Blender 4.3.2, 9 771 hörn och 19 262 trianglar. Filavtryck SHA-256 `08eef32463671366472bb2e4dfdab26a9436fc5e9aff1a9745076f7dc022fe95`. Inga inbakade bilder eller externa filer i modellen. Källhash Roblox `20f0a801bb8a4714b9ee009144a584a78d9ebf5afc59076b1855c796964bf317`. Webbpaket `19eebd7d96d671464b1db017664fd23a0fbf6b0094ab9d91bc5423a78b6c34f4`.
+- Lokala prov med isolerade data. Chromium och Playwright visade Jack i sadelvy och sidovy. `egen-ridvag-test.mjs` gick igenom med A → K → M → C → A vid valda punkter, skritt till A med byte av mål till K samt trav och vänster galopp. `hastmodelltest.mjs --jack`, `gangposetest.mjs`, `jack-sulor-test.mjs`, generisk hästkontroll, exportkontroller och webbpaketets motprov gick igenom.
+- `jack-overforing-test.mjs` jämför nu även den animerade svansens hörn mot Luau med simulerade motordelar. 777 provlägen, högst 0,58 mm avvikelse för tagel och 1,37 mm golvavstånd för bärande sula. Vid ledpunkterna mellan nycklar var största skillnaden 16,62 mm under språng. `--stel-svans`, `--byt-ben` och `--vand` gav avsett fel. Detta mäter överföring mellan spelversioner. Verklig rörelse, klippning mot ryttare och utrustning, minnesgränser och bildfrekvens i Studio, andra spelares vy och fysisk pekskärm är **NOT_TESTED**.
