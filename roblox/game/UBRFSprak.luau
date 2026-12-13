@@ -481,6 +481,14 @@ Sprak.text = {
 		sv = "Ta hand om hästen",
 		en = "Take care of your horse",
 	},
+	["hud.passet_osparat"] = {
+		sv = "Passet är klart men inte sparat",
+		en = "Session complete but not saved",
+	},
+	["lektionsminne.nasta_pass"] = {
+		sv = "Nästa gång kan du välja ”%s” hos Ugneta.",
+		en = "Next time, try “%s” with Ugneta.",
+	},
 	["hud.passet_sparat"] = {
 		sv = "Passet är klart och sparat",
 		en = "The session is done and saved",

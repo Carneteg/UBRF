@@ -68,6 +68,10 @@ local Net = Core.Networking
 local MINIMAL_UI = true
 
 local PreparationController = {}
+local nastaPass: ((any) -> string?)? = nil
+function PreparationController.satNastaPass(fn: (any) -> string?)
+	nastaPass = fn
+end
 
 --[[ ══ SKÖTSELMINNET (C) — docs/CARE-MEMORY-CONTRACT.md ══════════════════
 	Serverns projektion av spelarens EGNA första gånger (halsa, visitera,
@@ -2083,8 +2087,12 @@ function rita(vy: any)
 			prompten som bär den handlingen; panelen har inga rader att trycka. ]]
 		for _, r in pairs(rader) do r.ram.Visible = false end
 		doljOanvanda(anvanda)
-		if rubrik then rubrik.Text = Sprak.t("hud.passet_sparat") end
-		avsluta("raknat", 0, Sprak.t("hud.bra_jobbat"), true)
+		if rubrik then
+			rubrik.Text = if senastePass.sparat == true then Sprak.t("hud.passet_sparat")
+				else Sprak.t("hud.passet_osparat")
+		end
+		local tips = nastaPass and nastaPass(senastePass.minne)
+		avsluta("raknat", 0, tips or Sprak.t("hud.bra_jobbat"), true)
 		return
 	end
 
