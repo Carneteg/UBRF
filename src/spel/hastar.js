@@ -176,8 +176,8 @@ const UTSEENDE_FOTO={
     sett:["farg","man","mule","blas"],osett:["strumpor"]},
 
   /* ── PONNYER ──────────────────────────────────────────────────── */
-  /* Mörkbrun, nästan svart, svart man. Inga vita tecken på huvudet. */
-  blackrock_jack:{farg:"#3A2A22",man:"#1C1512",mule:"#2A1F1A",
+  /* Svart enligt Tobias 2026-12-13. Svart man. Inga vita tecken på huvudet. */
+  blackrock_jack:{farg:"#191B1E",man:"#0D0E10",mule:"#212225",
     tecken:{blas:false,strumpor:[0,0,0,0]},
     sett:["farg","man","mule","blas"],osett:["strumpor"]},
   /* Vit skimmel med vit man. Benen syns; inga urskiljbara strumpor —

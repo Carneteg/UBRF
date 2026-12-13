@@ -32,6 +32,7 @@ assert.equal(bind.length,24);
 const las=i=>[0,2,4].map(d=>horn.readInt16LE(9*i+d)/10000);
 for(let i=0;i<m.antal;i++){
   assert.ok(dist(las(i),gang(spegla(m.pos.subarray(3*i,3*i+3)),skala))<.0001);
+  for(let j=0;j<3;j++)assert.equal(vikt[i*11+j],Math.round(255*m.rgb[4*i+j]),"färg vid hörn "+i);
   for(let j=0;j<4;j++){
     assert.equal(vikt[i*11+3+j*2],m.led[4*i+j]+1);
     assert.equal(vikt[i*11+4+j*2],Math.round(m.vikt[4*i+j]*255));
