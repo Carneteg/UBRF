@@ -493,6 +493,22 @@ Sprak.text = {
 		sv = "Passet är klart och sparat",
 		en = "The session is done and saved",
 	},
+	["hud.ritt_samma"] = {
+		sv = "Samma häst igen",
+		en = "Ride the same horse again",
+	},
+	["hud.ritt_ny"] = {
+		sv = "Rid igen — ny häst",
+		en = "Ride a different horse",
+	},
+	["hud.ritt_detaljer"] = {
+		sv = "Mer om passet",
+		en = "Ride details (in Swedish)",
+	},
+	["eftervard.delad_klar"] = {
+		sv = "Du hjälpte till. Stallet tar hand om resten.",
+		en = "You helped out. The stable takes care of the rest.",
+	},
 	["hud.bra_jobbat"] = {
 		sv = "Bra jobbat. Du har ridit ditt pass idag.",
 		en = "Well done. You have ridden your session today.",
