@@ -11,7 +11,7 @@ function mount(hall){
      tangenthändelsernas tider, och provet ska kunna lägga ett helt håll
      MELLAN två bildrutor. */
   const klocka={T:0};
-  const c={console,Math,performance:{now:()=>klocka.T},InputFeel:{ride:x=>x},HJALP_KANON:{STYR_FULLT:.72},
+  const c={window:{},console,Math,performance:{now:()=>klocka.T},InputFeel:{ride:x=>x},HJALP_KANON:{STYR_FULLT:.72},
     clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),
     G:{scen:'gard',hastId:null,hastMott:false},
     addEventListener:(n,f)=>(events[n]??=[]).push(f),
@@ -36,18 +36,36 @@ function mount(hall){
   vm.runInContext(read('src/input-impulse.js'),c);
   vm.runInContext(between(world,'const VD={','/* ── GÅ HIT'),c);
   vm.runInContext(between(game,'const RIDIN=','/* ── Speltillstånd'),c);
+  vm.runInContext(between(game,'function ridAvsittVantar()', 'function ridAvsittning()'),c);
   vm.runInContext(between(world,'function interagera(){','/* Boxarnas'),c);
   vm.runInContext(between(world,'function gaTill(scen,spawn){','function startaVandring(){'),c);
   vm.runInContext(between(world,'function startaVandring(){','function hudLage('),c);
   vm.runInContext(between(scenes,'function overlay(on,html){','/* ── Meny'),c);
   vm.runInContext('this.IN=IN;this.RIDIN=RIDIN;this.VD=VD;this.interact=interagera;this.go=gaTill;this.start=startaVandring;this.show=overlay;this.rideStep=stegaInput;',c);
-  c.key=(type,code='KeyE',repeat=false)=>{for(const f of events[type]||[])f({code,repeat,preventDefault(){}});};
+  c.key=(type,code='KeyE',repeat=false,target=null)=>{for(const f of events[type]||[])f({code,repeat,target,preventDefault(){}});};
   c.sample=()=>c.interact();
   c.calls=()=>calls;c.near=x=>{near=x;};c.tid=ms=>{klocka.T=ms;};
   return c;
 }
 let count=0;
 function test(name,fn){fn();count++;console.log('OK',name);}
+for(const code of ['KeyW','ArrowUp']){
+  test(code+' mellan bildrutor ger en enda puls som släpps vid fokusbyte',()=>{
+    const c=mount();c.G.scen='lektion';c.G.p3=true;
+    c.key('keydown',code);c.key('keydown',code,true);c.key('keyup',code);
+    assert.equal(c.RIDIN.skankel,0);assert.ok(c.IN.driv>0);assert.equal(c.IN.drivN,1);
+    c.key('blur');assert.equal(c.IN.driv,0);
+  });
+  test(code+' ger ingen ridpuls till fots, i textfält eller under paus och avsittning',()=>{
+    const c=mount();
+    c.key('keydown',code);c.key('keyup',code);
+    c.G.scen='lektion';c.G.p3=true;
+    c.key('keydown',code,false,{tagName:'textarea',closest(){}});
+    c.show(true);c.key('keydown',code);c.key('keyup',code);c.show(false);
+    c.G.avsitt={vantar:true};c.key('keydown',code);
+    assert.equal(c.IN.drivN,0);assert.equal(c.RIDIN.skankel,0);
+  });
+}
 test('kort keydown och keyup mellan bildrutor ger exakt en interaktion',()=>{
   const c=mount();c.key('keydown');c.key('keyup');assert.equal(c.IN.ned.KeyE,false);
   c.sample();c.sample();assert.equal(c.calls(),1);
