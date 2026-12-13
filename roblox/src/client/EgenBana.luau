@@ -1,0 +1,359 @@
+--!nonstrict
+-- Privat träningsbana. Inga RemoteEvents, registrerade hinder eller resultat.
+-- Byggdelar i meter längs samma skyltaxlar som webbens banbyggare.
+local RS = game:GetService("ReplicatedStorage")
+local Plats = require(RS.HorseCore.Ridhusplats)
+local Sprak = require(RS.HorseCore.Sprak)
+local R = require(RS.UBRFKomplex).ridhus
+local T = R.egenTraning
+local A = T.matt
+local B, L = R.dressyr.w, R.bana.h + R.bana.y - R.dressyr.y
+local Egen = {}
+local s
+local guld = Color3.fromRGB(247,205,116)
+local mork = Color3.fromRGB(26,34,38)
+local ljus = Color3.fromRGB(249,244,228)
+local function text()
+	return T[Sprak.eget()] or T.sv
+end
+local function skylt(id)
+	for _,p in ipairs(T.skyltar) do if p.b == id then return p end end
+end
+local function hinder(d)
+	return d.typ ~= "kon" and d.typ ~= "bom"
+end
+local function antalHinder(delar)
+	local antal = 0
+	for _,d in ipairs(delar) do if hinder(d) then antal += 1 end end
+	return antal
+end
+local function skapa(klass, parent, props)
+	local obj = Instance.new(klass)
+	for k, v in pairs(props) do obj[k] = v end
+	obj.Parent = parent
+	return obj
+end
+local function ruta(parent, klass, x,y,w,h, farg)
+	local obj = skapa(klass,parent,{
+		Position=UDim2.fromOffset(x,y), Size=UDim2.fromOffset(w,h),
+		BackgroundColor3=farg, BorderSizePixel=0,
+	})
+	skapa("UICorner",obj,{CornerRadius=UDim.new(0,7)})
+	return obj
+end
+local function etikett(parent, x,y,w,h, str)
+	local obj = ruta(parent,"TextLabel",x,y,w,h,mork)
+	obj.BackgroundTransparency = 1
+	obj.Font = Enum.Font.GothamMedium
+	obj.TextSize, obj.TextColor3, obj.TextWrapped = 15, ljus, true
+	obj.Text = str
+	return obj
+end
+local function knapp(parent, x,y,w,h, str, vald, fn)
+	local obj = ruta(parent,"TextButton",x,y,w,h,if vald then guld else Color3.fromRGB(54,67,70))
+	obj.TextColor3 = if vald then mork else ljus
+	obj.Font = Enum.Font.GothamMedium
+	obj.TextSize, obj.Text, obj.TextWrapped = 14, str, true
+	local agare = s
+	obj.Activated:Connect(function()
+		if s == agare and obj.Parent and s.inne then fn() end
+	end)
+	return obj
+end
+local function rensaVarld()
+	if s.grupp then s.grupp:Destroy(); s.grupp=nil end
+	for part,v in pairs(s.dolda) do
+		if part.Parent then part.LocalTransparencyModifier=v end
+	end
+	table.clear(s.dolda)
+end
+function Egen.slut()
+	if not s then return end
+	rensaVarld()
+	s.gui:Destroy()
+	s=nil
+end
+
+-- Kalibrera tecknet mot byggda skyltar. Spegling i BuildKit får inte byta
+-- långsida. Ingen gissad koordinat om scenen ännu inte strömmat in.
+local function lokalisera(hus)
+	if not hus then return end
+	local ram = Plats.los(hus)
+	if not ram then return end
+	for _,part in ipairs(hus:GetChildren()) do
+		local id = part:GetAttribute("BokstavId")
+		local p = id and skylt(id)
+		if p and part:IsA("BasePart") and (p.x==0 or p.x==B) then
+			local u = Plats.tillLokal(ram,part.Position).X
+			if math.abs(u)>B/4 then return ram, math.sign(u*(p.x-B/2)) end
+		end
+	end
+end
+local function punkt(x,h,y)
+	return Plats.tillVarld(s.ram,Vector3.new((x-B/2)*s.tecken,h,y))
+end
+local function bom(a,b,tjock,farg)
+	local mitt = (a+b)/2
+	local d = tjock*s.ram.studsPerMeter
+	return skapa("Part",s.grupp,{
+		Anchored=true, CanCollide=false, CanTouch=false, CanQuery=false,
+		Color=farg, Material=Enum.Material.SmoothPlastic, Size=Vector3.new(d,d,(a-b).Magnitude),
+		CFrame=CFrame.lookAt(mitt,b, if math.abs((b-a).Unit.Y)>0.99 then Vector3.xAxis else Vector3.yAxis),
+	})
+end
+local function stallFram()
+	rensaVarld()
+	s.grupp=skapa("Folder",workspace,{Name="Min träningsbana"})
+	for _,p in ipairs(s.hus:GetChildren()) do
+		if p:IsA("BasePart") and not p.CanCollide and
+			(p.Name:match("^Hinderstöd %d+ [VH]$") or p.Name:match("^Hinderbom %d+$") or p.Name:match("^Kon %d+$")) then
+			s.dolda[p]=p.LocalTransparencyModifier
+			p.LocalTransparencyModifier=1
+		end
+	end
+	local nr=0
+	for _,d in ipairs(s.delar) do
+		local c,sn=math.cos(d.rot),math.sin(d.rot)
+		local function p(t,h,f)
+			return punkt(d.x-sn*t+c*(f or 0),h,d.y+c*t+sn*(f or 0))
+		end
+		if d.typ=="kon" then
+			for i=0,3 do
+				bom(p(0,i*A.konHojd/4),p(0,(i+1)*A.konHojd/4),0.31-i*0.07,if i==2 then ljus else Color3.fromRGB(235,111,42))
+			end
+		elseif d.typ=="bom" then
+			bom(p(-A.halvBom,A.mark),p(A.halvBom,A.mark),A.bomDiameter,Color3.fromRGB(131,194,225))
+		else
+			nr+=1
+			local stolpe
+			local bredd=A.halvHinder
+			local stod=d.hojd+A.stodTillagg
+			local topp=2*d.hojd-A.kryssFot
+			if d.typ=="kryss" then stod=math.max(stod,topp+0.08) end
+			for _,f in ipairs(if d.typ=="oxer" then {0,A.oxerDjup} else {0}) do
+				for _,k in ipairs({-bredd,bredd}) do
+					stolpe=bom(p(k,0,f),p(k,stod,f),0.12,ljus)
+				end
+				if d.typ=="kryss" then
+					for _,k in ipairs({-bredd,bredd}) do bom(p(k,A.kryssFot),p(-k,topp),A.bomDiameter,guld) end
+				else
+					local h=if f==0 then d.hojd else d.hojd*A.bakre
+					if f==0 then bom(p(-bredd,h*A.undre),p(bredd,h*A.undre),A.bomDiameter,ljus) end
+					for i=0,4 do
+						local sektion=bredd*2/5
+						bom(p(-bredd+i*sektion,h,f),p(-bredd+(i+1)*sektion,h,f),A.bomDiameter,
+							if i%2==0 then ljus else Color3.fromRGB(55,114,142))
+					end
+				end
+			end
+			local flagga=skapa("BillboardGui",stolpe,{Size=UDim2.fromOffset(28,24),StudsOffset=Vector3.new(0,3,0)})
+			etikett(flagga,0,0,28,24,tostring(nr)).BackgroundTransparency=0.1
+		end
+	end
+end
+
+local rita
+local function stang()
+	if s.editor then s.editor:Destroy(); s.editor=nil end
+	s.signatur=nil
+end
+local function oppna()
+	if not s.halt or s.editor then return end
+	s.utkast={}
+	for i,d in ipairs(s.delar) do s.utkast[i]=table.clone(d) end
+	s.vag=table.clone(s.ordning)
+	s.val={sits=s.sits or "auto",fattning=s.fattning or "auto"}
+	s.typ=T.typer[1]
+	s.vald=nil
+	s.editor=ruta(s.gui,"Frame",0,0,560,530,mork)
+	s.editor.Active=true
+	s.editor.AnchorPoint=Vector2.new(0.5,0.5)
+	s.editor.Position=UDim2.fromScale(0.5,0.5)
+	s.skala=skapa("UIScale",s.editor,{})
+	rita()
+end
+local function linje(parent,a,b,farg,bredd)
+	local mitt=(a+b)/2
+	local obj=ruta(parent,"Frame",mitt.X,mitt.Y,(a-b).Magnitude,bredd,farg)
+	obj.AnchorPoint=Vector2.new(0.5,0.5)
+	obj.Rotation=math.deg(math.atan2(b.Y-a.Y,b.X-a.X))
+end
+rita=function()
+	local e,t=s.editor,text()
+	if s.innevy then s.innevy:Destroy() end
+	local v=skapa("Frame",e,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
+	s.innevy=v
+	etikett(v,12,8,140,28,t.rubrik).TextColor3=guld
+	local h=426
+	local w=h*B/L
+	local yta=ruta(v,"TextButton",18,38,w,h,Color3.fromRGB(118,91,66))
+	yta.AutoButtonColor=false
+	yta.Text=""
+	local function xy(p)
+		return Vector2.new(math.clamp(p.x/B*w,9,w-9), math.clamp((1-p.y/L)*h,9,h-9))
+	end
+	local fore
+	for _,id in ipairs(s.vag) do
+		local q=xy(skylt(id))
+		if fore then linje(yta,fore,q,guld,2) end
+		fore=q
+	end
+	for _,p in ipairs(T.skyltar) do
+		local q=xy(p)
+		local bok=etikett(yta,q.X-9,q.Y-9,18,18,p.b)
+		bok.BackgroundTransparency=0.12
+		bok.TextColor3=if table.find(s.vag,p.b) then guld else ljus
+	end
+	local nr=0
+	for i,d in ipairs(s.utkast) do
+		local q=xy(d)
+		local ax=Vector2.new(-math.sin(d.rot),-math.cos(d.rot))*(if d.typ=="kon" then 3 else 11)
+		linje(yta,q-ax,q+ax,if s.vald==i then guld elseif d.typ=="kon" then Color3.fromRGB(245,113,51) else ljus,5)
+		if hinder(d) then nr+=1; etikett(yta,q.X-9,q.Y-20,18,16,tostring(nr)) end
+	end
+	yta.Activated:Connect(function(input)
+		if not s or s.innevy~=v or not s.halt then return end
+		local frac=(Vector2.new(input.Position.X,input.Position.Y)-yta.AbsolutePosition)/yta.AbsoluteSize
+		local x,y=frac.X*B,(1-frac.Y)*L
+		local ix, dist=nil,1.6
+		for i,d in ipairs(s.utkast) do
+			local a=Vector2.new(x-d.x,y-d.y).Magnitude
+			if a<dist then ix,dist=i,a end
+		end
+		if ix then
+			s.vald=if ix==s.vald then nil else ix
+		else
+			local d=s.vald and s.utkast[s.vald]
+			if not d then
+				d={typ=s.typ,rot=math.pi/2,hojd=A.startHojd}
+				if #s.utkast>=T.maxDelar or (hinder(d) and antalHinder(s.utkast)>=T.maxHinder) then return end
+				table.insert(s.utkast,d)
+			end
+			local kant=if d.typ=="kon" then A.konKant else A.kant
+			d.x=math.clamp(x,kant,B-kant)
+			d.y=math.clamp(y,kant,L-kant)
+			s.vald=nil
+		end
+		rita()
+	end)
+	etikett(v,166,8,378,26,t.ordning.."  ·  "..#s.vag.."/"..T.maxMal).TextColor3=guld
+	for i,p in ipairs(T.skyltar) do
+		knapp(v,168+(i-1)%6*63,38+math.floor((i-1)/6)*42,57,38,p.b,s.vag[#s.vag]==p.b,function()
+			if #s.vag<T.maxMal and s.vag[#s.vag]~=p.b then table.insert(s.vag,p.b); rita() end
+		end)
+	end
+	etikett(v,168,122,372,56,if #s.vag==0 then t.valj else table.concat(s.vag," → "))
+	knapp(v,168,182,183,36,t.angra,false,function() table.remove(s.vag); rita() end)
+	knapp(v,357,182,183,36,t.rensa,false,function() table.clear(s.vag); rita() end)
+	for i,typ in ipairs(T.typer) do
+		knapp(v,168+(i-1)%3*126,232+math.floor((i-1)/3)*41,120,37,t[typ],not s.vald and s.typ==typ,function()
+			s.typ=typ; s.vald=nil; rita()
+		end)
+	end
+	knapp(v,420,273,120,37,t.rensa,false,function() s.utkast={}; s.vald=nil; rita() end)
+	local d=s.vald and s.utkast[s.vald]
+	local tips=if Sprak.eget()=="en" then "Tap to place. Select an item and tap a new spot to move it." else "Tryck på banan. Välj en del och tryck igen för att flytta den."
+	etikett(v,168,315,372,50,if d then t[d.typ]..(if hinder(d) then string.format(" · %.2f m",d.hojd) else "") else tips)
+	knapp(v,168,368,90,38,t.vrid,false,function() if d then d.rot+=math.pi/4; rita() end end)
+	knapp(v,262,368,90,38,t.lagre,false,function() if d then d.hojd=math.max(T.minHojd,d.hojd-0.1); rita() end end)
+	knapp(v,356,368,90,38,t.hogre,false,function() if d then d.hojd=math.min(T.maxHojd,d.hojd+0.1); rita() end end)
+	knapp(v,450,368,90,38,t.bort,false,function() if d then table.remove(s.utkast,s.vald); s.vald=nil; rita() end end)
+	for i,k in ipairs({"sits","fattning"}) do
+		local rad=T[k.."Val"]
+		knapp(v,168+(i-1)*189,414,183,38,t[k].." · "..t[s.val[k]],false,function()
+			s.val[k]=rad[(table.find(rad,s.val[k]) or 0)%#rad+1]
+			rita()
+		end)
+	end
+	knapp(v,168,470,183,42,t.stang,false,stang)
+	knapp(v,357,470,183,42,t.start,true,function()
+		if not s.halt then return end
+		s.delar,s.ordning,s.index=s.utkast,s.vag,1
+		s.sits,s.fattning=s.val.sits,s.val.fattning
+		stang()
+		stallFram()
+	end)
+end
+
+local function avsluta()
+	rensaVarld()
+	s.delar,s.ordning,s.index={},{},1
+	s.sits,s.fattning=nil,nil
+	s.signatur=nil
+end
+
+function Egen.start(hus,spelare)
+	Egen.slut()
+	local pg=spelare:FindFirstChildOfClass("PlayerGui")
+	if not pg then return end
+	s={hus=hus,dolda={},delar={},ordning={},index=1,tid=0}
+	s.gui=skapa("ScreenGui",pg,{Name="EgenBana",ResetOnSpawn=false,DisplayOrder=12})
+	s.rad=ruta(s.gui,"Frame",0,10,326,46,mork)
+	s.rad.AnchorPoint=Vector2.new(0.5,0)
+	s.rad.Position=UDim2.new(0.5,0,0,10)
+	s.rad.Visible=false
+end
+-- Läs bara det bekräftade valet, aldrig ett öppet utkast.
+function Egen.val()
+	if s and s.inne and s.grupp then return s.sits,s.fattning end
+	return nil,nil
+end
+function Egen.hoppRelevant()
+	return s~=nil and s.inne==true and s.grupp~=nil and not s.editor and antalHinder(s.delar)>0
+end
+function Egen.steg(dt,pos,loco,blockerad)
+	if not s then return end
+	s.tid-=dt
+	if s.tid<=0 then
+		local stad=workspace:FindFirstChild("Anläggning")
+		local hus=stad and stad:FindFirstChild("UBRF")
+		local ram,tecken=lokalisera(hus)
+		if s.grupp and (hus~=s.hus or tecken~=s.tecken or not ram
+			or ram.origo~=s.ram.origo or ram.motC~=s.ram.motC) then avsluta() end
+		s.ram,s.tecken,s.hus=ram,tecken,hus
+		s.tid=1
+	end
+	s.inne=not blockerad and s.ram and Plats.inom(s.ram,"bana",pos)
+	if not s.inne then
+		if s.editor then stang() end
+		if s.grupp then avsluta() end
+		s.rad.Visible=false
+		return
+	end
+	s.halt=loco.gait=="halt" and not loco.ryggar and math.abs(loco.speed)<0.25
+	if s.editor and not s.halt then stang() end
+	if s.editor then
+		local vy=s.gui.AbsoluteSize
+		s.skala.Scale=math.clamp(math.min((vy.X-12)/560,(vy.Y-12)/530),0.25,1)
+		s.rad.Visible=false
+		return
+	end
+	local mal=skylt(s.ordning[s.index])
+	if mal then
+		local p=Plats.tillLokal(s.ram,pos)
+		if Vector2.new(p.X*s.tecken+B/2-mal.x,p.Z-mal.y).Magnitude<=T.radie then s.index+=1 end
+	end
+	s.rad.Visible=s.halt or s.grupp~=nil
+	local sig=table.concat({Sprak.eget(), tostring(s.halt), tostring(s.index), tostring(s.grupp~=nil)},":")
+	if sig==s.signatur then return end
+	s.signatur=sig
+	for _,barn in ipairs(s.rad:GetChildren()) do if barn.ClassName~="UICorner" then barn:Destroy() end end
+	local t=text()
+	if not s.grupp then
+		s.rad.Size=UDim2.fromOffset(128,46)
+		knapp(s.rad,4,4,120,38,t.rubrik,true,oppna)
+		return
+	end
+	s.rad.Size=UDim2.fromOffset(326,46)
+	if s.index<=#s.ordning then
+		etikett(s.rad,3,3,122,40,t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning).TextColor3=guld
+	elseif #s.ordning>0 then
+		knapp(s.rad,4,4,119,38,t.klart.." ↻",true,function() s.index=1 end)
+	else
+		etikett(s.rad,3,3,122,40,#s.delar.." "..t.del)
+	end
+	if s.halt then knapp(s.rad,128,4,88,38,t.rubrik,false,oppna)
+	else etikett(s.rad,128,3,88,40,t.halt).TextSize=12 end
+	knapp(s.rad,220,4,102,38,t.slut,false,avsluta)
+end
+return Egen

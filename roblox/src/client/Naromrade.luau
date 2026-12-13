@@ -2075,7 +2075,9 @@ rita = function()
 			and GANGART[gang] and GANGART[mal] and mal ~= "halt" and gang ~= "halt" then
 			gangText = Sprak.t("gangart.byte", GANGART[gang], string.lower(GANGART[mal]))
 		elseif gang == "trot" then
-			gangText = gangText .. "  ·  " .. Sprak.t("sits.lattridning")
+			local sits = if lage and lage.latt then "sits.latt"
+				elseif lage and lage.djup then "sits.sittande" else "sits.lattridning"
+			gangText = gangText .. "  ·  " .. Sprak.t(sits)
 		elseif (gang == "canter" or gang == "gallop") and lage and lage.lead then
 			gangText = gangText .. "  ·  " .. (if lage.lead == "left"
 				then Sprak.t("galopp.vanster") else Sprak.t("galopp.hoger"))
@@ -2565,7 +2567,9 @@ function Naromrade.ridlage(loco: any)
 		ridLage = nil
 		return
 	end
-	ridLage = { gait = loco.gait, targetGait = loco.targetGait, lead = loco.lead }
+	ridLage = { gait = loco.gait, targetGait = loco.targetGait, lead = loco.lead,
+		latt = loco.valdSits=="light" or (loco.seatAxis or 0)<-0.5,
+		djup = loco.valdSits=="seated" or (loco.seatAxis or 0)>0.5 }
 	ridLageTid = os.clock()
 end
 

@@ -74,12 +74,12 @@ if (arg.has("--muter-farg")) {
 }
 const glb = f => fs.readFileSync(path.join(ROT, "assets/modeller/" + f)).toString("base64");
 const ctx = { console, Math, JSON, Float32Array, Uint8Array, Uint16Array, Int8Array, Int16Array, Int32Array, Uint32Array,
-  atob, TextDecoder, window: { MODELL_DATA: { "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb"), "kalla-sport.glb": glb("kalla/hast-sport-tripo.glb") } },
+  atob, TextDecoder, window: { MODELL_DATA: { "jack.glb":glb("jack.glb"), "hast-ponny.glb": glb("hast-ponny.glb"), "hast-sport.glb": glb("hast-sport.glb"), "kalla-sport.glb": glb("kalla/hast-sport-tripo.glb") } },
   clamp: (v, a, b) => (v < a ? a : v > b ? b : v) };
 vm.createContext(ctx);
 vm.runInContext(las("src/riding/gangfas.js") + "\n" + las("src/gl.js") + "\n" + las("src/modell.js") + "\n" + scen + `
   this.X = { glbLas, glbVila, glbPose, glbSkinna, glbFarger, s3HastKropp, s3HastBas, s3HastStyr, s3HmLokal, s3HmFor, s3Mankhojd,
-    S3HM, S3HM_PONNY, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
+    S3HM, S3HM_PONNY, S3HM_JACK, BEN_FASTE, GANGFAS, GANGBEN, gangBen, gangMonsterNamn, M4 };
 `, ctx);
 const X = ctx.X;
 const rad = scen.match(/const farger=\{pals:h\.farg[^\n]*\n[^\n]*\n/);
@@ -93,10 +93,17 @@ prova("ponnyerna är mindre efter kategori: B < C < D < häst",
   X.s3Mankhojd({ typ: "ponny", kategori: "D" }) < X.s3Mankhojd({ typ: "hast" }),
   ["B", "C", "D"].map(k => `${k} ${X.s3Mankhojd({ typ: "ponny", kategori: k })} m`).join(" · ") + ` · häst ${X.s3Mankhojd({ typ: "hast" })} m`);
 
-for (const [rubrik0, C, HAST] of [["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY]] ) {
+const JACK = { ...PONNY, id:"blackrock_jack", kategori:"D" };
+prova("Jack har egen modell", X.s3HmFor(JACK) === X.S3HM_JACK);
+if (arg.has("--muter-jack")) {
+  const b=X.S3HM_JACK.ben;
+  [b[0],b[1]]=[b[1],b[0]];
+}
+for (const [rubrik0, C, HAST] of [["BLACKROCK JACK",X.S3HM_JACK,JACK],["HÄSTEN", X.S3HM, { typ: "hast", farg: "#7A5230", man: "#2B1E15" }], ["PONNYN (C)", X.S3HM_PONNY, PONNY]] ) {
+if (arg.has("--jack") && HAST!==JACK) continue;
 console.log(`1  ${rubrik0}, UTAN WEBBLÄSARE`);
 const m = X.glbLas(C.fil);
-prova("modellen läses med regioner", !!m && !!m.region,
+prova("modellen läses med färger", !!m && (HAST===JACK ? !!m.rgb : !!m.region),
   m ? `${m.antal} hörn · ${m.idx.length / 3} trianglar · ${m.leder.length} leder` : "ingen modell");
 if (!m) { fel++; continue; }
 const saknas = C.ben.flatMap(B => B.ked).concat(C.hals, C.huvud, C.svans).filter(n => m.nod[n] === undefined);
@@ -129,7 +136,7 @@ function sulor(o) {
 }
 const CYKEL = { skritt: 1.61, trav: 2.21, galopp: 3.50 };
 for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], ["galopp", "vanster"]]) {
-  const namn = X.gangMonsterNamn(g, fatt), monster = X.GANGFAS[namn], L = CYKEL[g], N = 32;
+  const namn = X.gangMonsterNamn(g, fatt), monster = X.GANGFAS[namn], L = CYKEL[g], N = HAST===JACK ? 128 : 32;
   let stodMax = 0, svangMin = Infinity, glid = 0;
   /* Två cykler i följd, med kroppen framflyttad fas × cykel, så att ett
      stöd som går över cykelns skarv mäts i ett stycke. */
@@ -166,6 +173,7 @@ for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], 
   prova("en betande häst har mulen minst 40 cm lägre", sta - bet > 0.40, `stående ${sta.toFixed(2)} m · betande ${bet.toFixed(2)} m`);
 }
 
+if (HAST===JACK) continue; // Färger sitter i nätet, inga teckenregioner.
 /* FÄRGERNA: ur samma rader i scen3d som spelet använder. */
 {
   if (rad) {
@@ -192,6 +200,8 @@ for (const [g, fatt] of [["skritt", null], ["trav", null], ["galopp", "hoger"], 
   prova("strumpa N sitter på spelets ben N", fel2.length === 0, fel2.join(" · ") || "alla fyra");
 }
 }
+
+if (arg.has("--jack")) process.exit(fel ? 1 : 0);
 
 /* SVANSEN (Tobias 2026-12-06: «fix the tail»): hårdelen smalnar mot
    spetsen. Bredden i sidled mäts i 2-cm-skivor på hörn vars dominanta

@@ -2,9 +2,11 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
-## 2026-12-13 · Planering för webb och Roblox
+## 2026-12-13 · Blackrock Jack och egen ridväg
 
-[Arbetsavtalet](WORKING-AGREEMENT.md) och [planen](PLAN-STRIDEWAY-KLASS.md) gäller för detta uppdrag. Tobias har begärt ett nulägesprov på webben och källgranskning av Roblox. Ingen implementation före ”kör”. Första föreslagna leveransen samlar häst, ryttare, ridhus och stallgång på båda plattformarna. Kontrollera åter grenarna och öppna förslag före bygge. #310 är mergad. #306 berör starten vid boxen.
+Tobias har sagt ”kör”. [Arbetsavtal](WORKING-AGREEMENT.md) · [Plan](PLAN-STRIDEWAY-KLASS.md) · [Kontrakt, prov och kvarstående arbete](JACK-RIDVAG-KONTRAKT.md). Gren `codex/jack-ridvag-20261213`, ovanpå planens `667b32e`. **BUILT_NOT_VERIFIED / TESTS_DEFERRED**. Del av M1. Separat gren och avgränsade lokala prov godkända. Ingen merge, uppladdning av tillgångar eller publicering.
+
+Vid integrering krävs ny kontroll av #306 (start vid boxen) och #272 (Ugneta), inklusive nygenererad byggidentitet för den samlade koden. #307 gäller verktygsinställning. #310 finns i basen `3b72e5d`. Inget annat arbete har införlivats.
 
 ## Äldre arbetslägen och kvarstående prov
 

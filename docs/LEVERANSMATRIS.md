@@ -1,5 +1,7 @@
 # UBRF — låst leveransmatris (completion first)
 
+**Beslut 2026-12-13 för första hästen.** Tobias har valt egen modell, egen rigg och egna rörelser för Blackrock Jack. Det ersätter HRAG som krav för M1. Äldre HRAG-uppgifter beskriver ett fortsatt blockerat licensspår. Ingen ny sökning. [Källa och provgräns](JACK-RIDVAG-KONTRAKT.md) · [Beslut](WORKING-AGREEMENT.md).
+
 **Beslut:** Tobias, förmedlat i PR #264, kommentar `5843082008`
 (COMPLETION_FIRST_INFRA1_20260926), som ersätter planeringsstoppet i
 `5842944422`. Planen som den bygger på: `5842982274`.

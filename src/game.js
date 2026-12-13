@@ -146,6 +146,10 @@ function tangentIText(e){
 function iSadeln(){return G.scen==="lektion"||G.scen==="bana";}
 addEventListener("keydown",e=>{
   if(e.repeat)return;
+  if(typeof BB!=="undefined"&&BB.ritt&&overlayUppe()){
+    if(e.code==="Escape")banbyggeStang();
+    return;
+  }
   if(tangentIText(e))return;
   const wasDown=!!IN.ned[e.code];
   IN.ned[e.code]=true;
@@ -552,6 +556,12 @@ function ridBanMatt(KB){
 
 function stegaRitt(dt){
   G.aids=stegaInput(dt);
+  if(G.egenBana&&G.p3&&Lektionsmeny.lektion())bbSlut();
+  if(G.egenBana){
+    const val=G.egenBana.sits;
+    if(val==="seated"||val==="light")G.aids.lattridning=false;
+    if(val==="other"){G.aids.lattridning=true; G.aids.diagonal=0;}
+  }
   if(G.auto)autopilot(dt);
   const h=HORSES[G.hastId];
   /* INGEN HÄST, INGEN RITT.
@@ -857,7 +867,8 @@ function stegaRitt(dt){
    if(varv)G.varv=varv;
    const galopp=G.ride.gangart==="galopp";
    if(galopp&&!G.fattning)
-     G.fattning=G.varv||(G.kappa<-0.02?"vanster":"hoger");
+     G.fattning=G.egenBana?.fattning==="left"?"vanster":G.egenBana?.fattning==="right"?"hoger":
+       G.varv||(G.kappa<-0.02?"vanster":"hoger");
    else if(!galopp)G.fattning=null;
    if(G.fattning)G.visFattning=G.fattning;}
   /* G02-A: gångarten följs av övergångskontraktet och telemetrin läggs
@@ -1204,6 +1215,9 @@ function startaLektion(){
    Roblox huvudväg rider ensam med Ugneta, och ett ekipage på spåret hade
    knuffat spelaren ur lektionernas korridorer. */
 function startaRidP3(){
+  // Vandringskortet ritas inte längre när rittloopen tagit över.
+  if(typeof stegkortRita==="function")stegkortRita(true);
+  if(G.skotselRes?.forstaRitten){G.sagaT=0;document.getElementById("saga").classList.remove("on");}
   G.p3=true;
   G.lektion=[];G.moment=null;G.npcs=[];
   G.hinderAktiva=false;G.hadeBana=false;
@@ -1241,7 +1255,7 @@ function stegaP3(dt){
   G.p3CueTid=cue;G.p3Parad=parad;G.p3Sk=sk;G.p3BromsN=IN.bromsN;G.p3DrivN=IN.drivN;
   /* Över ett av ridhusets stående hinder hoppar hästen — bara bilden
      (samma G.luft som banans hopp). Passagen bedöms av HinderObs, inte här. */
-  if(G.egenBana){ if(G.hinderAktiva)stegaBana(dt); }   // egen bana: Påskhoppets bedömning
+  if(G.egenBana){ bbSteg(G.egenBana,G.px,G.py); if(G.hinderAktiva)stegaBana(dt); }   // egen bana: Påskhoppets bedömning
   else ridHinderSprang(G.p3Fore,dt);
   G.p3Fore={x:G.px,y:G.py};
   if(!Lektionsmeny.tarOver())FriPass.steg(dt,hjalp);
@@ -1292,6 +1306,7 @@ function ridAvsittningNu(){
   FriPass.avbryt();
   RittLektion.slut();
   if(typeof doljKontrollHjalp==="function")doljKontrollHjalp();
+  if(G.egenBana)bbSlut();
   G.p3=false;G.paus=false;
   const dom=domaRitt([],0,true);
   dom.tid=0;
