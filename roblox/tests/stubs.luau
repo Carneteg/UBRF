@@ -456,7 +456,7 @@ workspace = {
 		--[[ Plan mark under hästen. Sluttningar testas separat om det
 		     behövs; hit finns för att grounded ska bli sant. ]]
 		return { Position = vec(origin.X, 0, origin.Z), Normal = vec(0, 1, 0),
-			Instance = { Name = "Baseplate" }, Material = Enum.Material.Grass }
+			Instance = { Name = "Baseplate", GetAttribute = function() return nil end }, Material = Enum.Material.Grass }
 	end,
 	--[[ ViewportSize lades till for G02-D: ridanalysens kontrollrad maste
 	     brytas efter den bredd som faktiskt finns, och provet stallr om den

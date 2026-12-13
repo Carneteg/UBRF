@@ -26,7 +26,7 @@ local SURFACES = {
 	[Enum.Material.Ground] = "Dirt", [Enum.Material.Mud] = "Dirt",
 	[Enum.Material.Sand] = "Sand", [Enum.Material.Sandstone] = "Sand",
 	[Enum.Material.Wood] = "Wood", [Enum.Material.WoodPlanks] = "Wood",
-	[Enum.Material.Concrete] = "Stone", [Enum.Material.Slate] = "Stone",
+	[Enum.Material.Asphalt] = "Asphalt", [Enum.Material.Concrete] = "Concrete", [Enum.Material.Slate] = "Stone",
 	[Enum.Material.Cobblestone] = "Stone", [Enum.Material.Rock] = "Stone",
 }
 
@@ -42,36 +42,78 @@ function SoundController.new(rig: Types.Rig, stats: { [string]: any })
 	     läget i cykler + fas sedan seedningen. ]]
 	self.monster = nil :: string?
 	self.lopande = 0
-	self.surface = "Grass"
+	self.surface = "Dirt"
+	self.kanal = 0
+	self.serie = 0
+	self.stangd = false
+	local filter = RaycastParams.new()
+	filter.FilterType = Enum.RaycastFilterType.Exclude
+	filter.FilterDescendantsInstances = { rig.model }
+	self.filter = filter
 	self.nextVocal = os.clock() + 12
 	self.pool = {} :: { [string]: Sound }
 	return self
 end
 
-function SoundController:_sound(key: string): Sound?
-	if self.pool[key] then return self.pool[key] end
-	local id = Config.attr(self.config, key, "")
-	if typeof(id) ~= "string" or id == "" then return nil end
+local reserv = { Fiber="Sand", Asphalt="Stone", Concrete="Stone" } :: { [string]: string }
+
+local function ljudId(config: Instance?, key: string): string?
+	local eget = Config.attr(config, key, "")
+	local id = if eget ~= "" then eget else Config.HOVLJUD[key]
+	if type(id) ~= "string" then return nil end
+	return string.match(id, "^([1-9]%d*)$") or string.match(id, "^rbxassetid://([1-9]%d*)$")
+end
+
+function SoundController:_sound(key: string, kanal: number?): Sound?
+	local plats = if kanal then key .. tostring(kanal) else key
+	if self.pool[plats] then return self.pool[plats] end
+	local id = ljudId(self.config, key)
+	if not id then return nil end
 	local s = Instance.new("Sound")
 	s.Name = key
-	s.SoundId = if id:match("^rbxassetid://") then id else "rbxassetid://" .. id
+	s.SoundId = "rbxassetid://" .. id
 	s.RollOffMaxDistance = 120
 	s.RollOffMode = Enum.RollOffMode.InverseTapered
 	s.Parent = self.rig.root
-	self.pool[key] = s
+	self.pool[plats] = s
 	return s
 end
 
-function SoundController:_hoof()
-	local sound = self:_sound("Hoof_" .. self.surface) or self:_sound("Hoof_Dirt")
-	if not sound then return end
-	--[[ Slumpad tonhöjd. Fyra identiska hovslag i rad låter som en maskin;
-	     några procents variation räcker för att det ska låta levande. ]]
-	sound.PlaybackSpeed = 0.92 + math.random() * 0.16
-	sound:Play()
+function SoundController:_yta(): string
+	local hit = workspace:Raycast(self.rig.root.Position, Vector3.new(0,-8,0), self.filter)
+	if not hit then return "Dirt" end
+	local del = hit.Instance
+	local plats = del and del:GetAttribute("PlatsId")
+	-- Båda ytorna använder Roblox-materialet Sand men spelets
+	-- ridhus har fiber enligt ytaForRitt i src/site.js.
+	if plats == "ridhus_bana" or plats == "ridhus_dressyr" then return "Fiber" end
+	return SURFACES[hit.Material] or "Dirt"
+end
+
+function SoundController:_hoof(tung: boolean, vantan: number)
+	-- Fyra överlappande röster per underlag räcker för en hel cykel.
+	-- Ett tätt diagonalpar i trav har redan slagits samman av Gangfas.
+	self.kanal = self.kanal % 4 + 1
+	local yta = self.surface
+	local alt = reserv[yta]
+	local s = self:_sound("Hoof_" .. yta, self.kanal)
+		or (alt and self:_sound("Hoof_" .. alt, self.kanal))
+		or (yta ~= "Dirt" and self:_sound("Hoof_Dirt", self.kanal))
+	if not s then return end
+	local serie = self.serie
+	local function spela()
+		if self.stangd or serie ~= self.serie or not s.Parent then return end
+		s.PlaybackSpeed = 0.92 + math.random() * 0.16
+		-- Exporten förstärker webbens torra signal fyra gånger.
+		s.Volume = (if tung then Core.RidKanon.HOV_BETONING else 1) / 4
+		s.TimePosition = 0
+		s:Play()
+	end
+	if vantan > 0 then task.delay(vantan, spela) else spela() end
 end
 
 function SoundController:step(loco: Types.Locomotion, dt: number)
+	if self.stangd then return end
 	--[[ Ett hovslag varje gång fasen passerar en delning. Antalet delningar
 	     är gångartens takt: skritt fyra, trav två, galopp tre, fyrsprång fyra. ]]
 	--[[ RYGGNINGEN HAR EN EGEN TAKT (#233).
@@ -112,6 +154,7 @@ function SoundController:step(loco: Types.Locomotion, dt: number)
 		--[[ Tystnad nollar minnet. Annars ligger ett gammalt läge kvar och
 		     kan fyra på första bildrutan hon börjar röra sig igen — ett
 		     kvarhängande steg ur förra rörelsen. ]]
+		if self.monster then self.serie += 1 end
 		self.monster = nil
 		self.forraLopande = loco.fasLopande
 	else
@@ -128,31 +171,28 @@ function SoundController:step(loco: Types.Locomotion, dt: number)
 			--[[ Ny rad — eller ett läge som gått bakåt eller hoppat längre än
 			     en häst hinner på en bildruta (återställning, teleport):
 			     seed, inget slag. Ingen obegränsad eftersläpning spelas upp. ]]
+			self.serie += 1
 			self.monster = namn
 			self.lopande = loco.phase
 		else
 			local fran = self.lopande
 			local till = fran + steg
 			self.lopande = till
-			for _ in ipairs(Gangfas.passerade(monster, fran, till)) do
-				self:_hoof()
+			local slag = Gangfas.passerade(monster, fran, till)
+			if #slag > 0 then
+				self.surface = self:_yta()
+				for _, kontakt in ipairs(slag) do
+					-- Om flera isättningar hamnar i samma bildruta ska
+					-- de inte låta som ett enda slag. Håll kön kort.
+					local tid = math.clamp(dt, 0, 0.1) * (kontakt.lage - slag[1].lage) / steg
+					self:_hoof(monster.takt == 3 and kontakt.fas == 0, tid)
+				end
 			end
 			--[[ Talet hålls litet; bara skillnaden mellan två lägen räknas. ]]
 			if self.lopande > 1e6 then self.lopande = self.lopande % 1 end
 		end
 	end
 	self.lastPhase = loco.phase
-
-	-- Underlaget uppdateras sällan; materialet ändras inte per bildruta.
-	if math.random() < dt * 4 then
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = { self.rig.model }
-		local hit = workspace:Raycast(self.rig.root.Position, Vector3.new(0, -8, 0), params)
-		if hit then
-			self.surface = SURFACES[hit.Material] or "Dirt"
-		end
-	end
 
 	--[[ Läten kommer sällan och aldrig i rad. En häst som gnäggar var femte
 	     sekund blir outhärdlig efter en minut. ]]
@@ -165,9 +205,12 @@ function SoundController:step(loco: Types.Locomotion, dt: number)
 end
 
 function SoundController:release()
+	self.stangd = true
 	for _, sound in self.pool do
 		sound:Stop()
+		sound:Destroy()
 	end
+	table.clear(self.pool)
 end
 
 return SoundController

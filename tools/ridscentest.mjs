@@ -31,7 +31,7 @@ const prova = (namn, ok, detalj = "") => {
   console.log(`  ${ok ? "OK  " : "FEL "} ${namn}${detalj ? " — " + detalj : ""}`);
   if (!ok) fel++;
 };
-let html = fs.readFileSync(path.join(ROT, "dist/ridskolan.html"), "utf8");
+let html = fs.readFileSync(path.join(ROT, arg.has("--webb") ? "dist/webb/index.html" : "dist/ridskolan.html"), "utf8");
 const byt = (fran, till) => {
   if (html.split(fran).length !== 2) { console.error("FEL  mutationen hittar inte sin rad: " + fran); process.exit(2); }
   html = html.replace(fran, till);
@@ -51,6 +51,8 @@ const browser = await chromium.launch({ executablePath: fs.existsSync(exe) ? exe
   args: ["--use-angle=swiftshader", "--no-sandbox", "--enable-unsafe-swiftshader"] });
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  await page.route("**/*", route => new URL(route.request().url()).origin === `http://localhost:${PORT}` ?
+    route.continue() : route.abort());
   const sidfel = []; page.on("pageerror", e => sidfel.push(e.message));
   await page.goto(`http://localhost:${PORT}/ridskolan.html`, { waitUntil: "load" });
   await page.waitForTimeout(800);
@@ -113,6 +115,41 @@ try {
   prova("fri ridning ute: ingen lektionsgrupp", u.npc === 0, `${u.npc} ekipage`);
   prova("fri ridning ute: ingen lektionsmeny", u.panel === null, u.panel || "ingen");
   prova("dressyrtävlingen rids i ridhuset", u.tav === true);
+  // Läs sandens faktiska hörn och förflyttning i renderaren. En
+  // jämförelse av två konfigurationsvärden fångar inte dold skugga.
+  const mark = async (plats) => page.evaluate(plats => {
+    const ute = plats === "stor" ? PADDOCK : UTEBANA;
+    const nat = GL.nat, rita = GL.rita, ytor = new Map(), sand = [], skugga = [];
+    GL.nat = function(b, ...args) {
+      const n = nat.call(this, b, ...args);
+      if (b?.p?.length === 12) {
+        const {min, max} = v3dBox(b);
+        if (Math.abs(min[0]-ute.x)<1e-4 && Math.abs(min[2]-ute.y)<1e-4 &&
+            Math.abs(max[0]-ute.x-ute.w)<1e-4 && Math.abs(max[2]-ute.y-ute.h)<1e-4)
+          ytor.set(n, min[1]);
+      }
+      return n;
+    };
+    GL.rita = function(n, m, ...args) {
+      if (ytor.has(n)) sand.push(ytor.get(n)+m[13]);
+      if (n === S3.del.skuggflack) skugga.push(m[13]);
+      return rita.call(this,n,m,...args);
+    };
+    try {
+      s3ByggPlats(plats);
+      rita3D(G);
+      return { plats: G.plats, sand, skugga: skugga[0] };
+    } finally { GL.nat = nat; GL.rita = rita; }
+  }, plats);
+  for (const plats of ["utebana", "stor"]) {
+    if (plats === "stor") await sitt(plats);
+    const m = await mark(plats);
+    prova(plats+" har sand på hovarnas nollplan och skuggan ovanför",
+      m.plats === plats && m.sand.length === 1 && Math.abs(m.sand[0])<1e-5 && m.skugga > m.sand[0], JSON.stringify(m));
+  }
+  await sitt("ridhus");
+  prova("ingen utomhusförskjutning följer med till ridhuset",
+    await page.evaluate(()=>G.plats==="ridhus" && !S3.ridMarkY));
   prova("inga fel på sidan", sidfel.length === 0, sidfel.join(" | ") || "inga");
   await page.close();
 } catch (e) {

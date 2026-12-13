@@ -1438,7 +1438,7 @@ RunService.RenderStepped:Connect(function(dt)
 	     annat i den här ordningen: den ska se bildrutans mätning, inte
 	     förra bildrutans, och den rör varken rörelse eller kamera. ]]
 	LektionController.steg(dt, ride.telemetri, poseAv(ride.rig))
-	EgenBana.steg(dt,ride.rig.root.Position,loco,avsittVantar or ValdLektion.lektion())
+	EgenBana.steg(dt,ride.rig.root.Position,loco,avsittVantar or ValdLektion.lektion(),ride.rig.root.CFrame.LookVector)
 	--[[ #276: hopphandlingen följer lektionens läge, efter att lektionen
 	     läst bildrutans serverbild. Binds den kläs pekknappen; rivs den
 	     tar `UnbindAction` knappen med sig. ]]
