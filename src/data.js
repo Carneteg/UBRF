@@ -109,6 +109,8 @@ const EGEN_TRANING={
   // Visuella val i fri träning. Gångart och tillåten fart påverkas inte.
   sitsVal:["auto","seated","light","other"],
   fattningVal:["auto","left","right"],
+  // Siktpunkt i spelets vy ovanför bokstaven, inget skyltmått.
+  visare:{hojd:1.75, kant:.10, tak:.38, botten:.74},
   maxMal:24, radie:2.8, maxDelar:30, maxHinder:12, minHojd:0.30, maxHojd:1,
   // Banbyggarens befintliga spelgeometri i meter. Samma mitt på krysset.
   matt:{halvBom:1.6,halvHinder:1.75,oxerDjup:0.9,bakre:1.02,undre:0.55,
@@ -117,12 +119,18 @@ const EGEN_TRANING={
   typer:["rakt","kryss","oxer","bom","kon"],
   sv:{auto:"Auto",seated:"Nedsittning",light:"Lätt sits",other:"Byt diagonal",left:"Vänster",right:"Höger",
     sits:"Sits",fattning:"Galopp",rakt:"Rakt hinder",kryss:"Kryss",oxer:"Oxer",bom:"Markbom",kon:"Kon",
+    tips:"Följ bokstäverna i din ordning. Tryck på målet i panelen för att visa eller dölja pilen.",
+    klartTips:"Du har följt hela ridvägen. Rid igen eller välj en ny väg.",
+    delTips:"Rid i ditt eget tempo. Gör halt för att ändra banan.",
     rubrik:"Min bana", ordning:"Ridordning", angra:"Ångra", rensa:"Rensa",
     start:"Rid banan", stang:"Stäng", klart:"Färdigridet!", om:"Rid igen", slut:"Avsluta bana",
     halt:"Gör halt för att bygga", nasta:"Rid mot", valj:"Välj bokstäver i den ordning du vill rida.",
     vrid:"Vrid 45°", bort:"Ta bort", lagre:"Lägre", hogre:"Högre", full:"Full ridväg", del:"delar"},
   en:{auto:"Auto",seated:"Sitting",light:"Light seat",other:"Other diagonal",left:"Left",right:"Right",
     sits:"Seat",fattning:"Canter",rakt:"Vertical",kryss:"Cross rail",oxer:"Oxer",bom:"Ground pole",kon:"Cone",
+    tips:"Follow your letters in order. Tap the target in the panel to show or hide the arrow.",
+    klartTips:"You finished the route. Ride again or choose a new route.",
+    delTips:"Ride at your own pace. Halt to edit your course.",
     rubrik:"My course", ordning:"Riding order", angra:"Undo", rensa:"Clear",
     start:"Ride course", stang:"Close", klart:"Route complete!", om:"Ride again", slut:"End course",
     halt:"Halt to build", nasta:"Ride to", valj:"Choose letters in the order you want to ride.",

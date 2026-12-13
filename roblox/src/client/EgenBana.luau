@@ -159,6 +159,7 @@ local function stang()
 end
 local function oppna()
 	if not s.halt or s.editor then return end
+	s.pil.Visible=false
 	s.utkast={}
 	for i,d in ipairs(s.delar) do s.utkast[i]=table.clone(d) end
 	s.vag=table.clone(s.ordning)
@@ -278,6 +279,8 @@ end
 local function avsluta()
 	rensaVarld()
 	s.delar,s.ordning,s.index={},{},1
+	s.pil.Visible=false
+	s.utanPil=false
 	s.sits,s.fattning=nil,nil
 	s.signatur=nil
 end
@@ -288,6 +291,12 @@ function Egen.start(hus,spelare)
 	if not pg then return end
 	s={hus=hus,dolda={},delar={},ordning={},index=1,tid=0}
 	s.gui=skapa("ScreenGui",pg,{Name="EgenBana",ResetOnSpawn=false,DisplayOrder=12})
+	s.pil=etikett(s.gui,0,0,62,34,"")
+	s.pil.AnchorPoint=Vector2.new(0.5,1)
+	s.pil.BackgroundTransparency=0.05
+	s.pil.TextColor3=guld
+	s.pil.TextSize=19
+	s.pil.Visible=false
 	s.rad=ruta(s.gui,"Frame",0,10,326,46,mork)
 	s.rad.AnchorPoint=Vector2.new(0.5,0)
 	s.rad.Position=UDim2.new(0.5,0,0,10)
@@ -301,15 +310,49 @@ end
 function Egen.hoppRelevant()
 	return s~=nil and s.inne==true and s.grupp~=nil and not s.editor and antalHinder(s.delar)>0
 end
+function Egen.aktiv()
+	return s~=nil and s.inne==true and (s.grupp~=nil or s.editor~=nil)
+end
+function Egen.panel(extra)
+	if not Egen.aktiv() or (extra and extra.ersatt) then return extra end
+	local t=text()
+	local tips=if #s.ordning==0 then t.delTips elseif s.index<=#s.ordning then t.tips else t.klartTips
+	return {ersatt=true, text=tips, ovning="", vantar=false,
+		knappar=if extra then extra.kompakt or extra.knappar or {} else {}}
+end
+-- Utgå från kameran så att även den som rider med sidovy kan hitta målet.
+local function visaMal(mal)
+	if not mal or s.utanPil then return end
+	local cam,vy=workspace.CurrentCamera,s.gui.AbsoluteSize
+	if not cam or not vy or vy.X<=0 or vy.Y<=0 then return end
+	local v=T.visare
+	local p=punkt(mal.x,v.hojd,mal.y)
+	local pix=cam:WorldToScreenPoint(p)
+	local x,y=pix.X/vy.X,math.clamp(pix.Y/vy.Y,v.tak,v.botten)
+	local str=mal.b
+	if pix.Z<=0 then
+		x,y=0.5,v.tak
+		str=if cam.CFrame:PointToObjectSpace(p).X<0 then "↶ "..str else str.." ↷"
+	elseif x<v.kant then
+		x,y,str=v.kant,v.tak,"← "..str
+	elseif x>1-v.kant then
+		x,y,str=1-v.kant,v.tak,str.." →"
+	end
+	s.pil.Position=UDim2.fromScale(x,y)
+	s.pil.Size=UDim2.fromOffset(if str==mal.b then 36 else 62,34)
+	s.pil.Text=str
+	s.pil.Visible=true
+end
 function Egen.steg(dt,pos,loco,blockerad)
 	if not s then return end
+	s.pil.Visible=false
 	s.tid-=dt
 	if s.tid<=0 then
 		local stad=workspace:FindFirstChild("Anläggning")
 		local hus=stad and stad:FindFirstChild("UBRF")
 		local ram,tecken=lokalisera(hus)
 		if s.grupp and (hus~=s.hus or tecken~=s.tecken or not ram
-			or ram.origo~=s.ram.origo or ram.motC~=s.ram.motC) then avsluta() end
+			or (ram.origo-s.ram.origo).Magnitude>0 or (ram.motC-s.ram.motC).Magnitude>0) then avsluta() end
 		s.ram,s.tecken,s.hus=ram,tecken,hus
 		s.tid=1
 	end
@@ -333,6 +376,7 @@ function Egen.steg(dt,pos,loco,blockerad)
 		local p=Plats.tillLokal(s.ram,pos)
 		if Vector2.new(p.X*s.tecken+B/2-mal.x,p.Z-mal.y).Magnitude<=T.radie then s.index+=1 end
 	end
+	visaMal(skylt(s.ordning[s.index]))
 	s.rad.Visible=s.halt or s.grupp~=nil
 	local sig=table.concat({Sprak.eget(), tostring(s.halt), tostring(s.index), tostring(s.grupp~=nil)},":")
 	if sig==s.signatur then return end
@@ -346,7 +390,8 @@ function Egen.steg(dt,pos,loco,blockerad)
 	end
 	s.rad.Size=UDim2.fromOffset(326,46)
 	if s.index<=#s.ordning then
-		etikett(s.rad,3,3,122,40,t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning).TextColor3=guld
+		knapp(s.rad,3,3,122,40,t.nasta.." "..s.ordning[s.index].."  "..s.index.."/"..#s.ordning,
+			not s.utanPil,function() s.utanPil=not s.utanPil; s.signatur=nil end)
 	elseif #s.ordning>0 then
 		knapp(s.rad,4,4,119,38,t.klart.." ↻",true,function() s.index=1 end)
 	else

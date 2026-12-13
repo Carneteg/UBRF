@@ -43,6 +43,9 @@ local function tryck(namn)
 end
 Sprak.satVal("sv")
 EgenBana.start(hus,player)
+LektionController.start(hus,"egen-prov",EgenBana)
+LektionController.steg(.05,nil,nil)
+assert(LektionController.vantar())
 steg(10,30)
 tryck("Min bana")
 for _,id in ipairs({"A","A","K","M","C","A"}) do tryck(id) end
@@ -55,11 +58,35 @@ yta.AbsolutePosition=Vector2.new(0,0)
 yta.AbsoluteSize=Vector2.new(160,400)
 yta.Activated:Fire({Position=Vector2.new(80,200)})
 tryck("Rid banan")
-assert(EgenBana.hoppRelevant())
+assert(EgenBana.hoppRelevant() and EgenBana.aktiv())
+assert(not LektionController.vantar() and not LektionController.fortsatt())
+for i=1,500 do LektionController.steg(.05,{uppsutten=true},nil) end
+assert(LektionController.lage()=="presentation")
+assert(UgnetaController.panel(4).text==R.egenTraning.sv.tips)
+local panel=EgenBana.panel({kompakt={1}})
+assert(panel.ersatt and panel.text==R.egenTraning.sv.tips and panel.knappar[1]==1)
+local saker={ersatt=true}
+assert(EgenBana.panel(saker)==saker)
+gui:FindFirstChild("EgenBana").AbsoluteSize=Vector2.new(1000,700)
+local kamera=workspace.CurrentCamera
+local px,z=500,2
+kamera.WorldToScreenPoint=function() return Vector3.new(px,350,z) end
+kamera.CFrame=CFrame.new(0,0,60*M)
 local sits,galopp=EgenBana.val()
 assert(sits=="seated" and galopp=="left")
 steg(1,6)
 hitta("Rid mot A  1/5")
+local pil=hitta("A")
+assert(pil.Visible)
+tryck("Rid mot A  1/5")
+steg(1,6)
+assert(not pil.Visible)
+tryck("Rid mot A  1/5")
+for _,rad in ipairs({{-1,2,"← A"},{1001,2,"A →"},{500,-2,"A ↷"},{500,2,"A"}}) do
+	px,z=rad[1],rad[2]
+	steg(1,6)
+	assert(pil.Visible and pil.Text==rad[3],pil.Text)
+end
 assert(fast.LocalTransparencyModifier==1)
 local grupp=workspace:FindFirstChild("Min träningsbana")
 assert(grupp and #grupp:GetChildren()==4,"kryss saknas")
@@ -72,12 +99,15 @@ steg(10,60)
 hitta("Rid mot C  4/5")
 steg(10,64)
 steg(10,1)
+assert(not pil.Visible and EgenBana.panel(nil).text==R.egenTraning.sv.klartTips)
 tryck("Färdigridet! ↻")
 steg(9,12)
 hitta("Rid mot A  1/5")
 -- En lektion tar tillbaka ridhuset innan nästa träningsritt.
 EgenBana.steg(.1,Vector3.new(0,1,30*M),{gait="halt",speed=0},true)
 assert(not EgenBana.hoppRelevant())
+assert(LektionController.vantar() and LektionController.fortsatt())
+assert(not EgenBana.aktiv() and not pil.Visible and EgenBana.panel(nil)==nil)
 assert(EgenBana.val()==nil and fast.LocalTransparencyModifier==0)
 assert(not workspace:FindFirstChild("Min träningsbana"))
 -- Speglad byggnad. E och K har här bytt sida i världskoordinater.
@@ -93,6 +123,11 @@ hitta("Rid mot K  1/1")
 assert(not EgenBana.hoppRelevant())
 steg(19,6)
 hitta("Färdigridet! ↻",true)
+-- Flytta E till andra sidan under ritten. En ändrad orientering
+-- ska bryta banan, även om banans mittpunkt ligger kvar.
+skylt.Position=Vector3.new(-R.bana.w/2*M,1,30*M)
+for _=1,12 do steg(10,30) end
+assert(not EgenBana.aktiv() and fast.LocalTransparencyModifier==0)
 EgenBana.slut()
 assert(fast.LocalTransparencyModifier==0)
 assert(not gui:FindFirstChild("EgenBana"))

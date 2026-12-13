@@ -2363,6 +2363,7 @@ function draw3D(Gs){
   if(rita3D(Gs)){
     gl3dLage(true);
     cx.clearRect(0,0,CW,CH);
+    if(typeof bbRitaSikte==="function")bbRitaSikte();
     if(G.plats!=="ridhus"&&G.vader&&G.vader.typ==="regn"){
       cx.strokeStyle="rgba(210,226,238,.30)";cx.lineWidth=1;
       const off=(G.t*640)%CH;

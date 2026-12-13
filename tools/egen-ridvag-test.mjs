@@ -38,6 +38,17 @@ try{
     G.egenBana.mal[3].y, SPAR.banor.ridhus[0].ordning.join(""),G.paus]);
   assert.deepEqual(insatt,[1,1,0,65.53,"AKMCA",false]);
   assert.equal(await p.evaluate(()=>V3D.fastaHinder),0);
+  const pil='[data-bb="pil"]';
+  assert.deepEqual(await p.evaluate(()=>{
+    const b=G.egenBana;
+    const bas={hj:[1,0,0],fwd:[0,0,-1],upp:[0,1,0],asp:1,tanF:1};
+    return [bbSikte(b,GL.kamBas,GL.ogaPos).b,
+      ...[[10,2,52],[0,2,1],[20,2,1],[11,2,-1],[9,2,-1]].map(o=>bbSikte(b,bas,o).pil)];
+  }),["A","","→","←","↶","↷"]);
+  await p.click(pil);
+  assert.equal(await p.evaluate(()=>bbSikte(G.egenBana,GL.kamBas,GL.ogaPos)),null);
+  await p.click(pil);
+  await p.waitForSelector(pil+'[aria-pressed="true"]');
   await bild("ritt");
   const prov=await p.evaluate(()=>{
     const r=G.egenBana,out=[];
@@ -47,6 +58,7 @@ try{
     return out;
   });
   assert.deepEqual(prov,[0,1,1,2,3,3,4,5,5]);
+  assert.equal(await p.evaluate(()=>bbSikte(G.egenBana,GL.kamBas,GL.ogaPos)),null);
   await p.click('[data-bb="om"]');
   assert.equal(await p.evaluate(()=>G.egenBana.index),0);
   await p.click('[data-bb="slut"]');
@@ -91,6 +103,29 @@ try{
   await p.evaluate(()=>Lektionsmeny.valj("volt"));
   await p.waitForFunction(()=>G.egenBana===null&&V3D.fastaHinder>0);
   assert.equal(await p.locator(bygg).count(),0);
+  // Ny uppsittning. Skritta från start mot A utan att flytta hästen i testet.
+  await p.reload();
+  await p.evaluate(()=>{overlay(false); window.SPRAKET="sv"; SPAR_BETRODD=true; SPAR.pass=0; startaVandring();});
+  await p.click(bygg);
+  await p.click("#bbTom");
+  await p.click("#bbRensa");
+  for(const id of "AK")await p.click('[data-b="'+id+'"]');
+  await p.click("#bbRid");
+  await p.waitForSelector(pil);
+  await p.keyboard.down("KeyW");
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await p.keyboard.up("KeyW");
+  await p.waitForFunction(()=>G.ride.gangart==="skritt");
+  const skritt=await p.evaluate(()=>{
+    let n=0;
+    while(n<1300&&G.egenBana.index===0){G.t+=.05;stegaRitt(.05);stegaP3(.05);n++;}
+    return [n,G.egenBana.index,FriPass.lage(),bbSikte(G.egenBana,GL.kamBas,GL.ogaPos)?.b];
+  });
+  assert.ok(skritt[0]>440);
+  assert.deepEqual(skritt.slice(1),[1,"presentation","K"]);
+  await p.waitForFunction(()=>document.querySelector('[data-bb="pil"]')?.textContent.includes("K"));
+  await bild("mot-K");
+  console.log("Skritt A → K",skritt);
   assert.deepEqual(errors,[]);
   console.log("OK · Blackrock Jack · A K M C A · skylt-C · kon + kryss · omstart · avslut · SV/EN");
 }finally{await browser.close()}

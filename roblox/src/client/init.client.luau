@@ -535,7 +535,7 @@ local function mount(model: Model, rittId: string?)
 	     den vet om en ny uppsittning är samma ritt igen — en
 	     återförening efter ett nekat nej — eller en ny. ]]
 	LektionController.start(anlaggning and anlaggning:FindFirstChild("UBRF"),
-		ride and ride.rittId)
+		ride and ride.rittId, EgenBana)
 	--[[ #273 S1: kontrollistan öppnas inte av sig själv vid uppsittningen.
 	     Vänstermenyns fyra kärnrader står redan där. ]]
 

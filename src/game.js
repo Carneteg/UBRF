@@ -1258,7 +1258,7 @@ function stegaP3(dt){
   if(G.egenBana){ bbSteg(G.egenBana,G.px,G.py); if(G.hinderAktiva)stegaBana(dt); }   // egen bana: Påskhoppets bedömning
   else ridHinderSprang(G.p3Fore,dt);
   G.p3Fore={x:G.px,y:G.py};
-  if(!Lektionsmeny.tarOver())FriPass.steg(dt,hjalp);
+  if(!G.egenBana&&!Lektionsmeny.tarOver())FriPass.steg(dt,hjalp);
   if(typeof ridpanelSteg==="function")ridpanelSteg(dt);
 }
 /* ── SITT AV BARA FRÅN HALT (Batch 0.11, E2) ─────────────────────────
