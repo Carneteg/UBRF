@@ -43,6 +43,9 @@ local DEFINITIONS = {
 	     sessionen och slår upp den själv, och det är därför en spelare
 	     inte kan adressera någon annans häst. ]]
 	RidingIntent = "RemoteEvent",       -- klient → server: driv eller broms
+	-- Visuell avsikt för den egna rittens accepterade galopp. Ingen
+	-- position, hastighet, hopporder eller hänvisning till annan häst.
+	Ridstil = "RemoteEvent",
 	--[[ Serverns svar: den ACCEPTERADE gångarten, ryggningsläget och en
 	     version som gör gamla svar ignorerbara. Går till ryttaren; för
 	     åskådare replikeras samma sanning på hästens attribut. ]]

@@ -1,11 +1,12 @@
 --!nonstrict
--- Jack under den egna ritten. En lokal vy ovanpå K3. Varken fysik, säte,
--- serverns utrustning, andra hästar eller andra spelares vy ska ändras.
+-- Jack under egen eller observerad ritt. En lokal vy ovanpå K3.
+-- Kropp, säte och serverns utrustning lämnas kvar i båda fallen.
 -- Inga tjänsteinställningar ändras om EditableMesh saknas eller nekas.
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.HorseCore.Config)
 local Gangfas = require(RS.HorseCore.Gangfas)
 local M = Config.STUDS_PER_METRE
+local RigAdapter = require(RS.HorseCore.RigAdapter)
 local JackVisuell = {}
 local aktiv
 local modellfil="jack.glb"
@@ -36,6 +37,8 @@ end
 
 local function aktuell(s)
 	return s==aktiv and s.rig.model.Parent~=nil and s.rig.root.Parent~=nil
+		and (not s.ritt or (s.rig.model:GetAttribute("RidSession")==s.ritt
+			and s.rig.model.PrimaryPart==s.rig.root and s.rig.humanoid.Parent==s.rig.model))
 		and s.rig.model:GetAttribute("HorseId")==s.id and s.rig.model:GetAttribute("EgenModell")==modellfil
 end
 
@@ -223,7 +226,7 @@ local function posera(s,loco,dt)
 		-- förflyttning eller dubbelt lyft när fysiken redan lyfter roten.
 		local upp=s.rig.humanoid.JumpPower
 		local vy=s.rig.root.AssemblyLinearVelocity.Y
-		if upp>0 and (vy>0 or s.namn=="sprang") then
+		if upp>0 and (vy>0 or s.namn=="sprang" or s.ritt) then
 			namn="sprang"
 			fas=math.clamp(.5*(1-vy/upp),0,1)
 		end
@@ -314,12 +317,12 @@ local function visa(s,loco,dt,tygel)
 	end
 end
 
-function JackVisuell.start(rig)
+local function start(rig,ritt)
 	JackVisuell.slut()
 	local id=rig.model:GetAttribute("HorseId")
 	if not id or rig.model:GetAttribute("EgenModell")~=modellfil or not rig.humanoid
 		or rig.model:GetAttribute("VisuellProfil")~="k3" then return end
-	local s={rig=rig,id=id,laddar=true,dold={},cache={},nu={}}
+	local s={rig=rig,ritt=ritt,id=id,laddar=true,dold={},cache={},nu={}}
 	aktiv=s
 	task.spawn(function()
 		local ok,fel=pcall(bygg,s)
@@ -334,8 +337,7 @@ function JackVisuell.start(rig)
 	end)
 end
 
-function JackVisuell.steg(loco,dt,tygel)
-	local s=aktiv
+local function rita(s,loco,dt,tygel)
 	if not s or s.laddar then return end
 	if not aktuell(s) then JackVisuell.slut(); return end
 	local ok,fel=pcall(visa,s,loco,dt,tygel)
@@ -343,5 +345,37 @@ function JackVisuell.steg(loco,dt,tygel)
 		JackVisuell.slut()
 		warn("[Jack] Återställde ordinarie häst: "..tostring(fel))
 	end
+end
+
+-- Högst ett extra nät. Den egna ritten har alltid företräde. Ett nekat
+-- nät provas inte på nytt varje bildruta.
+local provad, provadRitt
+function JackVisuell.start(rig)
+	provad,provadRitt=nil,nil
+	start(rig,nil)
+end
+
+function JackVisuell.steg(loco,dt,tygel)
+	if aktiv and not aktiv.ritt then rita(aktiv,loco,dt,tygel) end
+end
+
+function JackVisuell.askadare(hast,loco,dt)
+	if aktiv and not aktiv.ritt then return end
+	local ritt=hast and hast:GetAttribute("RidSession")
+	if aktiv and (aktiv.rig.model~=hast or aktiv.ritt~=ritt or not aktuell(aktiv)) then
+		JackVisuell.slut()
+		provad,provadRitt=nil,nil
+	end
+	if not ritt then provad,provadRitt=nil,nil; return end
+	if not aktiv and (hast~=provad or ritt~=provadRitt) then
+		local hum=hast:FindFirstChildOfClass("Humanoid")
+		if not hum or not hast.PrimaryPart or not hast:FindFirstChild("Tack") then return end
+		local f=RigAdapter.fasten(hast)
+		if not (f.Saddle and f.LeftHandAttachment and f.RightHandAttachment) then return end
+		provad,provadRitt=hast,ritt
+		start({model=hast,root=hast.PrimaryPart,humanoid=hum,attachments=f},ritt)
+	end
+	-- Tygelns exakta spänning är lokal hos ryttaren.
+	rita(aktiv,loco,dt,nil)
 end
 return JackVisuell

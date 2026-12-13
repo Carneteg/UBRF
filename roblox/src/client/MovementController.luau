@@ -118,9 +118,10 @@ local spar: any = nil
 local banLast = false
 local function ridbanan(): (Vector3?, any)
 	if banLast then return banMitt, banRekt end
-	banLast = true
 	pcall(function()
-		local K = require(game:GetService("ReplicatedStorage"):FindFirstChild("UBRFKomplex") :: any)
+		local K = Gangfas.komplex()
+		if not K then return end
+		banLast = true
 		-- Anlaggningen speglar HELA modellen med BuildKit.speglaModell.
 		-- Norr är därför -Z, med sydkanten vid K.djup.
 		local M = Config.STUDS_PER_METRE
@@ -147,19 +148,6 @@ function MovementController._satBanaForProv(x0: number, z0: number, x1: number, 
 	banLast = true
 	banRekt = { x0 = x0, z0 = z0, x1 = x1, z1 = z1 }
 	banMitt = Vector3.new((x0 + x1) / 2, 0, (z0 + z1) / 2)
-end
-
--- Samma lokala meter och gränser som faltLage i src/site.js.
--- 0 spärr, 1 bara pågående fyrsprång, 2 även ny begäran.
-local function faltLage(pos: Vector3, fram: number): number
-	if not stor or not spar then return 0 end
-	local M = Config.STUDS_PER_METRE
-	local x, y = pos.X / M - stor.x, stor.z - pos.Z / M
-	local sid = math.min(x, stor.w - x)
-	local kvar = if fram > 0 then stor.h - y else y
-	if not (sid >= spar.kant and sid <= spar.bredd and math.abs(fram) >= spar.kurs
-		and kvar > spar.broms and kvar <= stor.h - spar.start) then return 0 end
-	return if kvar >= spar.kvar then 2 else 1
 end
 
 function MovementController._varvOchLedande(loco: any, pos: Vector3, framat: Vector3,
@@ -607,7 +595,7 @@ function MovementController:step(intent: Types.Intent, dt: number)
 		and not intent.gaitDown and not paradNu and intent.forward >= 0
 		and (intent.seat or 0) <= 0.5 and (intent.rein or 0) <= 0.5
 		and (loco.energi or 0) >= spar.energi
-	local lage = if fri then faltLage(rig.root.Position, -rig.root.CFrame.LookVector.Z) else 0
+	local lage = if fri then Gangfas.faltLage(rig.root, Config.STUDS_PER_METRE) else 0
 	if loco.faltDrar and lage == 0 then self.faltSaktar = true end
 	if self.faltSaktar and loco.speed < spar.byte and intent.forward <= 0 then self.faltSaktar = false end
 	loco.faltDrar = lage > 0 and (loco.faltDrar == true or (lage == 2 and intent.gaitUp == true))
