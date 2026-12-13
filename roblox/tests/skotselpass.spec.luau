@@ -2105,6 +2105,19 @@ do
 		ho == 7 and kraft == "müsli", ("%s %s"):format(tostring(ho), tostring(kraft)))
 end
 
+print("\n── Kvittots eftervårdsrad följer egen andel (paritet med webben, #324) ──")
+do
+	check("ingen egen eftervård → stallet", Pass.utfallNyckel(0) == "eftervard.stallet_klar")
+	check("saknad andel → stallet", Pass.utfallNyckel(nil) == "eftervard.stallet_klar")
+	check("delvis egen eftervård → delad", Pass.utfallNyckel(0.4) == "eftervard.delad_klar")
+	check("hela själv → egen", Pass.utfallNyckel(1) == "eftervard.egen_klar")
+	local p = Pass.nyState("cosmo", Pass.byggId(7, "cosmo", 2))
+	p.gjorda[Pass.moment()[1].id] = true
+	p.gjorda[Pass.moment()[2].id] = "auto"
+	check("stallets moment räknas inte som hennes, ett eget gör raden delad",
+		Pass.utfallNyckel(Pass.egenAndel(p)) == "eftervard.delad_klar")
+end
+
 if fails > 0 then
 	error(("skotselpass.spec: %d fel"):format(fails))
 end
