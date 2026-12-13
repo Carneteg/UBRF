@@ -161,7 +161,8 @@ function MovementController._varvOchLedande(loco: any, pos: Vector3, framat: Vec
 	local galopp = loco.gait == "canter" or loco.gait == "gallop"
 	local varGalopp = forraGangart == "canter" or forraGangart == "gallop"
 	if galopp and not varGalopp then
-		loco.lead = loco.varv
+		local val=loco.valdFattning
+		loco.lead = if val=="left" or val=="right" then val else loco.varv
 	elseif not galopp then
 		loco.lead = nil
 	end
@@ -833,6 +834,7 @@ function MovementController:step(intent: Types.Intent, dt: number)
 		jumpFired = jumpFired,
 		gait = faktiskGangart,
 	}, dt)
+	loco.seatAxis = intent.seat or 0
 	local forraGangart = loco.gait
 	loco.gait = self.machine.gait
 	MovementController._varvOchLedande(loco, rig.root.Position,

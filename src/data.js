@@ -102,3 +102,35 @@ const DRESSYRBOKSTAVER=[
   {b:"R",x:20,y:42, bildKalla:"antagande", bild:"ros"},      // [antagande]
   {b:"M",x:20,y:54, bildKalla:"foto", bild:"morot"},    // ur foto
 ];
+
+/* Egen träning (2026-12-13). Spelvärden [ASSUMPTION], inga nya mått
+   på anläggningen. Exporteras tillsammans med de fysiska skyltarna. */
+const EGEN_TRANING={
+  // Visuella val i fri träning. Gångart och tillåten fart påverkas inte.
+  sitsVal:["auto","seated","light","other"],
+  fattningVal:["auto","left","right"],
+  maxMal:24, radie:2.8, maxDelar:30, maxHinder:12, minHojd:0.30, maxHojd:1,
+  // Banbyggarens befintliga spelgeometri i meter. Samma mitt på krysset.
+  matt:{halvBom:1.6,halvHinder:1.75,oxerDjup:0.9,bakre:1.02,undre:0.55,
+    kryssFot:0.15,stodTillagg:0.35,bomDiameter:0.11,mark:0.06,konHojd:0.44,
+    kant:2,konKant:0.5,startHojd:0.6},
+  typer:["rakt","kryss","oxer","bom","kon"],
+  sv:{auto:"Auto",seated:"Nedsittning",light:"Lätt sits",other:"Byt diagonal",left:"Vänster",right:"Höger",
+    sits:"Sits",fattning:"Galopp",rakt:"Rakt hinder",kryss:"Kryss",oxer:"Oxer",bom:"Markbom",kon:"Kon",
+    rubrik:"Min bana", ordning:"Ridordning", angra:"Ångra", rensa:"Rensa",
+    start:"Rid banan", stang:"Stäng", klart:"Färdigridet!", om:"Rid igen", slut:"Avsluta bana",
+    halt:"Gör halt för att bygga", nasta:"Rid mot", valj:"Välj bokstäver i den ordning du vill rida.",
+    vrid:"Vrid 45°", bort:"Ta bort", lagre:"Lägre", hogre:"Högre", full:"Full ridväg", del:"delar"},
+  en:{auto:"Auto",seated:"Sitting",light:"Light seat",other:"Other diagonal",left:"Left",right:"Right",
+    sits:"Seat",fattning:"Canter",rakt:"Vertical",kryss:"Cross rail",oxer:"Oxer",bom:"Ground pole",kon:"Cone",
+    rubrik:"My course", ordning:"Riding order", angra:"Undo", rensa:"Clear",
+    start:"Ride course", stang:"Close", klart:"Route complete!", om:"Ride again", slut:"End course",
+    halt:"Halt to build", nasta:"Ride to", valj:"Choose letters in the order you want to ride.",
+    vrid:"Turn 45°", bort:"Delete", lagre:"Lower", hogre:"Raise", full:"Route full", del:"items"}
+};
+function egenTraning(R){
+  const d=R.dressyr, b=R.bana;
+  const skyltar=DRESSYRBOKSTAVER.map(p=>({b:p.b,x:p.x,
+    y:p.paSarg==="N"?b.y+b.h-d.y:p.paSarg==="S"?b.y-d.y:p.y}));
+  return {...EGEN_TRANING,skyltar};
+}

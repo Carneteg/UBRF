@@ -7,7 +7,16 @@
 3. Realistiska rörelser och ridstilar är ett uttryckligt mål som går längre än den tidigare gränsen mot avancerad biomekanik. Codex ska föreslå en gräns som gör ridningen lätt och rolig att styra och fråga Tobias innan den fastställs.
 4. Codex får ställa frågor. Fråga hellre en gång för mycket än att gissa om känsla, realism, omfattning eller kostnad. Samla frågorna, även under bygget.
 
-Nu gäller bara planering på egen gren med commit och push. Ingen produktionskod före Tobias **”kör”**, ingen merge eller publicering. Första planerade milstolpen är en häst i alla gångarter med rätt rörelser och sits, ridhus och stallgång i hög kvalitet, spelbar på båda plattformarna. Strideway är kvalitetsreferens.
+### Tobias svar och byggstart 2026-12-13
+
+Tobias har skrivit **”kör”**. Planeringsstoppet är hävt. Ingen merge eller publicering. Tobias godkände därefter push av bygget på egen GitHub-gren även med öppna prov, samt avgränsade lokala prov av nya delar på webben och Roblox-kod utan riktiga spelardata. Hela spelresan körs fortfarande sist.
+
+- 1A, 2A. Verklighetstrogen rörelse med enkel styrning och valfri egen kontroll av sits, diagonal och fattning. Dressyr och hoppning först, terräng senare.
+- 3A, 4B. Egen modell och egna rörelser ersätter HRAG som väg framåt. Högst 3 000 kr sammanlagt för modeller, animationer och ljud till första milstolpen. Tobias godkännande krävs före varje köp.
+- 5B, 6A. Snabb fältgalopp med tydligt fyrsprång bara på dokumenterad, lämplig verklig sträcka vid UBRF. Tobias pekar senare ut sträckan på karta eller film. Fyrsprång är tills vidare spärrat.
+- 7A. Bygg belagda delar, håll okända utrymmen stängda i väntan på underlag.
+- 8B. **Star Stable** är kvalitetsreferensen. Viktigt att kunna bygga egna banor och välja egen ridordning efter uppsatta bokstäver. Webbens tidigare lokala banbyggare behålls. Gemensamma nya funktioner gäller båda plattformarna.
+- 9B. **Blackrock Jack** är första hästen, med alla gångarter, rätt sits, ridhus och stallgång i hög kvalitet på webb och Roblox.
 
 Övriga regler i AGENTS.md, PRODUCT-CANON.md och DELIVERY-PROTOCOL.md kvarstår. UBRF är den verkliga anläggningen. Hitta aldrig på mått eller hästfakta. Markera REFERENCE GAP och ASSUMPTION. NOT_TESTED är aldrig PASS. Bilder med personer, registreringsskyltar eller namn är bara referenser och får aldrig publiceras eller läggas i spelet.
 

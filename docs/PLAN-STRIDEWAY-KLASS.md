@@ -1,16 +1,20 @@
-# Ridskolan i Strideway-klass
+# Ridskolan · Star Stable som kvalitetsreferens
 
-**Beslutsunderlag för Tobias · 13 december 2026 · Endast planering**
+**Beslut och plan · 13 december 2026** · [Första delbygget och provläget](JACK-RIDVAG-KONTRAKT.md)
+
+Tobias har valt Star Stable som jämförelse och skrivit ”kör”. UBRF får egen utformning. Filnamnet är kvar för befintliga länkar. Nulägesbilder, brister och grenkontroll nedan avser planeringstillfället. Första milstolpen är fortfarande öppen.
+
+Blackrock Jack blir första hästen. Vi skapar modellen, skelettet och rörelserna själva. Budgeten för externa tillgångar är högst 3 000 kr totalt för M1. Varje köp kräver Tobias godkännande. Hittills 0 kr i inköp. Dressyr och hoppning kommer först, terräng senare. Vi visar belagda delar av anläggningen och håller okända utrymmen stängda.
 
 Utgångspunkt [Carneteg/UBRF vid 3b72e5d](https://github.com/Carneteg/UBRF/tree/3b72e5d54f231ff1902b5764dbfcd9e7af62a9ad). [Arbetsavtal](WORKING-AGREEMENT.md) · [Produktbeslut](PRODUCT-CANON.md) · [Leveransregler](DELIVERY-PROTOCOL.md) · [Aktuellt arbete](ACTIVE-GATE.md).
 
 **Första milstolpen är en spelbar ritt på båda plattformarna.** En häst, en ryttare, en igenkännbar stallgång och ett färdigt ridhus. När man ser ekipaget från sidan ska man kunna säga vilken gångart det är, vilken galopp hästen går i och hur ryttaren sitter, även med all text avstängd. I sadeln ska man kunna hålla vägen och njuta av takten utan att passa en knapp för varje steg.
 
-Jag föreslår verklighetstrogna rörelser med enkel styrning. Spelaren väljer väg, gångart och när det är dags att sakta av eller fatta galopp. Spelet hjälper till med sits, diagonal och galoppsida. Den som vill öva kan själv välja dem. Det är ett förslag till gräns för realismen. Tobias avgör gränsen, grenarna, fältgaloppen, platsen, referensspelet och kostnaderna före byggstart. **Inget bygge före ”kör”.** Inget köp, ingen publicering och ingen ändring av speldata ingår.
+Rörelserna ska vara verklighetstrogna och styrningen enkel. Spelaren väljer väg, gångart och när det är dags att sakta av eller fatta galopp. Spelet hjälper till med sits, diagonal och galoppsida. Den som vill öva kan själv välja dem. Inga krav på att balansera eller sköta varje steg manuellt.
 
 ## 1. Vad behöver förbättras först?
 
-**Jämförelsen med Strideway är preliminär.** Varken stavningen Strideway/Strideaway eller rätt spel gick att belägga i projektet. Roblox söksida och externa webbkällor gick inte att nå från provmiljön. Direkt jämförelse med spelet är `NOT_TESTED`, identitet och bildmaterial är `[REFERENCE GAP]`. Prioriteringen nedan jämför UBRF med den nivå Tobias beskriver och med verkliga UBRF. Den högra kolumnen anger precis vad vi ska jämföra i rätt spel när länken eller filmen finns. Inga påståenden om dess funktioner eller tillgångar.
+**Star Stable** är referens för kvalitetsnivån enligt svar 8B. Det ersätter den osäkra uppgiften Strideway/Strideaway. Direkt jämförelse med Star Stable är `NOT_TESTED`. Tabellen anger vad vi ska jämföra i motsvarande vy. Den tillskriver inte referensspelet några särskilda funktioner.
 
 | Prioritet | Iakttagelse i Ridskolan | Mål och jämförelse i samma vy |
 |---|---|---|
@@ -78,16 +82,16 @@ Fältgalopp saknar spelbar väg och därmed bild. [Netlify](https://ubrf-game.ne
 
 ## 4. Hästen, skelettet och kostnaden
 
-Välj först en dokumenterad häst som finns på båda plattformarna. Föreslagen provhäst är Troy eftersom box och ritt redan finns i underlaget. Kontrollera datakälla och jämförbara bilder först. [Hästunderlaget](../references/data/ubrf-hastar-2026-09-01.json) och `src/spel/hastar.js` styr kända fakta. Okända mått, tecken och individuell rörelsestil förblir `[REFERENCE GAP]`. En generell modell är `[ASSUMPTION]` för proportioner, även om den ser övertygande ut.
+Tobias har valt Blackrock Jack. [Hästunderlaget](../references/data/ubrf-hastar-2026-09-01.json) och `src/spel/hastar.js` styr kända fakta. Okända mått, tecken och individuell rörelsestil förblir `[REFERENCE GAP]`. En generell modell är `[ASSUMPTION]` för proportioner, även om den ser övertygande ut.
 
-**Befintligt beslut gäller.** [G-ASSET och licenskedjan](ASSET-SOURCE-OF-TRUTH.md), #247, anger Horse Rigged All Gaits (HRAG). Originalfil saknas och rättigheterna för delarna är `BLOCKED`. CC0-märkningen för fdoss001 räcker inte för att avgöra en eventuell Tarnyloo-del med CC BY av okänd version. Ingen ny sökning har gjorts. Bara nytt underlag kan öppna det spåret igen. Ett annat modellval kräver uttryckligt beslut. Webbens Tripo-häst och ponny i [källistan](../assets/modeller/KALLOR.tsv) och Roblox K3 med separata delar är jämförelseunderlag. Roblox-bundna rättigheter tillåter inte att vi flyttar K3 till webb.
+**Historisk väg, ersatt genom 3A.** [G-ASSET och licenskedjan](ASSET-SOURCE-OF-TRUTH.md), #247, anger Horse Rigged All Gaits (HRAG). Originalfil saknas och rättigheterna för delarna är `BLOCKED`. CC0-märkningen för fdoss001 räcker inte för att avgöra en eventuell Tarnyloo-del med CC BY av okänd version. Ingen ny sökning har gjorts. Bara nytt underlag kan öppna det spåret igen. Tobias valde egen modell. Webbens Tripo-häst och ponny i [källistan](../assets/modeller/KALLOR.tsv) och Roblox K3 med separata delar är jämförelseunderlag. Roblox-bundna rättigheter tillåter inte att vi flyttar K3 till webb.
 
-**Kostnader i kronor.** Beloppen är föreslagna totala inköpstak för första milstolpen, `[ASSUMPTION]` för planering inklusive eventuella avgifter och moms. De är inte offerter. Tobias har godkänt Codex modellkostnad. Externa köp, abonnemang och beställningar saknar godkännande. Arbetstid och möjligheten att hitta något inom taken är okända.
+**Kostnader i kronor.** Valt tak är 3 000 kr totalt med separat godkännande före varje köp. Övriga belopp var förslag på inköpstak för första milstolpen, `[ASSUMPTION]` för planering inklusive eventuella avgifter och moms. De är inte offerter. Tobias har godkänt Codex modellkostnad. Externa köp, abonnemang och beställningar saknar godkännande. Arbetstid och möjligheten att hitta något inom taken är okända.
 
 | Väg | Möjlig kostnadsram | Vinst | Risk |
 |---|---|---|---|
 | Behåll HRAG som villkor | 0 kr i köp | Kan spara omarbete om rätt fil med rättigheter kommer in. | Ingen start på den slutliga hästen så länge underlaget saknas. Befintliga klipp behöver ändå granskas. |
-| Egen häst, eget skelett och egna rörelser, rekommenderas om Tobias godkänner byte | 0 kr i externa köp, störst eget arbete | En redigerbar modell för båda, kontroll över sadelläge, böjning och steg. | Anatomi, hudveck och trovärdig rörelse tar tid. Verktyg och kompetens måste bekräftas. |
+| Egen häst, eget skelett och egna rörelser, valt av Tobias | 0 kr i externa köp, störst eget arbete | En redigerbar modell för båda, kontroll över sadelläge, böjning och steg. | Anatomi, hudveck och trovärdig rörelse tar tid. Verktyg och kompetens måste bekräftas. |
 | Licensierad häst eller rörelser, komplettera själv | Högst 3 000 kr totalt, exempelvis 1 800 modell, 900 rörelser, 300 ljud | Kan ge bra grundform eller bättre råljud tidigare. | Saknade gångarter, fel skelett eller otillåten webbleverans kan göra hela köpet oanvändbart. |
 | Beställ särskild hjälp med anatomi eller animation | Högst 10 000 kr totalt efter separat offert | En specialist kan förbättra den svåraste delen och lämna redigerbara filer. | Taket kanske inte räcker för en hel häst. Beroende av avtal och leveranstid. |
 
@@ -132,7 +136,7 @@ Välj först en dokumenterad häst som finns på båda plattformarna. Föreslage
 
 ## 6. En källa, två spelbara versioner
 
-Roblox är primär vid avvikelser som kräver utredning. Paritetsbeslutet 2026-09-28, bekräftat 2026-12-13, kräver samma spelarpåverkande ändring i samma leverans. Besluten den 6 december om webbspecifika Tripo-modeller, fasader, inredning, lokal banbyggare och telefonstöd gäller i sina avgränsningar. Första milstolpen kräver jämförbar kvalitet även på Roblox. Om den ändrar ett tidigare modellbeslut får Tobias ta ställning till just det bytet.
+Roblox är primär vid avvikelser som kräver utredning. Paritetsbeslutet 2026-09-28, bekräftat 2026-12-13, kräver samma spelarpåverkande ändring i samma leverans. Delbyggen kan ha öppna luckor. Ett plattformsundantag för äldre webbinnehåll täcker inte nya gemensamma funktioner. Den egna modellen och banbygge i ridhuset gäller båda. Lokal lagring på webben behålls.
 
 | Gemensam källa | Hur båda får samma innehåll | Kontroll vid framtida leverans |
 |---|---|---|
@@ -150,8 +154,9 @@ Plattformarna sköter inmatning, kamera, grafik och uppspelning. På Roblox avg�
 Alla delar nedan ingår i **samma första milstolpe**. Börja efter ”kör” med att säkra referenser, rättigheter och provvillkor för den valda hästen och platserna. Följ sedan hästens och byggnadernas arbetsgång ovan. Lägg tid på nästa häst först när denna ritt håller.
 
 - Vid boxen ska spelaren känna igen stallgången och kunna se hästen. ”Rida nu” sköter förberedelser automatiskt. Ett vårdstopp ska fortfarande hindra ritt. Sitt upp vid sargporten i det färdiga ridhuset. Behåll första rittens direktstart och eftervårdens val. Inga nya krav på att leda eller sadla manuellt.
-- Rid halt, skritt, trav, höger och vänster galopp samt beslutad fältgalopp med upp- och nedväxlingar. Se lättridning på båda diagonalerna, nedsittning och lätt sits. Föreslaget innehåll är en stor volt, rak linje och ett enstaka hinder med hela hoppet om Tobias väljer hoppning. Ingen ny tävlingsgren behövs för detta.
-- **Platsen för fältgaloppen är en öppen förutsättning.** Föreslagen lösning är en verifierad, lämplig utomhussträcka med bekräftad användning. Alternativt en tydligt separat övningsyta utanför UBRF om Tobias uttryckligen godkänner den. Ingen fri högfart i ridhuset eller lektion på lilla banan. Saknas godkänd plats eller rätt rörelsereferens förblir M1 ofullständig.
+- Rid halt, skritt, trav, höger och vänster galopp samt beslutad fältgalopp med upp- och nedväxlingar. Se lättridning på båda diagonalerna, nedsittning och lätt sits. Visa en stor volt, rak linje och ett enstaka hinder med hela hoppet. Ingen ny tävlingsgren behövs för detta.
+- Bygg en egen bana och välj en egen följd av uppsatta bokstäver, med eller utan hinder. Följ exempelvis A → K → M → C → A. Kontrollera återbesök, omstart, byte till lektion och rätt sida av ridhuset på båda plattformarna.
+- **Fyrsprång är spärrat.** Tobias pekar först ut en verklig lämplig sträcka på karta eller film vid UBRF. Verifiera plats, fyrtakt och rörelsereferenser innan den öppnas. Ingen högfart i ridhuset. M1 är ofullständig tills detta är löst.
 - Visa samma ritt på webbdator och surfplatta samt i Roblox med tangentbord och pekstyrning. Behåll befintlig telefonspärr på webben. Låt också en andra Roblox-spelare se rätt galoppsida och språng. Granska lagg, skymmande gränssnitt, laddning och bildflyt på faktiska enheter. Programvarurenderingen i nulägesprovet räcker inte.
 - En ovan spelare ska kunna hitta hästen, komma i gång, styra en volt och stanna utan muntliga instruktioner. En ridkunnig ska kunna känna igen fotföljd, sits och rytm utan text. Tobias bedömer om stallgång, ridhus och ridkänsla håller ihop. Otydlig hovkontakt, fel sits, genomskärningar, kvarhängande uppmaningar eller saknad plattform kräver åtgärd eller redovisad lucka.
 

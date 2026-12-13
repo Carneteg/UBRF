@@ -4,7 +4,13 @@ Ett ridspel på Upplands-Bro Ryttarförening, Husbyvägen 1A i Bro. Välj ”Rid
 
 **Både webb och Roblox är aktiva spelplattformar.** Roblox är primär. Gemensamma ändringar genomförs och verifieras på båda i samma leverans. Tobias bekräftade den 13 december 2026 att webbpausen upphörde den 28 september. [Produktbesluten](docs/PRODUCT-CANON.md) beskriver undantagen. Webben stöder dator och surfplatta.
 
-Se [Roblox](roblox/README.md), [aktuellt arbete](docs/ACTIVE-GATE.md) och [planen för realistisk ridning](docs/PLAN-STRIDEWAY-KLASS.md).
+Se [Roblox](roblox/README.md), [aktuellt arbete](docs/ACTIVE-GATE.md) och [planen med Star Stable som kvalitetsreferens](docs/PLAN-STRIDEWAY-KLASS.md).
+
+### Prova Min bana i delbygget
+
+Gör halt i ridhuset under fri ridning. Öppna **Min bana**, tryck på bokstäver i önskad ordning och välj **Rid banan**. Prova A → K → M → C → A. Följ nästa bokstav ända till skylten vid sargen. Du kan också ställa ut hinder, markbommar och koner och välja sits och galoppsida.
+
+Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsmarkeringar under ritten. Roblox Studio är `NOT_TESTED`. Jacks nya modell syns än så länge bara på webben. [Vad som har provats och vad som återstår](docs/JACK-RIDVAG-KONTRAKT.md).
 
 ## Köra webbspelet lokalt
 

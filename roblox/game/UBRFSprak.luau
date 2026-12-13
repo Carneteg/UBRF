@@ -85,6 +85,10 @@ Sprak.text = {
 		sv = "lättridning (assisterad)",
 		en = "rising trot (assisted)",
 	},
+	["sits.latt"] = {
+		sv = "lätt sits",
+		en = "light seat",
+	},
 	["sits.sittande"] = {
 		sv = "sittande",
 		en = "seated",
