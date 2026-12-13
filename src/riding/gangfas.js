@@ -25,6 +25,8 @@
    roblox/src/shared/HorseCore/Gangfas.luau, namn för namn, så att båda
    plattformarna räknar stöd, sväng och uppresning på samma sätt. */
 
+// Första slagets betoning i tretakt, ett ljudval i spelet [ASSUMPTION].
+const HOV_BETONING = 1.25;
 const GANGFAS = (() => {
   const ben = (td, stod) => ({ td, stod });
   const skritt = {

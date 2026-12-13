@@ -15,6 +15,11 @@
 
 local Config = {}
 
+-- Gemensam ljudbank för hästar utan eget Sounds-attribut för ytan.
+-- Fyll först efter godkänd uppladdning. Inga id:n finns i underlaget.
+-- Nycklarna motsvarar filnamnen från tools/exportera-hovljud.mjs utan .wav.
+Config.HOVLJUD = {} :: { [string]: string }
+
 --[[ ── HorseStats ────────────────────────────────────────────────────
      Normaliserade 0..1 där inget annat anges. Fälten är samma som den
      befintliga hästdatan använder, så en häst går att flytta över utan

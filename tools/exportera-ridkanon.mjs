@@ -48,7 +48,7 @@ vm.runInContext(las("src/model.js") + "\n" + las("src/riding/hjalper.js")
   /* #264 GAIT_READABILITY_AND_UGNETA: gångarternas benföljd. Roblox ritar
      ben och hovslag ur den här tabellen och ska inte ha en egen kopia. */
   + "\n" + las("src/riding/gangfas.js"), ctx);
-const { GANGFAS, LATTRIDNING } = vm.runInContext("({GANGFAS, LATTRIDNING})", ctx);
+const { GANGFAS, LATTRIDNING, HOV_BETONING } = vm.runInContext("({GANGFAS, LATTRIDNING, HOV_BETONING})", ctx);
 const { Gait, RID_ORDNING, K, HJALP_KANON, HJALP_FALT, HJALP_HARLEDDA, SVAR_KANON,
   SKOLHAST_PROFILER, SVAR_START, UGNETA_OVNING_DIM, UGNETA_DIM_LABEL,
   UGNETA_LIVE, UGNETA_DIM_CUE, UGNETA_KVALITET, UGNETA_PLATS, UGNETA_OVNINGAR, UGNETA_LIVE_CD } =
@@ -1010,6 +1010,7 @@ rader.push("");
    tre konsumenter, ingen kopia. */
 rader.push("--[[ #264: gångarternas benföljd och lättridningens takt, ur");
 rader.push("     src/riding/gangfas.js. `td` = isättningsfas, `stod` = bärandel. ]]");
+rader.push("RidKanon.HOV_BETONING = " + tal(HOV_BETONING));
 rader.push("RidKanon.GANGFAS = {");
 for (const namn of Object.keys(GANGFAS).sort()) {
   const g = GANGFAS[namn];

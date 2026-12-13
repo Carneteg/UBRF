@@ -369,6 +369,93 @@ do
 		slag() > fore, ("%d slag"):format(slag() - fore))
 end
 
+-- Isolerade ljudutgångar. De korta id-strängarna lämnar aldrig provet.
+do
+	local ny, roll, delay, mark, bank = Instance.new, Enum.RollOffMode, task.delay, __markyta, Config.HOVLJUD
+	local spelade, ko, ljud = {}, {}, {}
+	Enum.RollOffMode = { InverseTapered = "InverseTapered" }
+	Instance.new = function(klass, ...)
+		if klass ~= "Sound" then return ny(klass, ...) end
+		local s = {}
+		function s:Play()
+			table.insert(spelade, { id = self.SoundId, styrka = self.Volume, kanal = self })
+		end
+		function s:Stop() self.stoppad = true end
+		function s:Destroy() self.Parent = nil end
+		table.insert(ljud, s)
+		return s
+	end
+	task.delay = function(t, f) table.insert(ko, {t = t, kor = f}) end
+	local function spelaKo()
+		for _, slag in ko do slag.kor() end
+		table.clear(ko)
+	end
+	local rig = __makeRig()
+	rig.model, rig.root = ny("Model"), ny("Part")
+	rig.root.Parent = rig.model
+	local cfg = ny("Configuration")
+	cfg.Name, cfg.Parent = "Sounds", rig.model
+	local golv, yta = ny("Part"), Enum.Material.Sand
+	__markyta = function() return { Material = yta, Instance = golv } end
+	Config.HOVLJUD = { Hoof_Sand = "fel", Hoof_Fiber = "0" }
+	local sc = SoundController.new(rig, STATS)
+	local sida = "left"
+	local function bild(fas, fyr, luft, halt)
+		sc:step({ phase = fas%1, fasLopande = fas, grounded = not luft, airborne = luft,
+			lead = sida, gait = if halt then "halt" else "canter", speed = 5, fyrsprang = fyr }, .1)
+	end
+	golv:SetAttribute("PlatsId", "ridhus_bana")
+	bild(.9)
+	bild(1.01)
+	check("felaktiga och saknade id ger inga ljudobjekt", #ljud == 0)
+	Config.HOVLJUD = { Hoof_Fiber = "11", Hoof_Sand = "12", Hoof_Stone = "13" }
+	cfg:SetAttribute("Hoof_Sand", "rbxassetid://14")
+	for _, fattning in {"left", "right"} do
+		sida = fattning
+		table.clear(spelade)
+		bild(.9)
+		bild(1.01)
+		bild(1.26)
+		bild(1.51)
+		check(sida.." galopp ger tre slag på fiber med första betonat", #spelade == 3
+			and spelade[1].id == "rbxassetid://11" and spelade[1].styrka == .3125
+			and spelade[2].styrka == .25 and spelade[3].styrka == .25)
+		check("täta slag klipper inte föregående ljud", #spelade == 3
+			and spelade[1].kanal ~= spelade[2].kanal and spelade[2].kanal ~= spelade[3].kanal)
+	end
+	golv:SetAttribute("PlatsId", nil)
+	bild(2.01)
+	check("första slaget på sand använder hästens eget ljud", #spelade == 4 and spelade[4].id == "rbxassetid://14")
+	yta = Enum.Material.Asphalt
+	bild(2.26)
+	check("asfalt utan eget ljud lånar sten", #spelade == 5 and spelade[5].id == "rbxassetid://13")
+
+	for _, stopp in {"luft", "halt", "avsittning"} do
+		table.clear(spelade)
+		bild(.9, true)
+		bild(1.56, true)
+		check("fyrsprång sprider fyra slag över en lång bildruta", #spelade == 1
+			and #ko == 3 and ko[1].t > 0 and ko[1].t < ko[2].t and ko[2].t < ko[3].t and ko[3].t < .1)
+		spelaKo()
+		check("fyrsprång saknar tretaktens betoning", #spelade == 4 and spelade[1].styrka == .25)
+		bild(2.21, true)
+		check("slag väntar före "..stopp, #ko == 1 and #spelade == 5)
+		if stopp == "avsittning" then sc:release() else bild(2.22, false, stopp == "luft", stopp == "halt") end
+		spelaKo()
+		check("inga efterslag vid "..stopp, #spelade == 5)
+	end
+	sc:release()
+	local rent = #ljud > 0
+	for _, s in ljud do rent = rent and s.stoppad and not s.Parent end
+	check("alla kanaler är stoppade och förstörda efter avsittning", rent)
+	sc = SoundController.new(rig, STATS)
+	bild(.9)
+	bild(1.01)
+	check("ny ritt kan höras", #spelade == 6 and spelade[6].kanal.Parent == rig.root)
+	sc:release()
+	Instance.new, Enum.RollOffMode, task.delay, __markyta, Config.HOVLJUD = ny, roll, delay, mark, bank
+end
+
 if fel > 0 then
 	print(("\n%d mätningar föll."):format(fel))
 	local avsluta = (os :: any).exit
