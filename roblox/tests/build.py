@@ -400,6 +400,11 @@ KLIENT = SPEL + [
     ("LektionsAterkoppling", "src/client/LektionsAterkoppling.luau"),  # C1: aterkoppling efter ovningen
     ("VoltLektionController", "src/client/VoltLektionController.luau"),
     ("LektionController",   "src/client/LektionController.luau"),
+    ("JackHorn", "src/client/JackHorn.luau"),
+    ("JackVikt", "src/client/JackVikt.luau"),
+    ("JackYtor", "src/client/JackYtor.luau"),
+    ("JackSteg", "src/client/JackSteg.luau"),
+    ("JackVisuell", "src/client/JackVisuell.luau"),
     ("EgenBana",           "src/client/EgenBana.luau"),
     # Kontrollhjalpen: bara init.client.luau require:ar den, sa den behovs
     # bara i KLIENT. Star har och inte i PARITET av det skalet -- inte av
