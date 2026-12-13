@@ -497,6 +497,56 @@ do
 	check("avsittning rensar",bild()==nil and hast:GetAttribute("RidSession")==nil)
 end
 
+-- Riktig uppsittningsväg, utan spelardata.
+do
+	local p,hast=nyVarld("Banan",304)
+	local s=HorseService.sessionFor(hast)
+	local rot=s.rig.root
+	local ryttare=p.Character:FindFirstChild("HumanoidRootPart")
+	local k=UBRFKomplex
+	local r=k.ridhus
+	local m=Config.STUDS_PER_METRE
+	local hem=vec((r.origo.x+r.bana.x+5)*m,4,(k.djup-r.origo.y-r.bana.y-6)*m)
+	hast:PivotTo(CFrame.new(hem))
+	ryttare.CFrame=CFrame.new(hem)
+	local anrop=Networking.get("MountRequest").OnServerInvoke
+	local function kvar()
+		return s.rider==nil and (rot.Position-hem).Magnitude<.01
+	end
+	local ok,skal=anrop(p,hast,"stor")
+	check("ingen utväg utan aktiv skötsel",not ok and skal=="hast.inte_redo" and kvar(),skal)
+	HorseService.setMountGate(function(_,modell,stor) return modell==hast and stor==true end)
+	ok,skal=anrop(p,hast,{x=3})
+	check("ingen fri målpunkt",not ok and skal=="hast.ogiltig" and kvar())
+	ryttare.CFrame=CFrame.new(hem+vec(100,0,0))
+	ok,skal=anrop(p,hast,"stor")
+	check("ingen flytt på avstånd",not ok and skal=="hast.for_langt" and kvar(),skal)
+	ryttare.CFrame=CFrame.new(hem)
+	__delarILada=function() return {{CanCollide=true,FindFirstAncestorOfClass=function() return nil end}} end
+	ok,skal=HorseService.mountRequest(p,hast,"stor")
+	check("vänta vid upptagen grind",not ok and skal=="falt.vanta" and kvar(),skal)
+	__delarILada=nil
+	local sits=s.rig.seat
+	local sitt=sits.Sit
+	sits.Sit=function() end
+	ok,skal=HorseService.mountRequest(p,hast,"stor")
+	check("nekad sits återställer hästen",not ok and skal=="hast.sitsen_tog_inte" and kvar(),skal)
+	sits.Sit=sitt
+	local ritt
+	ok,skal,ritt=HorseService.mountRequest(p,hast,"stor")
+	local b=k.banor.paddock
+	local pos=rot.Position
+	check("samma start som webben på stora banan",ok and s.rider==p and ritt==s.rittId
+		and math.abs(pos.X/m-b.x-3.5)<.001 and math.abs(k.djup-pos.Z/m-b.y-1.5)<.001
+		and pos.Y==hem.Y and rot.CFrame.LookVector.Z<-.999,skal)
+	check("inget fyrsprång direkt vid grinden",Gangfas.faltLage(rot,m)==0)
+	assert(HorseService.dismount(p))
+	ryttare.CFrame=CFrame.new(pos)
+	ok,skal=HorseService.mountRequest(p,hast,"stor")
+	check("ingen ny transport från utebanan",not ok and skal=="falt.inne" and s.rider==nil,skal)
+	HorseService.setMountGate(nil)
+end
+
 if fails > 0 then
 	print(string.format("\n%d mätning(ar) föll.", fails))
 	local avsluta = (os :: any).exit

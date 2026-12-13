@@ -200,7 +200,7 @@ const UTEBANA = TRANINGSYTOR.NO_LITEN;
 const PADDOCK = TRANINGSYTOR.NO_STOR;
 // Tobias 2026-12-13. Spelgränser på befintlig yta, inte uppmätta
 // avstånd vid UBRF. Ingen högre fart än galoppens befintliga tak.
-const FALTSPAR={kant:1,bredd:5.5,start:3,broms:13,kvar:20,kurs:.97,
+const FALTSPAR={innanfor:1.5,kant:1,bredd:5.5,start:3,broms:13,kvar:20,kurs:.97,
   tempo:8,byte:6.9,cykel:4,energi:.35};
 function storGrind(){
   return ANL.staket.find(s=>s.sandkant&&s.p[0][0]===PADDOCK.x&&

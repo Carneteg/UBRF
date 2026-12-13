@@ -446,6 +446,27 @@ end
 	Utan den här mätningen kom en mutation som tog bort `s.stoppad`-
 	raden ut GRÖN i falsifieringen. Provet mätte alltså inte det
 	villkor som skyddar hästen. ]]
+print("\n-- Samma stallbacke och skötsel före stora banan --")
+do
+	rent()
+	__ReplicatedStorage.UBRFKomplex={__modul=UBRFKomplex}
+	local spelare,kar,hast=uppstallning("Uteritt",0)
+	local k=UBRFKomplex
+	local r=k.ridhus
+	LedService.satMalzon({x=r.origo.x+r.bana.x,y=r.origo.y+r.bana.y,w=r.bana.w,h=r.bana.h})
+	local rot=kar:FindFirstChild("HumanoidRootPart")
+	rot.CFrame=CFrame.new(hast.PrimaryPart.Position+Vector3.new(2,0,0))
+	local ok,skal=HorseService.mountRequest(spelare,hast,"stor")
+	check("direktstartens undantag följer inte med ut",not ok and skal=="pass.aterstar",skal)
+	ok,skal=GameplayService.ridaNu(spelare)
+	check("stallet förbereder ryttare och häst i ridhuset",ok and TackService.ridklar(hast),skal)
+	ok,skal=HorseService.mountRequest(spelare,hast,"stor")
+	check("vanliga uppsittningen från ridhuset når stora banan",ok and hast:GetAttribute("RidStart")=="stor"
+		and hast:GetAttribute("RiderUserId")==spelare.UserId and math.abs(hast.PrimaryPart.Position.X/Config.STUDS_PER_METRE-k.faltspar.grindX)<.01,skal)
+	if ok then HorseService.dismount(spelare) end
+	check("startplatsen lämnas inte kvar",hast:GetAttribute("RidStart")==nil)
+end
+
 print("\n-- Ett välfärdsstopp stoppar även First Ride --")
 do
 	rent()
@@ -457,6 +478,10 @@ do
 	local sync = Networking.get("PreparationSync")
 	GameplayService._stoppaForProv(spelare, "Hon är öm i vänster framben")
 
+	local fore=hast.PrimaryPart.Position
+	local kan,skalet=HorseService.mountRequest(spelare,hast,"stor")
+	check("stora banan respekterar vårdstopp före flytt",not kan and skalet=="forb.lararen_tar_over"
+		and (hast.PrimaryPart.Position-fore).Magnitude<.01,skalet)
 	local utfall = FR.starta(spelare)
 	check("First Ride nekas av välfärdsstoppet",
 		utfall.ok == false, utfall.steg)
@@ -1052,7 +1077,7 @@ game:GetService("RunService")._server = false
 
 print("")
 if fails > 0 then
-	print(string.format("%d mätning(ar) föll.", fails))
+	error(string.format("%d mätning(ar) föll.", fails), 0)
 else
 	print("Alla mätningar gick igenom.")
 end

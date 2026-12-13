@@ -2043,6 +2043,7 @@ return {
 		},
 	},
 	faltspar = {
+		innanfor = 1.5,
 		kant = 1,
 		bredd = 5.5,
 		start = 3,
@@ -2053,6 +2054,7 @@ return {
 		byte = 6.9,
 		cykel = 4,
 		energi = 0.35,
+		grindX = 176.5,
 	},
 	banor = {
 		uteridbanan = {
