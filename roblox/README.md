@@ -134,3 +134,15 @@ Inte byggt, medvetet:
 
 Ingen av de här sakerna finns som tom stomme som ser färdig ut. Saknas något
 säger konsolen det med namn.
+
+### Egna hovljud för Roblox
+
+Från repots rot med Playwright och Chromium installerade, välj en ny katalog utanför repot.
+
+```sh
+CHROMIUM=/usr/bin/chromium node tools/exportera-hovljud.mjs /tmp/ubrf-ljud
+```
+
+Exporten spelar in webbens syntetiska hovslag offline, utan mikrofon. Den ger sju separata `Hoof_*.wav` i mono med 44,1 kHz och 16 bitar. `Gångarter.wav` är endast för lyssning. I tur och ordning hörs skritt, trav, galopp och fyrsprång i fyra sekunder vardera.
+
+**Ingen uppladdning görs.** Efter godkännande måste ägaren ge spelet tillgång till de enskilda ljuden i Roblox. Lägg respektive ljud-id som en siffersträng i `Config.HOVLJUD` i `src/shared/HorseCore/Config.luau`. Använd filnamnet utan ändelse som nyckel. Ett giltigt eget attribut i hästens `Sounds` har företräde. För närvarande saknas behöriga id:n. Utan dem är hovarna tysta i Roblox. Prova åtkomst, fördröjning och ljudnivå i en riktig klient innan ljuddelen bedöms.

@@ -745,6 +745,7 @@ RidKanon.INSPELNING = {
 
 --[[ #264: gångarternas benföljd och lättridningens takt, ur
      src/riding/gangfas.js. `td` = isättningsfas, `stod` = bärandel. ]]
+RidKanon.HOV_BETONING = 1.25
 RidKanon.GANGFAS = {
 	fyrsprang_hoger = { takt = 4, ben = {
 		LF = { td = 0.32, stod = 0.22 },

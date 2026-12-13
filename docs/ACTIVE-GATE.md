@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Hovljud
+
+[Lokala prov och återstående ljudbehörigheter](JACK-RIDVAG-KONTRAKT.md#utfall-för-hovljuden-2026-12-13) på `codex/hovljud-20261213`. Roblox saknar fortfarande uppladdade hovljud. Ljudarbetet ingår inte i #313. **BUILT_NOT_VERIFIED**.
+
 ## 2026-12-13 · Publicering och uppsittning på stora banan
 
 [#312](https://github.com/Carneteg/UBRF/pull/312) gick in i `main` med `dacda83`. Vercel rapporterade färdig produktionspublicering. Direkt åtkomst för kontroll av webbsidan saknades. Netlifys förhandsbygge misslyckades. Roblox [körde serverproven](https://github.com/Carneteg/UBRF/actions/runs/49120073116) på testplatsen i version 87. 187 mätningar, nio ej mätbara. Ordinarie startplats är oförändrad.
