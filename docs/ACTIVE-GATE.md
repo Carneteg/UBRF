@@ -2,11 +2,31 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
-## 2026-12-13 · Blackrock Jack och egen ridväg
+## 2026-12-13 · Jack sedd av en annan spelare i Roblox
+
+Gren `codex/jack-askadare-20261213` ovanpå `f70c682`. Åskådarens vy använder Jacks modell när den går att ladda. Servern kontrollerar ritt, galoppsida och villkoren för fyrsprång på stora banan. Samma rörelsekälla som på webben. [Kontrakt och lokala prov](JACK-RIDVAG-KONTRAKT.md). **BUILT_NOT_VERIFIED / TESTS_DEFERRED** för M1. Studio med två spelare, verklig nätfördröjning och fysisk enhet är **NOT_TESTED**. F02, oberoende granskning och Tobias bedömning kvarstår. Ingen sammanslagning eller publicering.
+
+## 2026-12-13 · Jack och stora banan efter #311
+
+På `codex/jack-fyrsprang-20261213`, ovanpå `codex/jack-form-20261213` vid `41efd7f`, finns svarta Jack med omarbetad modell, träns, sadel och stöd för fyrsprång i egen ritt. Se [beslutet](WORKING-AGREEMENT.md), [planens tillägg](PLAN-STRIDEWAY-KLASS.md) och [bevis och luckor](JACK-RIDVAG-KONTRAKT.md). Båda långsidorna på den stora banan vid Husbyvägen är valda. Spelaren ber om fyrsprång i etablerad galopp. Spelet sänker farten före hörnen. Ingen höjning av serverns farttak.
+
+Avgränsade lokala prov på webb och Luau. M1 är fortfarande öppen. Roblox Studio, två samtidiga spelare, fysisk pekskärm och full spelresa är **NOT_TESTED**. F02, belagda mått, platsgranskning och oberoende bedömning kvarstår. Ingen ny sammanslagning eller publicering.
+
+## 2026-12-13 · Efter sammanslagning av #311
+
+Tobias godkände sammanslagningen med det avgränsade webbpaketet, inklusive automatiska uppdateringar av webben och Roblox testmiljö. GitHub sammanfogade `1993fef` till `6f1e334`. Båda obligatoriska kontrollerna gick igenom. Vercel rapporterade lyckad produktionsdistribution. Netlifys förhandsbygge av `1993fef` misslyckades, orsak okänd. Ingen uppgift om att Netlifys publika version är uppdaterad. Roblox automatiska motorprov gick igenom på huvudgrenen. Studio och manuell genomgång är fortfarande **NOT_TESTED**. Beslutet om sammanslagning gällde #311. Nästa del är Jack på `codex/jack-form-20261213`.
+
+### Rättelse av utvecklingsbyggets reservytor efter #311
+
+Ridprovet på 1993fef fann tre fel vid borttaget bildmanifest. Utvecklingsbygget visade de nya ritade ytorna även när den avsiktligt enkla färgreserven skulle visas. Ladda endast ritverktyget i det avgränsade webbpaketet. Kör samma fototexturprov lokalt, utan ändrade jämförelsegränser, och prova även att de 14 ritade ytorna finns i webbpaketet. Håll fotografier utanför webbpaketet även vid fel.
+
+Lokalt omprov på den nya grenen med Chromium och Playwright. `tools/fototexturtest.mjs` gick igenom med samma gränser och servern bunden till 127.0.0.1. `tools/webb-ytor-test.mjs` gick igenom för alla 14 material. Det avgränsade webbpaketets filavtryck med nya Jack var identiskt före och efter rättelsen. [Modell och prov](JACK-RIDVAG-KONTRAKT.md). Rättelsen och den nya närbildsmodellen ingår inte i #311.
+
+## 2026-12-13 · Blackrock Jack och egen ridväg före sammanslagningen
 
 Tobias har sagt ”kör”. [Arbetsavtal](WORKING-AGREEMENT.md) · [Plan](PLAN-STRIDEWAY-KLASS.md) · [Kontrakt, prov och kvarstående arbete](JACK-RIDVAG-KONTRAKT.md). Gren `codex/jack-ridvag-20261213`, ovanpå planens `667b32e`. **BUILT_NOT_VERIFIED / TESTS_DEFERRED**. Del av M1. Separat gren och avgränsade lokala prov godkända. Ingen merge, uppladdning av tillgångar eller publicering.
 
-I delbygget ingår Jacks modell med förbättrad hovkontakt, lokal visning för ryttaren i Roblox när motorn stöder den, egen bana och valbar vägvisning. Roblox Studio är **NOT_TESTED**. Vid uteblivet stöd och för andra spelare behålls den äldre hästen. Fyrsprång inväntar Tobias sträcka. Platsgranskning och F02 återstår.
+I delbygget ingår Jacks modell med förbättrad hovkontakt, lokal visning för ryttaren i Roblox när motorn stöder den, egen bana och valbar vägvisning. Roblox Studio är **NOT_TESTED**. Vid uteblivet stöd och för andra spelare behålls den äldre hästen. Fyrsprång var då spärrat i väntan på val av sträcka. Platsgranskning och F02 återstår.
 
 Vid integrering krävs ny kontroll av #306 (start vid boxen) och #272 (Ugneta), inklusive nygenererad byggidentitet för den samlade koden. #307 gäller verktygsinställning. #310 finns i basen `3b72e5d`. Inget annat arbete har införlivats.
 

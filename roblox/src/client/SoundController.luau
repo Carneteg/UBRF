@@ -105,7 +105,7 @@ function SoundController:step(loco: Types.Locomotion, dt: number)
 	     Byter raden — halt ↔ rygga ↔ skritt ↔ trav ↔ galopp, eller
 	     galoppens sida — SEEDAS läget om utan att fyra. Det gör övergången
 	     ren i båda riktningarna: inga dubbla eller kvarhängande steg. ]]
-	local namn = Gangfas.monsterNamn(loco.gait, loco.lead, loco.ryggar)
+	local namn = Gangfas.monsterNamn(if loco.fyrsprang then "gallop" else loco.gait, loco.lead, loco.ryggar)
 	local monster = Gangfas.monster(namn)
 	local rullar = monster ~= nil and loco.grounded and not loco.airborne
 	if not rullar or monster == nil then

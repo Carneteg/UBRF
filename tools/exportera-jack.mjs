@@ -3,7 +3,7 @@
    Kör node tools/exportera-jack.mjs [--kontrollera]. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {m,C,V,skala,sadel,tillRoblox,pos} from "./jack-rorelse.mjs";
+import {m,trans,tygel,C,V,skala,sadel,sadelNat,bygel,tillRoblox,pos,falt} from "./jack-rorelse.mjs";
 const url=f=>new URL("../roblox/src/"+f,import.meta.url);
 const las=f=>fs.readFileSync(url(f),"utf8");
 const kontroll=process.argv.includes("--kontrollera");
@@ -23,19 +23,30 @@ const mul=(p,k)=>p.map(x=>x*k);
 const diff=(a,b)=>a.map((x,i)=>x-b[i]);
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const langd=p=>Math.sqrt(dot(p,p));
-const las3=(data,i)=>Array.from(data.subarray(3*i,3*i+3));
+const las3=(data,i)=>[data[3*i],data[3*i+1],data[3*i+2]];
 const meter=p=>mul(spegla(p),skala);
 const fix=(buf,o,x,s)=>{assert(Number.isFinite(x));buf.writeInt16LE(Math.round(x*s),o);};
-const horn=Buffer.alloc(m.antal*9), vikt=Buffer.alloc(m.antal*11), tri=Buffer.alloc(m.idx.length*2);
+// Den lokala modellen visas bara under ritt. Lägg webbens träns i
+// samma nät så att motorn flyttar lädret tillsammans med huvudleden.
+const antal=m.antal+trans.antal, index=m.idx.length+trans.i.length;
+const poll=m.leder.indexOf(m.nod.Poll);
+assert.ok(poll>=0 && index/3<20000 && antal<65536);
+const horn=Buffer.alloc(antal*9), vikt=Buffer.alloc(antal*11), tri=Buffer.alloc(index*2);
 const min=[Infinity,Infinity,Infinity], max=min.map(x=>-x);
-for(let i=0;i<m.antal;i++){
-  const p=meter(las3(m.pos,i)), n=spegla(las3(m.nor,i));
+for(let i=0;i<antal;i++){
+  const rem=i>=m.antal, k=rem?i-m.antal:i;
+  const p=meter(las3(rem?trans.p:m.pos,k)), n=spegla(las3(rem?trans.n:m.nor,k));
   for(let j=0;j<3;j++){
     fix(horn,i*9+2*j,p[j],10000);
     min[j]=Math.min(min[j],horn.readInt16LE(i*9+2*j)/10000);
     max[j]=Math.max(max[j],horn.readInt16LE(i*9+2*j)/10000);
     horn.writeInt8(Math.round(n[j]*127),i*9+6+j);
-    vikt[i*11+j]=Math.round(255*m.rgb[4*i+j]);
+    vikt[i*11+j]=Math.round(255*(rem?trans.c[3*k+j]:m.rgb[4*i+j]));
+  }
+  if(rem){
+    vikt[i*11+3]=poll+1;
+    vikt[i*11+4]=255;
+    continue;
   }
   let sum=0;
   for(let j=0;j<4;j++){
@@ -50,6 +61,7 @@ for(let i=0;i<m.antal;i++){
 // glbLas har redan vänt glTF:s trianglar för webbens speglade kamera.
 // Vår Z-spegling behöver precis samma vändning. Vänd inte två gånger.
 for(let i=0;i<m.idx.length;i++)tri.writeUInt16LE(m.idx[i]+1,2*i);
+for(const [i,id] of trans.i.entries())tri.writeUInt16LE(m.antal+id+1,2*(m.idx.length+i));
 const mitt=min.map((x,i)=>(x+max[i])/2);
 const leder=m.leder.map((id,i)=>{
   const namn=m.noder[id].namn, parent=m.leder.indexOf(m.forald[id]);
@@ -91,7 +103,8 @@ function cykel(id){
 }
 const bak=Number(las("shared/HorseCore/Config.luau").match(/RYGGNING = \{\s*CycleLength = ([.0-9]+)/)[1]);
 const klipp={halt:[1,0],skritt:[72,cykel("walk")],trav:[72,cykel("trot")],
-  galopp_hoger:[72,cykel("canter")],galopp_vanster:[72,cykel("canter")],rygga:[32,bak],sprang:[65,0]};
+  galopp_hoger:[72,cykel("canter")],galopp_vanster:[72,cykel("canter")],rygga:[32,bak],sprang:[65,0],
+  fyrsprang_hoger:[72,falt.cykel],fyrsprang_vanster:[72,falt.cykel]};
 const faser=[], data=[];
 for(const [namn,[antal,L]] of Object.entries(klipp)){
   faser.push("    "+namn+"={start="+data.length+",antal="+antal+",cykel="+L+"},");
@@ -101,10 +114,41 @@ const saker=Object.entries(C.trans).map(([k,p])=>"    "+k+"="+rad(diff(meter(p),
 skriv("JackHorn",b64(horn));
 skriv("JackVikt",b64(vikt));
 skriv("JackYtor",b64(tri));
+// Håll varje enskild modul under Roblox gräns.
+const extra=klipp.fyrsprang_hoger[0]+klipp.fyrsprang_vanster[0];
+skriv("JackFalt",b64(Buffer.concat(data.splice(-extra))));
 skriv("JackSteg",[
   "{","  mitt="+rad(mitt)+", sadel="+rad(mul(tillRoblox(sadel),skala))+",",
-  "  horn="+m.antal+", ytor="+m.idx.length/3+",",
+  "  horn="+antal+", ytor="+index/3+",",
   "  leder={",...leder.map(l=>'    {"'+l.namn+'",'+(l.parent+1)+','+rad(l.bind)+'},'),"  },",
+  "  tygel={sida="+tygel.sida*skala+",ned="+tygel.ned*skala+"},",
   "  trans={",...saker,"  },","  klipp={",...faser,"  },",
   "  poser="+b64(Buffer.concat(data))+",","}"
 ].join("\n"));
+
+// Sadel, gjord och schabrak rör sig som en enhet med bålen. Ett
+// separat nät kan falla tillbaka utan att klienten tappar Jack.
+function exporteraSadel(b){
+  const H=Buffer.alloc(b.antal*9), V=Buffer.alloc(b.antal*3), F=Buffer.alloc(b.i.length*2);
+  const min=[Infinity,Infinity,Infinity], max=min.map(x=>-x);
+  assert.ok(b.antal<65536&&b.i.length/3<20000);
+  for(let i=0;i<b.antal;i++){
+    const p=mul(tillRoblox(las3(b.p,i)),skala), n=tillRoblox(las3(b.n,i));
+    for(let j=0;j<3;j++){
+      fix(H,i*9+2*j,p[j],10000);
+      const q=H.readInt16LE(i*9+2*j)/10000;
+      min[j]=Math.min(min[j],q);
+      max[j]=Math.max(max[j],q);
+      H.writeInt8(Math.round(n[j]*127),i*9+6+j);
+      V[i*3+j]=Math.round(255*b.c[i*3+j]);
+    }
+  }
+  for(const [i,id] of b.i.entries())F.writeUInt16LE(id+1,2*i);
+  const mitt=min.map((x,i)=>(x+max[i])/2);
+  skriv("JackSadel",[
+    "{","  mitt="+rad(mitt)+", horn="+b.antal+", ytor="+b.i.length/3+",",
+    "  faste="+rad(mul(tillRoblox(bygel.faste),skala))+",",
+    "  H="+b64(H)+",","  V="+b64(V)+",","  F="+b64(F)+",","}"
+  ].join("\n"));
+}
+exporteraSadel(sadelNat);

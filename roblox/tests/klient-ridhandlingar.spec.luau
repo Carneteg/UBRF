@@ -481,6 +481,29 @@ do
 	bildrutor(1)
 end
 
+-- Samma klient som skickar styrningen skickar ett separat, begränsat
+-- bildval. Den får inte säga åt servern vilken gångart som gäller.
+do
+	local h=nyHast()
+	sittUpp(h)
+	local kanal=Net.get("Ridstil")
+	kanal._skickat={}
+	h:SetAttribute("RidVersion",120)
+	tillstand.OnClientEvent:Fire({hast=h,ritt=h:GetAttribute("RidSession"),
+		gangart="canter",ryggar=false,version=120})
+	bildrutor(80)
+	local paket=kanal._skickat[1]
+	prova("galopp visar fattning för den egna rittens version",
+		paket and #paket==4 and paket[1]==h:GetAttribute("RidSession") and paket[2]==120
+		and (paket[3]=="left" or paket[3]=="right") and paket[4]==false,
+		tostring(#kanal._skickat))
+	prova("bildvalet går inte i styrkanalen",#remote._skickat==0)
+	local fore=#kanal._skickat
+	Net.get("MountChanged").OnClientEvent:Fire(h,nil)
+	bildrutor(15)
+	prova("inga fler bildval efter avsittning",fore==#kanal._skickat)
+end
+
 UIS.TouchEnabled = foreTouch
 cam.ViewportSize = foreVp
 

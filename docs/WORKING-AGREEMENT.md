@@ -13,7 +13,7 @@ Tobias har skrivit **”kör”**. Planeringsstoppet är hävt. Ingen merge elle
 
 - 1A, 2A. Verklighetstrogen rörelse med enkel styrning och valfri egen kontroll av sits, diagonal och fattning. Dressyr och hoppning först, terräng senare.
 - 3A, 4B. Egen modell och egna rörelser ersätter HRAG som väg framåt. Högst 3 000 kr sammanlagt för modeller, animationer och ljud till första milstolpen. Tobias godkännande krävs före varje köp.
-- 5B, 6A. Snabb fältgalopp med tydligt fyrsprång bara på dokumenterad, lämplig verklig sträcka vid UBRF. Tobias pekar senare ut sträckan på karta eller film. Fyrsprång är tills vidare spärrat.
+- 5B, 6A. Snabb fältgalopp med tydligt fyrsprång bara på dokumenterad, lämplig verklig sträcka vid UBRF. Tobias har därefter valt båda långsidorna på stora banan med avsaktning före hörnen. Se beslutet om banunderlag nedan.
 - 7A. Bygg belagda delar, håll okända utrymmen stängda i väntan på underlag.
 - 8B. **Star Stable** är kvalitetsreferensen. Viktigt att kunna bygga egna banor och välja egen ridordning efter uppsatta bokstäver. Webbens tidigare lokala banbyggare behålls. Gemensamma nya funktioner gäller båda plattformarna.
 - 9B. **Blackrock Jack** är första hästen, med alla gångarter, rätt sits, ridhus och stallgång i hög kvalitet på webb och Roblox.
@@ -153,3 +153,13 @@ old mandatory push, old roles or old immediate gameplay orders as current.
 ### Fortsatt arbete 2026-12-13
 
 Tobias har skrivit ”Merga o fortsätt” om `codex/jack-ridvag-20261213` vid `2e55dc4`. Det ersätter det tidigare stoppet för just denna sammanslagning. Fortsätt på egen gren. Produktacceptans, inköp, spärren för fyrsprång och övriga avgränsningar är oförändrade. Sammanslagningen går att göra lokalt. En uppdatering av GitHubs huvudgren startar även Roblox testpublicering och kan uppdatera webben. Tobias har därefter svarat ja till sammanslagning på GitHub med det avgränsade webbpaketet i `eba23cd`, inklusive automatiska uppdateringar av webben och Roblox testmiljö. Det gäller inte manuell publicering eller Roblox ordinarie spelplats. Tobias prioriterar Blackrock Jack i fortsatt arbete. Fyrsprång inväntar fortfarande sträckan.
+
+### Rättelse från Tobias 2026-12-13
+
+”Jack är ju svart.” Blackrock Jack är svart. Det ersätter den äldre fototolkningen ”mörkbrun, nästan svart”. Val av färgkoder och ljussättning är spelgrafik. Inga andra hästfakta ändras.
+
+### Fortsatt bygge och banunderlag 2026-12-13
+
+Tobias bad att spelet skulle färdigställas och skickade en översiktskarta och en satellitbild av banorna vid Husbyvägen. Använd bilderna som referens. Inga kartbilder läggs i spelet eller i repot. Den långa banan längs Husbyvägen och den lilla vid stallet ska hållas isär. Bilden har ingen markerad start eller slutpunkt för fyrsprång.
+
+Tobias har därefter valt A för fyrsprång i spelet. Båda långsidorna inne på stora banan längs Husbyvägen, sakta av före hörnen. Detta gäller NO_STOR. Lilla banan och ridhuset omfattas inte. Säkerhetsmarginaler i spelet är grafik- och spelvärden [ASSUMPTION]. Inget påstående om tillåten verklig ridning. Övriga krav på referenser och prov kvarstår.

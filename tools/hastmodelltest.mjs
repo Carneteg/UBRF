@@ -107,6 +107,26 @@ const m = X.glbLas(C.fil);
 prova("modellen läses med färger", !!m && (HAST===JACK ? !!m.rgb : !!m.region),
   m ? `${m.antal} hörn · ${m.idx.length / 3} trianglar · ${m.leder.length} leder` : "ingen modell");
 if (!m) { fel++; continue; }
+if (HAST===JACK && m.rgb) {
+  // Tobias 2026-12-13. Mät modellens egna färger före belysning.
+  // Provytorna ligger i den här riggens koordinater, inte i verkliga mått.
+  for(const [namn,yta] of [
+    ["päls",(y,z)=>y>1&&y<1.46&&Math.abs(z)<.35],
+    ["man",(y,z)=>y>1.7&&z<.92],
+    ["svans",(_,z)=>z< -1.11]
+  ]){
+    const summa=[0,0,0];
+    let antal=0;
+    for(let i=0;i<m.antal;i++)if(yta(m.pos[3*i+1],m.pos[3*i+2])){
+      for(let j=0;j<3;j++)summa[j]+=255*m.rgb[4*i+j];
+      antal++;
+    }
+    const medel=summa.map(x=>Math.round(x/antal));
+    const max=Math.max(...medel), min=Math.min(...medel);
+    prova("Jack är svart · "+namn,antal>0&&min>0&&max<=40&&max-min<=8,
+      antal+" hörn · RGB "+medel.join("/"));
+  }
+}
 const saknas = C.ben.flatMap(B => B.ked).concat(C.hals, C.huvud, C.svans).filter(n => m.nod[n] === undefined);
 prova("varje led som styrs finns i skelettet", saknas.length === 0, saknas.join(", ") || "alla");
 const vila = Float32Array.from(X.glbSkinna(m, 0, null).p);

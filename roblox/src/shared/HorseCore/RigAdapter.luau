@@ -141,6 +141,21 @@ local function resolveRoot(model: Model): BasePart?
 	return best
 end
 
+-- Åskådaren behöver bara läsa fästena. Den ska inte skapa Animator
+-- eller välja PrimaryPart på någon annans häst.
+function RigAdapter.fasten(model: Model): { [string]: Attachment }
+	local attachments: { [string]: Attachment } = {}
+	for _, key in ATTACHMENTS do
+		local found = findByName(model, key)
+		if found and found:IsA("Attachment") then
+			attachments[key] = found
+		end
+	end
+	-- Saddle och SaddleAttachment är samma sak; låt båda namnen fungera.
+	attachments.Saddle = attachments.Saddle or attachments.SaddleAttachment or attachments.RiderSeat
+	return attachments
+end
+
 --[[ Bygger en Rig ur en hästmodell. Returnerar nil + skäl om något
      obligatoriskt saknas. ]]
 function RigAdapter.build(model: Model): (Types.Rig?, string?)
@@ -173,15 +188,7 @@ function RigAdapter.build(model: Model): (Types.Rig?, string?)
 		animator.Parent = host
 	end
 
-	local attachments: { [string]: Attachment } = {}
-	for _, key in ATTACHMENTS do
-		local found = findByName(model, key)
-		if found and found:IsA("Attachment") then
-			attachments[key] = found
-		end
-	end
-	-- Saddle och SaddleAttachment är samma sak; låt båda namnen fungera.
-	attachments.Saddle = attachments.Saddle or attachments.SaddleAttachment or attachments.RiderSeat
+	local attachments = RigAdapter.fasten(model)
 
 	local bones: { [string]: Bone } = {}
 	for _, key in BONES do

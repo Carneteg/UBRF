@@ -19,7 +19,14 @@ def bygg(rot, mal):
         bas = Path(tmp)
         # En ren rot även vid ombygge. Kopiera aldrig references, assets i
         # sin helhet, modellernas källfiler eller en tidigare byggkatalog.
-        shutil.copyfile(rot / "index.html", bas / "index.html")
+        # I utvecklingsbygget används den plana färgreserven när ett foto
+        # saknas. Bara webbversionen beställer de egna ritade materialen.
+        mall = (rot / "index.html").read_text(encoding="utf-8")
+        motor = '<script src="src/gl.js"></script>'
+        if mall.count(motor) != 1:
+            raise ValueError("Saknar entydig plats för spelmaterialen")
+        ritare = '<script src="src/ytmaterial.js"></script>\n'
+        (bas / "index.html").write_text(mall.replace(motor, ritare + motor), encoding="utf-8")
         shutil.copytree(rot / "src", bas / "src")
         tillatet = {}
         for rad in (rot / "tools/webb-material.sha256").read_text().splitlines():

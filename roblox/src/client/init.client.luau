@@ -195,6 +195,7 @@ local function dismount(skal: Slutskal?)
 	     uppsittningen. Lärarytan släcks här, i samma andetag som resten av
 	     ekipaget rivs, så att "Bra rytm" aldrig blir kvar på skärmen. ]]
 	local summering = LektionController.avbryt(skal)
+	HastGang.mata(ride.model,nil)
 	JackVisuell.slut()
 	EgenBana.slut()
 	--[[ Batch 0.11: «vi stannar först» hör till en ritt som pågår. Den
@@ -733,7 +734,7 @@ Genomsikt.start()
 --[[ Gånglagret startas EN gång och lever hela sessionen: det animerar alla
      hästar i sikte, inte bara den man rider. En häst som leds ska röra
      benen lika mycket som en som bär ryttare. ]]
-HastGang.start()
+HastGang.start(JackVisuell.askadare)
 
 InteractionController.start(mount)
 
@@ -1306,6 +1307,8 @@ RunService.RenderStepped:Connect(function(dt)
 	     sann, så försöket kan inte bli ogiltigt av att hon rider under
 	     tiden. Att FRYSA hästen var aldrig det som skyddade mätningen. ]]
 	if LektionController.replayAktiv() then
+		local l = ride.movement.loco
+		l.faltDrar, l.fyrsprang, l.faltRedo = false, false, false
 		--[[ ══ PAUSEN MÅSTE STANNA HÄSTEN, INTE BARA SLUTA STYRA HENNE ══
 
 		     Stycket ovanför säger "hästen stegas inte", och det stämde —
@@ -1334,7 +1337,7 @@ RunService.RenderStepped:Connect(function(dt)
 		loco.valdSits,loco.valdFattning=nil,nil
 		ride.animation:step(loco, dt)
 		HastGang.mata(ride.rig.model, loco)
-		JackVisuell.steg(loco,dt)
+		JackVisuell.steg(loco,dt,ride.movement.hjalper.tygel)
 		ride.rider:step(loco, dt)
 		ride.camera:step(loco, dt)
 		return
@@ -1377,6 +1380,7 @@ RunService.RenderStepped:Connect(function(dt)
 
 	local sitsVal,fattningVal=EgenBana.val()
 	if ValdLektion.lektion() or avsittVantar then sitsVal,fattningVal=nil,nil end
+	ride.movement.faltSparrat = avsittVantar or ValdLektion.lektion() or EgenBana.aktiv()
 	ride.movement.loco.valdFattning=fattningVal
 	ride.movement.loco.valdSits=sitsVal
 	ride.movement:step(intent, dt)
@@ -1445,6 +1449,8 @@ RunService.RenderStepped:Connect(function(dt)
 		})
 		if nyckel=="ugneta.rad.lattridning" and (loco.gait~="trot" or sitsVal=="seated"
 			or sitsVal=="light" or math.abs(loco.seatAxis or 0)>0.5) then nyckel,args=nil,nil end
+		if loco.faltDrar then nyckel,args="falt.rakt",nil
+		elseif loco.faltRedo then nyckel,args="falt.driv",nil end
 		UgnetaController.ridrad(nyckel, args)
 	end
 
@@ -1452,7 +1458,7 @@ RunService.RenderStepped:Connect(function(dt)
 	--[[ #264: ett ekipage, en klocka. Benen i `HastGang` läser samma fas
 	     och gångart som ljudet och ryttaren nedan. ]]
 	HastGang.mata(ride.rig.model, loco)
-	JackVisuell.steg(loco,dt)
+	JackVisuell.steg(loco,dt,ride.movement.hjalper.tygel)
 	ride.rider:step(loco, dt)
 	ride.sound:step(loco, dt)
 	ride.effects:step(loco, dt)
@@ -1472,6 +1478,11 @@ RunService.RenderStepped:Connect(function(dt)
 		     ord. Nu bär remoten farten, som är en OBSERVATION och inte
 		     ett beslut — serverns gångart kommer ur `RidingIntent`. ]]
 		Net.get("StateSync"):FireServer(loco.speed)
+		if loco.gait == "canter" and ride.rittId and not avsittVantar then
+			-- Vid okänd fattning visar ryttaren redan höger som reserv.
+			Net.get("Ridstil"):FireServer(ride.rittId, ride.model:GetAttribute("RidVersion"),
+				loco.lead or "right", loco.faltDrar == true)
+		end
 	end
 end)
 

@@ -89,6 +89,11 @@ function ridpanelRubrik() {
     txt += "  ·  " + rpT(latt?"sits.latt":sittande?"sits.sittande":"sits.lattridning");
   } else if (g === "galopp" && G.fattning)
     txt += "  ·  " + rpT(G.fattning==="vanster"?"galopp.vanster":"galopp.hoger");
+  if(r.fyrsprang){
+    txt=rpT("gangart.gallop");
+    if(G.fattning)txt+="  ·  "+rpT(G.fattning==="vanster"?"galopp.vanster":"galopp.hoger");
+    txt+="  ·  "+rpT("sits.latt");
+  }
   if (!namn) return txt;
   return txt.includes(namn) ? txt : namn + "  ·  " + txt;
 }
@@ -100,6 +105,12 @@ function ridpanelMeddelande(extra) {
   if (typeof ridAvsittVantar === "function" && ridAvsittVantar()) return rpT("avsittning.bromsar");
   if (extra && extra.ersatt) return extra.text || null;
   if(G.egenBana)return bbTips(G.egenBana);
+  if(G.plats==="stor"&&G.ride){
+    if(G.ride.faltDrar)return rpT("falt.rakt");
+    if(G.ride.faltRedo)return rpT("falt.driv");
+    if(!G.ride.faltSaktar&&G.ride.energi>=FALTSPAR.energi&&!hastminne(G.hastId).rehab)
+      return rpT("falt.rid");
+  }
   const chip = typeof FriPass !== "undefined" ? FriPass.chip() : null;
   if (chip) return chip;
   const kort = typeof FriPass !== "undefined" ? FriPass.kortRad() : null;
