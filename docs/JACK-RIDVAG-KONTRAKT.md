@@ -88,3 +88,13 @@ Kontrollera egen modell jämfört med tidigare i profil och närbild, webb i sad
 - Egen modell från Blender 4.3.2, 9 771 hörn och 19 262 trianglar. Filavtryck SHA-256 `08eef32463671366472bb2e4dfdab26a9436fc5e9aff1a9745076f7dc022fe95`. Inga inbakade bilder eller externa filer i modellen. Källhash Roblox `20f0a801bb8a4714b9ee009144a584a78d9ebf5afc59076b1855c796964bf317`. Webbpaket `19eebd7d96d671464b1db017664fd23a0fbf6b0094ab9d91bc5423a78b6c34f4`.
 - Lokala prov med isolerade data. Chromium och Playwright visade Jack i sadelvy och sidovy. `egen-ridvag-test.mjs` gick igenom med A → K → M → C → A vid valda punkter, skritt till A med byte av mål till K samt trav och vänster galopp. `hastmodelltest.mjs --jack`, `gangposetest.mjs`, `jack-sulor-test.mjs`, generisk hästkontroll, exportkontroller och webbpaketets motprov gick igenom.
 - `jack-overforing-test.mjs` jämför nu även den animerade svansens hörn mot Luau med simulerade motordelar. 777 provlägen, högst 0,58 mm avvikelse för tagel och 1,37 mm golvavstånd för bärande sula. Vid ledpunkterna mellan nycklar var största skillnaden 16,62 mm under språng. `--stel-svans`, `--byt-ben` och `--vand` gav avsett fel. Detta mäter överföring mellan spelversioner. Verklig rörelse, klippning mot ryttare och utrustning, minnesgränser och bildfrekvens i Studio, andra spelares vy och fysisk pekskärm är **NOT_TESTED**.
+
+### Jacks svarta päls · kontrakt före rättelse 2026-12-13
+
+Tobias har bekräftat att Jack är svart. Den tidigare tolkningen av pälsen gav bruna toner även i neutralt ljus. Byt grundfärgen i den gemensamma katalogen och återge svart päls och mörkare svart man och svans med synlig ljusvariation. Kontrollera bilden i Blender och i spelets ridhus, färger i den faktiska modellen och Roblox-exporten, samt att formen, lederna, rörelserna och övriga hästar är oförändrade. De exakta nyanserna är grafikval [ASSUMPTION]. Inga nya tecken.
+
+### Resultat av färgrättelsen
+
+- Den äldre bruna modellen fick fel på alla tre färgproven. Den nya klarade dem med medelvärden i RGB för päls 26/28/32, man 19/20/23 och svans 16/18/20. Endast färgdata ändrades i modellen. Katalogexporten ändrades enbart för Jack.
+- Närbilden ovan är uppdaterad. Lokalt prov i Chromium med Playwright gick igenom. Granskade Jack i närbild i Blender och i galopp i webbens ridhus. Roblox-exportens färger matchade webbmodellen vid alla 9 771 hörn. Visuell kontroll i Roblox Studio är **NOT_TESTED**.
+- Nya SHA-256 efter rättelsen för modellen `8296a261d423bfcca2f83ba4ba7fdbcda7b7ea480d2b405898c5d018779622fe`, Roblox-källorna `c97f17437347103e56c5d093dae95c419017da8112a8f5340e966cb13d297f37` och webbpaketet `9c817b9922f1737e37d1ca38a9c7236b5831072e7fe29c34689747db65a5ab58`.

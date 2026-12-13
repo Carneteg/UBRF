@@ -265,14 +265,17 @@ source=(root/"src/spel/hastar.js").read_text()
 coat,mane,muzzle=re.search(r'blackrock_jack:\{farg:"(#\w+)",man:"(#\w+)",mule:"(#\w+)"',source).groups()
 def rgb(code):
     return [int(code[i:i+2],16) for i in (1,3,5)]
-palette={"eye":"#130f0a","light":"#f8f2d4","lid":"#2e211b","nostril":"#100d0d","inside":"#211711",
-         "mule":muzzle,"brow":"#35251d","rim":"#332724","iris":"#362519","lip":"#170f0e",
+palette={"eye":"#130f0a","light":"#f8f2d4","lid":"#131416","nostril":"#09090a","inside":"#1c1b1e",
+         "mule":muzzle,"brow":coat,"rim":"#232326","iris":"#362519","lip":"#0b0b0d",
          "hoof":"#463e39","tail":mane,"mane":mane,"ear":coat}
 
 def colour(v,tag):
     x,y,z=v
     if tag in palette: base=rgb(palette[tag])
-    elif z>1.31: base=rgb(muzzle)
+    elif z>1.31:
+        # Mjuk övergång från päls till mule utan skarp linje över nosen.
+        f=ease((z-1.31)/.11)
+        base=[a+(b-a)*f for a,b in zip(rgb(coat),rgb(muzzle))]
     else: base=rgb(coat)
     k=1
     if tag=="coat":
