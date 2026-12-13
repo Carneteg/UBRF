@@ -2,6 +2,12 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Ridkarta och omstart
+
+[#313](https://github.com/Carneteg/UBRF/pull/313) är nu sammanslagen med `main` vid `c460531`. Vercel rapporterade färdig publicering. [Roblox serverprov på testplatsen](https://github.com/Carneteg/UBRF/actions/runs/49123326731) kördes på version 88. Ordinarie startplats är oförändrad.
+
+`codex/ridvag-karta-20261213` fortsätter från markkontakten och ljudarbetet på `e6e3ffc`. [Ridkarta, omstart och lokala prov](JACK-RIDVAG-KONTRAKT.md#ridväg-i-sadeln-2026-12-13). Separat provbygge. M1 är **BUILT_NOT_VERIFIED / TESTS_DEFERRED**.
+
 ## 2026-12-13 · Markkontakt på utebanorna
 
 `codex/jack-markkontakt-20261213` bygger vidare på ljudgrenen. [Jacks hovar och skugga syns över sanden](JACK-RIDVAG-KONTRAKT.md#utfall-för-markkontakt-ute). Lokal webbversion, separat från #313. Samlad status för M1 är **BUILT_NOT_VERIFIED / TESTS_DEFERRED**.

@@ -34,7 +34,17 @@ function bbOrdning(lista,plats){
 function bbSteg(bana,x,y){
   if(!bana?.mal||bana.index>=bana.mal.length)return;
   const p=bana.mal[bana.index];
-  if(Math.hypot(x-p.x,y-p.y)<=EGEN_TRANING.radie)bana.index++;
+  const inne=bbVid(p,x,y);
+  if(!inne)bana.lamna=false;
+  else if(!bana.lamna)bana.index++;
+}
+function bbVid(p,x,y){
+  return Math.hypot(x-p.x,y-p.y)<=EGEN_TRANING.radie;
+}
+function bbOm(b,x,y){
+  if(!b.mal?.length||b.index!==b.mal.length)return;
+  b.index=0;
+  b.lamna=bbVid(b.mal[0],x,y);
 }
 function bbSlut(){
   G.egenBana=null; G.hoppVantar=null; G.hinderAktiva=false; G.egenResultat=null;
@@ -47,6 +57,8 @@ function bbKanBygga(){
 }
 function bbTips(b){
   const t=bbOrd();
+  if(b.lamna)return t.tillbaka.replace("{b}",b.mal[0].b);
+  if(b.visaKarta&&b.mal?.[b.index])return t.karttips+(b.mal[b.index+1]?" "+t.sedan:"");
   return b.mal?.length?(b.index<b.mal.length?t.tips:t.klartTips):t.delTips;
 }
 function bbPanel(){
@@ -60,6 +72,7 @@ function bbPanel(){
       :`<strong>${t.klart}</strong> <button class="skSmal" data-bb="om">↻ ${t.om}</button>`;
   }
   return `<div class="bbRad">${rad}
+    ${b?.mal?.[b.index]?`<button class="skSmal${b.visaKarta?" pa":""}" data-bb="karta" aria-pressed="${!!b.visaKarta}">${t.karta}</button>`:""}
     <button class="skSmal" data-bb="bygg" ${halt?"":"disabled"}>${halt?t.rubrik:t.halt}</button>
     ${b?`<button class="skSmal" data-bb="slut">${t.slut}</button>`:""}</div>`;
 }
@@ -69,7 +82,8 @@ function bbBind(el){
     if(!ridpanelAktiv()||b!==G.egenBana||ridAvsittVantar())return;
     if(knapp.dataset.bb==="bygg"&&bbKanBygga())banbyggeOppna("ridhus",true);
     if(knapp.dataset.bb==="pil"&&b)b.utanPil=!b.utanPil;
-    if(knapp.dataset.bb==="om"&&b)b.index=0;
+    if(knapp.dataset.bb==="karta"&&b?.mal?.[b.index])b.visaKarta=!b.visaKarta;
+    if(knapp.dataset.bb==="om"&&b)bbOm(b,G.px,G.py);
     if(knapp.dataset.bb==="slut"&&b)bbSlut();
   };
 }
@@ -117,8 +131,9 @@ function banaTillRitt(b){
   const hinder=b.delar.filter(d=>BANDEL_HINDER.has(d.typ)).slice(0,BANA_HINDER_MAX)
     .map(d=>({nr:++nr, x:d.x, y:d.y, rot:d.rot, typ:d.typ==="oxer"?"oxer":d.typ==="kryss"?"kryss":"rattupp", hojd:d.hojd}));
   const ordning=bbOrdning(b.ordning,"ridhus");
-  const skyltar=ordning.length?egenTraning(RIDHUSINNE).skyltar:[];
-  return {namn:b.namn, sits:b.sits, fattning:b.fattning, mal:ordning.map(id=>skyltar.find(p=>p.b===id)), index:0, hojd:0.6, hinder, delar:b.delar.filter(d=>!BANDEL_HINDER.has(d.typ))};
+  const traning=ordning.length?egenTraning(RIDHUSINNE):null;
+  const skyltar=traning?.skyltar||[];
+  return {traning, namn:b.namn, sits:b.sits, fattning:b.fattning, mal:ordning.map(id=>skyltar.find(p=>p.b===id)), index:0, hojd:0.6, hinder, delar:b.delar.filter(d=>!BANDEL_HINDER.has(d.typ))};
 }
 
 /* ── Byggvyn ───────────────────────────────────────────────────── */
@@ -351,12 +366,73 @@ function bbSikte(b,bas,oga){
     return {x:x<.5?v.kant:1-v.kant,y:v.tak,pil:x<.5?"←":"→",b:m.b};
   return {x,y:clamp(.5-.5*punkt(bas.upp)/(z*bas.tanF),v.tak,v.botten),pil:"",b:m.b};
 }
+/* Översikt i samma riktning som byggvyn, oberoende av kameran.
+   Alla symboler är spelgrafik i den exporterade kartans skala. */
+function bbRitaKarta(){
+  const b=G.egenBana;
+  if(!b?.visaKarta||!b.traning||G.plats!=="ridhus"||!G.p3||G.paus||ridAvsittVantar())return;
+  const mal=b.mal[b.index], sedan=b.mal[b.index+1];
+  if(!mal)return;
+  const {karta:k,skyltar}=b.traning;
+  const w=k.w+k.kant*2,h=k.h+k.kant*2,zoom=Math.min(1,CH*.46/h);
+  const X=x=>k.kant+x*k.skala,Y=y=>k.kant+k.h-y*k.skala;
+  const mork="#142C29", guld="#FFDA86", vit="#FFF9E8", bla="#64EFE5";
+  const linje=(x,y,u,v,f,t)=>{
+    cx.strokeStyle=f; cx.lineWidth=t; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(u,v); cx.stroke();
+  };
+  const prick=(x,y,r,f)=>{
+    cx.fillStyle=f; cx.beginPath(); cx.arc(x,y,r,0,Math.PI*2); cx.fill();
+  };
+  cx.save();
+  cx.translate(CW-14-w*zoom,16); cx.scale(zoom,zoom);
+  cx.lineCap="round";
+  cx.fillStyle="rgba(16,35,33,.93)"; cx.strokeStyle="#FFFFFF55"; cx.lineWidth=1;
+  cx.beginPath();
+  if(cx.roundRect)cx.roundRect(0,0,w,h,16);else cx.rect(0,0,w,h);
+  cx.fill();cx.stroke();
+  cx.fillStyle="#765C46";cx.fillRect(k.kant,k.kant,k.w,k.h);
+  cx.strokeStyle="#C8B99B"; cx.strokeRect(k.kant,k.kant,k.w,k.h);
+  for(const d of [...b.delar,...b.hinder]){
+    const x=X(d.x),y=Y(d.y);
+    if(d.typ==="kon"){prick(x,y,3,"#FF833A");continue;}
+    const dx=Math.sin(d.rot)*7,dy=Math.cos(d.rot)*7;
+    linje(x-dx,y-dy,x+dx,y+dy,d.typ==="bom"?vit:"#9DCBFF",3);
+  }
+  if(sedan)linje(mal.kx,mal.ky,sedan.kx,sedan.ky,"#FFF9E899",2);
+  const x=X(G.px),y=Y(G.py);
+  linje(x,y,mal.kx,mal.ky,guld,2);
+  prick(mal.kx,mal.ky,4,guld);
+  cx.textAlign="center";cx.textBaseline="middle";cx.font="bold 14px system-ui";
+  for(const p of skyltar){
+    if(p===mal)prick(p.tx,p.ty,11,guld);
+    if(p===sedan){prick(p.tx,p.ty,10,vit);prick(p.tx,p.ty,9,mork);}
+    cx.fillStyle=p===mal?mork:vit;
+    cx.fillText(p.b,p.tx,p.ty);
+  }
+  cx.translate(x,y);cx.rotate(-G.rikt);
+  linje(0,0,11,0,mork,5); linje(0,0,11,0,bla,3);
+  prick(0,0,6,mork);prick(0,0,4,bla);
+  cx.restore();
+}
 function bbRitaSikte(){
   if(!G.egenBana||G.plats!=="ridhus"||!G.p3||G.paus||ridAvsittVantar())return;
   const m=bbSikte(G.egenBana,GL.kamBas,GL.ogaPos);
   if(!m)return;
   cx.save();
-  cx.translate(Math.round(CW*m.x),Math.round(CH*m.y));
+  // Håll siktpilen fri från kartan och hoppresultatet i högra kanten.
+  const banan=G.egenBana;
+  let x=CW*m.x;
+  if(banan.visaKarta){
+    const k=banan.traning.karta, h=k.h+2*k.kant;
+    const zoom=Math.min(1,CH*.46/h);
+    if(CH*m.y-38<16+h*zoom)x=Math.min(x,CW-52-(k.w+2*k.kant)*zoom);
+    if(banan.hinder.length){
+      const ruta=document.getElementById("protWrap").getBoundingClientRect();
+      if(ruta.width&&CH*m.y>=ruta.top&&CH*m.y-38<=ruta.bottom&&x>ruta.left-38&&x<ruta.right+38)
+        x=ruta.left-38;
+    }
+  }
+  cx.translate(Math.round(x),Math.round(CH*m.y));
   const w=m.pil?62:36;
   cx.fillStyle="#193A32"; cx.strokeStyle="#FFE09C"; cx.lineWidth=2;
   cx.shadowColor="#0008"; cx.shadowBlur=6;

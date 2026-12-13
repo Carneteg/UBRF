@@ -120,6 +120,8 @@ const EGEN_TRANING={
   sv:{auto:"Auto",seated:"Nedsittning",light:"Lätt sits",other:"Byt diagonal",left:"Vänster",right:"Höger",
     sits:"Sits",fattning:"Galopp",rakt:"Rakt hinder",kryss:"Kryss",oxer:"Oxer",bom:"Markbom",kon:"Kon",
     tips:"Följ bokstäverna i din ordning. Tryck på målet i panelen för att visa eller dölja pilen.",
+    karttips:"Du är den turkosa pricken. Rid mot den gula bokstaven.", sedan:"Den vita ringen visar vart du ska sedan.",
+    karta:"Karta", tillbaka:"Rid bort från {b} och kom tillbaka för att börja om.",
     klartTips:"Du har följt hela ridvägen. Rid igen eller välj en ny väg.",
     delTips:"Rid i ditt eget tempo. Gör halt för att ändra banan.",
     rubrik:"Min bana", ordning:"Ridordning", angra:"Ångra", rensa:"Rensa",
@@ -129,6 +131,8 @@ const EGEN_TRANING={
   en:{auto:"Auto",seated:"Sitting",light:"Light seat",other:"Other diagonal",left:"Left",right:"Right",
     sits:"Seat",fattning:"Canter",rakt:"Vertical",kryss:"Cross rail",oxer:"Oxer",bom:"Ground pole",kon:"Cone",
     tips:"Follow your letters in order. Tap the target in the panel to show or hide the arrow.",
+    karttips:"You are the turquoise dot. Ride to the gold letter.", sedan:"The white ring shows where to go next.",
+    karta:"Map", tillbaka:"Ride away from {b} and return to start again.",
     klartTips:"You finished the route. Ride again or choose a new route.",
     delTips:"Ride at your own pace. Halt to edit your course.",
     rubrik:"My course", ordning:"Riding order", angra:"Undo", rensa:"Clear",
@@ -140,5 +144,15 @@ function egenTraning(R){
   const d=R.dressyr, b=R.bana;
   const skyltar=DRESSYRBOKSTAVER.map(p=>({b:p.b,x:p.x,
     y:p.paSarg==="N"?b.y+b.h-d.y:p.paSarg==="S"?b.y-d.y:p.y}));
-  return {...EGEN_TRANING,skyltar};
+  // Samma kartbild i båda klienterna. Marginalerna rymmer skyltarna
+  // utanför sargen, så att de aldrig täcker ryttaren eller ett hinder.
+  const langd=b.y+b.h-d.y, skala=222/langd, kant=32;
+  const karta={skala,kant,w:d.w*skala,h:langd*skala};
+  for(const p of skyltar){
+    p.kx=kant+p.x*skala;
+    p.ky=kant+karta.h-p.y*skala;
+    p.tx=p.kx+(p.x===0?-16:p.x===d.w?16:0);
+    p.ty=p.ky+(p.y===0?16:p.y===langd?-16:0);
+  }
+  return {...EGEN_TRANING,skyltar,karta};
 }
