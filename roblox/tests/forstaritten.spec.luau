@@ -187,6 +187,18 @@ print("FIRST RIDE (#263 Gate 2A)")
 print("\n-- Villkoret läses ur sparningen --")
 do
 	rent()
+	local plats = game.PlaceId
+	game.PlaceId = 121231609290409
+	local spelare = nySpelare("Provplats")
+	table.insert(Players._spelare, spelare)
+	Players.PlayerAdded:Fire(spelare)
+	check("provplatsen ger First Ride utan beständig sparning",
+		FR.galler(spelare) and not SparService.kanSpara(spelare))
+	game.PlaceId = plats
+end
+
+do
+	rent()
 	local spelare = nySpelare("Oladdad")
 	--[[ SKYDD 1: en spelare som inte gått genom barriären får INTE se ut
 		som pass == 0. `SparService.redo` är grinden, och den säger ja

@@ -1184,6 +1184,7 @@ local __pathfinding = {
 }
 
 game = {
+	GameId = 10766192504, PlaceId = 106030782437053, -- ordinarie väg med stubbad butik
 	GetService = function(_, name)
 		if name == "ReplicatedStorage" then return __rs end
 		if name == "PathfindingService" then return __pathfinding end
