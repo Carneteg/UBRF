@@ -99,6 +99,7 @@ function ridpanelMeddelande(extra) {
      avsittning står det här, före lektionens och ridradens text. */
   if (typeof ridAvsittVantar === "function" && ridAvsittVantar()) return rpT("avsittning.bromsar");
   if (extra && extra.ersatt) return extra.text || null;
+  if(G.egenBana)return bbTips(G.egenBana);
   const chip = typeof FriPass !== "undefined" ? FriPass.chip() : null;
   if (chip) return chip;
   const kort = typeof FriPass !== "undefined" ? FriPass.kortRad() : null;
@@ -114,6 +115,7 @@ function ridpanelMeddelande(extra) {
 function ridpanelKnappar(extra) {
   const MAX_VAL = 4;
   if (extra && extra.ersatt) return (extra.knappar || []).slice(0, MAX_VAL);
+  if(G.egenBana)return extra?.kompakt||extra?.knappar||[];
   const knappar = typeof FriPass !== "undefined" ? FriPass.knappar() : [];
   if (extra) {
     let lista = extra.knappar || [];

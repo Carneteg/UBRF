@@ -6,6 +6,8 @@ Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test p
 
 Tobias har sagt ”kör”. [Arbetsavtal](WORKING-AGREEMENT.md) · [Plan](PLAN-STRIDEWAY-KLASS.md) · [Kontrakt, prov och kvarstående arbete](JACK-RIDVAG-KONTRAKT.md). Gren `codex/jack-ridvag-20261213`, ovanpå planens `667b32e`. **BUILT_NOT_VERIFIED / TESTS_DEFERRED**. Del av M1. Separat gren och avgränsade lokala prov godkända. Ingen merge, uppladdning av tillgångar eller publicering.
 
+I delbygget ingår Jacks modell med förbättrad hovkontakt, lokal visning för ryttaren i Roblox när motorn stöder den, egen bana och valbar vägvisning. Roblox Studio är **NOT_TESTED**. Vid uteblivet stöd och för andra spelare behålls den äldre hästen. Fyrsprång inväntar Tobias sträcka. Platsgranskning och F02 återstår.
+
 Vid integrering krävs ny kontroll av #306 (start vid boxen) och #272 (Ugneta), inklusive nygenererad byggidentitet för den samlade koden. #307 gäller verktygsinställning. #310 finns i basen `3b72e5d`. Inget annat arbete har införlivats.
 
 ## Äldre arbetslägen och kvarstående prov

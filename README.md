@@ -8,7 +8,7 @@ Se [Roblox](roblox/README.md), [aktuellt arbete](docs/ACTIVE-GATE.md) och [plane
 
 ### Prova Min bana i delbygget
 
-Gör halt i ridhuset under fri ridning. Öppna **Min bana**, tryck på bokstäver i önskad ordning och välj **Rid banan**. Prova A → K → M → C → A. Följ nästa bokstav ända till skylten vid sargen. Du kan också ställa ut hinder, markbommar och koner och välja sits och galoppsida.
+Gör halt i ridhuset under fri ridning. Öppna **Min bana**, tryck på bokstäver i önskad ordning och välj **Rid banan**. Prova A → K → M → C → A. Följ nästa bokstav ända till skylten vid sargen. Pilen visar vägen när skylten inte syns. Tryck på **Rid mot A** eller motsvarande mål i panelen för att dölja eller visa hjälpen. Du styr hela tiden själv. Du kan också ställa ut hinder, markbommar och koner och välja sits och galoppsida.
 
 Webben sparar banan lokalt. Roblox-koden visar egna hinder som privata övningsmarkeringar under ritten. Roblox Studio är `NOT_TESTED`. Jacks egen modell används på webben. Under egen ritt försöker Roblox visa den lokalt om enheten och spelet stöder det. Annars behålls den tidigare hästen. [Vad som har provats och vad som återstår](docs/JACK-RIDVAG-KONTRAKT.md).
 

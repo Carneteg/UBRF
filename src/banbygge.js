@@ -45,13 +45,17 @@ function bbKanBygga(){
   return G.p3&&!G.tavling&&G.scen==="lektion"&&G.plats==="ridhus"&&G.ride&&
     G.ride.gangart==="halt"&&!ridAvsittVantar()&&!Lektionsmeny.lektion();
 }
+function bbTips(b){
+  const t=bbOrd();
+  return b.mal?.length?(b.index<b.mal.length?t.tips:t.klartTips):t.delTips;
+}
 function bbPanel(){
   if(G.plats!=="ridhus"||ridAvsittVantar()||Lektionsmeny.lektion())return "";
   const b=G.egenBana, t=bbOrd(), halt=bbKanBygga();
   let rad="";
   if(b?.mal?.length){
     const m=b.mal[b.index];
-    rad=m?`<strong>${t.nasta} ${m.b}</strong> · ${b.index+1}/${b.mal.length}
+    rad=m?`<button class="skSmal" data-bb="pil" aria-pressed="${!b.utanPil}">${t.nasta} ${m.b} · ${b.index+1}/${b.mal.length}</button>
       <span>${b.mal.slice(b.index+1,b.index+4).map(q=>" → "+q.b).join("")}</span>`
       :`<strong>${t.klart}</strong> <button class="skSmal" data-bb="om">↻ ${t.om}</button>`;
   }
@@ -64,6 +68,7 @@ function bbBind(el){
   for(const knapp of el.querySelectorAll("[data-bb]"))knapp.onclick=()=>{
     if(!ridpanelAktiv()||b!==G.egenBana||ridAvsittVantar())return;
     if(knapp.dataset.bb==="bygg"&&bbKanBygga())banbyggeOppna("ridhus",true);
+    if(knapp.dataset.bb==="pil"&&b)b.utanPil=!b.utanPil;
     if(knapp.dataset.bb==="om"&&b)b.index=0;
     if(knapp.dataset.bb==="slut"&&b)bbSlut();
   };
@@ -331,3 +336,41 @@ function banbyggeRita(){
 }
 if(typeof window!=="undefined")window.Banbygge={oppna:banbyggeOppna, lagg:banbyggeLagg, spara:banbyggeSpara,
   rid:banbyggeRid, tillRitt:banaTillRitt, rensa:banaRensa, matt:banMatt, BB};
+
+/* Kamerakoordinater, inte hästens färdriktning. Sidovyn ska också peka
+   mot rätt skylt. Normalisera till skärmytan efter perspektivdelningen. */
+function bbSikte(b,bas,oga){
+  const m=b?.mal?.[b.index];
+  if(!m||b.utanPil||!bas||!oga)return null;
+  const v=EGEN_TRANING.visare;
+  const punkt=a=>(m.x-oga[0])*a[0]+(v.hojd-oga[1])*a[1]+(m.y-oga[2])*a[2];
+  const z=punkt(bas.fwd), sida=punkt(bas.hj);
+  if(z<=0)return {x:.5,y:v.tak,pil:sida<0?"↶":"↷",b:m.b};
+  const x=.5+.5*sida/(z*bas.asp*bas.tanF);
+  if(x<v.kant||x>1-v.kant)
+    return {x:x<.5?v.kant:1-v.kant,y:v.tak,pil:x<.5?"←":"→",b:m.b};
+  return {x,y:clamp(.5-.5*punkt(bas.upp)/(z*bas.tanF),v.tak,v.botten),pil:"",b:m.b};
+}
+function bbRitaSikte(){
+  if(!G.egenBana||G.plats!=="ridhus"||!G.p3||G.paus||ridAvsittVantar())return;
+  const m=bbSikte(G.egenBana,GL.kamBas,GL.ogaPos);
+  if(!m)return;
+  cx.save();
+  cx.translate(Math.round(CW*m.x),Math.round(CH*m.y));
+  const w=m.pil?62:36;
+  cx.fillStyle="#193A32"; cx.strokeStyle="#FFE09C"; cx.lineWidth=2;
+  cx.shadowColor="#0008"; cx.shadowBlur=6;
+  cx.beginPath();
+  if(cx.roundRect)cx.roundRect(-w/2,-38,w,34,11);
+  else cx.rect(-w/2,-38,w,34);
+  cx.fill(); cx.stroke();
+  cx.shadowBlur=0;
+  cx.fillStyle="#FFE09C";
+  if(!m.pil){
+    cx.beginPath(); cx.moveTo(-6,-4); cx.lineTo(0,3); cx.lineTo(6,-4); cx.fill();
+  }
+  cx.textAlign="center"; cx.textBaseline="middle"; cx.font="bold 19px system-ui";
+  const motHoger=m.pil==="→"||m.pil==="↷";
+  cx.fillText(m.pil?(motHoger?m.b+" "+m.pil:m.pil+" "+m.b):m.b,0,-21);
+  cx.restore();
+}
