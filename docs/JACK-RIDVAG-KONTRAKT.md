@@ -194,3 +194,13 @@ Läs underlaget vid hovkontakt. Ridhusets bana har fiberljud enligt `ytaForRitt`
 - `node tools/ljudtakttest.mjs` gav 51 godkända mätningar. `node tools/rostgrind.mjs` gav 11. `tools/fyrsprang-webb-test.mjs` gick igenom på det nybyggda spelpaketet längs båda långsidorna i båda riktningarna. Inga spelardata.
 - Luau CLI med simulerade motordelar. 47 mätningar i `ljud` samt godkända prov i `gangfas`, `klient-fyrsprang`, `klient-ridhandlingar`, `klient-guide`, `klient-jack`, `klient-ugnetayta`, `klient-egen-bana`, `paritet`, `integritet` och `klient`. Källhash `2d774f1d50783ea3fcc33e1047c204974aa1d6e6588f1b11d86b87e44db86a66`. Sex separata fel i kopior fick ljudprovet att misslyckas som avsett. De gällde fel underlag, utebliven betoning, efterslag i luften, borttagen städning, en enda uppspelningskanal och samtidiga slag.
 - **BUILT_NOT_VERIFIED**. [Ljud-id:n och behörigheter saknas](../roblox/README.md#egna-hovljud-för-roblox). Ingen uppladdning, inget köp. Roblox är fortsatt tyst utan ljud-id. **NOT_TESTED** för riktig ljuduppspelning i Roblox, hörbar takt, klang, ljudstyrka och fördröjning på fysiska enheter.
+
+## Markkontakt ute 2026-12-13
+
+JEV_DECISION: JEV_NOT_NEEDED. Bas `9957a94`. I lokal sidovy av Jack på stora banan försvinner hovarnas nederdel och skuggan. [ASSUMPTION] En höjdskillnad för att hålla isär ritlager på webben hamnar mellan sanden och hästen. Mät före och efter i den riktiga renderingen. Båda utebanornas sand ska hamna på ridningens nollplan med skuggan synlig ovanför. Behåll höjder inbördes på gården. Kontrollera återgång till ridhuset, fart, hörn och skötselspärr. Ingen ändring av verkliga mått, plats, ridregler eller Roblox som använder sin egen markkontakt.
+
+### Utfall för markkontakt ute
+
+- Före rättelsen mätte `tools/ridscentest.mjs --webb` sandens ritade hörn på 0,098 respektive 0,106 över nollplanet. Skuggan låg på 0,045 och skyms därför på båda banorna. Båda proven blev röda i den tidigare spelversionen. Detta är värden i renderaren, inga uppgifter om den verkliga anläggningen.
+- Efter rättelsen flyttas gården i höjd med den valda sandytan som utgångspunkt. Båda sandytorna mätte 0 vid ridning och skuggan syntes i sidovyn av Jack på stora banan. 15 mätningar gröna i lokal Chromium med SwiftShader i både webbpaketet och utvecklingsbygget. Ridhuset återfick sin egen placering.
+- `tools/fyrsprang-webb-test.mjs` och `tools/egen-ridvag-test.mjs` gick igenom mot webbpaketet med hash `dad2567ebc95abe7f18bcce34ee3e431f00ec0dac00bebd744f5a785ca14bcba`. Nya isolerade spelprofiler. Båda långsidorna i båda riktningarna, avsaktning före hörnen, vårdstopp, egna bokstäver och omstart. Ingen ändring av Roblox. Fysisk enhet och Roblox Studio är fortfarande **NOT_TESTED**.

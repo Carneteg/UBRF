@@ -253,18 +253,21 @@ function v3dSkarmtak(b,mat,bredd,ut,res){
 }
 
 /* ── Gården ───────────────────────────────────────────────────── */
-function v3dGard(lagg,opp){
+function v3dGard(lagg,opp,ridbana){
   const T=S3.tex;
   const markTex={gras:T.gras, aker:T.aker, asfalt:T.asfalt, grus:T.grus,
     betong:T.betong, sand:T.sand, slant:T.gras};
   /* Marken: gräs överallt, sedan ytorna i ordning. */
   lagg(new Bygge().yta(420,420,"#FFFFFF",M4.translation(105,0,85),84),T.gras);
-  let niva=0.01;
+  // Gårdens tunna ritlager är inte höjdskillnader i anläggningen.
+  // Vid ridning ska den valda sandytan ligga i hovarnas nollplan.
+  let niva=0.01, sandY=0;
   for(const m of ANL.mark){
     if(m.typ==="gras")continue;
     const r=m.rekt;
     const b=new Bygge().yta(r.w,r.h,"#FFFFFF",
       M4.translation(r.x+r.w/2,niva,r.y+r.h/2), Math.max(2,Math.round(Math.max(r.w,r.h)/6)));
+    if(r===ridbana)sandY=niva;
     lagg(b,markTex[m.typ]||T.grus);
     niva+=0.008;
   }
@@ -587,6 +590,7 @@ function v3dGard(lagg,opp){
     S3.statiskt.push({nat:GL.nat(b), tex:v3dEtikettTex(txt)});
   }
   lagg(STIL==="kloss"?glPlatta(pr):pr,null);
+  return sandY;
 }
 
 

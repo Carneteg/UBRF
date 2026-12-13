@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-13 · Markkontakt på utebanorna
+
+`codex/jack-markkontakt-20261213` bygger vidare på ljudgrenen. [Jacks hovar och skugga syns över sanden](JACK-RIDVAG-KONTRAKT.md#utfall-för-markkontakt-ute). Lokal webbversion, separat från #313. Samlad status för M1 är **BUILT_NOT_VERIFIED / TESTS_DEFERRED**.
+
 ## 2026-12-13 · Hovljud
 
 [Lokala prov och återstående ljudbehörigheter](JACK-RIDVAG-KONTRAKT.md#utfall-för-hovljuden-2026-12-13) på `codex/hovljud-20261213`. Roblox saknar fortfarande uppladdade hovljud. Ljudarbetet ingår inte i #313. **BUILT_NOT_VERIFIED**.
