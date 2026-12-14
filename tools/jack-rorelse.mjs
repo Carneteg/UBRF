@@ -8,7 +8,7 @@ const ctx = vm.createContext({ TextDecoder, atob, console,
   clamp:(n,a,b)=>Math.max(a,Math.min(n,b)),
   window:{ MODELL_DATA:{"jack.glb":las("assets/modeller/jack.glb").toString("base64")} } });
 const X=vm.runInContext(["src/riding/gangfas.js","src/gl.js","src/modell.js","src/scen3d.js"]
-  .map(f=>las(f).toString()).join("\n")+"\n;({S3_JACK_BYGEL,s3JackSadel,S3_TYGEL,s3JackTrans,glbLas,glbVila,glbPose,glbSkinna,s3HastStyr,s3HastBas,s3HastKropp,s3HmFor,S3_SADELLAGE,GANGFAS,GANGBEN,gangBen,M4})",ctx);
+  .map(f=>las(f).toString()).join("\n")+"\n;({s3ViloPose,S3_VILA_PERIOD,S3_JACK_BYGEL,s3JackSadel,S3_TYGEL,s3JackTrans,glbLas,glbVila,glbPose,glbSkinna,s3HastStyr,s3HastBas,s3HastKropp,s3HmFor,S3_SADELLAGE,GANGFAS,GANGBEN,gangBen,M4})",ctx);
 const hast=vm.runInContext(las("src/spel/hastar.js").toString()+"\nHORSES.blackrock_jack",ctx);
 export const C=X.s3HmFor(hast), m=X.glbLas(C.fil), V=X.glbVila(m);
 assert.equal(C.fil,"jack.glb");
@@ -22,12 +22,14 @@ export const vektor=(M,x,y,z)=>[0,1,2].map(i=>M[i]*x+M[4+i]*y+M[8+i]*z+M[12+i]);
 // Webbens x är framåt, z är vänster enligt s3HmLokal. I Roblox är
 // framåt −Z och vänster −X. Behåll vänster även för ben i spegelbild.
 export const tillRoblox=([x,y,z])=>[-z,y,-x];
+export const viloperiod=X.S3_VILA_PERIOD;
 export function pos(rad,fas,cykel,banlut=0,hud=false){
   const fyrsprang=rad.startsWith("fyrsprang_");
   const galopp=fyrsprang||rad.startsWith("galopp_");
   if(fyrsprang)cykel??=falt.cykel;
   const o={hast,fyrsprang,gangart:galopp?"galopp":rad,fas,cykel,banlut,x:0,z:0,rikt:0,
     fattning:galopp?rad.split("_")[1]:null};
+  if(rad==="vila")Object.assign(o,X.s3ViloPose(fas*viloperiod),{gangart:"halt",fas:0});
   if(rad==="sprang"){
     // Roblox-rotens fysik står för lyftet. Ta bara ledvinklarna från webben.
     o.luft=.55*Math.max(1e-6,1-fas);

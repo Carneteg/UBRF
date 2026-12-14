@@ -231,6 +231,15 @@ local function posera(s,loco,dt)
 			fas=math.clamp(.5*(1-vy/upp),0,1)
 		end
 	end
+	-- Lokal för ekipaget. Gångfasen står still i halt och ska inte
+	-- drivas av vilan. Samma klipp används för ryttare och åskådare.
+	if namn=="halt" and math.abs(loco.speed)<.05 and not loco.airborne then
+		s.vilotid=((s.vilotid or 0)+dt)%s.data.viloperiod
+		namn="vila"
+		fas=s.vilotid/s.data.viloperiod
+	else
+		s.vilotid=0
+	end
 	local klipp=s.data.klipp[namn]
 	local hopp=namn=="sprang"
 	local k=fas*(if hopp then klipp.antal-1 else klipp.antal)

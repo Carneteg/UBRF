@@ -1635,6 +1635,13 @@ do
 		komplett, och rubriken blir baslinjens "Klar — du kan sitta upp"
 		igen. Det är mutationen som ska fälla det här. ]]
 	local rubrikEfter = PreparationController._rubrik()
+	check("serverns kvitto bekräftar sparning", sistaPass.sparat == true)
+	local provpass = table.clone(sistaPass)
+	provpass.rev += 1
+	provpass.sparat = false
+	passSync.OnClientEvent:Fire(provpass)
+	check("provpass får ingen falsk sparbekräftelse",
+		PreparationController._rubrik() == "Passet är klart men inte sparat")
 	check("panelen säger att passet är klart och sparat",
 		rubrikEfter == "Passet är klart och sparat", "rubrik: " .. rubrikEfter)
 	check("och nämner inte uppsittning någonstans",
