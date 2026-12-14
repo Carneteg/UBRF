@@ -293,6 +293,7 @@ local function kopplaSpak(bas: Frame, knop: Frame, radie: number)
 		Input.setTouch(0, 0)
 	end
 
+	ager(UserInputService.WindowFocusReleased:Connect(slapp))
 	ager(bas.InputBegan:Connect(function(obj: InputObject)
 		if obj.UserInputType ~= Enum.UserInputType.Touch then return end
 		if aktivFinger then return end
@@ -354,6 +355,9 @@ local function kopplaBlick(yta: Frame)
 		end
 	end
 	ager(UserInputService.InputEnded:Connect(slappBlick))
+	ager(UserInputService.WindowFocusReleased:Connect(function()
+		blickFinger, blickSist = nil, nil
+	end))
 end
 
 --[[ Roblox egna pekreglage flyttar KARAKTÄREN. Sitter hon i sadeln blir

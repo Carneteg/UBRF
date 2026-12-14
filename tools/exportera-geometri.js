@@ -95,6 +95,22 @@ function luau(v, indent, nyckel) {
 /* Sockelns höjd är befintlig spelgeometri [ASSUMPTION]. Den ligger
    ännu i den separat förvaltade webbritaren. Läs just dess två anrop
    tills parametern kan flyttas till site.js. Avbryt om de skiljer sig. */
+// Befintlig grafik [ASSUMPTION]. Läs den skyddade webbritarens
+// dimensioner på samma sätt som sockeln. Stanna om uttrycket byts.
+function kantprofil(){
+  const webb=las("src/varld3d.js");
+  const list=webb.match(/sarg\.lada\(len,([.0-9]+),([.0-9]+),"(#[A-F0-9]{6})",M4\.mul\(m,M4\.translation\(0,R\.sargH\+([.0-9]+),0\)\)\)/);
+  const sten=webb.match(/gangSten=Math\.max\(g\.w\*([.0-9]+), g\.w-([.0-9]+)\), rb=\(g\.w-gangSten\)\/2/);
+  if(!list||!sten||!(+sten[1]>0&&+sten[1]<1&&+sten[2]>0&&+list[1]>0&&+list[2]>0&&+list[4]>0))
+    throw new Error("Kontrollera sarglisten och gångens kanter i varld3d.js");
+  return {list:{h:+list[1],djup:+list[2],farg:list[3],mitt:+list[4]},
+    remsor:Object.values(STALLINNE.gangar).map(g=>{
+      const w=g.x1-g.x0;
+      return {x:g.x0,b:w,rb:(w-Math.max(w*sten[1],w-sten[2]))/2};
+    })};
+}
+const kant=kantprofil();
+
 function sockelHojd(){
   const webb=las("src/varld3d.js");
   const matt=[...webb.matchAll(/sargS\.lada\(len,([0-9.]+),/g)];
@@ -126,7 +142,7 @@ const ut = {
   stall: {
     bredd: STALLINNE.bredd, langd: STALLINNE.langd, tak: STALLINNE.tak,
     takresning: STALLINNE.takresning, klocka: STALLINNE.klocka,
-    gangSten: STALLINNE.gangSten, gangSpan: STALLINNE.gangSpan,
+    gangSten: STALLINNE.gangSten, gangSpan: STALLINNE.gangSpan, remsor: kant.remsor,
     serviceGolv: STALLINNE.serviceGolv, gaveloppning: STALLINNE.gaveloppning,
     vagg: STALLINNE.vagg,
     boxB: STALLINNE.boxB, antalBoxar: STALLINNE.antalBoxar,
@@ -171,7 +187,7 @@ const ut = {
     dressyrBokstaver: DRESSYRBOKSTAVER,
     egenTraning: egenTraning(RIDHUSINNE),
     sargGrind: RIDHUSINNE.sargGrind,
-    sargYta:{sockelH:sockelHojd(), panel:RIDHUSINNE.vagg, sockel:RIDHUSINNE.sockel},
+    sargYta:{list:kant.list, sockelH:sockelHojd(), panel:RIDHUSINNE.vagg, sockel:RIDHUSINNE.sockel},
     laktare: RIDHUSINNE.laktare, kortanda: RIDHUSINNE.kortanda,
     domarbas: RIDHUSINNE.domarbas, cafe: RIDHUSINNE.cafe,
     trappor: RIDHUSINNE.trappor, ovreGang: RIDHUSINNE.ovreGang,   // vertikala förbindelser (PO 2026-09-03)

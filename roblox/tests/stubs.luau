@@ -773,6 +773,7 @@ local __services = {
 		TouchEnabled = false,
 		KeyboardEnabled = true,
 		GamepadEnabled = false,
+		WindowFocused = __signal(), WindowFocusReleased = __signal(),
 		InputBegan = __signal(),
 		--[[ #220: `InputChanged` och `InputEnded` slangde forut sin callback.
 		     TouchControls lyssnar pa dem GLOBALT — ett finger som dras utanfor
