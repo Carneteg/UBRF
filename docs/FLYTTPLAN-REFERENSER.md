@@ -40,6 +40,8 @@ Verktyg och grindar som läser bildfilerna (inte bara text):
 - `tools/kolla-referenser.py` (CHECKSUMS och Drive-manifestet mot filerna)
 - `tools/kolla-nyckelbilder.py` (VERIFIED kräver granskad nyckelbild)
 - `tools/kolla-visuell-grind.mjs` via `qa/visual-gate/kameror.json` (filen finns)
+- `tools/testa-texturbygge.py` (fotokällan till varje `ubrf-foto`-textur finns, obligatorisk i `grindar.yml`)
+- `tools/fototexturtest.mjs` (samma för stallgångens fotomaterial, obligatorisk i `grindar.yml`)
 - `tools/gor-stalltexturer.py` (gör stallets och ridhusets texturer, körs för hand)
 - `tools/f02-planmatning.py` (planritningen)
 - `tools/convert-photos.sh` (skriver nya foton till `references/`)
@@ -95,8 +97,13 @@ kopierar `references/` dit med oförändrade sökvägar och visar att
   hoppa över.
 - Textfilerna (`KORT.md`, `SITEPLAN.md`, manifest, CHECKSUMS) stannar publikt;
   verktygen läser text från repot och media från roten.
-- Test: alla grindar gröna med roten pekad på kopian; negativ kontroll att
-  saknad rot ger rött.
+- Alla konsumenter i listan ovan läser media via roten, även
+  `testa-texturbygge.py` och `fototexturtest.mjs`.
+- Test: i en isolerad kopia där mediafilerna under `references/` och de 37
+  kopiorna i `docs/visual-gate/` är borttagna och roten pekar på den privata
+  kopian ska alla grindar vara gröna. Annars kan en grön körning bero på att
+  den publika kopian finns kvar. Negativ kontroll: saknad rot ger rött.
+- Steg 4 godkänns inte förrän det isolerade provet är grönt.
 
 **Steg 4 – Media bort ur main i det publika repot (PR, Tobias ja).**
 - Ta bort jpg/mov/png under `references/` och de 37 exakta kopiorna i
