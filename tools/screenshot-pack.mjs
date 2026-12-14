@@ -18,6 +18,7 @@
    (samma regel som tools/siktgrind.mjs) eller om sidan kastade fel. */
 import fs from "node:fs";
 import path from "node:path";
+import { referensfil } from "./referensrot.mjs";
 import { ROT, lasKameror, gitHead, oppnaWebb, stallKamera, lasLage } from "./qa-webb.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
@@ -49,10 +50,13 @@ for (const k of kameror) {
   await w.page.screenshot({ path: path.join(UT, `${k.id}.png`) });
   const refs = [];
   for (const r of k.referenser || []) {
+    /* Flyttplanen steg 3: finns-kontrollen går mot referensroten, men
+       paketet (en publik artifact) får bara kopior ur det publika repot.
+       Media ur det privata repot läggs aldrig i paketet. */
     const src = path.join(ROT, r);
-    const finns = fs.existsSync(src);
+    const finns = fs.existsSync(referensfil(r));
     let kopia = null;
-    if (finns && !utanRef && /\.(jpe?g|png)$/i.test(r)) {
+    if (fs.existsSync(src) && !utanRef && /\.(jpe?g|png)$/i.test(r)) {
       kopia = path.join("ref", path.basename(r));
       fs.copyFileSync(src, path.join(UT, kopia));
     }

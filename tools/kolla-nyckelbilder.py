@@ -16,12 +16,15 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from referensrot import media_rot  # noqa: E402
+
 ROT = Path(__file__).resolve().parent.parent
 INV = ROT / "references/RIDHUS-INVENTERING-2026-08-31.md"
 MAT = ROT / "references/buildings/ridhus/INTERIOR-MATRIS.md"
 MAPPAR = [
-    ROT / "references/buildings/ridhus",
-    ROT / "references/video/ridhus-nyckelrutor",
+    media_rot() / "buildings/ridhus",
+    media_rot() / "video/ridhus-nyckelrutor",
 ]
 
 BILD = re.compile(r"(ridhus-[a-z0-9-]+\.jpg|IMG_[0-9]+-f[0-9]+[a-z0-9-]*\.jpg)")
@@ -77,6 +80,12 @@ def main():
 
     filer = alla_filer()
     inv = INV.read_text(encoding="utf-8")
+    if not filer:
+        # Flyttplanen steg 3: utan bildfiler hittar rad_bilder inget att
+        # pröva och grinden blev tyst grön. Saknade bilder är ett fel.
+        print("FEL: inga bildfiler i %s — referensroten saknas eller är tom"
+              % ", ".join(str(m) for m in MAPPAR))
+        return 1
 
     nyckel = set()
     invrader = 0

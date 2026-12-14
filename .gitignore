@@ -28,3 +28,7 @@ __pycache__/
 qa/screenshot-pack/
 .vercel
 .env*
+
+# Flyttplanen steg 3: CI hämtar det privata referensrepot hit. Det får
+# aldrig checkas in i det publika repot.
+/references-privat/

@@ -38,6 +38,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lasKameror, stallKamera } from "./qa-webb.mjs";
+import { referensfil } from "./referensrot.mjs";
 
 const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = new Set(process.argv.slice(2));
@@ -107,7 +108,7 @@ console.log("0  KÄLLOR: varje ruta ur ett foto utan personer");
   for (const r of kallor.filter(r => r[2] === "ubrf-foto" || foton.has(r[0]))) {
     const foto = r[1].split(",")[0].trim();
     const d = drive.find(x => x.repo_sokvag === foto);
-    const ok = r[2] === "ubrf-foto" && fs.existsSync(path.join(ROT, foto)) && d && d.personer === "nej" && d.skyltar === "nej"
+    const ok = r[2] === "ubrf-foto" && fs.existsSync(referensfil(foto)) && d && d.personer === "nej" && d.skyltar === "nej"
       && d.lasbara_namn !== "ja" && fs.existsSync(path.join(ROT, r[3] || "-"));
     prova(`${r[0]}: ur ett foto i repot utan personer, skyltar eller läsbara namn, med samtycket`, ok,
       `${foto} · personer ${d ? d.personer : "?"} · skyltar ${d ? d.skyltar : "?"} · namn ${d ? d.lasbara_namn : "?"} · ${r[3]}`);
