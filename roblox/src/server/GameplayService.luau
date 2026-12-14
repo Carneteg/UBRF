@@ -1626,10 +1626,13 @@ function GameplayService.eftervardStallet(player: Player): (boolean, string?, st
 		end
 		Pass.utfor(p, m.id, "auto")
 	end
+	--[[ Andelen räknas före avslutet: stallets moment bokförs som "auto"
+		och räknas inte, så det som står kvar är spelarens eget. ]]
+	local utfall = Pass.utfallNyckel(Pass.egenAndel(p))
 	local ok, skal = GameplayService.avslutaPass(player)
 	skickaPass(player)
 	if not ok then return false, skal end
-	return true, "eftervard.stallet_klar"
+	return true, utfall
 end
 
 --[[ Avslutar och RÄKNAR passet. Fail-closed genom `Pass.farAvsluta`, och
