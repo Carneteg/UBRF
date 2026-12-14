@@ -952,7 +952,27 @@ end
 do
 	local R = UBRFKomplex.ridhus
 	local Y = R.sargYta
-	local antal, under = 0, 0
+	local antal, under, lister, remsor = 0, 0, 0, 0
+	for _, d in ipairs(delar) do
+		if d.Name:match("^Spånkant ") then
+			remsor += 1
+			check("spån utan kollision på båda sidor", d.CanCollide==false and d.CanQuery==false
+				and sammaFarg(d.Color, UBRFKomplex.stall.gangSpan))
+		elseif d.Name:match("^Sarglist ") then
+			lister += 1
+			local f, par = fot(d), 0
+			for _, panel in ipairs(delar) do
+				if panel.Name ~= "Sarg " .. d.Name:sub(10) then continue end
+				local q = fot(panel)
+				if math.abs(q.x+q.w/2-f.x-f.w/2)+math.abs(q.y+q.h/2-f.y-f.h/2)<.001
+					and math.abs(math.max(q.w,q.h)-math.max(f.w,f.h))<.001 then par += 1 end
+			end
+			check("list följer portsnitt " .. d.Name, par==1 and d.CanCollide==false
+				and d.CanQuery==false and sammaFarg(d.Color,Y.list.farg)
+				and math.abs(f.z1-R.sargH-Y.list.mitt-Y.list.h/2)<.001)
+		end
+	end
+	check("två spånkanter i varje stallgång", remsor==4)
 	for _, d in ipairs(delar) do
 		if d.Name:match("^Sargfot ") then under += 1 end
 		if d.Name:match("^Sarg ") then
@@ -973,7 +993,7 @@ do
 				par==1 and math.abs(p.z1-R.sargH)<0.001 and sammaFarg(d.Color,Y.panel))
 		end
 	end
-	check("sargen följer båda grindarna utan extra delar", antal>=6 and antal==under)
+	check("sargen följer båda grindarna utan extra delar", antal>=6 and antal==under and lister==antal)
 end
 
 --[[ Norra sargen i två stycken med spelets gap emellan. Gapet är en

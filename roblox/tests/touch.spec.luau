@@ -448,6 +448,32 @@ end
 	före avsittningen låg alltså kvar och fyrade på FÖRSTA bildrutan efter
 	nästa uppsittning. Hästen bytte gångart av sig själv innan ryttaren
 	rört en tangent. Mätt här. ]]
+do
+	nollstall()
+	local u = game:GetService("UserInputService")
+	__key(Enum.KeyCode.A,true)
+	__key(Enum.KeyCode.Q,true)
+	__handling(Input.DRIV)
+	Input.touchJump()
+	Input.touchParad()
+	Input.setTouchSeat(1)
+	u.WindowFocusReleased:Fire()
+	__setStick(1,1)
+	__key(Enum.KeyCode.D,true)
+	Input.setTouch(1,1)
+	local i = Input.consume()
+	check("fokusförlust släpper hjälper, spak, hopp och gångartsbegäran",
+		i.steer==0 and i.forward==0 and i.rein==0 and i.seat==0 and i.parad==0
+		and not i.jump and not i.gaitUp and not i.gaitDown)
+	__setStick(nil)
+	u.WindowFocused:Fire()
+	check("ingen kvarhängande styrning vid återkomst",Input.consume().steer==0)
+	__key(Enum.KeyCode.D,true)
+	check("ny styrning fungerar",Input.consume().steer==1)
+	Input.unbind()
+	check("inga kvarvarande fokuslyssnare", #u.WindowFocusReleased._lyssnare==0 and #u.WindowFocused._lyssnare==0)
+end
+
 print("\n── Av- och uppsittning lämnar ingen begäran kvar ──")
 do
 	--[[ Tangenterna gar genom __key, som slar upp AGANDE handling i CAS. ]]
@@ -772,6 +798,15 @@ do
 	UIS.InputChanged:Fire(b2)
 	check("RITT 2:s EGEN BLICK FUNGERAR SOM VANLIGT", blick2 > blickFore,
 		("%d -> %d"):format(blickFore, blick2))
+
+	UIS.WindowFocusReleased:Fire()
+	UIS.WindowFocused:Fire()
+	local foreFokus = blick2
+	UIS.InputChanged:Fire(f2)
+	UIS.InputChanged:Fire(b2)
+	local fram, sid = styrning()
+	check("gamla fingrar rör varken kamera eller spak efter fokusbyte",
+		fram==0 and sid==0 and blick2==foreFokus)
 
 	--[[ ── FLERA CYKLER ────────────────────────────────────────── ]]
 	TouchControls.unmount()
