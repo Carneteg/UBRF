@@ -18,7 +18,21 @@ try {
       if(block) Storage.prototype.setItem=()=>{throw new Error("quota")};
       return ridAvsittningNu();
     },fel));
+    if(fel){
+      await page.locator("#bEfterSjalv").click();
+      await page.locator("#bEfterHandling").click();
+    }
     await page.locator("#bEfterStallet").click();
+    assert.equal(await page.locator("#bSamma").innerText(),fel?"Ride the same horse again":"Samma häst igen");
+    assert.equal(await page.locator("#bIgen").innerText(),fel?"Ride a different horse":"Rid igen — ny häst");
+    if(fel)assert.match(await page.locator("#efterUtfall").innerText(),/You helped out/);
+    for(const id of ["#bIgen","#bSamma"]){
+      const box=await page.locator(id).boundingBox();
+      assert.ok(box&&box.y>=0&&box.y+box.height<=768);
+    }
+    assert.equal(await page.locator("#efterPass").isVisible(),false);
+    await page.locator("#passDetaljer summary").click({timeout:5000});
+    assert.equal(await page.locator("#efterPass").isVisible(),true);
     assert.match(await page.locator("#nastaPass").innerText(),fel?/Practice start and halt/:/Träna start och halt/);
     const kvitto=await page.evaluate(()=>({
       pass:SPAR.pass, sparat:G.passRes.sparat,
