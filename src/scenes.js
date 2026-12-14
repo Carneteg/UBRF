@@ -582,7 +582,10 @@ function efterKlar(dom){
     const m=SPAR.fortroende[e.hastId], fore=m.rang??0.45;
     m.rang=clamp(fore+Efter.BONUS*andel,0,1);
     e.bonus=m.rang-fore;
-    if(typeof sparaRyttare==="function")sparaRyttare();
+    if(typeof sparaRyttare==="function"){
+      const sparat=sparaRyttare();
+      if(G.passRes)G.passRes.sparat=sparat;
+    }
   }
   visaResultat(dom);
 }
@@ -676,9 +679,11 @@ function visaResultat(dom){
      klart. Sammanfattningen, eftervården i ordning och «Passet är klart»
      är P4 (docs/P3-RIDING-PANEL-LESSON-MENU-CONTRACT.md § 9). */
   const p3=!!dom.p3;
+  const nasta=p3&&typeof Lektionsmeny!=="undefined"?Lektionsmeny.nastaPass():null;
   overlay(true,`
-  <span class="lbl">${p3?tSpr("hud.passet_sparat"):"Efter lektionen"}</span>
+  <span class="lbl">${p3?tSpr(P.sparat?"hud.passet_sparat":"hud.passet_osparat"):"Efter lektionen"}</span>
   <h1 style="margin-top:8px">”${p3?tSpr("hud.bra_jobbat"):omdome}”</h1>
+  ${nasta?`<p class="note" id="nastaPass">${nasta}</p>`:""}
   ${p3&&G.efter?`<p class="note" id="efterUtfall" style="font-size:14px">${
     Efter.egenAndel(G.efter)>0?tSpr("eftervard.egen_klar"):tSpr("eftervard.stallet_klar")}</p>`:""}
   ${typeof efterPassHTML==="function"?efterPassHTML():""}

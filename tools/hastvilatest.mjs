@@ -24,7 +24,7 @@ const prova = (namn, ok, detalj = "") => { console.log(`  ${ok ? "OK  " : "FEL "
 let html = fs.readFileSync(path.join(ROT, "dist/ridskolan.html"), "utf8");
 const byt = (fran, till) => { if (html.split(fran).length !== 2) { console.error("FEL  mutationen hittar inte sin rad: " + fran); process.exit(2); } html = html.replace(fran, till); };
 if (arg.has("--muter-vila")) { console.log("MUTATION: vilan startar aldrig");
-  byt("return {idle:Math.max(0,Math.min(1,(t-S3_VILA_START)/S3_VILA_TONA)), idleT:t};", "return {idle:0, idleT:t};"); }
+  byt("return s3ViloPose(t);", "return {idle:0, idleT:t};"); }
 const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(html); });
 await new Promise(r => srv.listen(PORT, r));
 const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
@@ -51,7 +51,8 @@ try {
     const svansar = []; for (let t = 104; t < 111; t += 0.1) svansar.push(lage(t).svans[0]);
     const huvuden = []; for (let t = 104; t < 116; t += 0.25) huvuden.push(lage(t).huvud[1]);
     const gang = (ga) => { const o = { ...s3MittEkipage(), gangart: ga, gangVikt: undefined, fas: 0.25, idle: 0 }; return pose(o).styr.sikta[sv][1]; };
-    return { tidig, vila, vila2, svansSpann: Math.max(...svansar) - Math.min(...svansar),
+    const byte=[113.98,114,114.02].map(t=>lage(t).mal.slice(2));
+    return { byte, tidig, vila, vila2, svansSpann: Math.max(...svansar) - Math.min(...svansar),
       huvudSpann: Math.max(...huvuden) - Math.min(...huvuden), galopp: gang("galopp"), trav: gang("trav") };
   });
   const bak = (x) => [x.mal[2], x.mal[3]];
@@ -59,6 +60,8 @@ try {
   prova("de första sekunderna efter halt vilar hon inte", r.tidig.idle === 0 && lyft(r.tidig) < 0.005, `idle ${r.tidig.idle} · bakhovarna ${bak(r.tidig).map(v => v.toFixed(3))}`);
   prova("sedan vilar hon ett bakben på tån", r.vila.idle === 1 && lyft(r.vila) > 0.015, `skillnad ${lyft(r.vila).toFixed(3)}`);
   prova("vilande ben byts över tid", Math.sign(r.vila.mal[2] - r.vila.mal[3]) !== Math.sign(r.vila2.mal[2] - r.vila2.mal[3]), `t 108: ${bak(r.vila).map(v => v.toFixed(3))} · t 122: ${bak(r.vila2).map(v => v.toFixed(3))}`);
+  prova("båda bakhovarna står nere vid benbytet utan hopp",
+    r.byte.every(par=>par.every((y,i)=>Math.abs(y-bak(r.tidig)[i])<.001)));
   prova("hon sänker huvudet och nosar då och då", r.huvudSpann > 0.03, `huvudets höjd varierar ${r.huvudSpann.toFixed(3)}`);
   prova("svansen slår när hon vilar", r.svansSpann > 0.02, `spann ${r.svansSpann.toFixed(3)}`);
   prova("svansen bärs högre i galopp än i trav", r.galopp > r.trav + 0.01, `galopp ${r.galopp.toFixed(3)} · trav ${r.trav.toFixed(3)}`);

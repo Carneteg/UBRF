@@ -214,7 +214,12 @@ end
 local function skickaPass(player: Player)
 	local k = Aktor.klient(player)
 	if not k then return end
-	Net.get("PassSync"):FireClient(k, Pass.vy(passState[player], nastaRev(player)))
+	local vy: any = Pass.vy(passState[player], nastaRev(player))
+	if vy.lage == "recorded" then
+		vy.sparat = SparService.kanSpara(player)
+		vy.minne = LektionsMinne.vy(player)
+	end
+	Net.get("PassSync"):FireClient(k, vy)
 end
 
 --[[ Passnumret för dagen som börjar. Ur sparningen, alltså serverns tal.

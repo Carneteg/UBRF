@@ -91,8 +91,10 @@ function sparaRyttare(){
   /* Stämpeln avgör vem som vinner när två enheter har olika versioner.
      Den sätts här, vid varje sparning, och ingen annanstans. */
   SPAR.uppdaterad=new Date().toISOString();
-  try{localStorage.setItem(SPAR_NYCKEL,JSON.stringify(SPAR));}catch(_){}
+  let sparat=false;
+  try{localStorage.setItem(SPAR_NYCKEL,JSON.stringify(SPAR));sparat=true;}catch(_){}
   if(typeof synkKnuffa==="function")synkKnuffa();
+  return sparat;
 }
 function nollstallRyttare(){
   SPAR=nyProfil(); G.grupp=SPAR.grupp;
@@ -276,8 +278,8 @@ function registreraPass(dom){
   }else if(dom.utesluten&&SPAR.poang>0){
     SPAR.poang--;   // en uteslutning kostar ett intjänat pass
   }
-  sparaRyttare();
-  return {snitt, forv, godkand, uppflyttad, grupp:SPAR.grupp,
+  const sparat=sparaRyttare();
+  return {sparat, snitt, forv, godkand, uppflyttad, grupp:SPAR.grupp,
     gruppNamn:GRUPPNAMN[SPAR.grupp], poang:SPAR.poang,
     riddenGrupp, riddenNamn, skada:nySkada,
     /* Efter-passet visar hur förtroendet rörde sig — både ridningen och

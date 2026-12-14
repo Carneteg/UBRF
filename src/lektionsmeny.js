@@ -168,7 +168,13 @@ const Lektionsmeny = (() => {
     const m = S.minne;
     if (!m || m.historik !== "betrodd") return [null, false];
     for (const typ of MINNE_ORDNING) if (!klarad(typ)) return [typ, false];
-    return [MINNE_ORDNING[0], true];
+    const pass=typeof SPAR!=="undefined"&&Number.isSafeInteger(SPAR?.pass)&&SPAR.pass>=0?SPAR.pass:0;
+    return [MINNE_ORDNING[pass%MINNE_ORDNING.length], true];
+  }
+  function nastaPass(){
+    lasMinne();
+    const [typ]=forslag();
+    return typ?t("lektionsminne.nasta_pass",text(valNyckel(typ))):null;
   }
 
   /* ── Lektionsobjekten, ett per typ och ritt (serverns) ─────────────── */
@@ -485,7 +491,7 @@ const Lektionsmeny = (() => {
   }
 
   return { start, steg, observation, panel, valj, skicka, avbryt, guide, tarOver, lektion: valtNu,
-    nyckel, forslag, lasMinne,
+    nyckel, forslag, lasMinne, nastaPass,
     MINNE_ORDNING, MINNE_TYPER, MINNE_GRUPP, MINNE_UNDERGRUPP,
     _S: S, _minneNyckel: minneNyckel };
 })();
