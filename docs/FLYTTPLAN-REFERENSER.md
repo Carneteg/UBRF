@@ -1,6 +1,8 @@
 # Flyttplan: referensbilderna till privat förvaring
 
-Status: PLAN – väntar på granskning och Tobias ja. Inget i planen är genomfört.
+Status 2026-12-14: Tobias har sagt ja till steg 2–4 (#316). Steg 2 är klart:
+`references/` finns i det privata repot `Carneteg/ubrf-referenser`, kontrollsummorna
+gröna. Steg 3 levereras i PR:en från grenen `claude/referensrot`. Steg 4 och 5 är inte gjorda.
 Underlag: ägarbeslut 2026-12-13 i #316 («källbilderna ska förvaras privat,
 speldistributionen hålls separat och publik, ingen radering, vänta med att
 ändra synlighet eller historik tills planen är granskad»). Ersätter
@@ -141,3 +143,19 @@ hela repot privat med en separat publik speldistribution. Båda är radering ell
 Verifierat i molnet: storlekar, antal, kopior (sha256) och vilka verktyg som läser
 bilderna. Inte verifierat: att GitHubs cache och externa kloner saknas (går inte
 att se härifrån).
+
+## Steg 3 – så fungerar det (2026-12-14)
+
+- `tools/referensrot.py` och `tools/referensrot.mjs`: foton och filmer (jpg, jpeg,
+  png, mov, mp4) under `references/` läses från `UBRF_REFERENSER` om den är satt,
+  annars från `references/` i repot. Textfilerna läses alltid ur repot. Satt men
+  saknad rot avbryter med `REFERENSROT SAKNAS`.
+- CI (`grindar.yml`, jobben grindar och ridning, och `visuell-grind.yml`) hämtar
+  det privata repot till `references-privat/` med `UBRF_REFERENSER_NYCKEL` och
+  sätter `UBRF_REFERENSER=references-privat/references`. Utan nyckel faller hämtningen.
+- Screenshot-paketet (publik artifact) kopierar bara bilder som finns i det publika
+  repot. Media ur det privata repot läggs aldrig i en artifact.
+- Lokalt: utan variabeln används den publika kopian som förut, tills steg 4.
+  Med en lokal klon av det privata repot: `export UBRF_REFERENSER=<klon>/references`.
+- Kontrollen av de exakta kopiorna i `docs/visual-gate/` hittade 81 filer (37 unika
+  bilder, flera av dem i flera kopior). Alla 81 ingår i steg 4.

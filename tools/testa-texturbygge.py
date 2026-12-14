@@ -34,6 +34,8 @@ import tempfile
 import zlib
 
 ROT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROT / "tools"))
+from referensrot import referensfil  # noqa: E402
 BYGG = ROT / "tools" / "build.py"
 RUBRIK = "fil\tkalla\trattighet\tsamtycke\n"
 resultat = []
@@ -252,7 +254,7 @@ def main():
         if r[2] != "ubrf-foto":
             continue
         foto = r[1].split(",")[0].strip()
-        if not (ROT / foto).is_file() or foto not in rena:
+        if not referensfil(foto).is_file() or foto not in rena:
             smutsiga.append("%s ← %s" % (namn, foto))
     prova("repot: varje UBRF-fotoruta kommer ur ett foto i repot utan personer, skyltar eller läsbara namn",
           not smutsiga, "; ".join(smutsiga) or "%d rutor kontrollerade" % sum(1 for r in kallor.values() if r[2] == "ubrf-foto"))

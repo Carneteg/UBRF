@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { referensfil } from "./referensrot.mjs";
 
 const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KRAVDA = ["STALL-ANKOMST", "STALL-ENTRE", "STALL-UPPEHALL", "STALL-UPPEHALL-SOFFA", "STALL-TEORISAL", "STALL-SADELKAMMARE", "STALL-GANG-A", "HASTPASSAGE",
@@ -45,7 +46,7 @@ for (const c of k.kameror) {
   saga(TILLATNA.has(c.granskning && c.granskning.status), `${c.id}: granskning.status ${c.granskning && c.granskning.status} är tillåten`);
   saga(c.granskning.status === "EJ_GRANSKAD" || (c.granskning.av && c.granskning.head),
     `${c.id}: en satt status bär vem och vilken head`);
-  for (const r of c.referenser || []) saga(fs.existsSync(path.join(ROT, r)), `${c.id}: referensen ${r} finns i repot`);
+  for (const r of c.referenser || []) saga(fs.existsSync(referensfil(r)), `${c.id}: referensen ${r} finns i repot`);
   saga(Array.isArray(c.gap), `${c.id}: gap är en lista (tom = inget känt REFERENCE GAP)`);
 }
 /* Product Owner 2026-09-04 (#78): de anonyma gårdsfigurerna är borttagna

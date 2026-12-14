@@ -33,6 +33,9 @@ except ImportError:
     sys.exit("PIL saknas — pip install pillow")
 
 PLAN = "references/plans/stall-plan1-utrymning-rak.jpg"
+from pathlib import Path  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from referensrot import referensfil  # noqa: E402
 
 # Husrektangeln i Plan 1, avläst EN gång i bilden ovan och skriven här så att
 # den går att granska och rätta. Norra gaveln överst, södra nederst.
@@ -73,7 +76,7 @@ def main():
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
 
-    im = Image.open(PLAN)
+    im = Image.open(referensfil(PLAN))
     serie = morkhet(im, HUS)
     langd = HUS["y1"] - HUS["y0"]
     rader = []
