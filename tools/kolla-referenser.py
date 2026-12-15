@@ -72,8 +72,8 @@ BILD = MEDIA | {".webp", ".gif", ".heic", ".tif", ".tiff"}
 def publik_referensmedia(listad, rot=ROT):
     """Flyttplanen steg 4: foton och filmer från UBRF ligger bara i det privata
     repot. Fäller (1) varje mediafil under references/ i det publika repot och
-    (2) varje bildfil någonstans i repot vars sha256 står i CHECKSUMS.sha256,
-    alltså en exakt kopia under annat namn. Räknar spårade och nya filer som
+    (2) varje fil någonstans i repot, oavsett namn och filändelse, vars sha256
+    står i CHECKSUMS.sha256, alltså en exakt kopia under annat namn. Räknar spårade och nya filer som
     inte är ignorerade (references-privat/ är ignorerad). Kan git inte lista
     filerna fälls grinden, den hoppar aldrig över."""
     import subprocess
@@ -85,10 +85,7 @@ def publik_referensmedia(listad, rot=ROT):
     summor = set(listad.values())
     fel = []
     for namn in sorted(n for n in ut.decode("utf-8").split("\0") if n):
-        suffix = Path(namn).suffix.lower()
-        if suffix not in BILD:
-            continue
-        if namn.startswith("references/"):
+        if namn.startswith("references/") and Path(namn).suffix.lower() in BILD:
             fel.append("referensmedia i det publika repot: %s (hör hemma i det privata repot)" % namn)
             continue
         fil = rot / namn
@@ -112,6 +109,10 @@ def main():
             print("UBRF_REFERENSER är inte satt; --skriv skulle skriva en tom lista. Avbryter.")
             return 1
         rader = ["%s  %s" % (sha(MEDIAROT / f), f) for f in mediafiler()]
+        if not rader:
+            print("ingen referensmedia under %s; --skriv skulle skriva en tom lista. "
+                  "CHECKSUMS.sha256 lämnas orörd." % MEDIAROT)
+            return 1
         checks.write_text(RUBRIK + "\n".join(rader) + "\n", encoding="utf-8")
         print("skrev %s: %d filer" % (checks.relative_to(ROT), len(rader)))
         return 0
