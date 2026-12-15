@@ -66,6 +66,19 @@ def load_workflow(path):
     return yaml.load(path.read_text(encoding='utf-8'), Loader=UniqueLoader)
 
 
+# Flyttplanen steg 3 (#316): CI hamtar referensmedia ur det privata repot
+# och pekar ut det med UBRF_REFERENSER. Exakt den har kombinationen ar kand;
+# allt annat faller som forut. Lokalt satts variabeln inte av lopern: den som
+# har en lokal klon av det privata repot satter UBRF_REFERENSER sjalv.
+REFERENSMEDIA_ENV = {'UBRF_REFERENSER': 'references-privat/references'}
+REFERENSMEDIA_ACTION = ('actions/checkout@v4', {
+    'repository': 'Carneteg/ubrf-referenser',
+    'token': '${{ secrets.UBRF_REFERENSER_NYCKEL }}',
+    'path': 'references-privat',
+    'persist-credentials': False,
+})
+
+
 def build_plan(data):
     """Only known setup is omitted; unsupported execution semantics fail closed."""
     if not isinstance(data, dict) or any(k in data for k in ('env', 'defaults')):
@@ -74,8 +87,10 @@ def build_plan(data):
     setup = []
     for job in JOBS:
         config = data.get('jobs', {}).get(job)
-        if not isinstance(config, dict) or set(config) != {'runs-on', 'steps'}:
+        if not isinstance(config, dict) or set(config) - {'env'} != {'runs-on', 'steps'}:
             raise ValueError('Saknat jobb eller okanda jobbvillkor: ' + job)
+        if 'env' in config and config['env'] != REFERENSMEDIA_ENV:
+            raise ValueError('Okand jobbmiljo: ' + job)
         if config['runs-on'] != 'ubuntu-latest' or not isinstance(config['steps'], list):
             raise ValueError('Okand exekveringsmiljo: ' + job)
         actions = []
@@ -125,6 +140,10 @@ def build_plan(data):
             checks.append(Check(job, step['name'], script, required))
         if len(checks) == count:
             raise ValueError('Tomt kontrolljobb: ' + job)
+        privat = [a for a in actions if a == REFERENSMEDIA_ACTION]
+        if len(privat) != (1 if 'env' in config else 0):
+            raise ValueError('Referensmedia: env och privat hamtning maste folja varandra: ' + job)
+        actions = [a for a in actions if a != REFERENSMEDIA_ACTION]
         if len(actions) != 3 or actions[0] != ('actions/checkout@v4', {}):
             raise ValueError('Okand actionkedja: ' + job)
         if actions[1][0] != 'actions/setup-node@v4' or set(actions[1][1]) != {'node-version'}:
