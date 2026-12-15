@@ -22,8 +22,24 @@ on:
 jobs:
   grindar:
     runs-on: ubuntu-latest
+    env:
+      UBRF_REFERENSER: references-privat/references
     steps:
       - uses: actions/checkout@v4
+
+      # Flyttplanen steg 3 (#316, docs/FLYTTPLAN-REFERENSER.md): fotona och
+      # filmerna hämtas ur det privata repot Carneteg/ubrf-referenser och
+      # läses via UBRF_REFERENSER (se jobbets env). Saknas nyckeln eller är
+      # den fel faller hämtningen (checkout kräver token), fail closed; ingen
+      # grind läser då tyst den publika kopian.
+      # Referensmedia läggs aldrig i en artifact.
+      - name: Referensmedia — hämta det privata repot
+        uses: actions/checkout@v4
+        with:
+          repository: Carneteg/ubrf-referenser
+          token: ${{ secrets.UBRF_REFERENSER_NYCKEL }}
+          path: references-privat
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -220,7 +236,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f references/CHECKSUMS.sha256 || { echo "OBLIGATORISK KONTROLL SAKNAS: references/CHECKSUMS.sha256 (steget 'Referenschecksummor')" >&2; exit 1; }
-          cd references && sha256sum -c --quiet CHECKSUMS.sha256
+          (cd "${UBRF_REFERENSER:-references}" && sha256sum -c --quiet -) < references/CHECKSUMS.sha256
 
       - name: Referenserna och Drive-manifestet stämmer med filerna (Batch 0.13)
         run: |
@@ -412,8 +428,24 @@ jobs:
   # i workflowen.
   ridning:
     runs-on: ubuntu-latest
+    env:
+      UBRF_REFERENSER: references-privat/references
     steps:
       - uses: actions/checkout@v4
+
+      # Flyttplanen steg 3 (#316, docs/FLYTTPLAN-REFERENSER.md): fotona och
+      # filmerna hämtas ur det privata repot Carneteg/ubrf-referenser och
+      # läses via UBRF_REFERENSER (se jobbets env). Saknas nyckeln eller är
+      # den fel faller hämtningen (checkout kräver token), fail closed; ingen
+      # grind läser då tyst den publika kopian.
+      # Referensmedia läggs aldrig i en artifact.
+      - name: Referensmedia — hämta det privata repot
+        uses: actions/checkout@v4
+        with:
+          repository: Carneteg/ubrf-referenser
+          token: ${{ secrets.UBRF_REFERENSER_NYCKEL }}
+          path: references-privat
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:

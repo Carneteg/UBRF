@@ -10,7 +10,8 @@ set -euo pipefail
 SRC="${1:?ange mapp med HEIC}"
 BYGGNAD="${2:?ange byggnad, t.ex. ridhus}"
 FASAD="${3:-blandat}"
-OUT="references/buildings/$BYGGNAD"
+# Flyttplanen steg 3: nya foton skrivs till referensroten (UBRF_REFERENSER).
+OUT="${UBRF_REFERENSER:-references}/buildings/$BYGGNAD"
 mkdir -p "$OUT"
 
 n=$(ls "$OUT"/"$BYGGNAD-$FASAD"-*.jpg 2>/dev/null | wc -l | tr -d ' ')
