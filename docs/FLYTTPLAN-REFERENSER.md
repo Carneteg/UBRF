@@ -2,7 +2,10 @@
 
 Status 2026-12-14: Tobias har sagt ja till steg 2–4 (#316). Steg 2 är klart:
 `references/` finns i det privata repot `Carneteg/ubrf-referenser`, kontrollsummorna
-gröna. Steg 3 levereras i PR:en från grenen `claude/referensrot`. Steg 4 och 5 är inte gjorda.
+gröna. Steg 3 är mergat (#335). Steg 4 levereras i två PR:er: 4a (grenen
+`claude/flytt-steg4-media`) tar bort de 432 mediafilerna under `references/` och de
+81 exakta kopiorna i `docs/visual-gate/` och lägger spärren i `tools/kolla-referenser.py`;
+4b går igenom övriga jämförelsebilder och de 17 fototexturerna. Steg 5 är inte gjort.
 Underlag: ägarbeslut 2026-12-13 i #316 («källbilderna ska förvaras privat,
 speldistributionen hålls separat och publik, ingen radering, vänta med att
 ändra synlighet eller historik tills planen är granskad»). Ersätter

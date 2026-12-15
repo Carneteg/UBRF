@@ -185,7 +185,8 @@ Förbättra befintlig arkitektur innan du uppfinner en ny.
 Drive-mappen `UBRF` är endast insamlings-/originalyta. När nytt material läggs där ska relevant material migreras eller härledas till GitHub/Supabase innan någon builder blir beroende av det.
 
 Använd:
-- `references/` för verifierade bilder/frames, råfilmer, kort, siteplan och licenser,
+- `references/` för kort, siteplan, manifest, kontrollsummor och licenser (text),
+- det privata repot `Carneteg/ubrf-referenser` för verifierade foton, frames och råfilmer med samma sökvägar som under `references/` (flyttplanen steg 4, `docs/FLYTTPLAN-REFERENSER.md`); verktygen hittar dem via `UBRF_REFERENSER`,
 - `docs/ASSET-SOURCE-OF-TRUTH.md` för källpolicy,
 - Supabase `public.reference_assets` för sökbart manifest.
 
