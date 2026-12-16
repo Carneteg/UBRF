@@ -1,21 +1,17 @@
 # references/
 
-Lägg 3–4 skärmdumpar här som visar den visuella stil spelet ska ha — färgglad,
-målad hästspelsestetik för mobil. Skärmdumpar från Play Store-sidor eller
-trailers duger utmärkt som *referens*.
+**Foton och filmer ligger inte här längre.** Sedan flyttplanens steg 4
+(`docs/FLYTTPLAN-REFERENSER.md`, ägarbeslut i #316) finns alla jpg, png, mov och
+mp4 bara i det privata repot `Carneteg/ubrf-referenser`, med samma sökvägar som
+under den här katalogen. Här finns textdelen: byggnadskort, `SITEPLAN.md`,
+manifest, licenser och `CHECKSUMS.sha256`, som är facit för varje mediafil.
 
-De används bara för att kalibrera stilen. Inga bilder, figurer, logotyper eller
-namn härifrån kopieras in i spelet.
+Så läser du bilderna lokalt: klona det privata repot och sätt
+`UBRF_REFERENSER=<klon>/references`. CI hämtar det med en läsnyckel.
 
-Namnge dem så att det syns vad de visar, t.ex.
-
-    01-ridning-ute.png
-    02-stall-ui.png
-    03-startmeny.png
-    04-karaktar-narbild.png
-
-När de ligger här: säg åt mig att läsa `references/` innan något visuellt görs.
-Jag kan titta på bilder och kalibrerar då mot dem i stället för att gissa.
+Lägg aldrig tillbaka foton eller filmer här, och kopiera dem inte till någon
+annan katalog i det här repot. `tools/kolla-referenser.py` fäller sådana PR:er.
+Ny referensmedia läggs i det privata repot, och raden i `CHECKSUMS.sha256` här.
 
 ## Proveniens: återställt material 2026-09-24
 
