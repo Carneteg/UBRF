@@ -31,8 +31,12 @@ import hashlib
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from referensrot import media_rot, referensfil  # noqa: E402
+
 ROT = Path(__file__).resolve().parent.parent
-REF = ROT / "references"
+REF = ROT / "references"      # textfilerna: CHECKSUMS, manifest
+MEDIAROT = media_rot()        # fotona och filmerna (UBRF_REFERENSER)
 MEDIA = {".jpg", ".jpeg", ".png", ".mov", ".mp4"}
 RUBRIK = """# sha256 for allt referensmedia i references/.
 # Sokvagarna ar relativa den har katalogen, sa listan gar att kora
@@ -50,7 +54,7 @@ def sha(p):
 
 
 def mediafiler():
-    return sorted(p.relative_to(REF).as_posix() for p in REF.rglob("*")
+    return sorted(p.relative_to(MEDIAROT).as_posix() for p in MEDIAROT.rglob("*")
                   if p.is_file() and p.suffix.lower() in MEDIA)
 
 
@@ -63,7 +67,7 @@ def arg(namn, forval):
 def main():
     checks = arg("--checksums", REF / "CHECKSUMS.sha256")
     if "--skriv" in sys.argv:
-        rader = ["%s  %s" % (sha(REF / f), f) for f in mediafiler()]
+        rader = ["%s  %s" % (sha(MEDIAROT / f), f) for f in mediafiler()]
         checks.write_text(RUBRIK + "\n".join(rader) + "\n", encoding="utf-8")
         print("skrev %s: %d filer" % (checks.relative_to(ROT), len(rader)))
         return 0
@@ -83,7 +87,7 @@ def main():
     for f in sorted(set(listad) - finns):
         fel.append("CHECKSUMS listar en fil som inte finns: %s" % f)
     for f in sorted(finns & set(listad)):
-        if sha(REF / f) != listad[f]:
+        if sha(MEDIAROT / f) != listad[f]:
             fel.append("fel kontrollsumma: %s" % f)
     print("  CHECKSUMS: %d filer på disk, %d rader" % (len(finns), len(listad)))
 
@@ -103,7 +107,7 @@ def main():
         for p in poster:
             namn = p["drive_sokvag"]
             if p["status"] == "IN_REPO":
-                fil = ROT / p["repo_sokvag"]
+                fil = referensfil(p["repo_sokvag"])
                 i_manifest.add(p["repo_sokvag"])
                 if not p["repo_sokvag"] or not fil.is_file():
                     fel.append("%s: IN_REPO men filen finns inte (%s)" % (namn, p["repo_sokvag"]))
@@ -121,7 +125,8 @@ def main():
             if ny and p["slag"] != "foto":
                 fel.append("%s: nytt derivat av något som inte är ett foto" % namn)
             if ny:
-                data = (ROT / p["repo_sokvag"]).read_bytes() if (ROT / p["repo_sokvag"]).is_file() else b""
+                fil = referensfil(p["repo_sokvag"])
+                data = fil.read_bytes() if fil.is_file() else b""
                 if b"Exif\x00\x00" in data[:65536] or b"http://ns.adobe.com/xap/" in data[:65536]:
                     fel.append("%s: derivatet bär EXIF eller XMP" % namn)
         for f in sorted(finns):
