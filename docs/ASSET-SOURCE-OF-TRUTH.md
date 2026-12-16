@@ -37,7 +37,16 @@ GitHub är den primära utvecklingssanningen för:
 - audit/resultat
 - testbevis som behövs för review
 
-`references/` ska innehålla det material Claude faktiskt behöver för att bygga mot verkligheten: utvalda bilder/frames, mått, byggnadskort, siteplan, licenser och tydliga reference gaps.
+`references/` ska innehålla det material Claude faktiskt behöver för att bygga mot verkligheten: mått, byggnadskort, siteplan, manifest, kontrollsummor, licenser och tydliga reference gaps.
+
+**Foton, frames och filmer ligger sedan flyttplanens steg 4 bara i det privata repot
+`Carneteg/ubrf-referenser`** (ägarbeslut i #316, `docs/FLYTTPLAN-REFERENSER.md`), med
+samma sökvägar som under `references/`. `references/CHECKSUMS.sha256` i det publika
+repot är fortfarande facit för varje fil. Verktyg och CI läser media via
+`UBRF_REFERENSER` (`tools/referensrot.py`, `tools/referensrot.mjs`).
+`tools/kolla-referenser.py` fäller en PR som lägger tillbaka en mediafil under
+`references/` eller en exakt kopia av en listad bild någon annanstans i repot.
+Filerna finns kvar i den publika git-historiken tills Tobias beslutat om steg 5.
 
 ## Supabase
 
