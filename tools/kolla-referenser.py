@@ -19,6 +19,13 @@ Kontrollerar:
        · ingen film är migrerad av den här batchen,
        · varje bildfil i en drive-<datum>-mapp har en manifestrad.
   3. De nya derivaten bär ingen EXIF eller XMP (plats, tid, telefonmodell).
+  4. Det publika repot bär ingen referensmedia (flyttplanen steg 4): ingen
+     mediafil under references/ och ingen exakt kopia av en listad bild
+     någon annanstans i repot.
+
+Fotona och filmerna ligger i det privata repot Carneteg/ubrf-referenser.
+Peka ut en klon med UBRF_REFERENSER=<klon>/references. Utan variabeln faller
+grinden: kontrollsummorna kan inte prövas mot den publika kopian, den finns inte.
 
 Kör:  python3 tools/kolla-referenser.py
       python3 tools/kolla-referenser.py --skriv     (skriv om CHECKSUMS.sha256)
@@ -28,11 +35,16 @@ för att grinden ska gå att falsifiera mot en manipulerad kopia utan att röra
 de riktiga filerna.
 """
 import hashlib
+import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from referensrot import media_rot, referensfil  # noqa: E402
+
 ROT = Path(__file__).resolve().parent.parent
-REF = ROT / "references"
+REF = ROT / "references"      # textfilerna: CHECKSUMS, manifest
+MEDIAROT = media_rot()        # fotona och filmerna (UBRF_REFERENSER)
 MEDIA = {".jpg", ".jpeg", ".png", ".mov", ".mp4"}
 RUBRIK = """# sha256 for allt referensmedia i references/.
 # Sokvagarna ar relativa den har katalogen, sa listan gar att kora
@@ -50,8 +62,37 @@ def sha(p):
 
 
 def mediafiler():
-    return sorted(p.relative_to(REF).as_posix() for p in REF.rglob("*")
+    return sorted(p.relative_to(MEDIAROT).as_posix() for p in MEDIAROT.rglob("*")
                   if p.is_file() and p.suffix.lower() in MEDIA)
+
+
+BILD = MEDIA | {".webp", ".gif", ".heic", ".tif", ".tiff"}
+
+
+def publik_referensmedia(listad, rot=ROT):
+    """Flyttplanen steg 4: foton och filmer från UBRF ligger bara i det privata
+    repot. Fäller (1) varje mediafil under references/ i det publika repot och
+    (2) varje fil någonstans i repot, oavsett namn och filändelse, vars sha256
+    står i CHECKSUMS.sha256, alltså en exakt kopia under annat namn. Räknar spårade och nya filer som
+    inte är ignorerade (references-privat/ är ignorerad). Kan git inte lista
+    filerna fälls grinden, den hoppar aldrig över."""
+    import subprocess
+    try:
+        ut = subprocess.run(["git", "-C", str(rot), "ls-files", "-z", "-co",
+                             "--exclude-standard"], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        return ["kan inte lista repots filer med git (%s); grinden faller stängt" % e]
+    summor = set(listad.values())
+    fel = []
+    for namn in sorted(n for n in ut.decode("utf-8").split("\0") if n):
+        if namn.startswith("references/") and Path(namn).suffix.lower() in BILD:
+            fel.append("referensmedia i det publika repot: %s (hör hemma i det privata repot)" % namn)
+            continue
+        fil = rot / namn
+        if fil.is_file() and sha(fil) in summor:
+            fel.append("exakt kopia av en referensbild i det publika repot: %s" % namn)
+    print("  publika repot: %s" % ("ingen referensmedia" if not fel else "%d fynd" % len(fel)))
+    return fel
 
 
 def arg(namn, forval):
@@ -62,13 +103,24 @@ def arg(namn, forval):
 
 def main():
     checks = arg("--checksums", REF / "CHECKSUMS.sha256")
+    utan_rot = not os.environ.get("UBRF_REFERENSER")
     if "--skriv" in sys.argv:
-        rader = ["%s  %s" % (sha(REF / f), f) for f in mediafiler()]
+        if utan_rot:
+            print("UBRF_REFERENSER är inte satt; --skriv skulle skriva en tom lista. Avbryter.")
+            return 1
+        rader = ["%s  %s" % (sha(MEDIAROT / f), f) for f in mediafiler()]
+        if not rader:
+            print("ingen referensmedia under %s; --skriv skulle skriva en tom lista. "
+                  "CHECKSUMS.sha256 lämnas orörd." % MEDIAROT)
+            return 1
         checks.write_text(RUBRIK + "\n".join(rader) + "\n", encoding="utf-8")
         print("skrev %s: %d filer" % (checks.relative_to(ROT), len(rader)))
         return 0
 
     fel = []
+    if utan_rot:
+        fel.append("UBRF_REFERENSER är inte satt. Referensmedia finns bara i det privata "
+                   "repot; sätt UBRF_REFERENSER=<klon av ubrf-referenser>/references")
 
     # ── 1. CHECKSUMS.sha256 ────────────────────────────────────────
     listad = {}
@@ -83,7 +135,7 @@ def main():
     for f in sorted(set(listad) - finns):
         fel.append("CHECKSUMS listar en fil som inte finns: %s" % f)
     for f in sorted(finns & set(listad)):
-        if sha(REF / f) != listad[f]:
+        if sha(MEDIAROT / f) != listad[f]:
             fel.append("fel kontrollsumma: %s" % f)
     print("  CHECKSUMS: %d filer på disk, %d rader" % (len(finns), len(listad)))
 
@@ -103,7 +155,7 @@ def main():
         for p in poster:
             namn = p["drive_sokvag"]
             if p["status"] == "IN_REPO":
-                fil = ROT / p["repo_sokvag"]
+                fil = referensfil(p["repo_sokvag"])
                 i_manifest.add(p["repo_sokvag"])
                 if not p["repo_sokvag"] or not fil.is_file():
                     fel.append("%s: IN_REPO men filen finns inte (%s)" % (namn, p["repo_sokvag"]))
@@ -121,7 +173,8 @@ def main():
             if ny and p["slag"] != "foto":
                 fel.append("%s: nytt derivat av något som inte är ett foto" % namn)
             if ny:
-                data = (ROT / p["repo_sokvag"]).read_bytes() if (ROT / p["repo_sokvag"]).is_file() else b""
+                fil = referensfil(p["repo_sokvag"])
+                data = fil.read_bytes() if fil.is_file() else b""
                 if b"Exif\x00\x00" in data[:65536] or b"http://ns.adobe.com/xap/" in data[:65536]:
                     fel.append("%s: derivatet bär EXIF eller XMP" % namn)
         for f in sorted(finns):
@@ -129,6 +182,9 @@ def main():
                 fel.append("%s ligger i en drive-mapp utan manifestrad" % f)
         print("  manifest %s: %d foton, %d filmer, %d nya derivat"
               % (manifest.name, len(foto), len(film), nya))
+
+    # ── 4. Det publika repot bär ingen referensmedia (flyttplanen steg 4) ──
+    fel.extend(publik_referensmedia(listad))
 
     for f in fel:
         print("  FEL  " + f)

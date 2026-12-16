@@ -27,6 +27,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 ROT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROT / "tools"))
+from referensrot import referensfil  # noqa: E402
 STALL = "references/buildings/stall/"
 UT = ROT / "assets" / "textures"
 SAMTYCKE = "references/licenses/SAMTYCKE-UBRF-2026-11-28.md"
@@ -268,7 +270,7 @@ def main():
     UT.mkdir(parents=True, exist_ok=True)
     rader = []
     for m in MATERIAL:
-        orig = Image.open(ROT / m["kalla"]).convert("RGB")
+        orig = Image.open(referensfil(m["kalla"])).convert("RGB")
         r = perspektiv(orig, m["quad"], m["storlek"])
         if m.get("bild"):
             fotomedel = tuple(int(v) for v in r.resize((1, 1), Image.BOX).getpixel((0, 0)))
