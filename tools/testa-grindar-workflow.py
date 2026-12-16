@@ -89,7 +89,8 @@ INVENTARIE = [
     ('grindar', 'tools/gangposetest.mjs', ['node tools/gangposetest.mjs']),
     ('grindar', 'tools/ljudtakttest.mjs', ['node tools/ljudtakttest.mjs']),
     ('grindar', 'tools/pre-tobias-grind.py', ['python3 tools/pre-tobias-grind.py']),
-    ('grindar', 'references/CHECKSUMS.sha256', ['cd references && sha256sum -c --quiet CHECKSUMS.sha256']),
+    # Flyttplanen steg 3: kontrollsummorna i repot prövas mot referensroten.
+    ('grindar', 'references/CHECKSUMS.sha256', ['(cd "${UBRF_REFERENSER:-references}" && sha256sum -c --quiet -) < references/CHECKSUMS.sha256']),
     ('grindar', 'tools/kolla-referenser.py', ['python3 tools/kolla-referenser.py']),
     ('grindar', 'tools/build.py', ['python3 tools/build.py']),
     ('grindar', 'tools/testa-hastkanon-save.mjs', ['node tools/testa-hastkanon-save.mjs']),
