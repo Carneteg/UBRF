@@ -5,7 +5,7 @@ Status 2026-12-14: Tobias har sagt ja till steg 2–4 (#316). Steg 2 är klart:
 gröna. Steg 3 är mergat (#335). Steg 4 levereras i två PR:er: 4a (grenen
 `claude/flytt-steg4-media`) tar bort de 432 mediafilerna under `references/` och de
 81 exakta kopiorna i `docs/visual-gate/` och lägger spärren i `tools/kolla-referenser.py`;
-4b går igenom övriga jämförelsebilder och de 17 fototexturerna. Steg 5 är inte gjort.
+4b: genomgången är gjord (se sist); flytten av tio jämförelsebilder återstår. Steg 5 är inte gjort.
 Underlag: ägarbeslut 2026-12-13 i #316 («källbilderna ska förvaras privat,
 speldistributionen hålls separat och publik, ingen radering, vänta med att
 ändra synlighet eller historik tills planen är granskad»). Ersätter
@@ -162,3 +162,45 @@ att se härifrån).
   Med en lokal klon av det privata repot: `export UBRF_REFERENSER=<klon>/references`.
 - Kontrollen av de exakta kopiorna i `docs/visual-gate/` hittade 81 filer (37 unika
   bilder, flera av dem i flera kopior). Alla 81 ingår i steg 4.
+
+## Steg 4b – genomgång av jämförelsebilder och fototexturer (2026-12-16)
+
+Gjord på main `61ffd67` (efter steg 4a, #337). Varje bild öppnad och bedömd för hand.
+JEV_DECISION: `JEV_NOT_NEEDED` – genomgång av filer, inget beslutslager.
+
+**Jämförelsebilder.** 150 bilder i `docs/visual-gate/` (106), `audits/bilder/` (22),
+`qa/` (16) och `docs/golden-views/` (6). 140 visar bara spelet och stannar.
+10 innehåller foton från UBRF och ska flyttas till det privata repot med samma sökväg:
+
+```
+ac94c65052047dd6d162e75cf51109df135353a13036804236eb0fa59b54e344  audits/bilder/fas1-stallgangen-av-pa-foto.jpg  # foto från stallgången (spalten «Fotot»)
+073378f7278bd329ee74ecfb0468533a7fdfe1f31f3b647a155d5bef6c016a27  audits/bilder/fas2-ridhuset-av-pa-foto.jpg  # foto från ridhuset under jämförelsen
+af30f4505064e5980f5670885b4ffa9727ee463c19953fd18b0040603cd5e7e0  audits/bilder/inredning-tripo-2.jpg  # foton från sadelkammaren och skåpgången
+433f1c1e1b365dcec82f369de34dfad82dd39975b9d2063f726915265e2d4b6e  audits/bilder/inredning-tripo-3.jpg  # foton från teorisalen och läktaren
+da541b783f22c4e94058f1a7e0f045c6703fd24a1c3c3b4212b2d0a33f082d86  audits/bilder/ridhus-jf-01.png  # foto från ridhuset, ryttare syns
+f1c98f7b812a98148928fb78e06cef992c8ccde3243436c3f7554b52c1581bfd  audits/bilder/ridhus-jf-02.png  # foto från ridhuset, ryttare syns
+fbd75e8d299d02c00b1c8fb59b1140bb420bea08958e4e06de4795a386d3c14a  audits/bilder/ridhus-jf-03.png  # foto från ridhuset, häst med sadel
+6bea36ce10a10c9707f090f2823d1d3303d7c13e6aae0e393e4df457a133f16f  audits/bilder/stall-service-mot-kalla.png  # foto från stallets servicegång
+3c83bf5b57b64f43b0f37d7ab0551ce84e4ba9f51521711689c97f8f9452f0c2  audits/bilder/stalltak-1.6-av-pa-foto.jpg  # foto från stallgången (tredje rutan)
+22cb0aeccd1dd4a22a6f98b622cf71f2b43a7b9f8d869846f966fea3fb3a903e  docs/visual-gate/packs/0848366976de118f35ba1c4200948aafa2462e5e/sources/drive/IMG_0268-contact.jpg  # kontaktark med fyra foton från stallet
+```
+
+Flytten är **inte gjord** i den här PR:en. Den schemalagda körningen har ingen
+åtkomst till `Carneteg/ubrf-referenser`, och en fil tas inte bort ur main förrän
+kopian finns i det privata repot (mål 4: ingen radering, allt återskapbart).
+Flytten görs i en egen PR av en körning som har åtkomst: kopiera filerna byte för
+byte, jämför sha256 mot listan, ta sedan bort dem ur main och uppdatera länkarna i
+`docs/ACTIVE-GATE.md`, `references/buildings/ridhus/INTERIOR-MATRIS-HISTORIK.md`,
+`audits/GATE-F01-INTERIOR-REAUDIT-2026-08-30.md` och
+`docs/visual-gate/CORRIDOR-REVIEW-0848366.md`.
+Steg 5 (historiken) får inte göras innan de här tio finns i det privata repot.
+
+**De 17 fototexturerna** (`assets/textures/KALLOR.tsv`, källa `ubrf-foto`): ingen
+person, ingen registreringsskylt, inga läsbara personnamn och ingen skylt med
+klubbens eller någons namn. 15 är ytor (mark, panel, fasad, tak, sand, golv, skåp).
+Två, `plansch-1.jpg` och `plansch-2.jpg`, är foton av tryckta planscher på
+teorisalens vägg (en anatomisk hästplansch och «Hästens förutsättningar för arbete»).
+De är 128 och 256 pixlar och texten går knappt att läsa, men planschernas motiv är
+någon annans tryck, och klubbens samtycke gäller klubbens lokaler, inte förlagets
+bild. [antagande] Det ändrar inget i steg 4b; texturerna stannar enligt planen.
+Frågan är Tobias: behålla, eller byta mot egna planschmotiv.
