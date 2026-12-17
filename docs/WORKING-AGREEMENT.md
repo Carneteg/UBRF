@@ -167,3 +167,7 @@ Tobias har därefter valt A för fyrsprång i spelet. Båda långsidorna inne p�
 ### Sammanslagning och publicering 2026-12-13
 
 Tobias har skrivit ”Merge and publish och bygg klart spelet” efter leveransen av `82e0664`. Det ersätter det tidigare stoppet för sammanslagning och publicering av den leveransen. Fortsatt bygge sker på egen gren. Använd befintligt webbpaket och befintlig Roblox-testplats. Originalstartplatsen är separat skyddad i arbetsavtalet. Inga ändrade behörigheter, köp, uppladdningar av referensmaterial eller ändringar av verkliga spelardata. Produktacceptans kvarstår hos Tobias.
+
+### Genomförande efter granskningen 2026-12-13
+
+Ägarbeslut i granskningstråden. Codex genomför åtgärdsplanen inom produktkanon på egna `codex/…`-grenar och slutför kod, tester och PR i varje steg före nästa. Claude granskar enligt [#315](https://github.com/Carneteg/UBRF/pull/315). Vid osäkerhet väljer Codex det försiktigaste alternativet och motiverar det i PR:en. Samla utgifter, tillgångsköp, höjd budget, publicering på ordinarie Roblox-plats, dataradering, produktacceptans och ändringar av tidigare ägarbeslut i [#316](https://github.com/Carneteg/UBRF/issues/316) för Tobias. Fortsätt med övrigt arbete under tiden.

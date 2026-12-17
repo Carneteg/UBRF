@@ -194,7 +194,7 @@ end
 
 --[[ Projektionen till klienten: bara de tio, bara tre lägen per lektion,
 	och historikens läge. Ingen annan spelare kan väljas. ]]
-local function projektion(t: Tillstand?): any
+local function projektion(t: Tillstand?, pass: number?): any
 	local lektioner = {}
 	for _, typ in LektionsMinne.TYPER do
 		local lage = "okand"
@@ -218,10 +218,16 @@ local function projektion(t: Tillstand?): any
 		skotsel[sid] = lage
 	end
 	return table.freeze({ historik = if t and t.betrodd then "betrodd" else "okand",
+		pass = if t and t.betrodd then pass or 0 else 0,
 		lektioner = table.freeze(lektioner), skotsel = table.freeze(skotsel),
 		session = if t then t.session else 0, rev = if t then t.rev else 0 })
 end
 LektionsMinne._projektion = projektion
+
+function LektionsMinne.vy(player: Player)
+	local save = SparService.save(player)
+	return projektion(tillstand[player], if save then save.pass else 0)
+end
 
 local function skicka(player: Player)
 	local t = tillstand[player]
@@ -229,7 +235,7 @@ local function skicka(player: Player)
 	if t then t.rev += 1 end
 	local k = Aktor.klient(player)
 	if not k then return end
-	pcall(function() Net.get("LektionsMinneSync"):FireClient(k, projektion(t)) end)
+	pcall(function() Net.get("LektionsMinneSync"):FireClient(k, LektionsMinne.vy(player)) end)
 end
 
 local forsokSpara: (Player, {}) -> ()
@@ -410,7 +416,7 @@ local startad = false
 function LektionsMinne.start()
 	Net.get("LektionsMinne").OnServerInvoke = Skopa.grind("LektionsMinne", function(player: Player, op: any)
 		if op ~= "sync" then return nil end
-		return projektion(tillstand[player])
+		return LektionsMinne.vy(player)
 	end)
 	if startad then return end
 	startad = true

@@ -105,6 +105,28 @@ local state = {
 }
 
 local bound = false
+local hoppGen = 0
+local fokus = true
+local fokusKopplingar: {RBXScriptConnection} = {}
+local function slappAllt()
+	hoppGen += 1 -- en gammal hopp-timer får inte släppa nästa tryck
+	state.forward, state.steer = 0, 0
+	state.touchForward, state.touchSteer = 0, 0
+	state.rein, state.touchRein = 0, 0
+	state.seatLight, state.seatDeep, state.touchSeat = false, false, 0
+	state.paradHeld, state._paradEdge, state.touchParad = false, false, false
+	state.jump = false
+	--[[ FLANKERNA MÅSTE MED. `gaitUp`/`gaitDown` är hållna tillstånd;
+	     `_upEdge`/`_downEdge` är den OBEHANDLADE begäran, och den låg kvar
+	     här. En spelare som tryckte Shift och sedan satt av innan
+	     bildrutan hann konsumera flanken fick gångartsbytet på FÖRSTA
+	     bildrutan efter nästa uppsittning — hästen bytte gångart av sig
+	     själv innan ryttaren rört en tangent.
+
+	     `_paradEdge` nollades redan; de här två glömdes. Mätt i
+	     tests/touch.spec.luau: tre mätningar föll före den här raden. ]]
+	state._upEdge, state._downEdge = false, false
+end
 
 --[[ W OCH S ÄR BORTA HÄRIFRÅN MED FLIT. De är `ActionDriv` och
      `ActionBroms` nedan, alltså impulser i gångartstrappan. Låg de kvar
@@ -117,6 +139,7 @@ local KEY_ACTIONS = {
 }
 
 local function onInput(_, inputState: Enum.UserInputState, obj: InputObject)
+	if not fokus then return Enum.ContextActionResult.Sink end
 	local pressed = inputState == Enum.UserInputState.Begin
 	local action = KEY_ACTIONS[obj.KeyCode]
 	if action then
@@ -221,10 +244,12 @@ end
      `Change` finns inte på en tangent. Att svara `Sink` på alla tre är
      ändå rätt: handlingen äger knappen så länge den är bunden. ]]
 local function onDriv(_, inputState: Enum.UserInputState, _obj: InputObject)
+	if not fokus then return Enum.ContextActionResult.Sink end
 	if inputState == Enum.UserInputState.Begin then Input.drivImpuls() end
 	return Enum.ContextActionResult.Sink
 end
 local function onBroms(_, inputState: Enum.UserInputState, _obj: InputObject)
+	if not fokus then return Enum.ContextActionResult.Sink end
 	if inputState == Enum.UserInputState.Begin then Input.bromsImpuls() end
 	return Enum.ContextActionResult.Sink
 end
@@ -232,6 +257,16 @@ end
 function Input.bind()
 	if bound then return end
 	bound = true
+	-- Ett släpp utanför fönstret når inte alltid CAS. Behåll spärrtiderna
+	-- och stallets egna bromsimpulser under en begärd avsittning.
+	table.insert(fokusKopplingar, UserInputService.WindowFocusReleased:Connect(function()
+		fokus = false
+		slappAllt()
+	end))
+	table.insert(fokusKopplingar, UserInputService.WindowFocused:Connect(function()
+		if not fokus then slappAllt() end
+		fokus = true
+	end))
 	--[[ SPÄRREN NOLLAS I `unbind`, INTE HÄR.
 
 	     Ett anrop stod på den här raden också. Det gjorde ingenting:
@@ -283,6 +318,7 @@ end
      `End` som aldrig kommer — kan inte lämna hoppet nere. ]]
 local hoppBunden = false
 local function onHopp(_, inputState: Enum.UserInputState, obj: InputObject)
+	if not fokus then return Enum.ContextActionResult.Sink end
 	if obj and obj.UserInputType == Enum.UserInputType.Touch then
 		if inputState == Enum.UserInputState.Begin then Input.touchJump() end
 	elseif inputState == Enum.UserInputState.Begin then
@@ -325,27 +361,16 @@ function Input.unbind()
 	ContextActionService:UnbindAction(Input.BROMS)
 	ContextActionService:UnbindAction("HorseControl")
 	Input.nollaImpulsSparr()
-	state.forward, state.steer = 0, 0
-	state.touchForward, state.touchSteer = 0, 0
-	state.rein, state.touchRein = 0, 0
-	state.seatLight, state.seatDeep, state.touchSeat = false, false, 0
-	state.paradHeld, state._paradEdge, state.touchParad = false, false, false
-	state.jump = false
-	--[[ FLANKERNA MÅSTE MED. `gaitUp`/`gaitDown` är hållna tillstånd;
-	     `_upEdge`/`_downEdge` är den OBEHANDLADE begäran, och den låg kvar
-	     här. En spelare som tryckte Shift och sedan satt av innan
-	     bildrutan hann konsumera flanken fick gångartsbytet på FÖRSTA
-	     bildrutan efter nästa uppsittning — hästen bytte gångart av sig
-	     själv innan ryttaren rört en tangent.
-
-	     `_paradEdge` nollades redan; de här två glömdes. Mätt i
-	     tests/touch.spec.luau: tre mätningar föll före den här raden. ]]
-	state._upEdge, state._downEdge = false, false
+	for _, koppling in fokusKopplingar do koppling:Disconnect() end
+	table.clear(fokusKopplingar)
+	fokus = true
+	slappAllt()
 end
 
 --[[ Gamepadens vänsterspak går in vid sidan av tangenterna, så att båda
      fungerar samtidigt utan att slå ut varandra. ]]
 local function stick(): (number, number)
+	if not fokus then return 0, 0 end
 	for _, obj in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
 		if obj.KeyCode == Enum.KeyCode.Thumbstick1 then
 			local v = obj.Position
@@ -363,6 +388,7 @@ end
      för det är den som avgör om yttertygeln bär svängen. Dödzonen är
      densamma som spakens. ]]
 local function trigger(): number
+	if not fokus then return 0 end
 	for _, obj in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
 		if obj.KeyCode == Enum.KeyCode.ButtonR2 then
 			local v = obj.Position.Z
@@ -384,6 +410,7 @@ end
 --[[ Vänster avtryckare som ANALOG sits. Samma skäl som tygeln på höger:
      hur djupt man sitter är en dosering, inte ett av/på. ]]
 local function seatTrigger(): number
+	if not fokus then return 0 end
 	for _, obj in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
 		if obj.KeyCode == Enum.KeyCode.ButtonL2 then
 			local v = obj.Position.Z
@@ -416,16 +443,20 @@ end
      Värdena är normaliserade avsikter i −1..1, precis som tangenternas och
      spakens, och läggs till dem i `consume` i stället för att ersätta dem. ]]
 function Input.setTouch(forward: number, steer: number)
+	if not fokus then return end
 	state.touchForward = math.clamp(forward, -1, 1)
 	state.touchSteer = math.clamp(steer, -1, 1)
 end
 function Input.setTouchRein(rein: number)
+	if not fokus then return end
 	state.touchRein = math.clamp(rein, 0, 1)
 end
 function Input.setTouchSeat(seat: number)
+	if not fokus then return end
 	state.touchSeat = math.clamp(seat, -1, 1)
 end
 function Input.touchParad()
+	if not fokus then return end
 	state.touchParad = true
 end
 --[[ `touchGait` och `touchGaitTo` är borta. Pekytans namngivna
@@ -436,8 +467,8 @@ end
      hela beslutet. ]]
 --[[ #276: generationsmärkt. Två snabba tryck ska inte låta det första
      trycket släppa det andra halvvägs. ]]
-local hoppGen = 0
 function Input.touchJump()
+	if not fokus then return end
 	hoppGen += 1
 	local min = hoppGen
 	state.jump = true
