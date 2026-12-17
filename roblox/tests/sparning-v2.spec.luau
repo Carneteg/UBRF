@@ -167,6 +167,32 @@ print("\n── SparService: skriv → ladda om, genom den riktiga tjänsten ─
 local spelare = { Name = "V2", UserId = 7001 }
 local NYCKEL = "spelare_7001"
 do
+	local run = game:GetService("RunService")
+	local service = game:GetService("DataStoreService")
+	local studio, original = run.IsStudio, service.GetDataStore
+	local antalAnrop = 0
+	service.GetDataStore = function()
+		antalAnrop += 1
+		error("provspel får inte öppna datalagret")
+	end
+	local plats, universum = game.PlaceId, game.GameId
+	for _, fall in ipairs({
+		{121231609290409, universum, false}, {plats, universum, true},
+		{0, 0, false}, {plats, 42, false},
+	}) do
+		game.PlaceId, game.GameId = fall[1], fall[2]
+		run.IsStudio = function() return fall[3] end
+		local save = SparService.ladda(spelare)
+		check("ny provritt utan skrivning", save.pass == 0 and not SparService.kanSpara(spelare)
+			and not SparService.skriv(spelare) and SparService.anmarkning(spelare) == "tom")
+		save.pass = 9
+		SparService._glomForProv(spelare)
+	end
+	check("inte ens GetDataStore anropas", antalAnrop == 0)
+	game.PlaceId, game.GameId = plats, universum
+	run.IsStudio, service.GetDataStore = studio, original
+end
+do
 	game:GetService("RunService")._server = true
 	__datastore.nollstall()
 	SparService._glomButikForProv()

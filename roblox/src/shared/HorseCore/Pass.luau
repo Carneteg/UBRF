@@ -185,6 +185,17 @@ function Pass.egenAndel(state: State?): number
 	return egna / totalt
 end
 
+--[[ Kvittots rad om eftervården, som NYCKEL ur andelen spelaren gjorde
+	själv. Samma tre utfall som webbens `visaResultat` (src/scenes.js):
+	allt själv, en del själv, eller stallet. Belöningen pekar uppåt — en
+	del egen omsorg får sin egen rad, inte stallets. ]]
+function Pass.utfallNyckel(andel: number?): string
+	local a = andel or 0
+	if a >= 1 then return "eftervard.egen_klar" end
+	if a > 0 then return "eftervard.delad_klar" end
+	return "eftervard.stallet_klar"
+end
+
 --[[ ── ÖVERGÅNGARNA ──────────────────────────────────────────────── ]]
 
 --[[ Har eftervården börjat? Ett enda avbockat moment räknas: då är
