@@ -1,0 +1,55 @@
+name: Webbpaket — passkvitto och spelresa
+
+# Bygger det avgränsade webbpaketet (dist/webb/index.html) och spelar det i
+# Chromium vid varje ändring. Proven fanns redan men kördes bara för hand:
+#   - tools/passkvitto-test.mjs: passet sparas och kvittot visas, även när
+#     webbläsaren vägrar spara (då ska varningen synas, inte "sparat").
+#   - tools/spelresa-webbpaket.mjs: sitt upp, skritt, halt och sitt av med
+#     tangentbord och pekskärm, genom gränssnittet.
+# Inget steg är villkorat: saknas ett prov eller paketet faller jobbet.
+# Referensmedia behövs inte (webbpaketet får inte innehålla foton) och
+# hämtas därför inte. Inga hemligheter, ingen publicering.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webbpaket-prov:
+    # Samma pinning som alpha-smoke.yml: playwright@1.55.0 stöder inte
+    # Chromium-installation på ubuntu-latest (26.04), se PR #308.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installera låsta publika beroenden
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Installera Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Bygg webbpaketet
+        run: |
+          set -euo pipefail
+          test -f tools/bygg-webb.py || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/bygg-webb.py" >&2; exit 1; }
+          python3 tools/bygg-webb.py
+          test -s dist/webb/index.html || { echo "Webbpaketet saknas: dist/webb/index.html" >&2; exit 1; }
+      - name: Passkvitto i webbpaketet
+        run: |
+          set -euo pipefail
+          test -f tools/passkvitto-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/passkvitto-test.mjs" >&2; exit 1; }
+          node tools/passkvitto-test.mjs dist/webb/index.html
+      - name: Spelresa i webbpaketet
+        run: |
+          set -euo pipefail
+          test -f tools/spelresa-webbpaket.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/spelresa-webbpaket.mjs" >&2; exit 1; }
+          node tools/spelresa-webbpaket.mjs dist/webb/index.html
