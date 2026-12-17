@@ -205,6 +205,19 @@ for i,l in ipairs(JackSteg.leder) do
 	assert(b.Parent==(ben[l[2]] or del))
 	ben[i]=b
 end
+-- Halsen rör sig i vila, men inte under en kort halt eller direkt
+-- efter en skritt. Läs den faktiskt visade ledens rotation.
+local function hals()
+	return ben[2].Transform.q[1]
+end
+local grund=hals()
+JackVisuell.steg(loco,2)
+assert(math.abs(hals()-grund)<.001)
+for i=1,10 do JackVisuell.steg(loco,1) end
+assert(math.abs(hals()-grund)>.005,"fryst hals i lång halt")
+JackVisuell.steg({gait="walk",phase=.25,speed=1},.6)
+JackVisuell.steg(loco,.6)
+assert(math.abs(hals()-grund)<.001,"vilotiden följde med nästa halt")
 local topp={}
 local skriv=...=="--spar"
 for _,rad in ipairs({{"halt","halt"},{"skritt","walk"},{"trav","trot"},{"galopp_hoger","canter","right"},

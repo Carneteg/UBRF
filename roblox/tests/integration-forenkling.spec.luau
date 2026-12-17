@@ -491,7 +491,10 @@ do
 	stall(sp, S.modell.PrimaryPart.Position + vec(4, 0, 0))
 	local relFore = relationFor(S)
 	check("«Ta av sadeln» själv", (GameplayService.eftervardHandling(sp, "sadla_av")) == true)
-	check("sedan stallet", (GameplayService.eftervardStallet(sp)) == true)
+	local okS, skalS = GameplayService.eftervardStallet(sp)
+	check("sedan stallet", okS == true)
+	check("kvittot säger att hon hjälpte till, inte bara stallet (paritet med webben)",
+		skalS == "eftervard.delad_klar", tostring(skalS))
 	local p = GameplayService.passFor(sp)
 	local rel, save = relationFor(S)
 	check("passet är räknat en gång", p.lage == Pass.LAGE.RAKNAT and save.pass == 1)
