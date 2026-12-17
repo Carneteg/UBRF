@@ -67,7 +67,9 @@ class Bygge{
  klot(...args){this.calls.push({kind:'sphere',args});return this;}
 }
 const M4={translation:(...a)=>a,rotY:a=>a,rotX:a=>a,rotZ:a=>a,ny:()=>null,mul:(a,b)=>[a,b]};
-const renderer={console,Math,Bygge,M4,GL:{nat:b=>b},S3:{statiskt:[]},v3dBox:()=>({}),inredningFor:()=>[],};
+const renderer={console,Math,Bygge,M4,GL:{nat:b=>b},S3:{statiskt:[]},V3D:{},
+ // Ingen GLB-modell laddad: provet gäller den ritade reserven (#301, se PR).
+ v3dInredKonfig:()=>null,v3dPlanschModell:()=>null,v3dBox:()=>({}),inredningFor:()=>[],};
 vm.createContext(renderer);
 vm.runInContext(section('function v3dInredning(', '/* ── Siktprovet'),renderer);
 function render(o){

@@ -53,7 +53,7 @@ const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux
 const browser = await chromium.launch({ headless: true,
   executablePath: fs.existsSync(exe) ? exe : undefined,
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: "sv-SE" });
 const sidfel = [];
 page.on("pageerror", e => sidfel.push(e.message));
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
