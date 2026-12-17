@@ -146,7 +146,15 @@ end
 --[[ Studio utan API-åtkomst, och alla lokala prov, ska INTE krascha på
 	rad ett. `GetDataStore` kastar då, och resultatet är nil — vilket
 	`kanSpara` redan hanterar som "spela, men spara inte". ]]
+-- UBRF CI delar universum och därmed DataStore med startplatsen.
+-- Endast den ordinarie servern får nå beständiga rader (Actions 49129396336).
+local function ordinarie(): boolean
+	return game.GameId == 10766192504 and game.PlaceId == 106030782437053
+		and not RunService:IsStudio()
+end
+
 local function hamtaButik(): any
+	if not ordinarie() then return nil end
 	if butik then return butik end
 	local ok, b = pcall(function()
 		return DataStoreService:GetDataStore(BUTIK)
@@ -176,7 +184,7 @@ local function medRetry(vad: string, fn: () -> any): (boolean, any, string?)
 			return true, resultat, nil
 		end
 		sistaFel = tostring(resultat)
-		warn(("[Spar] %s misslyckades (försök %d/%d): %s"):format(vad, i, FORSOK, sistaFel))
+		warn(("[Spar] %s misslyckades (försök %d/%d)"):format(vad, i, FORSOK))
 		if i < FORSOK then
 			task.wait(BACKOFF[i] or 4)
 		end
@@ -187,6 +195,14 @@ end
 --[[ ── LÄSNINGEN ──────────────────────────────────────────────────── ]]
 
 function SparService.ladda(player: Player, fortfarandeAktuell: (() -> boolean)?): Sparning.Save
+	if not ordinarie() then
+		-- En avsiktligt ny provsession. Ingen läsning kan ha misslyckats.
+		sparade[player] = Sparning.tom()
+		laddadRev[player] = 0
+		kanSpara[player] = false
+		anmarkning[player] = "tom"
+		return sparade[player]
+	end
 	local b = hamtaButik()
 	if not b then
 		sparade[player] = Sparning.tom()
@@ -196,7 +212,7 @@ function SparService.ladda(player: Player, fortfarandeAktuell: (() -> boolean)?)
 		return sparade[player]
 	end
 
-	local ok, rad = medRetry("läsning av " .. player.Name, function()
+	local ok, rad = medRetry("läsning", function()
 		return b:GetAsync(nyckelFor(player))
 	end)
 	-- Läsningen kan ha yieldat förbi PlayerRemoving. Publicera då inget
@@ -211,7 +227,7 @@ function SparService.ladda(player: Player, fortfarandeAktuell: (() -> boolean)?)
 		laddadRev[player] = 0
 		kanSpara[player] = false
 		anmarkning[player] = "spar.lasfel"
-		warn(("[Spar] %s spelar utan sparning — läsningen gick inte igenom."):format(player.Name))
+		warn("[Spar] Ryttaren spelar utan sparning — läsningen gick inte igenom.")
 		return sparade[player]
 	end
 
@@ -225,13 +241,13 @@ function SparService.ladda(player: Player, fortfarandeAktuell: (() -> boolean)?)
 	if notering == "spar.framtida_sparfil" then
 		--[[ FALL 2. En nyare sparfil vi inte förstår skrivs inte över. ]]
 		kanSpara[player] = false
-		warn(("[Spar] %s har en sparfil från en nyare version — sessionen sparas inte."):format(player.Name))
+		warn("[Spar] Ryttaren har en sparfil från en nyare version — sessionen sparas inte.")
 	elseif notering == "trasig" then
 		--[[ Raden fanns men gick inte att läsa. Vi startar från noll — men
 			vi SKRIVER, för annars kan spelaren aldrig komma vidare. Noll
 			pass är fail-safe: en trasig rad ger aldrig progression. ]]
 		kanSpara[player] = true
-		warn(("[Spar] %s hade en oläsbar sparfil — startar om från noll pass."):format(player.Name))
+		warn("[Spar] Ryttaren hade en oläsbar sparfil — startar om från noll pass.")
 	else
 		kanSpara[player] = true
 	end
@@ -337,7 +353,7 @@ function SparService.skriv(player: Player, andra: ((Sparning.Save) -> ())?): boo
 		köra om transformatorn; det är den sista körningens svar som committas. ]]
 	local committad: Sparning.Save? = nil
 
-	local ok = select(1, medRetry("skrivning för " .. player.Name, function()
+	local ok = select(1, medRetry("skrivning", function()
 		return b:UpdateAsync(nyckelFor(player), function(gammal)
 			--[[ Slå ihop med det som faktiskt står i lagret, inte med det vi
 				råkade läsa vid inloggningen. Mellan då och nu kan en annan
@@ -397,8 +413,8 @@ function SparService.skriv(player: Player, andra: ((Sparning.Save) -> ())?): boo
 			local last = laddadRev[player] or 0
 			local nyare = bas.rev > last
 			if nyare then
-				warn(("[Spar] %s: lagret är revision %d, vi läste %d — basar om på den färska raden.")
-					:format(player.Name, bas.rev, last))
+				warn(("[Spar] Sparfilen: lagret är revision %d, vi läste %d — basar om på den färska raden.")
+					:format(bas.rev, last))
 			end
 
 			--[[ Progressionen tas ur den HÖGSTA av de två: en gammal server
@@ -515,13 +531,13 @@ function SparService.skriv(player: Player, andra: ((Sparning.Save) -> ())?): boo
 			läsbart och rätt version, det är bara de väntande posterna som
 			inte ryms. Utfallet är läsbart för anroparen via `senasteNej`. ]]
 		senasteNej[player] = konflikt
-		warn(("[Spar] %s sparades INTE: %s. Inget skrevs över.")
-			:format(player.Name, konflikt))
+		warn(("[Spar] Sparfilen sparades INTE: %s. Inget skrevs över.")
+			:format(konflikt))
 		return false
 	end
 	if not ok then
-		warn(("[Spar] %s kunde inte sparas nu. Framstegen ligger kvar i minnet "
-			.. "och försöks igen."):format(player.Name))
+		warn("[Spar] Sparfilen kunde inte sparas nu. Framstegen ligger kvar i minnet "
+			.. "och försöks igen.")
 	end
 	return ok
 end
@@ -648,8 +664,8 @@ function SparService.efterLaddning(fn: (Player, Sparning.Save) -> ())
 		if redo[player] and sparade[player] then
 			local ok, fel = pcall(fn, player, sparade[player])
 			if not ok then
-				warn(("[Spar] en efterLaddning-hook föll för %s: %s")
-					:format(player.Name, tostring(fel)))
+				warn(("[Spar] en efterLaddning-hook föll: %s")
+					:format(tostring(fel)))
 			end
 		end
 	end
@@ -675,8 +691,8 @@ local function laddaOchStarta(player: Player)
 		if not aktuell() then return end
 		local ok, fel = pcall(fn, player, save)
 		if not ok then
-			warn(("[Spar] en efterLaddning-hook föll för %s: %s")
-				:format(player.Name, tostring(fel)))
+			warn(("[Spar] en efterLaddning-hook föll: %s")
+				:format(tostring(fel)))
 		end
 	end
 end
@@ -733,7 +749,7 @@ function SparService.start()
 		game:BindToClose(SparService.stangning)
 	end
 
-	print("[Spar] Datalagret igång (" .. BUTIK .. ")")
+	print(if ordinarie() then "[Spar] Ordinarie spelplats" else "[Spar] Provsession utan datalager")
 end
 
 --[[ Provkrokar. `ladda` och `skriv` är publika och provas direkt; de här

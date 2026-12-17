@@ -615,6 +615,14 @@ do
 	local alla = sida(0)
 	check("alla klarade: 'Öva igen' på den första, inget diplom",
 		hitta(alla.knappar, "Öva igen: " .. Sprak.t("haltlektion.choose")) ~= nil)
+	local kvitto = { historik="betrodd", lektioner=l, pass=1 }
+	check("andra passet väljer jämn fart", VC.nastaPass(kvitto)
+		== Sprak.t("lektionsminne.nasta_pass", Sprak.t("tempolektion.choose")))
+	kvitto.pass = 11
+	check("repetition börjar om efter elva", VC.nastaPass(kvitto)
+		== Sprak.t("lektionsminne.nasta_pass", Sprak.t("haltlektion.choose")))
+	kvitto.historik = "okand"
+	check("inget mål ur okänd historik", VC.nastaPass(kvitto)==nil)
 	-- Okänd historik: inget förslag; toppsidan säger det neutralt.
 	push({}, "okand")
 	local ok0 = sida(0)

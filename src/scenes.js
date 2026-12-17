@@ -582,7 +582,10 @@ function efterKlar(dom){
     const m=SPAR.fortroende[e.hastId], fore=m.rang??0.45;
     m.rang=clamp(fore+Efter.BONUS*andel,0,1);
     e.bonus=m.rang-fore;
-    if(typeof sparaRyttare==="function")sparaRyttare();
+    if(typeof sparaRyttare==="function"){
+      const sparat=sparaRyttare();
+      if(G.passRes)G.passRes.sparat=sparat;
+    }
   }
   visaResultat(dom);
 }
@@ -676,12 +679,16 @@ function visaResultat(dom){
      klart. Sammanfattningen, eftervården i ordning och «Passet är klart»
      är P4 (docs/P3-RIDING-PANEL-LESSON-MENU-CONTRACT.md § 9). */
   const p3=!!dom.p3;
+  const detaljer=typeof efterPassHTML==="function"?efterPassHTML():"";
+  const egen=p3&&G.efter?Efter.egenAndel(G.efter):0;
+  const nasta=p3&&typeof Lektionsmeny!=="undefined"?Lektionsmeny.nastaPass():null;
   overlay(true,`
-  <span class="lbl">${p3?tSpr("hud.passet_sparat"):"Efter lektionen"}</span>
+  <span class="lbl">${p3?tSpr(P.sparat?"hud.passet_sparat":"hud.passet_osparat"):"Efter lektionen"}</span>
   <h1 style="margin-top:8px">”${p3?tSpr("hud.bra_jobbat"):omdome}”</h1>
+  ${nasta?`<p class="note" id="nastaPass">${nasta}</p>`:""}
   ${p3&&G.efter?`<p class="note" id="efterUtfall" style="font-size:14px">${
-    Efter.egenAndel(G.efter)>0?tSpr("eftervard.egen_klar"):tSpr("eftervard.stallet_klar")}</p>`:""}
-  ${typeof efterPassHTML==="function"?efterPassHTML():""}
+    tSpr(egen===1?"eftervard.egen_klar":egen>0?"eftervard.delad_klar":"eftervard.stallet_klar")}</p>`:""}
+  ${p3?"":detaljer}
   <div style="display:${p3?"none":"grid"};grid-template-columns:1fr 1fr;gap:22px;margin-top:10px">
     <div>
       ${G.hadeBana?`<div class="lbl" style="margin-bottom:6px">Protokoll — bedömning A, låg klass</div>
@@ -712,9 +719,11 @@ function visaResultat(dom){
     </div>
   </div>
   <div class="btnrow">
-    <button class="btn" id="bIgen">Rid igen — ny häst</button>
-    <button class="btn ghost" id="bSamma">Samma häst igen</button>
-  </div>`);
+    <button class="btn" id="bIgen">${tSpr("hud.ritt_ny")}</button>
+    <button class="btn ghost" id="bSamma">${tSpr("hud.ritt_samma")}</button>
+  </div>
+  ${p3&&detaljer?`<details id="passDetaljer" class="note"><summary>${tSpr("hud.ritt_detaljer")}</summary>
+    <div lang="sv">${detaljer}</div></details>`:""}`);
   if(typeof kopplaEfterPass==="function")kopplaEfterPass();
   /* #273 S2 (A3): båda knapparna leder till stegkortet vid boxen. */
   document.getElementById("bIgen").onclick=()=>{

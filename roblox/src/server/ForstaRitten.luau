@@ -606,8 +606,8 @@ local function observera(player: Player, m: Matning)
 	f.pos = pos
 	if m.forstaRorelse == nil and f.gangen > RORELSE_TROSKEL then
 		m.forstaRorelse = klocka() - m.spelKlar
-		print(("[FirstRide] %s: forsta hastrorelse efter %.1f s")
-			:format(tostring(player.Name), m.forstaRorelse))
+		print(("[FirstRide] Ryttaren: forsta hastrorelse efter %.1f s")
+			:format(m.forstaRorelse))
 	end
 
 	--[[ ACKUMULERAD SVANG, per hall. Runt +-pi hoppar yaw; ett hopp ar
@@ -629,8 +629,8 @@ local function observera(player: Player, m: Matning)
 	if nu.gait ~= f.gait then
 		if m.forstaOvergang == nil then
 			m.forstaOvergang = klocka() - m.spelKlar
-			print(("[FirstRide] %s: forsta gangartsovergang efter %.1f s (%s -> %s)")
-				:format(tostring(player.Name), m.forstaOvergang, f.gait, nu.gait))
+			print(("[FirstRide] Ryttaren: forsta gangartsovergang efter %.1f s (%s -> %s)")
+				:format(m.forstaOvergang, f.gait, nu.gait))
 		end
 		local fore, efter = index(f.gait), index(nu.gait)
 		if fore >= 0 and efter >= 0 and efter < fore then
@@ -673,8 +673,8 @@ function ForstaRitten.noteraAvsittning(player: Player)
 	local m = matning[player]
 	if not m then return end
 	m.suttitAv = true
-	print(("[FirstRide] %s satt av — rorelse %s, overgang %s, styrt %s, bromsat %s")
-		:format(tostring(player.Name),
+	print(("[FirstRide] Ryttaren satt av — rorelse %s, overgang %s, styrt %s, bromsat %s")
+		:format(
 			if m.forstaRorelse then ("%.1f s"):format(m.forstaRorelse) else "aldrig",
 			if m.forstaOvergang then ("%.1f s"):format(m.forstaOvergang) else "aldrig",
 			if m.styrtVanster and m.styrtHoger then "bada hall"
@@ -757,13 +757,13 @@ end
 	i Studio och på en iPad — inte i bänken. ]]
 function ForstaRitten.rapportera(player: Player, utfall: Utfall)
 	if utfall.ok then
-		print(("[FirstRide] %s sitter upp"):format(tostring(player.Name)))
+		print("[FirstRide] Ryttaren sitter upp")
 	elseif utfall.steg == "inte_forsta_ritten" or utfall.steg == "redan_startad" then
 		--[[ Inga fel. Att varna om dem vore brus — de är det normala för
 			varje spelare som ridit förut. ]]
 	else
-		warn(("[FirstRide] %s fick ingen ridstart: %s%s"):format(
-			tostring(player.Name), utfall.steg,
+		warn(("[FirstRide] Ryttaren fick ingen ridstart: %s%s"):format(
+			utfall.steg,
 			if utfall.skal and utfall.skal ~= "" then " (" .. utfall.skal .. ")" else ""))
 	end
 end

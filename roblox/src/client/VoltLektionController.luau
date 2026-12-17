@@ -18,7 +18,7 @@ local MINNE_LAGEN = { sparad = true, vantar = true, ej_klarad = true, okand = tr
 	en riktning, inte ett påstående om att något bedömts. ]]
 local MINNE_ORDNING = { "halt", "tempo", "volt", "overgang", "vag_mitt", "vag_diag", "serpentin",
 	"halvvolt", "hornet", "markbom", "galopp" }
-local minne: { historik: string, lektioner: { [string]: string }, session: number, rev: number }? = nil
+local minne: { pass: number, historik: string, lektioner: { [string]: string }, session: number, rev: number }? = nil
 local minneLyssnare: any = nil
 
 --[[ ══ STARTHÄLSNINGEN (C2/#234) — docs/INSTRUCTOR-START-CONTRACT.md ══
@@ -71,7 +71,7 @@ local function tvattMinne(p: any): any
 		ut[typ] = if type(l) == "string" and MINNE_LAGEN[l] then l else "okand"
 	end
 	return { historik = if p.historik == "betrodd" then "betrodd" else "okand", lektioner = ut,
-		session = heltal(p.session), rev = heltal(p.rev) }
+		pass = math.max(0, heltal(p.pass)), session = heltal(p.session), rev = heltal(p.rev) }
 end
 
 --[[ R1: ORDNINGEN. Push och läsningssvar tas emot likadant: bara en
@@ -94,20 +94,20 @@ local MINNE_GRUPP = { halt = "gangart", tempo = "gangart", overgang = "gangart",
 local MINNE_UNDERGRUPP = { overgang = "overgangar", galopp = "overgangar", vag_mitt = "linjer",
 	vag_diag = "linjer", markbom = "linjer", serpentin = "bojda", halvvolt = "bojda", hornet = "bojda" }
 
-local function klarad(typ: string): boolean
-	local l = minne and minne.lektioner[typ]
+local function klarad(typ: string, m: any): boolean
+	local l = m.lektioner[typ]
 	return l == "sparad" or l == "vantar"
 end
 
 --[[ ETT förslag: första i ordningen som inte är klarad; alla klarade ger
-	"öva igen" på den första. Okänd historik ger inget förslag. ]]
-local function forslag(): (string?, boolean)
-	local m = minne
+	ett nytt repetitionsförslag per pass. Okänd historik ger inget förslag. ]]
+local function forslag(franPass: any?): (string?, boolean)
+	local m = franPass or minne
 	if not m or m.historik ~= "betrodd" then return nil, false end
 	for _, typ in MINNE_ORDNING do
-		if not klarad(typ) then return typ, false end
+		if not klarad(typ, m) then return typ, false end
 	end
-	return MINNE_ORDNING[1], true
+	return MINNE_ORDNING[1 + m.pass % #MINNE_ORDNING], true
 end
 local V = {}
 local ritt: string? = nil
@@ -862,6 +862,13 @@ end
 
 --[[ C4: ett lektionsval med minnets markering: "· klarad" när den är
 	sparad, "· klarad nu" när den väntar på att sparas. ]]
+function V.nastaPass(p: any): string?
+	local m = tvattMinne(p)
+	if not m or m.historik ~= "betrodd" then return nil end
+	local typ = forslag(m)
+	return if typ then Sprak.t("lektionsminne.nasta_pass", text(valNyckel(typ))) else nil
+end
+
 local function valLektion(typ: string)
 	local k = val(valNyckel(typ), function() V.valj(typ) end)
 	local l = minne and minne.lektioner[typ]
@@ -1166,7 +1173,7 @@ function V.panel()
 		mindre vägvisning är på. Lokalt — inget skickas till servern. ]]
 	--[[ Hörnet (docs/CORNER-LESS-GUIDANCE-CONTRACT.md): samma val med egen etikett —
 		bågens streck står kvar, så "utan streck" vore osant där. ]]
-	if (vagTyp(typ) or typ == "hornet" or typ == "halvvolt" or typ == "markbom") and (utanStreck or klarad(typ)) then
+	if (vagTyp(typ) or typ == "hornet" or typ == "halvvolt" or typ == "markbom") and (utanStreck or (minne and klarad(typ, minne))) then
 		local nyckel = if utanStreck then "visa_vagen"
 			elseif typ == "hornet" or typ == "halvvolt" or typ == "markbom" then "mindre_stod" else "utan_streck"
 		table.insert(knappar, val(nyckel, function()
