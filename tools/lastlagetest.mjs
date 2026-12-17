@@ -53,7 +53,12 @@ const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux
 const browser = await chromium.launch({ headless: true,
   executablePath: fs.existsSync(exe) ? exe : undefined,
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: "sv-SE" });
+/* Språket kan väljas (#343): LOCALE=en-US prövar att sargporten och
+   uppgiftspanelen säger samma sak även på engelska. */
+const LOCALE = process.env.LOCALE || "sv-SE";
+const SITT_UPP = /^en/i.test(LOCALE) ? /mount/i : /sitt upp/i;
+console.log(`Språk: ${LOCALE}`);
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: LOCALE });
 const sidfel = [];
 page.on("pageerror", e => sidfel.push(e.message));
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
@@ -172,7 +177,7 @@ console.log("\n── LÅSTA LÄGEN VID SARGPORTEN ──");
 let r = await stallIn({ hastId: null, hastPlats: "box", skotsel: false, utrustning: false, hastMott: false });
 prova("utan häst: sargporten säger ändå något", !!r.sarg, `"${r.sarg}" · uppgift: "${r.mal}"`);
 prova("utan häst: uppgiften pekar inte på uppsittning",
-  !/sitt upp/i.test(r.mal || ""), `uppgift: "${r.mal}"`);
+  !SITT_UPP.test(r.mal || ""), `uppgift: "${r.mal}"`);
 prova("utan häst: interaktionslistan kastar inte", r.kastade === null, r.kastade || "inget kast");
 
 /* ══ 2. HÄST I BOXEN, INGEN SKÖTSEL ════════════════════════════════
@@ -180,7 +185,7 @@ prova("utan häst: interaktionslistan kastar inte", r.kastade === null, r.kastad
 r = await stallIn({ hastId: "blackrock_jack", hastPlats: "box", skotsel: false, utrustning: false, hastMott: true });
 prova("häst i boxen: sargporten säger ändå något", !!r.sarg, `"${r.sarg}" · uppgift: "${r.mal}"`);
 prova("häst i boxen: uppgiften pekar inte på uppsittning",
-  !/sitt upp/i.test(r.mal || ""), `uppgift: "${r.mal}"`);
+  !SITT_UPP.test(r.mal || ""), `uppgift: "${r.mal}"`);
 
 /* ══ 3. SKÖTT MEN INTE UTLEDD ══════════════════════════════════════
    DET HÄR ÄR DET LÄGE SOM MOTSVARAR SYMPTOMET: uppgiftspanelen säger
@@ -220,10 +225,10 @@ prova("okänd häst: spelloopen lever vidare", l.lever, `G.t ${l.a} → ${l.b}`)
 /* ══ 5. NORMALLÄGET — och två tryck ════════════════════════════════ */
 r = await stallIn({ hastId: "blackrock_jack", hastPlats: "leds", skotsel: true, utrustning: true, hastMott: true });
 prova("med hästen vid handen: sargporten erbjuder uppsittning",
-  /sitt upp/i.test(r.sarg || ""), `"${r.sarg}"`);
-prova("och uppgiften säger samma sak", /sitt upp/i.test(r.mal || ""), `uppgift: "${r.mal}"`);
+  SITT_UPP.test(r.sarg || ""), `"${r.sarg}"`);
+prova("och uppgiften säger samma sak", SITT_UPP.test(r.mal || ""), `uppgift: "${r.mal}"`);
 prova("spelets egen DOM-prompt står också där",
-  /sitt upp/i.test(r.dom || ""), `"${r.dom || "TOM"}"`);
+  SITT_UPP.test(r.dom || ""), `"${r.dom || "TOM"}"`);
 
 /* Uppsittningen och dubbeltrycket provas INTE här. Ett försök gjordes,
    och det mätte fel: ett läge satt för hand har inget `G.ride` — den
