@@ -58,3 +58,15 @@ Tester: <kommando> → <resultat>
 Återstår: <vad, eller "inget">
 Till mottagaren: <vad den andra parten ska göra>
 ```
+
+## Rollbyte: Claude bygger, Codex granskar (ägarbeslut 2026-12-13 19.28)
+
+Codex kan för närvarande inte startas med `@codex <uppgift>` från GitHub. Det är ett känt fel hos OpenAI: botten svarar "create an environment for this repo" trots att miljön finns. `@codex review` och den automatiska granskningen fungerar. Tobias har därför beslutat att rollerna byts tills han säger annat:
+
+- **Claude bygger.** Claude arbetar på egna grenar `claude/…`, öppnar PR:er och avslutar varje PR med överlämningsmallen och `@codex review`.
+- **Codex granskar.** Codex granskar automatiskt eller via `@codex review`. P0- och P1-fynd åtgärdar Claude i samma PR.
+- **Högst 3 granskningsrundor per PR** gäller fortfarande. Efter runda 3: sammanfattning till Tobias märkt `@Carneteg` och `Beslut behövs`.
+- **Codex öppna PR:er rörs inte.** Behöver en Codex-PR ändras gör Claude det i en egen PR ovanpå den, med Codex gren som bas, och beskriver varför.
+- **Tobias mergar.** Han beslutar också om utgifter, publicering, radering, produktacceptans och riktiga pengar.
+- **Repots övriga regler gäller oförändrat**: tester, säkerhetsregler och grindar.
+- **Beslutet går före äldre rollbeskrivningar i repot** medan det gäller. När Codex åter kan startas från GitHub återgår rollerna efter Tobias beslut.
