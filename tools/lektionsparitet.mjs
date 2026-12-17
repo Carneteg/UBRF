@@ -51,6 +51,20 @@ for (const f of WEBB) {
 }
 const W = expr => vm.runInContext(expr, ctx);
 
+{
+  const meny=W("Lektionsmeny");
+  ctx.SPAR_BETRODD=true;
+  ctx.SPAR={pass:1,lektionsminne:{}};
+  prova("första målet före repetition",meny.nastaPass().includes("Träna start och halt"));
+  for(const typ of meny.MINNE_ORDNING)ctx.SPAR.lektionsminne[meny._minneNyckel(typ)]=true;
+  prova("alla klara, repetition efter pass",meny.nastaPass().includes("Rid i jämn fart"));
+  ctx.SPAR.pass=11;
+  prova("repetition går runt",meny.nastaPass().includes("Träna start och halt"));
+  ctx.SPAR_BETRODD=false;
+  prova("inget mål ur okänd historik",meny.nastaPass()===null);
+  delete ctx.SPAR; delete ctx.SPAR_BETRODD;
+}
+
 /* ── 1 + 2. Konstanterna och identiteten ───────────────────────────── */
 function luaKonst(kod) {
   const ut = {};

@@ -773,6 +773,7 @@ local __services = {
 		TouchEnabled = false,
 		KeyboardEnabled = true,
 		GamepadEnabled = false,
+		WindowFocused = __signal(), WindowFocusReleased = __signal(),
 		InputBegan = __signal(),
 		--[[ #220: `InputChanged` och `InputEnded` slangde forut sin callback.
 		     TouchControls lyssnar pa dem GLOBALT — ett finger som dras utanfor
@@ -1184,6 +1185,7 @@ local __pathfinding = {
 }
 
 game = {
+	GameId = 10766192504, PlaceId = 106030782437053, -- ordinarie väg med stubbad butik
 	GetService = function(_, name)
 		if name == "ReplicatedStorage" then return __rs end
 		if name == "PathfindingService" then return __pathfinding end
