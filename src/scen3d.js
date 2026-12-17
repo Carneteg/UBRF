@@ -1050,7 +1050,15 @@ function s3HastStyr(m,V,o,K,bas,C){
       let {x,lyft}=s3BenForskjut(o,K,i,vikt);
       /* Vilande bakben: ett i taget, bytt var fjortonde sekund, hoven
          lyft på tån och lite framflyttad. */
-      if(o.idle>0&&bak&&i===2+(Math.floor((o.idleT||0)/14)%2)){lyft+=0.045*o.idle; x+=0.07*o.idle;}
+      if(o.idle>0&&bak){
+        const t=o.idleT||0, halv=S3_VILA_PERIOD/2;
+        if(i===2+Math.floor(t/halv)%2){
+          // Sätt ner första hoven innan den andra lämnar marken.
+          const u=clamp(Math.min(t%halv,halv-t%halv)/S3_VILA_TONA,0,1);
+          const vila=o.idle*u*u*(3-2*u);
+          lyft+=0.045*vila; x+=0.07*vila;
+        }
+      }
       const vila=s3HmLokal([kota[0],0,kota[2]],C);
       const kx=vila[0]+x, kz=vila[2];
       const ySula=(golv-bas[13]-bas[1]*kx-bas[9]*kz)/bas[5];
@@ -1580,14 +1588,20 @@ function s3MittEkipage(){
    byter vilande bakben, sänker huvudet och nosar, slår med svansen.
    `idle` är 0…1 (tonas in), `idleT` sekunder sedan hon stannade.
    Talen är [antagande], valda för att synas utan att störa. */
-const S3_VILA_START=3, S3_VILA_TONA=1.5;
+const S3_VILA_START=3, S3_VILA_TONA=1.5, S3_VILA_PERIOD=28;
+function s3ViloPose(t){
+  // Avsluta huvud- och svansrörelsen mjukt före nästa varv.
+  t=Math.max(0,t)%S3_VILA_PERIOD;
+  const u=clamp(Math.min(t-S3_VILA_START,S3_VILA_PERIOD-t)/S3_VILA_TONA,0,1);
+  return {idle:u*u*(3-2*u),idleT:t};
+}
 function s3Vila(){
   const nu=(typeof G!=="undefined"&&G.t)||0;
   const still=!G.ride||(G.ride.gangart==="halt"&&(G.ride.tempo||0)<0.05);
   if(!still){S3.stillSedan=null;return {idle:0,idleT:0};}
   if(S3.stillSedan==null)S3.stillSedan=nu;
   const t=nu-S3.stillSedan;
-  return {idle:Math.max(0,Math.min(1,(t-S3_VILA_START)/S3_VILA_TONA)), idleT:t};
+  return s3ViloPose(t);
 }
 
 /* Din egen ögonpunkt, byggd ur exakt de tillstånd renderaren ritar
