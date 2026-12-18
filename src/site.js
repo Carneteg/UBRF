@@ -1495,13 +1495,13 @@ const STALLINNE = {
      /* Teorisalens västvägg (x 11,2) är rummets östra kant; 1,6 m in från
         den ger figurens 0,35 m radie gott om marginal. */
      ankomst:[11.2-1.6, STALL_LANGD-1.55],
-     text:"Ut genom entrén — mot grusplanen", mot:"gard", inrikt:-Math.PI/2,
+     text:"Ut genom entrén — mot grusplanen", nyckel:"inne.stall_ut_n", mot:"gard", inrikt:-Math.PI/2,
      uttext:"Gå in i stallet (Entré, under verandan)", utnyckel:"gard.stall_n",
      spawn:{x:STALL_X+STALL_BREDD-10.5, y:STALL_NORR+1.6, rikt:Math.PI/2}},
-    {id:"ut_n2",pos:[1.6,64.35], text:"Ut på gårdssidan", mot:"gard", inrikt:0,
+    {id:"ut_n2",pos:[1.6,64.35], text:"Ut på gårdssidan", nyckel:"inne.stall_ut_n2", mot:"gard", inrikt:0,
      uttext:"Gå in i stallet (dörren på gårdssidan)", utnyckel:"gard.stall_n2",
      spawn:{x:STALL_X-1.5, y:STALL_NORR-(5.6+1.15/2), rikt:Math.PI}},
-    {id:"ut_s", pos:[5.6,1.6],   text:"Ut till gårdsplanen — mot Husbyvägen", mot:"gard", inrikt:Math.PI/2,
+    {id:"ut_s", pos:[5.6,1.6],   text:"Ut till gårdsplanen — mot Husbyvägen", nyckel:"inne.stall_ut_s", mot:"gard", inrikt:Math.PI/2,
      uttext:"Gå in i stallet (gaveldörren vid gårdsplanen)", utnyckel:"gard.stall_s",
      spawn:{x:STALL_X+5.6,y:STALL_Y-1.6,rikt:-Math.PI/2}},
     /* HÄSTGÅNGEN till ridhuset. Den här dörren går inte ut på gården utan
@@ -1509,7 +1509,7 @@ const STALLINNE = {
        sammanbyggda: hästen leds inomhus. Ingen markör läggs på gården för
        den, eftersom den inte finns där. */
     {id:"hastgang", pos:[0.9, GANG_FASTE+GANG_DJUP/2-STALL_Y],
-     text:"Hästgången — in i ridhuset",
+     text:"Hästgången — in i ridhuset", nyckel:"inne.hastgang_ridhus",
      mot:"ridhusinne", inrikt:Math.PI, inne:true,
      spawn:{x:RIDHUS_BREDD-1.4, y:GANG_FASTE+GANG_DJUP/2-RIDHUS_Y, rikt:Math.PI}},
   ],
@@ -2333,12 +2333,12 @@ const RIDHUSINNE = {
     ],
   },
   dorrar:[
-    {id:"ut_o", pos:[24.2,5],    text:"Ut på gården", mot:"gard",
+    {id:"ut_o", pos:[24.2,5],    text:"Ut på gården", nyckel:"inne.ridhus_ut", mot:"gard",
      spawn:{x:144.6,y:49,rikt:0}},
     /* HÄSTGÅNGEN till stallet: leder in i stallets klubbdel utan att man
        behöver gå ut på gården. Husen är sammanbyggda. */
     {id:"hastgang", pos:[RIDHUS_BREDD-1.4, GANG_FASTE+GANG_DJUP/2-RIDHUS_Y],
-     text:"Hästgången — in i stallet",
+     text:"Hästgången — in i stallet", nyckel:"inne.hastgang_stall",
      mot:"stallinne", spawn:{x:1.6, y:GANG_FASTE+GANG_DJUP/2-STALL_Y, rikt:0}},
     /* Den svarta dörren i norra gaveln: planens utgång 16,1–16,7 m från
        väster, fasadens `u:8.1` → x 15,8–16,9. Enda dörren där plan och
@@ -2435,7 +2435,7 @@ STALLINNE.info=[
       (inne.matt.dorrar||[]).push({
         id:"ut_"+bg.id+"_"+o.sida+"_"+Math.round(o.u),
         pos:[clamp(ix,0.9,inne.matt.bredd-0.9),clamp(iy,0.9,inne.matt.langd-0.9)],
-        text:"Ut", mot:"gard", auto:true,
+        text:"Ut", nyckel:"inne.ut", mot:"gard", auto:true,
         spawn:{x:utx, y:uty, rikt:Math.atan2(n[1],n[0])}});
     }
   }
