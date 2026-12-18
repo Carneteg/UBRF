@@ -829,22 +829,22 @@ function interaktioner(){
        uteridbanan nordost om stallet, eller skogsstigen från grupp 3. */
     /* Banbyggaren vid utebanans grind (Tobias 2026-12-06). */
     if(typeof UTEBANA!=="undefined")
-      L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:"Bygg bana på utebanan", gor(){banbyggeOppna("utebana");}});
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:tSpr("banbygge.utebana"), gor(){banbyggeOppna("utebana");}});
     if(G.leder&&G.skotselRes&&G.hastId){
       /* Stallet för dit hästen när spelaren sitter upp — ingen ledning. */
       const port=storGrind();
       if(port&&!G.stege&&!G.tavling)L.push({pos:[port.p[0],port.p[1]-.8],
         text:tSpr("falt.upp"),
         tangent:"KeyE",hall:.35,gor(){sittUpp("stor");}});
-      L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:`Sitt upp på utebanan — fri ridning`,
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:tSpr("utebana.sitt_upp"),
         tangent:"KeyE", hall:0.35, gor(){sittUpp("utebana");}});
       const gIdx=GRUPPSTEGE.indexOf(G.grupp);
       L.push({pos:[114,118], text:gIdx>=5
-          ?`Sitt upp för uteritt — skogsstigen`
-          :`Skogsstigen (uteritt rids från grupp 3)`,
+          ?tSpr("stig.sitt_upp")
+          :tSpr("stig.objekt"),
         tangent:"KeyE", hall:gIdx>=5?0.35:0, gor(){
           if(gIdx>=5)sittUpp("stig");
-          else saga("Uteritt får du följa med på från grupp 3 — skogen kräver en säker ryttare.",4);
+          else saga(tSpr("stig.nej"),4);
         }});
     }
     if(G.hastId&&G.hastPlats==="hage"&&hastData()){
