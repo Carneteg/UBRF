@@ -664,12 +664,13 @@ const ANL = {
   dorrar: [
     /* 0,9 m ut från väggen, inte 0,4: kollisionsmarginalen mot en byggnad är
        0,55 m, så en markör närmare än så går inte att stå på. */
-    {id:"ridhus_o", pos:[RIDHUS_X+RIDHUS_BREDD+0.9,49], text:"In i ridhuset (durkplåtdörrarna)",
+    {id:"ridhus_o", pos:[RIDHUS_X+RIDHUS_BREDD+0.9,49], text:"In i ridhuset (durkplåtdörrarna)", nyckel:"gard.ridhus_o",
      mot:"ridhusinne", spawn:{x:23.4,y:5,rikt:Math.PI}},
-    {id:"ridhus_n", pos:[139.9,119.8], text:"In i ridhuset (entrén)",
+    {id:"ridhus_n", pos:[139.9,119.8], text:"In i ridhuset (entrén)", nyckel:"gard.ridhus_n",
      mot:"ridhusinne", spawn:{x:21.9,y:73.4,rikt:-Math.PI/2}},
-    {id:"cafe", pos:[124.4,120.2], text:"Café Krubban (trappan upp)", mot:"info",
-     info:"Café Krubban har stängt för kvällen. Kolla in vyn över banan från läktaren i stället."},
+    {id:"cafe", pos:[124.4,120.2], text:"Café Krubban (trappan upp)", nyckel:"gard.cafe", mot:"info",
+     info:"Café Krubban har stängt för kvällen. Kolla in vyn över banan från läktaren i stället.",
+     infonyckel:"gard.cafe_info"},
   ],
   /* Man kommer med bil till grusplanen vid norra gavlarna — precis som
      i verkligheten. Härifrån: ridhuset till höger, stallet till vänster. */
@@ -1495,13 +1496,13 @@ const STALLINNE = {
         den ger figurens 0,35 m radie gott om marginal. */
      ankomst:[11.2-1.6, STALL_LANGD-1.55],
      text:"Ut genom entrén — mot grusplanen", mot:"gard", inrikt:-Math.PI/2,
-     uttext:"Gå in i stallet (Entré, under verandan)",
+     uttext:"Gå in i stallet (Entré, under verandan)", utnyckel:"gard.stall_n",
      spawn:{x:STALL_X+STALL_BREDD-10.5, y:STALL_NORR+1.6, rikt:Math.PI/2}},
     {id:"ut_n2",pos:[1.6,64.35], text:"Ut på gårdssidan", mot:"gard", inrikt:0,
-     uttext:"Gå in i stallet (dörren på gårdssidan)",
+     uttext:"Gå in i stallet (dörren på gårdssidan)", utnyckel:"gard.stall_n2",
      spawn:{x:STALL_X-1.5, y:STALL_NORR-(5.6+1.15/2), rikt:Math.PI}},
     {id:"ut_s", pos:[5.6,1.6],   text:"Ut till gårdsplanen — mot Husbyvägen", mot:"gard", inrikt:Math.PI/2,
-     uttext:"Gå in i stallet (gaveldörren vid gårdsplanen)",
+     uttext:"Gå in i stallet (gaveldörren vid gårdsplanen)", utnyckel:"gard.stall_s",
      spawn:{x:STALL_X+5.6,y:STALL_Y-1.6,rikt:-Math.PI/2}},
     /* HÄSTGÅNGEN till ridhuset. Den här dörren går inte ut på gården utan
        rakt in i ridhusets entréhall — det är hela poängen med att husen är
@@ -1599,6 +1600,7 @@ for(const d of STALLINNE.dorrar){
     id:"stall_"+d.id.replace(/^ut_/,""),
     pos:[d.spawn.x, d.spawn.y],
     text:d.uttext,
+    nyckel:d.utnyckel,
     mot:"stallinne",
     /* `ankomst` när dörren har en — annars dörrens egen punkt.
        Interaktionspunkten ligger I dörren (ankaret), man LANDAR där det
@@ -2389,6 +2391,9 @@ STALLINNE.info=[
               stall: {mot:"stallinne", matt:STALLINNE}};
   const DORR=/^(dorr|port)/;
   const TEXT={ridhus:"In i ridhuset", stall:"Gå in i stallet"};
+  /* Samma texter i språkkanonen (#348): `text` är den svenska källan,
+     `nyckel` det spelaren läser på sitt språk. */
+  const NYCKEL={ridhus:"gard.in_ridhus", stall:"gard.in_stall"};
   /* Fasadens p0→p1, medurs sett utifrån — samma konvention som
      ritningen i world.js, så u betyder samma sak här som där. */
   const vagg=(r,sida)=>
@@ -2422,7 +2427,7 @@ STALLINNE.info=[
       }
       ANL.dorrar.push({
         id:bg.id+"_"+o.sida+"_"+Math.round(o.u), pos:[utx,uty],
-        text:TEXT[bg.id], mot:inne.mot, auto:true,
+        text:TEXT[bg.id], nyckel:NYCKEL[bg.id], mot:inne.mot, auto:true,
         spawn:{x:clamp(ix,0.9,inne.matt.bredd-0.9),
                y:clamp(iy,0.9,inne.matt.langd-0.9),
                rikt:Math.atan2(-n[1],-n[0])}});

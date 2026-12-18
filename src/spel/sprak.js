@@ -85,6 +85,17 @@ const SPRAK = {
   "stig.sitt_upp": { sv: "Sitt upp för uteritt — skogsstigen", en: "Mount for a hack — the forest trail" },
   "stig.objekt": { sv: "Skogsstigen (uteritt rids från grupp 3)", en: "Forest trail (hacks are ridden from group 3)" },
   "stig.nej": { sv: "Uteritt får du följa med på från grupp 3 — skogen kräver en säker ryttare.", en: "You can join hacks from group 3 — the forest calls for a secure rider." },
+  /* Gårdens dörrar (#348). Svenskan är exakt texten i site.js; UBRF:s
+     egna namn (Café Krubban) översätts inte. */
+  "gard.ridhus_o": { sv: "In i ridhuset (durkplåtdörrarna)", en: "Into the indoor arena (the checker-plate doors)" },
+  "gard.ridhus_n": { sv: "In i ridhuset (entrén)", en: "Into the indoor arena (the entrance)" },
+  "gard.in_ridhus": { sv: "In i ridhuset", en: "Into the indoor arena" },
+  "gard.cafe": { sv: "Café Krubban (trappan upp)", en: "Café Krubban (up the stairs)" },
+  "gard.cafe_info": { sv: "Café Krubban har stängt för kvällen. Kolla in vyn över banan från läktaren i stället.", en: "Café Krubban is closed for the evening. Take in the view over the arena from the stands instead." },
+  "gard.stall_n": { sv: "Gå in i stallet (Entré, under verandan)", en: "Go into the stable (entrance, under the veranda)" },
+  "gard.stall_n2": { sv: "Gå in i stallet (dörren på gårdssidan)", en: "Go into the stable (the door on the yard side)" },
+  "gard.stall_s": { sv: "Gå in i stallet (gaveldörren vid gårdsplanen)", en: "Go into the stable (the gable door by the yard)" },
+  "gard.in_stall": { sv: "Gå in i stallet", en: "Go into the stable" },
   "falt.rid": { sv: "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.", en: "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner." },
   "falt.driv": { sv: "Driv för fyrsprång", en: "Ask for gallop" },
   "gangart.gallop": { sv: "Fyrsprång", en: "Gallop" },
