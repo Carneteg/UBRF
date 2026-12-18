@@ -71,6 +71,14 @@ const SPRAK = {
   "falt.inne": { sv: "Välj stora banan vid hästen i ridhuset.", en: "Choose the large arena beside your horse in the riding hall." },
   "falt.vanta": { sv: "Ingen fri plats vid grinden. Vänta lite eller rid inne.", en: "No space at the gate. Wait a moment or ride indoors." },
   "falt.upp": { sv: "Sitt upp på stora banan", en: "Mount in the large arena" },
+  /* Sargporten och banbyggaren i ridhuset (#343). Tävlingens namn
+     (Påskhoppet, Dressyr LC) är UBRF:s egna namn och översätts inte. */
+  "sargport.objekt": { sv: "Sargporten", en: "Arena gate" },
+  "sargport.forklaring": { sv: "Genom sargporten går man ut på banan. Hästarna kommer in genom hästgången från stallet.", en: "You go out onto the arena through the arena gate. The horses come in through the horse passage from the stable." },
+  "sargport.sitt_upp_lektion": { sv: "Sitt upp på %s — lektionen börjar", en: "Mount %s — the lesson begins" },
+  "sargport.sitt_upp_hoppning": { sv: "Sitt upp — Påskhoppet, %s", en: "Mount — Påskhoppet, %s" },
+  "sargport.sitt_upp_dressyr": { sv: "Sitt upp — Dressyr LC börjar här", en: "Mount — Dressyr LC starts here" },
+  "banbygge.ridhus": { sv: "Bygg egen bana", en: "Build your own course" },
   "falt.rid": { sv: "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.", en: "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner." },
   "falt.driv": { sv: "Driv för fyrsprång", en: "Ask for gallop" },
   "gangart.gallop": { sv: "Fyrsprång", en: "Gallop" },
