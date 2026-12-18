@@ -79,6 +79,12 @@ const SPRAK = {
   "sargport.sitt_upp_hoppning": { sv: "Sitt upp — Påskhoppet, %s", en: "Mount — Påskhoppet, %s" },
   "sargport.sitt_upp_dressyr": { sv: "Sitt upp — Dressyr LC börjar här", en: "Mount — Dressyr LC starts here" },
   "banbygge.ridhus": { sv: "Bygg egen bana", en: "Build your own course" },
+  /* Utebanan och skogsstigen på gården (#346). */
+  "banbygge.utebana": { sv: "Bygg bana på utebanan", en: "Build a course in the outdoor arena" },
+  "utebana.sitt_upp": { sv: "Sitt upp på utebanan — fri ridning", en: "Mount in the outdoor arena — free riding" },
+  "stig.sitt_upp": { sv: "Sitt upp för uteritt — skogsstigen", en: "Mount for a hack — the forest trail" },
+  "stig.objekt": { sv: "Skogsstigen (uteritt rids från grupp 3)", en: "Forest trail (hacks are ridden from group 3)" },
+  "stig.nej": { sv: "Uteritt får du följa med på från grupp 3 — skogen kräver en säker ryttare.", en: "You can join hacks from group 3 — the forest calls for a secure rider." },
   "falt.rid": { sv: "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.", en: "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner." },
   "falt.driv": { sv: "Driv för fyrsprång", en: "Ask for gallop" },
   "gangart.gallop": { sv: "Fyrsprång", en: "Gallop" },
