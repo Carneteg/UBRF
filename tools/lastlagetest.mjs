@@ -284,6 +284,32 @@ prova("en annan hästs box har ingen — den är inte spelarens att öppna",
 prova("och vägvisaren pekar på nästa riktiga steg — hästen, inte sadelkammaren",
   boxar.malId === "hitta_hast", `mål ${boxar.malId} · "${boxar.malVar}"`);
 
+/* ══ 7. GÅRDEN: UTEBANAN OCH SKOGSSTIGEN FÖLJER SPRÅKET (#346) ═════
+   Samma krav som sargporten efter #343: prompterna vid utebanan och
+   skogsstigen ska tala spelarens språk. Läget sätts för hand (häst vid
+   handen, skött) och listan läses direkt ur `interaktioner()`; inget
+   trycks. Grupp 2 ger stigens låsta text, grupp 3 dess uppsittning. */
+const EN = /^en/i.test(LOCALE);
+await starta();
+const gard = await ev(() => {
+  G.hastId = "blackrock_jack"; G.hastPlats = "leds"; G.hastMott = true;
+  /* Gästvägen kan hinna föra spelaren vidare; ställ henne vid utebanan. */
+  gaTill("gard", { x: UTEBANA.x, y: UTEBANA.y - 3, rikt: 0 });
+  G.skotselRes = { dagsform: 0.6, sadellage: 0.6, risker: [], omdome: "prov" };
+  const las = () => { const L = interaktioner();
+    const nara = (x, y) => (L.find(i => Math.hypot(i.pos[0] - x, i.pos[1] - y) < 0.6) || {}).text || null;
+    return { bygg: nara(UTEBANA.x + UTEBANA.w / 2 + 3, UTEBANA.y - 0.8),
+             ute: nara(UTEBANA.x + UTEBANA.w / 2, UTEBANA.y - 0.8), stig: nara(114, 118) }; };
+  const g0 = G.grupp; G.grupp = "grupp2"; const lag = las();
+  G.grupp = "grupp3"; const hog = las(); G.grupp = g0;
+  return { bygg: lag.bygg, ute: lag.ute, stigLast: lag.stig, stigOppen: hog.stig };
+});
+const ratt = EN ? { bygg: /outdoor arena/i, ute: /outdoor arena/i, stigLast: /forest trail/i, stigOppen: /forest trail/i }
+                : { bygg: /utebanan/, ute: /utebanan/, stigLast: /Skogsstigen/, stigOppen: /skogsstigen/ };
+const fel_sprak = EN ? /[åäö]|utebanan|stigen|uteritt/i : /outdoor|trail|mount/i;
+for (const k of ["bygg", "ute", "stigLast", "stigOppen"])
+  prova(`gården (${k}) talar spelarens språk`, !!gard[k] && ratt[k].test(gard[k]) && !fel_sprak.test(gard[k]), `"${gard[k]}"`);
+
 console.log("\nPAGEERRORS:", sidfel.length ? sidfel.slice(0, 3) : "inga");
 const fel = resultat.filter(x => !x).length;
 console.log(fel === 0 ? `\nALLA OK (${resultat.length} mätningar)` : `\n${fel} FEL av ${resultat.length}`);
