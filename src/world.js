@@ -876,16 +876,16 @@ function interaktioner(){
     const sp=SPELABSTRAKTIONER.ridhus.sargport, portX=(sp.x0+sp.x1)/2;
     L.push({pos:[portX,R.bana.y+R.bana.h], text:G.leder
         ? (G.tavling&&G.tavling.typ==="hoppning"
-          ? `Sitt upp — Påskhoppet, ${G.tavling.klass.namn}`
+          ? tSpr("sargport.sitt_upp_hoppning", G.tavling.klass.namn)
           : G.tavling&&G.tavling.typ==="dressyr"
-          ? `Sitt upp — Dressyr LC börjar här`
-          : `Sitt upp på ${hastNamn()} — lektionen börjar`)
-        : "Sargporten",
+          ? tSpr("sargport.sitt_upp_dressyr")
+          : tSpr("sargport.sitt_upp_lektion", hastNamn()))
+        : tSpr("sargport.objekt"),
       tangent:"KeyE", hall:G.leder?0.35:0,
       gor(){ if(G.leder)sittUpp("ridhus");
-             else saga("Genom sargporten går man ut på banan. Hästarna kommer in genom hästgången från stallet.",3.5); }});
+             else saga(tSpr("sargport.forklaring"),3.5); }});
     /* Banbyggaren (Tobias 2026-12-06) vid sargporten. */
-    L.push({pos:[portX+2.5,R.bana.y+R.bana.h], text:"Bygg egen bana", gor(){banbyggeOppna("ridhus");}});
+    L.push({pos:[portX+2.5,R.bana.y+R.bana.h], text:tSpr("banbygge.ridhus"), gor(){banbyggeOppna("ridhus");}});
   }else{
     const S=STALLINNE;
     for(const d of S.dorrar) L.push({pos:d.pos,
