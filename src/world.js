@@ -246,7 +246,7 @@ function stegaVandring(dt){
       if(VD.malDel!==delmal){ VD.malDel=delmal; VD.malT=0; VD.malAvst=delAvst; }
       VD.malT+=dt;
       if(VD.malT>2){
-        if(VD.malAvst-delAvst<0.2){ slutaGa(); saga("Du kommer inte fram den vägen.",2.6); }
+        if(VD.malAvst-delAvst<0.2){ slutaGa(); saga(typeof tSpr==="function"?tSpr("ga.kommer_inte_fram"):"Du kommer inte fram den vägen.",2.6); }
         VD.malT=0; VD.malAvst=delAvst;
       }
     }
@@ -818,33 +818,37 @@ function hastData(id){
 function interaktioner(){
   const L=[];
   if(G.scen==="gard"){
+    /* Dörrtexterna på spelarens språk (#348). `text`/`info` är den
+       svenska källan och används om språkkanonen saknas. */
+    const dSpr=(nyckel,sv)=>nyckel&&typeof tSpr==="function"?tSpr(nyckel):sv;
     for(const d of ANL.dorrar){
+      const text=dSpr(d.nyckel,d.text);
       if(d.mot==="info"){
-        L.push({pos:d.pos, text:d.text, gor(){saga(d.info,4);}});
+        L.push({pos:d.pos, text, gor(){saga(dSpr(d.infonyckel,d.info),4);}});
       }else{
-        L.push({pos:d.pos, text:d.text, gor(){gaTill(d.mot,d.spawn);}});
+        L.push({pos:d.pos, text, gor(){gaTill(d.mot,d.spawn);}});
       }
     }
     /* Med sadlad häst vid handen kan lektionen ridas utomhus:
        uteridbanan nordost om stallet, eller skogsstigen från grupp 3. */
     /* Banbyggaren vid utebanans grind (Tobias 2026-12-06). */
     if(typeof UTEBANA!=="undefined")
-      L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:"Bygg bana på utebanan", gor(){banbyggeOppna("utebana");}});
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2+3, UTEBANA.y-0.8], text:tSpr("banbygge.utebana"), gor(){banbyggeOppna("utebana");}});
     if(G.leder&&G.skotselRes&&G.hastId){
       /* Stallet för dit hästen när spelaren sitter upp — ingen ledning. */
       const port=storGrind();
       if(port&&!G.stege&&!G.tavling)L.push({pos:[port.p[0],port.p[1]-.8],
         text:tSpr("falt.upp"),
         tangent:"KeyE",hall:.35,gor(){sittUpp("stor");}});
-      L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:`Sitt upp på utebanan — fri ridning`,
+      L.push({pos:[UTEBANA.x+UTEBANA.w/2, UTEBANA.y-0.8], text:tSpr("utebana.sitt_upp"),
         tangent:"KeyE", hall:0.35, gor(){sittUpp("utebana");}});
       const gIdx=GRUPPSTEGE.indexOf(G.grupp);
       L.push({pos:[114,118], text:gIdx>=5
-          ?`Sitt upp för uteritt — skogsstigen`
-          :`Skogsstigen (uteritt rids från grupp 3)`,
+          ?tSpr("stig.sitt_upp")
+          :tSpr("stig.objekt"),
         tangent:"KeyE", hall:gIdx>=5?0.35:0, gor(){
           if(gIdx>=5)sittUpp("stig");
-          else saga("Uteritt får du följa med på från grupp 3 — skogen kräver en säker ryttare.",4);
+          else saga(tSpr("stig.nej"),4);
         }});
     }
     if(G.hastId&&G.hastPlats==="hage"&&hastData()){
@@ -870,9 +874,15 @@ function interaktioner(){
     }
   }else if(G.scen==="ridhusinne"){
     const R=RIDHUSINNE;
-    for(const d of R.dorrar) L.push({pos:d.pos, text:d.text,
+    /* Utgångarna på spelarens språk (#350), svenska `text` som reserv. */
+    for(const d of R.dorrar) L.push({pos:d.pos,
+      text:d.nyckel&&typeof tSpr==="function"?tSpr(d.nyckel):d.text,
       gor(){gaTill(d.mot,d.spawn);}});
-    for(const i of R.info) L.push({pos:i.pos, text:i.text, gor(){saga(i.svar,4.5);}});
+    /* Informationspunkterna på spelarens språk (#352): etiketten under
+       `nyckel`, svaret under `nyckel+"_svar"`; svenskan är reserv. */
+    const iSpr=(nyckel,sv)=>nyckel&&typeof tSpr==="function"?tSpr(nyckel):sv;
+    for(const i of R.info) L.push({pos:i.pos, text:iSpr(i.nyckel,i.text),
+      gor(){saga(iSpr(i.nyckel&&i.nyckel+"_svar",i.svar),4.5);}});
     const sp=SPELABSTRAKTIONER.ridhus.sargport, portX=(sp.x0+sp.x1)/2;
     L.push({pos:[portX,R.bana.y+R.bana.h], text:G.leder
         ? (G.tavling&&G.tavling.typ==="hoppning"
@@ -889,7 +899,7 @@ function interaktioner(){
   }else{
     const S=STALLINNE;
     for(const d of S.dorrar) L.push({pos:d.pos,
-      text:d.text,
+      text:d.nyckel&&typeof tSpr==="function"?tSpr(d.nyckel):d.text,
       gor(){gaTill(d.mot,d.spawn);}});
     /* Ridläraren delar ut hästen — och byter den om spelaren vill.
        Bytet ska gå att hitta utan att man vet var det finns, så det
@@ -918,13 +928,15 @@ function interaktioner(){
             gor(){r.gor();stegkortRita(true);}});
       }
     }
-    L.push({pos:S.whiteboard.pos, text:"Dagens schema (whiteboarden)",
+    /* Whiteboarden och informationspunkterna på spelarens språk (#352). */
+    const iSpr=(nyckel,sv)=>nyckel&&typeof tSpr==="function"?tSpr(nyckel):sv;
+    L.push({pos:S.whiteboard.pos, text:iSpr("info.whiteboard","Dagens schema (whiteboarden)"),
       gor(){visaSchema();}});
     for(const i of (S.info||[])){
-      L.push({pos:i.pos, text:i.text,
+      L.push({pos:i.pos, text:iSpr(i.nyckel,i.text),
         gor(){ if(i.teori)visaTeori();
           else if(i.klubb&&typeof visaKlubbrum==="function")visaKlubbrum();
-          else saga(i.svar,4.5); }});
+          else saga(iSpr(i.nyckel&&i.nyckel+"_svar",i.svar),4.5); }});
     }
   }
   return L;

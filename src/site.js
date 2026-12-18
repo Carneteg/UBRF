@@ -664,12 +664,13 @@ const ANL = {
   dorrar: [
     /* 0,9 m ut från väggen, inte 0,4: kollisionsmarginalen mot en byggnad är
        0,55 m, så en markör närmare än så går inte att stå på. */
-    {id:"ridhus_o", pos:[RIDHUS_X+RIDHUS_BREDD+0.9,49], text:"In i ridhuset (durkplåtdörrarna)",
+    {id:"ridhus_o", pos:[RIDHUS_X+RIDHUS_BREDD+0.9,49], text:"In i ridhuset (durkplåtdörrarna)", nyckel:"gard.ridhus_o",
      mot:"ridhusinne", spawn:{x:23.4,y:5,rikt:Math.PI}},
-    {id:"ridhus_n", pos:[139.9,119.8], text:"In i ridhuset (entrén)",
+    {id:"ridhus_n", pos:[139.9,119.8], text:"In i ridhuset (entrén)", nyckel:"gard.ridhus_n",
      mot:"ridhusinne", spawn:{x:21.9,y:73.4,rikt:-Math.PI/2}},
-    {id:"cafe", pos:[124.4,120.2], text:"Café Krubban (trappan upp)", mot:"info",
-     info:"Café Krubban har stängt för kvällen. Kolla in vyn över banan från läktaren i stället."},
+    {id:"cafe", pos:[124.4,120.2], text:"Café Krubban (trappan upp)", nyckel:"gard.cafe", mot:"info",
+     info:"Café Krubban har stängt för kvällen. Kolla in vyn över banan från läktaren i stället.",
+     infonyckel:"gard.cafe_info"},
   ],
   /* Man kommer med bil till grusplanen vid norra gavlarna — precis som
      i verkligheten. Härifrån: ridhuset till höger, stallet till vänster. */
@@ -1494,21 +1495,21 @@ const STALLINNE = {
      /* Teorisalens västvägg (x 11,2) är rummets östra kant; 1,6 m in från
         den ger figurens 0,35 m radie gott om marginal. */
      ankomst:[11.2-1.6, STALL_LANGD-1.55],
-     text:"Ut genom entrén — mot grusplanen", mot:"gard", inrikt:-Math.PI/2,
-     uttext:"Gå in i stallet (Entré, under verandan)",
+     text:"Ut genom entrén — mot grusplanen", nyckel:"inne.stall_ut_n", mot:"gard", inrikt:-Math.PI/2,
+     uttext:"Gå in i stallet (Entré, under verandan)", utnyckel:"gard.stall_n",
      spawn:{x:STALL_X+STALL_BREDD-10.5, y:STALL_NORR+1.6, rikt:Math.PI/2}},
-    {id:"ut_n2",pos:[1.6,64.35], text:"Ut på gårdssidan", mot:"gard", inrikt:0,
-     uttext:"Gå in i stallet (dörren på gårdssidan)",
+    {id:"ut_n2",pos:[1.6,64.35], text:"Ut på gårdssidan", nyckel:"inne.stall_ut_n2", mot:"gard", inrikt:0,
+     uttext:"Gå in i stallet (dörren på gårdssidan)", utnyckel:"gard.stall_n2",
      spawn:{x:STALL_X-1.5, y:STALL_NORR-(5.6+1.15/2), rikt:Math.PI}},
-    {id:"ut_s", pos:[5.6,1.6],   text:"Ut till gårdsplanen — mot Husbyvägen", mot:"gard", inrikt:Math.PI/2,
-     uttext:"Gå in i stallet (gaveldörren vid gårdsplanen)",
+    {id:"ut_s", pos:[5.6,1.6],   text:"Ut till gårdsplanen — mot Husbyvägen", nyckel:"inne.stall_ut_s", mot:"gard", inrikt:Math.PI/2,
+     uttext:"Gå in i stallet (gaveldörren vid gårdsplanen)", utnyckel:"gard.stall_s",
      spawn:{x:STALL_X+5.6,y:STALL_Y-1.6,rikt:-Math.PI/2}},
     /* HÄSTGÅNGEN till ridhuset. Den här dörren går inte ut på gården utan
        rakt in i ridhusets entréhall — det är hela poängen med att husen är
        sammanbyggda: hästen leds inomhus. Ingen markör läggs på gården för
        den, eftersom den inte finns där. */
     {id:"hastgang", pos:[0.9, GANG_FASTE+GANG_DJUP/2-STALL_Y],
-     text:"Hästgången — in i ridhuset",
+     text:"Hästgången — in i ridhuset", nyckel:"inne.hastgang_ridhus",
      mot:"ridhusinne", inrikt:Math.PI, inne:true,
      spawn:{x:RIDHUS_BREDD-1.4, y:GANG_FASTE+GANG_DJUP/2-RIDHUS_Y, rikt:Math.PI}},
   ],
@@ -1599,6 +1600,7 @@ for(const d of STALLINNE.dorrar){
     id:"stall_"+d.id.replace(/^ut_/,""),
     pos:[d.spawn.x, d.spawn.y],
     text:d.uttext,
+    nyckel:d.utnyckel,
     mot:"stallinne",
     /* `ankomst` när dörren har en — annars dörrens egen punkt.
        Interaktionspunkten ligger I dörren (ankaret), man LANDAR där det
@@ -2331,12 +2333,12 @@ const RIDHUSINNE = {
     ],
   },
   dorrar:[
-    {id:"ut_o", pos:[24.2,5],    text:"Ut på gården", mot:"gard",
+    {id:"ut_o", pos:[24.2,5],    text:"Ut på gården", nyckel:"inne.ridhus_ut", mot:"gard",
      spawn:{x:144.6,y:49,rikt:0}},
     /* HÄSTGÅNGEN till stallet: leder in i stallets klubbdel utan att man
        behöver gå ut på gården. Husen är sammanbyggda. */
     {id:"hastgang", pos:[RIDHUS_BREDD-1.4, GANG_FASTE+GANG_DJUP/2-RIDHUS_Y],
-     text:"Hästgången — in i stallet",
+     text:"Hästgången — in i stallet", nyckel:"inne.hastgang_stall",
      mot:"stallinne", spawn:{x:1.6, y:GANG_FASTE+GANG_DJUP/2-STALL_Y, rikt:0}},
     /* Den svarta dörren i norra gaveln: planens utgång 16,1–16,7 m från
        väster, fasadens `u:8.1` → x 15,8–16,9. Enda dörren där plan och
@@ -2351,11 +2353,11 @@ const RIDHUSINNE = {
   info:[
     /* Lägena härleds nedan: cafétrappornas markör framför C-blocket,
        domarbåsets vid båset. */
-    {pos:[0,0], text:"Trapporna till Café Krubban", cafe:true,
+    {pos:[0,0], text:"Trapporna till Café Krubban", nyckel:"info.cafe_trappor", cafe:true,
      svar:"Café Krubban ligger ovanpå, bakom glasbandet. Trapporna går upp från läktarnivån — genom fönsterbanden ser man hela banan från borden där uppe."},
-    {pos:[0,0], text:"Domarbåset", domarbas:true,
+    {pos:[0,0], text:"Domarbåset", nyckel:"info.domarbas", domarbas:true,
      svar:"Domarbåset — härifrån döms hoppklasserna på Påskhoppet. En trappa, en pall och bästa utsikten i huset."},
-    {pos:[10.6,0.8],text:"Hinderförrådet",
+    {pos:[10.6,0.8],text:"Hinderförrådet", nyckel:"info.hinderforrad",
      svar:"Hinderförrådet: bommar i blått, vitt och rött, kandelabrar, koner och cavaletti. ”HINDERSTÖD MED KLÄMHÅLLARE”, står det på lappen."},
   ],
 };
@@ -2363,13 +2365,13 @@ const RIDHUSINNE = {
 STALLINNE.info=[
   /* Markörerna står inne i planens rum (`klubb.rum`), inte på gamla
      hall-koordinater söder om brandväggen som förut. */
-  {pos:[1.6,63.0], text:"Klubbrummet — rosettväggen", klubb:true,
+  {pos:[1.6,63.0], text:"Klubbrummet — rosettväggen", nyckel:"info.klubbrum", klubb:true,
    svar:"Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Här väntar man in sin lektion."},
-  {pos:[9.8,62.6], text:"Sadelkammaren", sadelkammare:true, svar:"Sadelkammaren: sadelbyglar i två rader, träns på krokar och en vit pegboard med putsgrejer. Stallet lägger fram utrustningen åt dig."},
-  {pos:[14.2,67.0], text:"Teorilektion i teorisalen", teori:true,
+  {pos:[9.8,62.6], text:"Sadelkammaren", nyckel:"info.sadelkammare", sadelkammare:true, svar:"Sadelkammaren: sadelbyglar i två rader, träns på krokar och en vit pegboard med putsgrejer. Stallet lägger fram utrustningen åt dig."},
+  {pos:[14.2,67.0], text:"Teorilektion i teorisalen", nyckel:"info.teori", teori:true,
    svar:""},
-  {pos:[6.2,5.8],  text:"Spolspiltan", spolspilta:true, svar:"Spolspiltan: gummimattor, duschblandare och slangvinda på väggen."},
-  {pos:[8.8,5.8],  text:"Spånförrådet",
+  {pos:[6.2,5.8],  text:"Spolspiltan", nyckel:"info.spolspilta", spolspilta:true, svar:"Spolspiltan: gummimattor, duschblandare och slangvinda på väggen."},
+  {pos:[8.8,5.8],  text:"Spånförrådet", nyckel:"info.spanforrad",
    svar:"Spånförrådet: Mustang kutterspån på pall i galvad bur. Härifrån hämtas spånet du strör med när boxen är mockad."},
 ];
 
@@ -2389,6 +2391,9 @@ STALLINNE.info=[
               stall: {mot:"stallinne", matt:STALLINNE}};
   const DORR=/^(dorr|port)/;
   const TEXT={ridhus:"In i ridhuset", stall:"Gå in i stallet"};
+  /* Samma texter i språkkanonen (#348): `text` är den svenska källan,
+     `nyckel` det spelaren läser på sitt språk. */
+  const NYCKEL={ridhus:"gard.in_ridhus", stall:"gard.in_stall"};
   /* Fasadens p0→p1, medurs sett utifrån — samma konvention som
      ritningen i world.js, så u betyder samma sak här som där. */
   const vagg=(r,sida)=>
@@ -2422,7 +2427,7 @@ STALLINNE.info=[
       }
       ANL.dorrar.push({
         id:bg.id+"_"+o.sida+"_"+Math.round(o.u), pos:[utx,uty],
-        text:TEXT[bg.id], mot:inne.mot, auto:true,
+        text:TEXT[bg.id], nyckel:NYCKEL[bg.id], mot:inne.mot, auto:true,
         spawn:{x:clamp(ix,0.9,inne.matt.bredd-0.9),
                y:clamp(iy,0.9,inne.matt.langd-0.9),
                rikt:Math.atan2(-n[1],-n[0])}});
@@ -2430,7 +2435,7 @@ STALLINNE.info=[
       (inne.matt.dorrar||[]).push({
         id:"ut_"+bg.id+"_"+o.sida+"_"+Math.round(o.u),
         pos:[clamp(ix,0.9,inne.matt.bredd-0.9),clamp(iy,0.9,inne.matt.langd-0.9)],
-        text:"Ut", mot:"gard", auto:true,
+        text:"Ut", nyckel:"inne.ut", mot:"gard", auto:true,
         spawn:{x:utx, y:uty, rikt:Math.atan2(n[1],n[0])}});
     }
   }
@@ -2647,7 +2652,7 @@ const SPELABSTRAKTIONER = {
        if(Array.isArray(R.info)&&!R.info.some(i=>i.laktaruppgang)){
          R.info.push({laktaruppgang:true,
            pos:[(ls.x0+ls.x1)/2, ls.y1+0.4],
-           text:"Läktaren — trappan upp",
+           text:"Läktaren — trappan upp", nyckel:"info.laktartrappa",
            svar:"Här går trappan upp till läktargången."});
        }
      }}
