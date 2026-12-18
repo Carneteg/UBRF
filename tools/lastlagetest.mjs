@@ -284,6 +284,108 @@ prova("en annan hästs box har ingen — den är inte spelarens att öppna",
 prova("och vägvisaren pekar på nästa riktiga steg — hästen, inte sadelkammaren",
   boxar.malId === "hitta_hast", `mål ${boxar.malId} · "${boxar.malVar}"`);
 
+/* ══ 7. GÅRDEN: UTEBANAN OCH SKOGSSTIGEN FÖLJER SPRÅKET (#346) ═════
+   Samma krav som sargporten efter #343: prompterna vid utebanan och
+   skogsstigen ska tala spelarens språk. Läget sätts för hand (häst vid
+   handen, skött) och listan läses direkt ur `interaktioner()`; inget
+   trycks. Grupp 2 ger stigens låsta text, grupp 3 dess uppsittning. */
+const EN = /^en/i.test(LOCALE);
+await starta();
+const gard = await ev(() => {
+  G.hastId = "blackrock_jack"; G.hastPlats = "leds"; G.hastMott = true;
+  /* Gästvägen kan hinna föra spelaren vidare; ställ henne vid utebanan. */
+  gaTill("gard", { x: UTEBANA.x, y: UTEBANA.y - 3, rikt: 0 });
+  G.skotselRes = { dagsform: 0.6, sadellage: 0.6, risker: [], omdome: "prov" };
+  const las = () => { const L = interaktioner();
+    const nara = (x, y) => (L.find(i => Math.hypot(i.pos[0] - x, i.pos[1] - y) < 0.6) || {}).text || null;
+    return { bygg: nara(UTEBANA.x + UTEBANA.w / 2 + 3, UTEBANA.y - 0.8),
+             ute: nara(UTEBANA.x + UTEBANA.w / 2, UTEBANA.y - 0.8), stig: nara(114, 118) }; };
+  const g0 = G.grupp; G.grupp = "grupp2"; const lag = las();
+  G.grupp = "grupp3"; const hog = las(); G.grupp = g0;
+  return { bygg: lag.bygg, ute: lag.ute, stigLast: lag.stig, stigOppen: hog.stig };
+});
+const ratt = EN ? { bygg: /outdoor arena/i, ute: /outdoor arena/i, stigLast: /forest trail/i, stigOppen: /forest trail/i }
+                : { bygg: /utebanan/, ute: /utebanan/, stigLast: /Skogsstigen/, stigOppen: /skogsstigen/ };
+const fel_sprak = EN ? /[åäö]|utebanan|stigen|uteritt/i : /outdoor|trail|mount/i;
+for (const k of ["bygg", "ute", "stigLast", "stigOppen"])
+  prova(`gården (${k}) talar spelarens språk`, !!gard[k] && ratt[k].test(gard[k]) && !fel_sprak.test(gard[k]), `"${gard[k]}"`);
+
+/* ══ 8. GÅRDENS DÖRRAR FÖLJER SPRÅKET (#348) ══════════════════════
+   Varje dörrmarkör på gården läses ur `interaktioner()` på sin plats.
+   Kaféets svar läses ur samma nyckel som texten. Inget trycks. */
+const dorrar = await ev(() => {
+  gaTill("gard", ANL.spawn);
+  const L = interaktioner();
+  const ut = ANL.dorrar.map(d => ({ id: d.id,
+    text: (L.find(i => i.pos === d.pos) || {}).text || null }));
+  const cafe = ANL.dorrar.find(d => d.id === "cafe");
+  return { ut, cafeInfo: cafe && cafe.infonyckel ? tSpr(cafe.infonyckel) : null };
+});
+const dorrFel = EN ? /[åäö]|ridhuset|stallet|trappan/i : /indoor|stable|stairs/i;
+prova("gården har dörrmarkörer att pröva", dorrar.ut.length >= 6, `${dorrar.ut.length} st`);
+for (const d of dorrar.ut)
+  prova(`gårdens dörr ${d.id} talar spelarens språk`,
+    !!d.text && !dorrFel.test(d.text.replace(/Café Krubban/g, "")), `"${d.text}"`);
+prova("kaféets svar talar spelarens språk",
+  !!dorrar.cafeInfo && !dorrFel.test(dorrar.cafeInfo.replace(/Café Krubban/g, "")) && /Café Krubban/.test(dorrar.cafeInfo),
+  `"${dorrar.cafeInfo}"`);
+
+/* ══ 9. UTGÅNGARNA INNE FÖLJER SPRÅKET (#350) ═════════════════════
+   Varje dörr inne i stallet och ridhuset läses ur `interaktioner()` på
+   sin plats, i sin egen scen. Inget trycks. */
+const inneDorrar = await ev(() => {
+  const ut = [];
+  for (const [scen, M] of [["stallinne", STALLINNE], ["ridhusinne", RIDHUSINNE]]) {
+    gaTill(scen, { x: M.bredd / 2, y: M.langd / 2, rikt: 0 });
+    const L = interaktioner();
+    for (const d of M.dorrar)
+      ut.push({ id: scen + ":" + d.id, text: (L.find(i => i.pos === d.pos) || {}).text || null });
+  }
+  gaTill("gard", ANL.spawn);
+  return ut;
+});
+const inneFel = EN ? /[åäö]|ridhuset|stallet|gården|\bUt\b/i : /indoor|stable|yard|\bOut\b|passage/i;
+prova("stallet och ridhuset har utgångar att pröva", inneDorrar.length >= 6, `${inneDorrar.length} st`);
+for (const d of inneDorrar)
+  prova(`utgången ${d.id} talar spelarens språk`,
+    !!d.text && !inneFel.test(d.text.replace(/Husbyvägen/g, "")), `"${d.text}"`);
+
+/* ══ 10. INFORMATIONSPUNKTERNA INNE FÖLJER SPRÅKET (#352) ═════════
+   Etiketten läses ur `interaktioner()` på plats. Svaret fångas genom att
+   `saga` byts mot en inspelare medan punktens egen `gor()` körs; punkter
+   som öppnar en egen vy (teorisalen, klubbrummet) prövas bara på etiketten. */
+const infoPunkter = await ev(() => {
+  const ut = [], riktig = window.saga;
+  for (const [scen, M] of [["stallinne", STALLINNE], ["ridhusinne", RIDHUSINNE]]) {
+    gaTill(scen, { x: M.bredd / 2, y: M.langd / 2, rikt: 0 });
+    const L = interaktioner();
+    const punkter = (M.info || []).map(i => ({ i, pos: i.pos }));
+    if (scen === "stallinne" && M.whiteboard) punkter.push({ i: { whiteboard: true }, pos: M.whiteboard.pos });
+    for (const { i, pos } of punkter) {
+      const p = L.find(x => x.pos === pos) || {};
+      let svar = null;
+      if (p.gor && !i.teori && !i.klubb && !i.whiteboard) {
+        window.saga = t => { svar = t; };
+        try { p.gor(); } finally { window.saga = riktig; }
+      }
+      ut.push({ id: scen + ":" + (i.nyckel || (i.whiteboard ? "whiteboard" : "?")), text: p.text || null, svar });
+    }
+  }
+  gaTill("gard", ANL.spawn);
+  return ut;
+});
+/* Egennamn och lappens ordagranna text står kvar på svenska. */
+const infoTvatt = t => String(t || "").replace(/Café Krubban|Påskhoppet|”HINDERSTÖD MED KLÄMHÅLLARE”/g, "");
+const infoFel = EN ? /[åäö]|\b(och|till|stallet|ridhuset|trappan)\b/i : /\b(the|stairs|stable|arena|store|room)\b/i;
+prova("stallet och ridhuset har informationspunkter att pröva", infoPunkter.length >= 9, `${infoPunkter.length} st`);
+for (const d of infoPunkter) {
+  prova(`informationspunkten ${d.id} har etikett på spelarens språk`,
+    !!d.text && !infoFel.test(infoTvatt(d.text)), `"${d.text}"`);
+  if (d.svar !== null)
+    prova(`informationspunkten ${d.id} svarar på spelarens språk`,
+      !!d.svar && !infoFel.test(infoTvatt(d.svar)), `"${d.svar}"`);
+}
+
 console.log("\nPAGEERRORS:", sidfel.length ? sidfel.slice(0, 3) : "inga");
 const fel = resultat.filter(x => !x).length;
 console.log(fel === 0 ? `\nALLA OK (${resultat.length} mätningar)` : `\n${fel} FEL av ${resultat.length}`);

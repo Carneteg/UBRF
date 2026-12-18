@@ -160,5 +160,20 @@ saga(ordfel.length === 0,
   "ordvalen: medellinjen, en halt, och inget gissat han/hon om en häst",
   ordfel.length ? ordfel.slice(0, 8).join(" · ") : `${Object.keys(W.SPRAK).length} rader`);
 
+/* 8. Rittens korta besked (#354). Webbens anrop ska gå genom nyckeln,
+      inte en hårdkodad svensk rad, och hästens namn ska stå ordagrant. */
+const gameKod = fs.readFileSync(path.join(ROT, "src/game.js"), "utf8");
+const worldKod = fs.readFileSync(path.join(ROT, "src/world.js"), "utf8");
+for (const n of ["ritt.for_nara", "ritt.rehab", "ritt.regn", "ritt.stig"])
+  saga(gameKod.includes(`sprBesked("${n}"`) && W.SPRAK[n]
+    && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+saga(worldKod.includes('tSpr("ga.kommer_inte_fram")') && W.SPRAK["ga.kommer_inte_fram"],
+  "ga.kommer_inte_fram läses ur kanonen");
+saga(W.sprakText("ritt.rehab", "en", "Chaplin").startsWith("Chaplin ")
+  && W.sprakText("ritt.rehab", "sv", "Chaplin").startsWith("Chaplin "),
+  "rehabbeskedet bär hästens namn ordagrant på båda språken",
+  W.sprakText("ritt.rehab", "en", "Chaplin"));
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

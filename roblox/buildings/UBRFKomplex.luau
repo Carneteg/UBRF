@@ -839,6 +839,7 @@ return {
 				49,
 			},
 			text = "In i ridhuset (durkplåtdörrarna)",
+			nyckel = "gard.ridhus_o",
 			mot = "ridhusinne",
 			spawn = {
 				x = 23.4,
@@ -853,6 +854,7 @@ return {
 				119.8,
 			},
 			text = "In i ridhuset (entrén)",
+			nyckel = "gard.ridhus_n",
 			mot = "ridhusinne",
 			spawn = {
 				x = 21.9,
@@ -867,8 +869,10 @@ return {
 				120.2,
 			},
 			text = "Café Krubban (trappan upp)",
+			nyckel = "gard.cafe",
 			mot = "info",
 			info = "Café Krubban har stängt för kvällen. Kolla in vyn över banan från läktaren i stället.",
+			infonyckel = "gard.cafe_info",
 		},
 		{
 			id = "stall_n",
@@ -877,6 +881,7 @@ return {
 				126.6,
 			},
 			text = "Gå in i stallet (Entré, under verandan)",
+			nyckel = "gard.stall_n",
 			mot = "stallinne",
 			spawn = {
 				x = 9.6,
@@ -891,6 +896,7 @@ return {
 				118.825,
 			},
 			text = "Gå in i stallet (dörren på gårdssidan)",
+			nyckel = "gard.stall_n2",
 			mot = "stallinne",
 			spawn = {
 				x = 1.6,
@@ -905,6 +911,7 @@ return {
 				53.45,
 			},
 			text = "Gå in i stallet (gaveldörren vid gårdsplanen)",
+			nyckel = "gard.stall_s",
 			mot = "stallinne",
 			spawn = {
 				x = 5.6,
@@ -919,6 +926,7 @@ return {
 				120.1,
 			},
 			text = "In i ridhuset",
+			nyckel = "gard.in_ridhus",
 			mot = "ridhusinne",
 			auto = true,
 			spawn = {
@@ -934,6 +942,7 @@ return {
 				109,
 			},
 			text = "In i ridhuset",
+			nyckel = "gard.in_ridhus",
 			mot = "ridhusinne",
 			auto = true,
 			spawn = {
@@ -949,6 +958,7 @@ return {
 				78.45,
 			},
 			text = "In i ridhuset",
+			nyckel = "gard.in_ridhus",
 			mot = "ridhusinne",
 			auto = true,
 			spawn = {
@@ -964,6 +974,7 @@ return {
 				40.72,
 			},
 			text = "In i ridhuset",
+			nyckel = "gard.in_ridhus",
 			mot = "ridhusinne",
 			auto = true,
 			spawn = {
@@ -979,6 +990,7 @@ return {
 				91.2,
 			},
 			text = "Gå in i stallet",
+			nyckel = "gard.in_stall",
 			mot = "stallinne",
 			auto = true,
 			spawn = {
@@ -994,6 +1006,7 @@ return {
 				53.95,
 			},
 			text = "Gå in i stallet",
+			nyckel = "gard.in_stall",
 			mot = "stallinne",
 			auto = true,
 			spawn = {
@@ -1797,9 +1810,11 @@ return {
 					68.4,
 				},
 				text = "Ut genom entrén — mot grusplanen",
+				nyckel = "inne.stall_ut_n",
 				mot = "gard",
 				inrikt = -1.570796,
 				uttext = "Gå in i stallet (Entré, under verandan)",
+				utnyckel = "gard.stall_n",
 				spawn = {
 					x = 161.6,
 					y = 126.6,
@@ -1813,9 +1828,11 @@ return {
 					64.35,
 				},
 				text = "Ut på gårdssidan",
+				nyckel = "inne.stall_ut_n2",
 				mot = "gard",
 				inrikt = 0,
 				uttext = "Gå in i stallet (dörren på gårdssidan)",
+				utnyckel = "gard.stall_n2",
 				spawn = {
 					x = 149.6,
 					y = 118.825,
@@ -1829,9 +1846,11 @@ return {
 					1.6,
 				},
 				text = "Ut till gårdsplanen — mot Husbyvägen",
+				nyckel = "inne.stall_ut_s",
 				mot = "gard",
 				inrikt = 1.570796,
 				uttext = "Gå in i stallet (gaveldörren vid gårdsplanen)",
+				utnyckel = "gard.stall_s",
 				spawn = {
 					x = 156.7,
 					y = 53.45,
@@ -1845,6 +1864,7 @@ return {
 					29.55,
 				},
 				text = "Hästgången — in i ridhuset",
+				nyckel = "inne.hastgang_ridhus",
 				mot = "ridhusinne",
 				inrikt = 3.141593,
 				inne = true,
@@ -1861,6 +1881,7 @@ return {
 					36.15,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -1876,6 +1897,7 @@ return {
 					1.6,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3240,6 +3262,7 @@ return {
 					5,
 				},
 				text = "Ut på gården",
+				nyckel = "inne.ridhus_ut",
 				mot = "gard",
 				spawn = {
 					x = 144.6,
@@ -3254,6 +3277,7 @@ return {
 					42.78,
 				},
 				text = "Hästgången — in i stallet",
+				nyckel = "inne.hastgang_stall",
 				mot = "stallinne",
 				spawn = {
 					x = 1.6,
@@ -3268,6 +3292,7 @@ return {
 					75.58,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3283,6 +3308,7 @@ return {
 					67.18,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3298,6 +3324,7 @@ return {
 					36.63,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3313,6 +3340,7 @@ return {
 					1.6,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
