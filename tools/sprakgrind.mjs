@@ -175,5 +175,16 @@ saga(W.sprakText("ritt.rehab", "en", "Chaplin").startsWith("Chaplin ")
   "rehabbeskedet bär hästens namn ordagrant på båda språken",
   W.sprakText("ritt.rehab", "en", "Chaplin"));
 
+/* 9. Klubbrummets rosettvägg (#356). Anropen går genom nyckeln och
+      placeringen formateras med samma tal på båda språken. */
+const tavKod = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8");
+for (const n of ["klubb.tom", "klubb.rubrik", "klubb.titel", "klubb.pass", "klubb.plac",
+                 "klubb.utesl", "klubb.fot", "klubb.tillbaka"])
+  saga(tavKod.includes(`sprKlubb("${n}"`) && W.SPRAK[n]
+    && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+saga(W.sprakText("klubb.plac", "sv", 3) === "3:a" && W.sprakText("klubb.plac", "en", 3) === "Place 3",
+  "placeringen: 3:a på svenska, Place 3 på engelska");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
