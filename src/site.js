@@ -2353,11 +2353,11 @@ const RIDHUSINNE = {
   info:[
     /* Lägena härleds nedan: cafétrappornas markör framför C-blocket,
        domarbåsets vid båset. */
-    {pos:[0,0], text:"Trapporna till Café Krubban", cafe:true,
+    {pos:[0,0], text:"Trapporna till Café Krubban", nyckel:"info.cafe_trappor", cafe:true,
      svar:"Café Krubban ligger ovanpå, bakom glasbandet. Trapporna går upp från läktarnivån — genom fönsterbanden ser man hela banan från borden där uppe."},
-    {pos:[0,0], text:"Domarbåset", domarbas:true,
+    {pos:[0,0], text:"Domarbåset", nyckel:"info.domarbas", domarbas:true,
      svar:"Domarbåset — härifrån döms hoppklasserna på Påskhoppet. En trappa, en pall och bästa utsikten i huset."},
-    {pos:[10.6,0.8],text:"Hinderförrådet",
+    {pos:[10.6,0.8],text:"Hinderförrådet", nyckel:"info.hinderforrad",
      svar:"Hinderförrådet: bommar i blått, vitt och rött, kandelabrar, koner och cavaletti. ”HINDERSTÖD MED KLÄMHÅLLARE”, står det på lappen."},
   ],
 };
@@ -2365,13 +2365,13 @@ const RIDHUSINNE = {
 STALLINNE.info=[
   /* Markörerna står inne i planens rum (`klubb.rum`), inte på gamla
      hall-koordinater söder om brandväggen som förut. */
-  {pos:[1.6,63.0], text:"Klubbrummet — rosettväggen", klubb:true,
+  {pos:[1.6,63.0], text:"Klubbrummet — rosettväggen", nyckel:"info.klubbrum", klubb:true,
    svar:"Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Här väntar man in sin lektion."},
-  {pos:[9.8,62.6], text:"Sadelkammaren", sadelkammare:true, svar:"Sadelkammaren: sadelbyglar i två rader, träns på krokar och en vit pegboard med putsgrejer. Stallet lägger fram utrustningen åt dig."},
-  {pos:[14.2,67.0], text:"Teorilektion i teorisalen", teori:true,
+  {pos:[9.8,62.6], text:"Sadelkammaren", nyckel:"info.sadelkammare", sadelkammare:true, svar:"Sadelkammaren: sadelbyglar i två rader, träns på krokar och en vit pegboard med putsgrejer. Stallet lägger fram utrustningen åt dig."},
+  {pos:[14.2,67.0], text:"Teorilektion i teorisalen", nyckel:"info.teori", teori:true,
    svar:""},
-  {pos:[6.2,5.8],  text:"Spolspiltan", spolspilta:true, svar:"Spolspiltan: gummimattor, duschblandare och slangvinda på väggen."},
-  {pos:[8.8,5.8],  text:"Spånförrådet",
+  {pos:[6.2,5.8],  text:"Spolspiltan", nyckel:"info.spolspilta", spolspilta:true, svar:"Spolspiltan: gummimattor, duschblandare och slangvinda på väggen."},
+  {pos:[8.8,5.8],  text:"Spånförrådet", nyckel:"info.spanforrad",
    svar:"Spånförrådet: Mustang kutterspån på pall i galvad bur. Härifrån hämtas spånet du strör med när boxen är mockad."},
 ];
 
@@ -2652,7 +2652,7 @@ const SPELABSTRAKTIONER = {
        if(Array.isArray(R.info)&&!R.info.some(i=>i.laktaruppgang)){
          R.info.push({laktaruppgang:true,
            pos:[(ls.x0+ls.x1)/2, ls.y1+0.4],
-           text:"Läktaren — trappan upp",
+           text:"Läktaren — trappan upp", nyckel:"info.laktartrappa",
            svar:"Här går trappan upp till läktargången."});
        }
      }}
