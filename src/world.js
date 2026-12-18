@@ -246,7 +246,7 @@ function stegaVandring(dt){
       if(VD.malDel!==delmal){ VD.malDel=delmal; VD.malT=0; VD.malAvst=delAvst; }
       VD.malT+=dt;
       if(VD.malT>2){
-        if(VD.malAvst-delAvst<0.2){ slutaGa(); saga("Du kommer inte fram den vägen.",2.6); }
+        if(VD.malAvst-delAvst<0.2){ slutaGa(); saga(typeof tSpr==="function"?tSpr("ga.kommer_inte_fram"):"Du kommer inte fram den vägen.",2.6); }
         VD.malT=0; VD.malAvst=delAvst;
       }
     }
