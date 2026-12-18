@@ -819,7 +819,7 @@ function stegaRitt(dt){
       /* Och hon tystnar en stund efteråt: säkerheten har sin egen röst
          och ska inte trängas med en rättelse om handen. */
       if(typeof LARARE!=="undefined")LARARE.cd=Math.max(LARARE.cd,4.5);
-      saga("För nära! Håll en hästlängd till ekipaget framför.",3.2);
+      saga(sprBesked("ritt.for_nara","För nära! Håll en hästlängd till ekipaget framför."),3.2);
     }
   }
   /* ── Gångartsfasen följer MARKEN, inte klockan ────────────────────
@@ -1167,6 +1167,11 @@ function flash(txt){const f=document.getElementById("faults");
    skickade samma text till webbläsarens svenska talsyntes. Tobias
    produktbeslut 2026-09-10 (#161): ingen röst agerar ridlärare. Texten
    är oförändrad — det var uppläsningen som togs bort, inte innehållet. */
+/* Rittens besked på spelarens språk (#354). Svenskan står kvar i anropet
+   som reserv om språkkanonen saknas; nyckeln avgör annars texten. */
+function sprBesked(nyckel,sv,...args){
+  return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
+}
 function saga(txt,dur){const s=document.getElementById("saga");
   s.textContent=txt;s.classList.add("on");G.sagaT=dur||3;}
 
@@ -1233,11 +1238,11 @@ function startaLektion(){
   if(typeof lararValjFokus==="function")lararValjFokus();
   G.moment=G.lektion[0];visaMoment();
   if(mReh.rehab)
-    saga(`${HORSES[G.hastId].namn} är på väg tillbaka efter sin skada — bara skritt och trav i dag, säger ridläraren.`,4.5);
+    saga(sprBesked("ritt.rehab",`${HORSES[G.hastId].namn} är på väg tillbaka efter sin skada — bara skritt och trav i dag, säger ridläraren.`,HORSES[G.hastId].namn),4.5);
   else if(G.plats!=="ridhus"&&G.vader&&G.vader.typ==="regn")
-    saga("Regnet gör underlaget tungt — räkna med mindre schvung och rid med marginal.",4.5);
+    saga(sprBesked("ritt.regn","Regnet gör underlaget tungt — räkna med mindre schvung och rid med marginal."),4.5);
   else if(G.plats==="stig")
-    saga("Uteritt på skogsstigen. Lydighetsövningar behöver ingen bana — grusvägar duger.",4.5);
+    saga(sprBesked("ritt.stig","Uteritt på skogsstigen. Lydighetsövningar behöver ingen bana — grusvägar duger."),4.5);
   overlay(false);document.getElementById("viewToggle").hidden=false;
 }
 /* ── P3: RITTEN I HUVUDVÄGEN ────────────────────────────────────────

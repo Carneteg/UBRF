@@ -261,6 +261,26 @@ Sprak.text = {
 		sv = "Dagens schema (whiteboarden)",
 		en = "Today's schedule (the whiteboard)",
 	},
+	["ritt.for_nara"] = {
+		sv = "För nära! Håll en hästlängd till ekipaget framför.",
+		en = "Too close! Keep a horse's length to the horse and rider in front.",
+	},
+	["ritt.rehab"] = {
+		sv = "%s är på väg tillbaka efter sin skada — bara skritt och trav i dag, säger ridläraren.",
+		en = "%s is coming back from an injury — only walk and trot today, says the riding instructor.",
+	},
+	["ritt.regn"] = {
+		sv = "Regnet gör underlaget tungt — räkna med mindre schvung och rid med marginal.",
+		en = "The rain makes the footing heavy — expect less impulsion and ride with a margin.",
+	},
+	["ritt.stig"] = {
+		sv = "Uteritt på skogsstigen. Lydighetsövningar behöver ingen bana — grusvägar duger.",
+		en = "A hack on the forest trail. Obedience exercises don't need an arena — gravel roads will do.",
+	},
+	["ga.kommer_inte_fram"] = {
+		sv = "Du kommer inte fram den vägen.",
+		en = "You can't get through that way.",
+	},
 	["falt.rid"] = {
 		sv = "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.",
 		en = "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner.",
