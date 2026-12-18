@@ -874,7 +874,9 @@ function interaktioner(){
     }
   }else if(G.scen==="ridhusinne"){
     const R=RIDHUSINNE;
-    for(const d of R.dorrar) L.push({pos:d.pos, text:d.text,
+    /* Utgångarna på spelarens språk (#350), svenska `text` som reserv. */
+    for(const d of R.dorrar) L.push({pos:d.pos,
+      text:d.nyckel&&typeof tSpr==="function"?tSpr(d.nyckel):d.text,
       gor(){gaTill(d.mot,d.spawn);}});
     for(const i of R.info) L.push({pos:i.pos, text:i.text, gor(){saga(i.svar,4.5);}});
     const sp=SPELABSTRAKTIONER.ridhus.sargport, portX=(sp.x0+sp.x1)/2;
@@ -893,7 +895,7 @@ function interaktioner(){
   }else{
     const S=STALLINNE;
     for(const d of S.dorrar) L.push({pos:d.pos,
-      text:d.text,
+      text:d.nyckel&&typeof tSpr==="function"?tSpr(d.nyckel):d.text,
       gor(){gaTill(d.mot,d.spawn);}});
     /* Ridläraren delar ut hästen — och byter den om spelaren vill.
        Bytet ska gå att hitta utan att man vet var det finns, så det

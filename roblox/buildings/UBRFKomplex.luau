@@ -1810,6 +1810,7 @@ return {
 					68.4,
 				},
 				text = "Ut genom entrén — mot grusplanen",
+				nyckel = "inne.stall_ut_n",
 				mot = "gard",
 				inrikt = -1.570796,
 				uttext = "Gå in i stallet (Entré, under verandan)",
@@ -1827,6 +1828,7 @@ return {
 					64.35,
 				},
 				text = "Ut på gårdssidan",
+				nyckel = "inne.stall_ut_n2",
 				mot = "gard",
 				inrikt = 0,
 				uttext = "Gå in i stallet (dörren på gårdssidan)",
@@ -1844,6 +1846,7 @@ return {
 					1.6,
 				},
 				text = "Ut till gårdsplanen — mot Husbyvägen",
+				nyckel = "inne.stall_ut_s",
 				mot = "gard",
 				inrikt = 1.570796,
 				uttext = "Gå in i stallet (gaveldörren vid gårdsplanen)",
@@ -1861,6 +1864,7 @@ return {
 					29.55,
 				},
 				text = "Hästgången — in i ridhuset",
+				nyckel = "inne.hastgang_ridhus",
 				mot = "ridhusinne",
 				inrikt = 3.141593,
 				inne = true,
@@ -1877,6 +1881,7 @@ return {
 					36.15,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -1892,6 +1897,7 @@ return {
 					1.6,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3256,6 +3262,7 @@ return {
 					5,
 				},
 				text = "Ut på gården",
+				nyckel = "inne.ridhus_ut",
 				mot = "gard",
 				spawn = {
 					x = 144.6,
@@ -3270,6 +3277,7 @@ return {
 					42.78,
 				},
 				text = "Hästgången — in i stallet",
+				nyckel = "inne.hastgang_stall",
 				mot = "stallinne",
 				spawn = {
 					x = 1.6,
@@ -3284,6 +3292,7 @@ return {
 					75.58,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3299,6 +3308,7 @@ return {
 					67.18,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3314,6 +3324,7 @@ return {
 					36.63,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
@@ -3329,6 +3340,7 @@ return {
 					1.6,
 				},
 				text = "Ut",
+				nyckel = "inne.ut",
 				mot = "gard",
 				auto = true,
 				spawn = {
