@@ -134,6 +134,16 @@ const SPRAK = {
   "ritt.regn": { sv: "Regnet gör underlaget tungt — räkna med mindre schvung och rid med marginal.", en: "The rain makes the footing heavy — expect less impulsion and ride with a margin." },
   "ritt.stig": { sv: "Uteritt på skogsstigen. Lydighetsövningar behöver ingen bana — grusvägar duger.", en: "A hack on the forest trail. Obedience exercises don't need an arena — gravel roads will do." },
   "ga.kommer_inte_fram": { sv: "Du kommer inte fram den vägen.", en: "You can't get through that way." },
+  /* Klubbrummets rosettvägg på spelarens språk (#356). Tävlingens namn
+     och resultat är sparade i spelarens lista och står som de sparades. */
+  "klubb.tom": { sv: "Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Rosettväggen är tom ännu — klubbtävlingen väntar.", en: "The common room: black sofas, horse photos on the panelled wall and a pink wooden pony with a real saddle. The rosette wall is still empty — the club competition is waiting." },
+  "klubb.rubrik": { sv: "Klubbrummet · rosettväggen", en: "The club room · the rosette wall" },
+  "klubb.titel": { sv: "Resultat att peka på", en: "Results worth pointing at" },
+  "klubb.pass": { sv: "pass %s", en: "session %s" },
+  "klubb.plac": { sv: "%s:a", en: "Place %s" },
+  "klubb.utesl": { sv: "utesl.", en: "elim." },
+  "klubb.fot": { sv: "Rosetterna sitter kvar mellan passen — och hästens finaste hänger på boxdörren.", en: "The rosettes stay between sessions — and the horse's best one hangs on the stall door." },
+  "klubb.tillbaka": { sv: "Tillbaka till stallet", en: "Back to the stable" },
   "falt.rid": { sv: "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.", en: "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner." },
   "falt.driv": { sv: "Driv för fyrsprång", en: "Ask for gallop" },
   "gangart.gallop": { sv: "Fyrsprång", en: "Gallop" },

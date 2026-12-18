@@ -286,22 +286,27 @@ function hastRosett(id){
   return bast?ROSETTER[bast-1]:null;
 }
 
+/* Rosettväggens text på spelarens språk (#356). Svenskan står kvar i
+   anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten. */
+function sprKlubb(nyckel,sv,...args){
+  return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
+}
 /* ── Klubbrummet: rosettväggen och resultatlistan ─────────────── */
 function visaKlubbrum(){
   const ros=(SPAR&&SPAR.rosetter)||[];
   if(!ros.length){
-    saga("Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Rosettväggen är tom ännu — klubbtävlingen väntar.",4.5);
+    saga(sprKlubb("klubb.tom","Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Rosettväggen är tom ännu — klubbtävlingen väntar."),4.5);
     return;
   }
   const rad=r=>`<tr>
     <td style="width:34px">${r.plac>=1&&r.plac<=5?rosettHTML(ROSETTER[r.plac-1],true):'<span class="dim">—</span>'}</td>
-    <td>${r.tavling}<br><span class="dim" style="font-size:12px">${HORSES[r.hast]?HORSES[r.hast].namn:r.hast} · pass ${r.pass}</span></td>
-    <td class="num">${r.plac===0?"utesl.":r.plac+":a"}<br><span class="dim" style="font-size:12px">${r.resultat}</span></td></tr>`;
+    <td>${r.tavling}<br><span class="dim" style="font-size:12px">${HORSES[r.hast]?HORSES[r.hast].namn:r.hast} · ${sprKlubb("klubb.pass","pass "+r.pass,r.pass)}</span></td>
+    <td class="num">${r.plac===0?sprKlubb("klubb.utesl","utesl."):sprKlubb("klubb.plac",r.plac+":a",r.plac)}<br><span class="dim" style="font-size:12px">${r.resultat}</span></td></tr>`;
   overlay(true,`
-  <span class="lbl">Klubbrummet · rosettväggen</span>
-  <h1 style="margin-top:8px">Resultat att peka på</h1>
+  <span class="lbl">${sprKlubb("klubb.rubrik","Klubbrummet · rosettväggen")}</span>
+  <h1 style="margin-top:8px">${sprKlubb("klubb.titel","Resultat att peka på")}</h1>
   <table style="margin-top:8px"><tbody>${ros.slice().reverse().map(rad).join("")}</tbody></table>
-  <p class="dim" style="font-size:13px;margin-top:10px">Rosetterna sitter kvar mellan passen — och hästens finaste hänger på boxdörren.</p>
-  <div class="btnrow"><button class="btn" id="bKlubbOk">Tillbaka till stallet</button></div>`);
+  <p class="dim" style="font-size:13px;margin-top:10px">${sprKlubb("klubb.fot","Rosetterna sitter kvar mellan passen — och hästens finaste hänger på boxdörren.")}</p>
+  <div class="btnrow"><button class="btn" id="bKlubbOk">${sprKlubb("klubb.tillbaka","Tillbaka till stallet")}</button></div>`);
   document.getElementById("bKlubbOk").onclick=()=>overlay(false);
 }
