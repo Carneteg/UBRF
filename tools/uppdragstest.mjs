@@ -442,7 +442,8 @@ sektion = "D: hela produktionsvägen";
   }
   const slut = await ev(() => ({ scen: G.scen, uppsutten: typeof ridUppsutten === "function" ? ridUppsutten() : null }));
   prova("E vid sargporten monterar efter korrekt förberedelse — hela vägen in i ridläge",
-    slut.scen === "lektion" && /sitt upp/i.test(sittUppPrompt || ""),
+    /* Prompten följer spelarens språk (#343): CI-webbläsaren är engelsk. */
+    slut.scen === "lektion" && /sitt upp|mount/i.test(sittUppPrompt || ""),
     `prompt ${JSON.stringify(sittUppPrompt)} → scen "${slut.scen}"`);
   prova("och varje steg på vägen hade en interaktion att trycka E på",
     steg.every(([, p]) => !!p),
