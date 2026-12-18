@@ -818,11 +818,15 @@ function hastData(id){
 function interaktioner(){
   const L=[];
   if(G.scen==="gard"){
+    /* Dörrtexterna på spelarens språk (#348). `text`/`info` är den
+       svenska källan och används om språkkanonen saknas. */
+    const dSpr=(nyckel,sv)=>nyckel&&typeof tSpr==="function"?tSpr(nyckel):sv;
     for(const d of ANL.dorrar){
+      const text=dSpr(d.nyckel,d.text);
       if(d.mot==="info"){
-        L.push({pos:d.pos, text:d.text, gor(){saga(d.info,4);}});
+        L.push({pos:d.pos, text, gor(){saga(dSpr(d.infonyckel,d.info),4);}});
       }else{
-        L.push({pos:d.pos, text:d.text, gor(){gaTill(d.mot,d.spawn);}});
+        L.push({pos:d.pos, text, gor(){gaTill(d.mot,d.spawn);}});
       }
     }
     /* Med sadlad häst vid handen kan lektionen ridas utomhus:

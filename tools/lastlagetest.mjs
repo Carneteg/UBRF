@@ -310,6 +310,26 @@ const fel_sprak = EN ? /[åäö]|utebanan|stigen|uteritt/i : /outdoor|trail|moun
 for (const k of ["bygg", "ute", "stigLast", "stigOppen"])
   prova(`gården (${k}) talar spelarens språk`, !!gard[k] && ratt[k].test(gard[k]) && !fel_sprak.test(gard[k]), `"${gard[k]}"`);
 
+/* ══ 8. GÅRDENS DÖRRAR FÖLJER SPRÅKET (#348) ══════════════════════
+   Varje dörrmarkör på gården läses ur `interaktioner()` på sin plats.
+   Kaféets svar läses ur samma nyckel som texten. Inget trycks. */
+const dorrar = await ev(() => {
+  gaTill("gard", ANL.spawn);
+  const L = interaktioner();
+  const ut = ANL.dorrar.map(d => ({ id: d.id,
+    text: (L.find(i => i.pos === d.pos) || {}).text || null }));
+  const cafe = ANL.dorrar.find(d => d.id === "cafe");
+  return { ut, cafeInfo: cafe && cafe.infonyckel ? tSpr(cafe.infonyckel) : null };
+});
+const dorrFel = EN ? /[åäö]|ridhuset|stallet|trappan/i : /indoor|stable|stairs/i;
+prova("gården har dörrmarkörer att pröva", dorrar.ut.length >= 6, `${dorrar.ut.length} st`);
+for (const d of dorrar.ut)
+  prova(`gårdens dörr ${d.id} talar spelarens språk`,
+    !!d.text && !dorrFel.test(d.text.replace(/Café Krubban/g, "")), `"${d.text}"`);
+prova("kaféets svar talar spelarens språk",
+  !!dorrar.cafeInfo && !dorrFel.test(dorrar.cafeInfo.replace(/Café Krubban/g, "")) && /Café Krubban/.test(dorrar.cafeInfo),
+  `"${dorrar.cafeInfo}"`);
+
 console.log("\nPAGEERRORS:", sidfel.length ? sidfel.slice(0, 3) : "inga");
 const fel = resultat.filter(x => !x).length;
 console.log(fel === 0 ? `\nALLA OK (${resultat.length} mätningar)` : `\n${fel} FEL av ${resultat.length}`);
