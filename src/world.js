@@ -878,7 +878,11 @@ function interaktioner(){
     for(const d of R.dorrar) L.push({pos:d.pos,
       text:d.nyckel&&typeof tSpr==="function"?tSpr(d.nyckel):d.text,
       gor(){gaTill(d.mot,d.spawn);}});
-    for(const i of R.info) L.push({pos:i.pos, text:i.text, gor(){saga(i.svar,4.5);}});
+    /* Informationspunkterna på spelarens språk (#352): etiketten under
+       `nyckel`, svaret under `nyckel+"_svar"`; svenskan är reserv. */
+    const iSpr=(nyckel,sv)=>nyckel&&typeof tSpr==="function"?tSpr(nyckel):sv;
+    for(const i of R.info) L.push({pos:i.pos, text:iSpr(i.nyckel,i.text),
+      gor(){saga(iSpr(i.nyckel&&i.nyckel+"_svar",i.svar),4.5);}});
     const sp=SPELABSTRAKTIONER.ridhus.sargport, portX=(sp.x0+sp.x1)/2;
     L.push({pos:[portX,R.bana.y+R.bana.h], text:G.leder
         ? (G.tavling&&G.tavling.typ==="hoppning"
@@ -924,13 +928,15 @@ function interaktioner(){
             gor(){r.gor();stegkortRita(true);}});
       }
     }
-    L.push({pos:S.whiteboard.pos, text:"Dagens schema (whiteboarden)",
+    /* Whiteboarden och informationspunkterna på spelarens språk (#352). */
+    const iSpr=(nyckel,sv)=>nyckel&&typeof tSpr==="function"?tSpr(nyckel):sv;
+    L.push({pos:S.whiteboard.pos, text:iSpr("info.whiteboard","Dagens schema (whiteboarden)"),
       gor(){visaSchema();}});
     for(const i of (S.info||[])){
-      L.push({pos:i.pos, text:i.text,
+      L.push({pos:i.pos, text:iSpr(i.nyckel,i.text),
         gor(){ if(i.teori)visaTeori();
           else if(i.klubb&&typeof visaKlubbrum==="function")visaKlubbrum();
-          else saga(i.svar,4.5); }});
+          else saga(iSpr(i.nyckel&&i.nyckel+"_svar",i.svar),4.5); }});
     }
   }
   return L;

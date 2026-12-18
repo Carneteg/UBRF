@@ -350,6 +350,42 @@ for (const d of inneDorrar)
   prova(`utgången ${d.id} talar spelarens språk`,
     !!d.text && !inneFel.test(d.text.replace(/Husbyvägen/g, "")), `"${d.text}"`);
 
+/* ══ 10. INFORMATIONSPUNKTERNA INNE FÖLJER SPRÅKET (#352) ═════════
+   Etiketten läses ur `interaktioner()` på plats. Svaret fångas genom att
+   `saga` byts mot en inspelare medan punktens egen `gor()` körs; punkter
+   som öppnar en egen vy (teorisalen, klubbrummet) prövas bara på etiketten. */
+const infoPunkter = await ev(() => {
+  const ut = [], riktig = window.saga;
+  for (const [scen, M] of [["stallinne", STALLINNE], ["ridhusinne", RIDHUSINNE]]) {
+    gaTill(scen, { x: M.bredd / 2, y: M.langd / 2, rikt: 0 });
+    const L = interaktioner();
+    const punkter = (M.info || []).map(i => ({ i, pos: i.pos }));
+    if (scen === "stallinne" && M.whiteboard) punkter.push({ i: { whiteboard: true }, pos: M.whiteboard.pos });
+    for (const { i, pos } of punkter) {
+      const p = L.find(x => x.pos === pos) || {};
+      let svar = null;
+      if (p.gor && !i.teori && !i.klubb && !i.whiteboard) {
+        window.saga = t => { svar = t; };
+        try { p.gor(); } finally { window.saga = riktig; }
+      }
+      ut.push({ id: scen + ":" + (i.nyckel || (i.whiteboard ? "whiteboard" : "?")), text: p.text || null, svar });
+    }
+  }
+  gaTill("gard", ANL.spawn);
+  return ut;
+});
+/* Egennamn och lappens ordagranna text står kvar på svenska. */
+const infoTvatt = t => String(t || "").replace(/Café Krubban|Påskhoppet|”HINDERSTÖD MED KLÄMHÅLLARE”/g, "");
+const infoFel = EN ? /[åäö]|\b(och|till|stallet|ridhuset|trappan)\b/i : /\b(the|stairs|stable|arena|store|room)\b/i;
+prova("stallet och ridhuset har informationspunkter att pröva", infoPunkter.length >= 9, `${infoPunkter.length} st`);
+for (const d of infoPunkter) {
+  prova(`informationspunkten ${d.id} har etikett på spelarens språk`,
+    !!d.text && !infoFel.test(infoTvatt(d.text)), `"${d.text}"`);
+  if (d.svar !== null)
+    prova(`informationspunkten ${d.id} svarar på spelarens språk`,
+      !!d.svar && !infoFel.test(infoTvatt(d.svar)), `"${d.svar}"`);
+}
+
 console.log("\nPAGEERRORS:", sidfel.length ? sidfel.slice(0, 3) : "inga");
 const fel = resultat.filter(x => !x).length;
 console.log(fel === 0 ? `\nALLA OK (${resultat.length} mätningar)` : `\n${fel} FEL av ${resultat.length}`);
