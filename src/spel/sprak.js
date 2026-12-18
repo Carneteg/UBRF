@@ -96,6 +96,15 @@ const SPRAK = {
   "gard.stall_n2": { sv: "Gå in i stallet (dörren på gårdssidan)", en: "Go into the stable (the door on the yard side)" },
   "gard.stall_s": { sv: "Gå in i stallet (gaveldörren vid gårdsplanen)", en: "Go into the stable (the gable door by the yard)" },
   "gard.in_stall": { sv: "Gå in i stallet", en: "Go into the stable" },
+  /* Utgångarna inne i stallet och ridhuset (#350). Svenskan är exakt
+     texten i site.js; Husbyvägen är ett platsnamn och översätts inte. */
+  "inne.stall_ut_n": { sv: "Ut genom entrén — mot grusplanen", en: "Out through the entrance — towards the gravel yard" },
+  "inne.stall_ut_n2": { sv: "Ut på gårdssidan", en: "Out on the yard side" },
+  "inne.stall_ut_s": { sv: "Ut till gårdsplanen — mot Husbyvägen", en: "Out to the yard — towards Husbyvägen" },
+  "inne.hastgang_ridhus": { sv: "Hästgången — in i ridhuset", en: "The horse passage — into the indoor arena" },
+  "inne.hastgang_stall": { sv: "Hästgången — in i stallet", en: "The horse passage — into the stable" },
+  "inne.ridhus_ut": { sv: "Ut på gården", en: "Out to the yard" },
+  "inne.ut": { sv: "Ut", en: "Out" },
   "falt.rid": { sv: "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.", en: "Canter straight down a long side. Ask for more pace again to gallop. We slow down before the corner." },
   "falt.driv": { sv: "Driv för fyrsprång", en: "Ask for gallop" },
   "gangart.gallop": { sv: "Fyrsprång", en: "Gallop" },

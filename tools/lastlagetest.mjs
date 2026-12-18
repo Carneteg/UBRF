@@ -330,6 +330,26 @@ prova("kaféets svar talar spelarens språk",
   !!dorrar.cafeInfo && !dorrFel.test(dorrar.cafeInfo.replace(/Café Krubban/g, "")) && /Café Krubban/.test(dorrar.cafeInfo),
   `"${dorrar.cafeInfo}"`);
 
+/* ══ 9. UTGÅNGARNA INNE FÖLJER SPRÅKET (#350) ═════════════════════
+   Varje dörr inne i stallet och ridhuset läses ur `interaktioner()` på
+   sin plats, i sin egen scen. Inget trycks. */
+const inneDorrar = await ev(() => {
+  const ut = [];
+  for (const [scen, M] of [["stallinne", STALLINNE], ["ridhusinne", RIDHUSINNE]]) {
+    gaTill(scen, { x: M.bredd / 2, y: M.langd / 2, rikt: 0 });
+    const L = interaktioner();
+    for (const d of M.dorrar)
+      ut.push({ id: scen + ":" + d.id, text: (L.find(i => i.pos === d.pos) || {}).text || null });
+  }
+  gaTill("gard", ANL.spawn);
+  return ut;
+});
+const inneFel = EN ? /[åäö]|ridhuset|stallet|gården|\bUt\b/i : /indoor|stable|yard|\bOut\b|passage/i;
+prova("stallet och ridhuset har utgångar att pröva", inneDorrar.length >= 6, `${inneDorrar.length} st`);
+for (const d of inneDorrar)
+  prova(`utgången ${d.id} talar spelarens språk`,
+    !!d.text && !inneFel.test(d.text.replace(/Husbyvägen/g, "")), `"${d.text}"`);
+
 console.log("\nPAGEERRORS:", sidfel.length ? sidfel.slice(0, 3) : "inga");
 const fel = resultat.filter(x => !x).length;
 console.log(fel === 0 ? `\nALLA OK (${resultat.length} mätningar)` : `\n${fel} FEL av ${resultat.length}`);
