@@ -186,5 +186,25 @@ for (const n of ["klubb.tom", "klubb.rubrik", "klubb.titel", "klubb.pass", "klub
 saga(W.sprakText("klubb.plac", "sv", 3) === "3:a" && W.sprakText("klubb.plac", "en", 3) === "Place 3",
   "placeringen: 3:a på svenska, Place 3 på engelska");
 
+/* 10. Resultatskärmen efter tävlingen (#358). Alla anrop går genom
+       nyckeln, och omdömet bär hästens namn på båda språken. */
+const tavNycklar = ["tavres.lbl", "tavres.ute", "tavres.vann", "tavres.plac3", "tavres.plac5",
+  "tavres.ingen", "tavres.lista", "tavres.du_namn", "tavres.du", "tavres.utesl", "tavres.fel",
+  "tavres.rosett_hangs", "tavres.rosett_regel", "tavres.ute_ej", "tavres.din_plac",
+  "tavres.prot_hopp", "tavres.felfri", "tavres.prot_dressyr", "tavres.totalt",
+  "tavres.saga_rosett", "tavres.saga_ingen"];
+for (const n of tavNycklar)
+  saga(tavKod.includes(`S("${n}"`) && W.SPRAK[n] && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+for (let i = 1; i <= 5; i++)
+  saga(W.SPRAK["tavres.pris" + i] && W.sprakText("tavres.pris" + i, "sv") !== W.sprakText("tavres.pris" + i, "en"),
+    `tavres.pris${i} finns och skiljer sig mellan språken`);
+saga(tavKod.includes('S("tavres.pris"+plac'), "rosettens namn läses ur kanonen");
+saga(W.sprakText("tavres.plac3", "sv", "Chaplin").includes("Chaplins boxdörr")
+  && W.sprakText("tavres.plac3", "en", "Chaplin").includes("Chaplin's stall door"),
+  "omdömet bär hästens namn med rätt genitiv på båda språken");
+saga(W.sprakText("tavres.din_plac", "en", 4, 7) === "Your place: 4 of 7.",
+  "placeringen räknas in i rätt ordning");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
