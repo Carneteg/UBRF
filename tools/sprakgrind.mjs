@@ -206,5 +206,19 @@ saga(W.sprakText("tavres.plac3", "sv", "Chaplin").includes("Chaplins boxdörr")
 saga(W.sprakText("tavres.din_plac", "en", 4, 7) === "Your place: 4 of 7.",
   "placeringen räknas in i rätt ordning");
 
+/* 11. Första passets genomgång och tangentremsan (#360). Varje post bär
+       en nyckel, och nyckelns svenska är postens svenska ordagrant. */
+const introKod = fs.readFileSync(path.join(ROT, "src/intro.js"), "utf8");
+const introPoster = [...introKod.matchAll(/(?:txt|sag):"([^"]+)"[^\n]*?n:"([^"]+)"|n:"([^"]+)",\n\s*sag:"([^"]+)"/g)]
+  .map(m => m[2] ? [m[2], m[1]] : [m[3], m[4]]);
+saga(introPoster.length === 19, "19 poster i introt bär nyckel", introPoster.length);
+for (const [n, sv] of introPoster)
+  saga(W.SPRAK[n] && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+saga(introKod.includes('introText({n:"intro.resten"}') && W.SPRAK["intro.resten"],
+  "avslutningsrepliken läses ur kanonen");
+saga(!/saga\([^)]*\.sag,/.test(introKod.replace(/introText\([^)]*\)/g, "")),
+  "ingen replik i introt går förbi nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
