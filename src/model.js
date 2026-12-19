@@ -847,25 +847,29 @@ function utvarderaSkotsel(sk,forlatande,stallro){
 }
 
 /* ── CourseJudge (bedömning A, låg klass) ── */
+/* #366: varje protokollrad sparas också som nyckel + argument i
+   `r.rader`, så att resultatskärmen kan visa raden på spelarens språk.
+   `r.protokoll` är oförändrad svensk text — den är facit och reserv. */
 function domaRitt(handelser,tid,lagKlass){
   const r={hinderfel:0,tidsfel:0,totalfel:0,utesluten:false,anledning:null,
-    olydnader:0,nedslag:0,tid,tillatenTid:180,protokoll:[]};
-  const uteslut=v=>{if(!r.utesluten){r.utesluten=true;r.anledning=v;r.protokoll.push("UTESLUTEN — "+v);}};
+    olydnader:0,nedslag:0,tid,tillatenTid:180,protokoll:[],rader:[]};
+  const rad=(sv,k,...a)=>{r.protokoll.push(sv);r.rader.push({k,a,sv});};
+  const uteslut=(v,k)=>{if(!r.utesluten){r.utesluten=true;r.anledning=v;rad("UTESLUTEN — "+v,"dom.utesluten",{k,sv:v});}};
   for(const h of handelser){
     if(r.utesluten)break;
     if(h.typ==="nedslag"){r.nedslag++;r.hinderfel+=4;
-      r.protokoll.push(`Hinder ${h.hinder}: nedslag, 4 fel`);}
+      rad(`Hinder ${h.hinder}: nedslag, 4 fel`,"dom.nedslag",h.hinder);}
     else if(h.typ==="olydnad"){r.olydnader++;
-      if(r.olydnader===1){r.hinderfel+=4;r.protokoll.push(`Hinder ${h.hinder}: första olydnaden, 4 fel`);}
+      if(r.olydnader===1){r.hinderfel+=4;rad(`Hinder ${h.hinder}: första olydnaden, 4 fel`,"dom.olydnad1",h.hinder);}
       else if(r.olydnader===2){
-        if(lagKlass){r.hinderfel+=8;r.protokoll.push(`Hinder ${h.hinder}: andra olydnaden, 8 fel — ritten fortsätter (låg klass)`);}
-        else uteslut("andra olydnaden");}
-      else uteslut("tredje olydnaden");}
-    else if(h.typ==="avfallning")uteslut("avfallning");
-    if(!r.utesluten&&r.hinderfel>16)uteslut("mer än 16 hinderfel");
+        if(lagKlass){r.hinderfel+=8;rad(`Hinder ${h.hinder}: andra olydnaden, 8 fel — ritten fortsätter (låg klass)`,"dom.olydnad2_lag",h.hinder);}
+        else uteslut("andra olydnaden","dom.ute_olydnad2");}
+      else uteslut("tredje olydnaden","dom.ute_olydnad3");}
+    else if(h.typ==="avfallning")uteslut("avfallning","dom.ute_avfallning");
+    if(!r.utesluten&&r.hinderfel>16)uteslut("mer än 16 hinderfel","dom.ute_hinderfel");
   }
-  if(!r.utesluten&&tid>r.tillatenTid)uteslut("överskriden tillåten tid");
+  if(!r.utesluten&&tid>r.tillatenTid)uteslut("överskriden tillåten tid","dom.ute_tid");
   r.totalfel=r.hinderfel+r.tidsfel;
-  if(!r.utesluten&&r.totalfel===0)r.protokoll.push(`Felfritt på ${tid.toFixed(1)} sekunder.`);
+  if(!r.utesluten&&r.totalfel===0)rad(`Felfritt på ${tid.toFixed(1)} sekunder.`,"dom.felfritt",tid.toFixed(1));
   return r;
 }
