@@ -454,52 +454,59 @@ function avslutaSkotsel(){
   },HORSES[G.hastId].forlatande,G.stallro);
   /* Individen: gårdagens skötsel sitter i kroppen, och en häst som
      gick lektion nyss är inte utvilad. */
+  /* Skärmens text på spelarens språk (#370). Svenskan står kvar som
+     reserv och är den text som stod här före ändringen; decimalkomma bara
+     på svenska. Regler och siffror är orörda. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const dec=(v,d)=>{const t=v.toFixed(d);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
   const m0=hastminne(G.hastId);
   const trott=m0.pass>0&&m0.sistaPassNr===SPAR.pass;
-  let igarRad="första passet på länge", vilaRad="utvilad";
+  let igarRad=S("skotres.igar_forsta","första passet på länge"), vilaRad=S("skotres.vila_utvilad","utvilad");
   if(typeof m0.sistaForm==="number"){
     res.dagsform=clamp(res.dagsform+(m0.sistaForm-0.66)*0.18,0,1);
-    igarRad=m0.sistaForm.toFixed(2).replace(".",",")
-      +(m0.sistaForm>=0.72?" — det sitter i":m0.sistaForm<0.55?" — slarvet sitter i":"");
+    const f=dec(m0.sistaForm,2);
+    igarRad=m0.sistaForm>=0.72?S("skotres.igar_sitter",f+" — det sitter i",f)
+      :m0.sistaForm<0.55?S("skotres.igar_slarv",f+" — slarvet sitter i",f):f;
   }
-  if(trott){res.dagsform=clamp(res.dagsform-0.08,0,1);vilaRad="gick lektion nyss (−0,08)";}
+  if(trott){res.dagsform=clamp(res.dagsform-0.08,0,1);vilaRad=S("skotres.vila_trott","gick lektion nyss (−0,08)",dec(0.08,2));}
   /* Leran från hagen: spolad häst går att sköta, olerad gör det inte. */
-  let lerRad="torr efter hagen";
+  let lerRad=S("skotres.ler_torr","torr efter hagen");
   if(G.spolad>=0.8&&!G.lerig){res.dagsform=clamp(res.dagsform+0.03,0,1);
-    lerRad="avspolad i spiltan (+0,03)";}
+    lerRad=S("skotres.ler_spolad","avspolad i spiltan (+0,03)",dec(0.03,2));}
   else if(G.lerig){res.dagsform=clamp(res.dagsform-0.09,0,1);
     res.risker.push("lera_kvar");
-    lerRad="lera kvar på benen (−0,09)";
+    lerRad=S("skotres.ler_kvar","lera kvar på benen (−0,09)",dec(0.09,2));
+    res.omdomeId="lera";
     res.omdome="Du sköter ingen häst genom leran. Spola av benen i spiltan innan du borstar nästa gång.";}
   /* Fel utrustning räknades men kostade ingenting. Nu gör den det: varje
      vända tillbaka till sadelkammaren är en häst som står uppbunden och
      väntar, och det syns på dagsformen. Priset är litet — poängen är att
      misstaget inte glöms bort utan får ett skäl. */
-  let utrRad="rätt sadel och träns direkt";
+  let utrRad=S("skotres.utr_ratt","rätt sadel och träns direkt");
   if(G.felUtrustning>0){
     res.dagsform=clamp(res.dagsform-0.03*Math.min(G.felUtrustning,3),0,1);
-    utrRad=`fel utrustning ${G.felUtrustning} gång${G.felUtrustning>1?"er":""} `
-      +`(−${(0.03*Math.min(G.felUtrustning,3)).toFixed(2).replace(".",",")}) — `
-      +`hästen stod uppbunden och väntade`;
+    const n=G.felUtrustning, avdr=dec(0.03*Math.min(n,3),2);
+    utrRad=S(n>1?"skotres.utr_fel_flera":"skotres.utr_fel_en",
+      `fel utrustning ${n} gång${n>1?"er":""} (−${avdr}) — hästen stod uppbunden och väntade`,n,avdr);
   }
   /* Att komma rakt bakifrån skrämmer henne, och det sitter i hela
      passet. Det är den enda regeln på en ridskola som kan sluta illa. */
-  let gangRad="du gick fram där hästen kunde se dig";
+  let gangRad=S("skotres.gang_ok","du gick fram där hästen kunde se dig");
   if(visitSkrammd()){
     res.dagsform=clamp(res.dagsform-0.07,0,1);
     res.risker.push("skrammd_bakifran");
-    gangRad="du kom rakt bakifrån (−0,07) — hästen rycker till";
-  }else if(VIS.gang<0)gangRad="du gick rakt på utan att hälsa";
+    gangRad=S("skotres.gang_bakifran","du kom rakt bakifrån (−0,07) — hästen rycker till",dec(0.07,2));
+  }else if(VIS.gang<0)gangRad=S("skotres.gang_rakt","du gick rakt på utan att hälsa");
   /* Visiteringen ska löna sig, inte bara straffa. Hittade du något och
      sa till får hon en bättre dag — det är hela poängen med att titta. */
-  let visRad="inget att anmärka";
+  let visRad=S("skotres.vis_inget","inget att anmärka");
   if(visitMissat()){
     if(!res.risker.includes("missat_skav"))res.risker.push("missat_skav");
-    visRad=VIS.sedd.has(VIS.fynd)?"du såg det och lät det vara"
-      :"du hann inte gå igenom allt";
+    visRad=VIS.sedd.has(VIS.fynd)?S("skotres.vis_lat","du såg det och lät det vara")
+      :S("skotres.vis_hann","du hann inte gå igenom allt");
   }else if(VIS.fynd){
     res.dagsform=clamp(res.dagsform+0.05,0,1);
-    visRad="du hittade det och sa till (+0,05)";
+    visRad=S("skotres.vis_hittade","du hittade det och sa till (+0,05)",dec(0.05,2));
   }
   G.dagsform=res.dagsform;G.sadellage=res.sadellage;G.skotselRes=res;
   /* Skötseln ger hästkunskap. Måttet är dagsformen du lyckades lämna
@@ -520,31 +527,34 @@ function avslutaSkotsel(){
   if(typeof ridNollstallHjalp==="function")ridNollstallHjalp();
   initNPC();
   G.px=10;G.py=52;G.rikt=-Math.PI/2;
+  const hn=HORSES[G.hastId].namn;
+  /* Riskernas id visas som text; ett okänt id faller tillbaka på det
+     gamla sättet (understreck blir mellanslag). */
+  const riskTxt=id=>S("skotres.risk_"+id,id.replaceAll("_"," "));
   overlay(true,`
-  <span class="lbl">Ridläraren tittar på ${HORSES[G.hastId].namn}</span>
+  <span class="lbl">${S("skotres.lbl","Ridläraren tittar på "+hn,hn)}</span>
   <p class="humor">${humorText(G.hastId,G.humor)}</p>
-  <h1 style="margin-top:8px" ${res.dagsform<0.55?'class="red"':""}>”${res.omdome}”</h1>
+  <h1 style="margin-top:8px" ${res.dagsform<0.55?'class="red"':""}>”${res.omdomeId?S("skotres.omd_"+res.omdomeId,res.omdome):res.omdome}”</h1>
   <table><tbody>
-    <tr><td>Dagsform</td><td class="num">${res.dagsform.toFixed(2).replace(".",",")}</td></tr>
-    <tr><td>Sadelläge</td><td class="num">${res.sadellage.toFixed(2).replace(".",",")}</td></tr>
-    <tr><td>Risker under lektionen</td><td class="num">${res.risker.length?res.risker.join(", ").replaceAll("_"," "):"inga"}</td></tr>
-    <tr><td>Gårdagens dagsform</td><td class="num">${igarRad}</td></tr>
-    <tr><td>Vila</td><td class="num">${vilaRad}</td></tr>
-    <tr><td>Benen efter hagen</td><td class="num">${lerRad}</td></tr>
-    <tr><td>Utrustningen</td><td class="num">${utrRad}</td></tr>
-    <tr><td>Framgången till hästen</td><td class="num">${gangRad}</td></tr>
-    <tr><td>Visiteringen</td><td class="num">${visRad}</td></tr>
-    <tr><td>Boxen mockad</td><td class="num">${Math.round(sys.mockat*100)} %</td></tr>
-    <tr><td>Fodrat efter schema</td><td class="num">${Math.round(sys.fodrat*100)} %</td></tr>
-    <tr><td>Stallro</td><td class="num">${G.stallro.toFixed(2).replace(".",",")}</td></tr>
-    <tr><td>Tid i stallet</td><td class="num">${Math.round(tid)} s</td></tr>
+    <tr><td>${S("skotres.dagsform","Dagsform")}</td><td class="num">${dec(res.dagsform,2)}</td></tr>
+    <tr><td>${S("skotres.sadellage","Sadelläge")}</td><td class="num">${dec(res.sadellage,2)}</td></tr>
+    <tr><td>${S("skotres.risker","Risker under lektionen")}</td><td class="num">${res.risker.length?res.risker.map(riskTxt).join(", "):S("skotres.inga","inga")}</td></tr>
+    <tr><td>${S("skotres.igar","Gårdagens dagsform")}</td><td class="num">${igarRad}</td></tr>
+    <tr><td>${S("skotres.vila","Vila")}</td><td class="num">${vilaRad}</td></tr>
+    <tr><td>${S("skotres.benen","Benen efter hagen")}</td><td class="num">${lerRad}</td></tr>
+    <tr><td>${S("skotres.utrustning","Utrustningen")}</td><td class="num">${utrRad}</td></tr>
+    <tr><td>${S("skotres.framgang","Framgången till hästen")}</td><td class="num">${gangRad}</td></tr>
+    <tr><td>${S("skotres.visitering","Visiteringen")}</td><td class="num">${visRad}</td></tr>
+    <tr><td>${S("skotres.mockad","Boxen mockad")}</td><td class="num">${Math.round(sys.mockat*100)} %</td></tr>
+    <tr><td>${S("skotres.fodrat","Fodrat efter schema")}</td><td class="num">${Math.round(sys.fodrat*100)} %</td></tr>
+    <tr><td>${S("skotres.stallro","Stallro")}</td><td class="num">${dec(G.stallro,2)}</td></tr>
+    <tr><td>${S("skotres.tid","Tid i stallet")}</td><td class="num">${Math.round(tid)} s</td></tr>
   </tbody></table>
   ${sys.mockat<0.99||sys.fodrat<0.99?`<div class="note bad" style="font-size:13px">${
-    sys.mockat<0.99?"Boxen är inte färdigmockad. ":""}${
-    sys.fodrat<0.99?"Fodringen stämmer inte med schemat. ":""}Det sänker stallron — hästen känner av oredan.</div>`:""}
-  <p class="dim" style="font-size:13.5px">Dagsformen skalar hela avsprångskvaliteten i hoppningen,
-  och sadelläget sätter tak på lösgjordheten. Det är därför de tjugo minuterna före lektionen finns.</p>
-  <div class="btnrow"><button class="btn" id="bLek">Led ${HORSES[G.hastId].namn} ut till lektionen</button></div>`);
+    sys.mockat<0.99?S("skotres.ej_mockat","Boxen är inte färdigmockad. "):""}${
+    sys.fodrat<0.99?S("skotres.ej_fodrat","Fodringen stämmer inte med schemat. "):""}${S("skotres.oreda","Det sänker stallron — hästen känner av oredan.")}</div>`:""}
+  <p class="dim" style="font-size:13.5px">${S("skotres.varfor","Dagsformen skalar hela avsprångskvaliteten i hoppningen, och sadelläget sätter tak på lösgjordheten. Det är därför de tjugo minuterna före lektionen finns.")}</p>
+  <div class="btnrow"><button class="btn" id="bLek">${S("skotres.led_ut","Led "+hn+" ut till lektionen",hn)}</button></div>`);
   document.getElementById("bLek").onclick=()=>{overlay(false);
     G.hastPlats="leds";VD.spår.length=0;
     const gIdx=GRUPPSTEGE.indexOf(G.grupp);
