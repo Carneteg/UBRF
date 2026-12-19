@@ -78,8 +78,11 @@ function ritaIntroTangenter(){
   if(!introVisaTangenter()){ el.hidden=true; return; }
   el.hidden=false;
   const nya=introTangenter();
-  if(el.dataset.n===String(nya.length))return;      // ritas om bara när den ändras
-  el.dataset.n=String(nya.length);
+  /* Ritas om bara när raderna eller språket ändras (#360): språkknappen
+     byter window.SPRAKET utan att antalet rader ändras. */
+  const nyckel=nya.length+"|"+((typeof window!=="undefined"&&window.SPRAKET)||"");
+  if(el.dataset.n===nyckel)return;
+  el.dataset.n=nyckel;
   el.innerHTML=nya.map(t=>`<div class="tRad">`
     +t.k.split(" ").map(k=>`<kbd>${k}</kbd>`).join("")
     +`<span>${introText(t)}</span></div>`).join("");

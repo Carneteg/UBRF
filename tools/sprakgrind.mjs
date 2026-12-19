@@ -217,6 +217,8 @@ for (const [n, sv] of introPoster)
     `${n}: svenskan ordagrann, engelskan egen`);
 saga(introKod.includes('introText({n:"intro.resten"}') && W.SPRAK["intro.resten"],
   "avslutningsrepliken läses ur kanonen");
+saga(/dataset\.n=nyckel/.test(introKod) && /SPRAKET/.test(introKod.slice(introKod.indexOf("function ritaIntroTangenter"))),
+  "tangentremsan ritas om när spelaren byter språk");
 saga(!/saga\([^)]*\.sag,/.test(introKod.replace(/introText\([^)]*\)/g, "")),
   "ingen replik i introt går förbi nyckeln");
 
