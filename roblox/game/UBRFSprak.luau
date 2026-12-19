@@ -401,6 +401,46 @@ Sprak.text = {
 		sv = "Felfri runda.",
 		en = "Clear round.",
 	},
+	["dom.nedslag"] = {
+		sv = "Hinder %s: nedslag, 4 fel",
+		en = "Fence %s: knock-down, 4 faults",
+	},
+	["dom.olydnad1"] = {
+		sv = "Hinder %s: första olydnaden, 4 fel",
+		en = "Fence %s: first disobedience, 4 faults",
+	},
+	["dom.olydnad2_lag"] = {
+		sv = "Hinder %s: andra olydnaden, 8 fel — ritten fortsätter (låg klass)",
+		en = "Fence %s: second disobedience, 8 faults — the round continues (low class)",
+	},
+	["dom.utesluten"] = {
+		sv = "UTESLUTEN — %s",
+		en = "ELIMINATED — %s",
+	},
+	["dom.ute_olydnad2"] = {
+		sv = "andra olydnaden",
+		en = "second disobedience",
+	},
+	["dom.ute_olydnad3"] = {
+		sv = "tredje olydnaden",
+		en = "third disobedience",
+	},
+	["dom.ute_avfallning"] = {
+		sv = "avfallning",
+		en = "fall",
+	},
+	["dom.ute_hinderfel"] = {
+		sv = "mer än 16 hinderfel",
+		en = "more than 16 jumping faults",
+	},
+	["dom.ute_tid"] = {
+		sv = "överskriden tillåten tid",
+		en = "time allowed exceeded",
+	},
+	["dom.felfritt"] = {
+		sv = "Felfritt på %s sekunder.",
+		en = "Clear in %s seconds.",
+	},
 	["tavres.prot_dressyr"] = {
 		sv = "Protokoll — betyg per moment (0–10)",
 		en = "Score sheet — marks per movement (0–10)",

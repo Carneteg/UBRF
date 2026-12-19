@@ -251,7 +251,7 @@ function visaTavlingsResultat(dom){
       ${t.typ==="hoppning"
         ?`<div class="lbl" style="margin:12px 0 6px">${S("tavres.prot_hopp","Protokoll — bedömning A")}</div>
           <ul style="font-size:12.5px;font-family:'IBM Plex Mono',monospace;line-height:1.7">${
-            dom.protokoll.map(r2=>`<li>${r2}</li>`).join("")||`<li>${S("tavres.felfri","Felfri runda.")}</li>`}</ul>`
+            (dom.rader||dom.protokoll.map(sv=>({sv}))).map(r2=>`<li>${domRad(r2)}</li>`).join("")||`<li>${S("tavres.felfri","Felfri runda.")}</li>`}</ul>`
         :`<div class="lbl" style="margin:12px 0 6px">${S("tavres.prot_dressyr","Protokoll — betyg per moment (0–10)")}</div>
           <table><tbody>${momRows}
           <tr><td><b style="color:var(--ink)">${S("tavres.totalt","Totalt")}</b></td>
@@ -293,6 +293,14 @@ function hastRosett(id){
    anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten. */
 function sprKlubb(nyckel,sv,...args){
   return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
+}
+/* Domarprotokollets rad på spelarens språk (#366). Raden bär nyckel och
+   argument från domaRitt; uteslutningens skäl är själv en nyckel. Den
+   svenska raden står kvar som reserv. */
+function domRad(rad){
+  if(!rad||!rad.k||typeof tSpr!=="function")return rad?rad.sv:"";
+  const a=(rad.a||[]).map(x=>x&&typeof x==="object"?sprKlubb(x.k,x.sv):x);
+  return sprKlubb(rad.k,rad.sv,...a);
 }
 /* ── Klubbrummet: rosettväggen och resultatlistan ─────────────── */
 function visaKlubbrum(){
