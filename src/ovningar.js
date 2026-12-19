@@ -189,34 +189,32 @@ function visaTraningsbok(fran){
   const kap=KUNSKAP.map(K=>`<button class="tb-rad" data-k="${K.id}">${K.titel}</button>`).join("");
   const ovn=OVNINGAR.map(o=>`<button class="tb-rad" data-o="${o.id}">
     ${o.namn} <span class="dim">· ${o.gangart} · ${o.niva}</span></button>`).join("");
+  const S=sprBok;
   overlay(true,`
-  <span class="lbl">Träningsboken · efter Markus Ridhandbok (markusholst.com)</span>
-  <h1 style="margin-top:8px">Allt du behöver veta</h1>
-  <p class="dim" style="font-size:13.5px">Kunskapen och övningarna nedan följer ridhandbokens
-  uppbyggnad — fem grundkommandon, formen, övergångarna, skolorna. Texterna är spelets egna.
-  Lektionens moment hämtas härifrån.</p>
+  <span class="lbl">${S("bok.lbl","Träningsboken · efter Markus Ridhandbok (markusholst.com)")}</span>
+  <h1 style="margin-top:8px">${S("bok.titel","Allt du behöver veta")}</h1>
+  <p class="dim" style="font-size:13.5px">${S("bok.inledning","Kunskapen och övningarna nedan följer ridhandbokens uppbyggnad — fem grundkommandon, formen, övergångarna, skolorna. Texterna är spelets egna. Lektionens moment hämtas härifrån.")}</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:12px">
-    <div><div class="lbl" style="margin-bottom:6px">Hästkunskap</div>${kap}</div>
-    <div><div class="lbl" style="margin-bottom:6px">Övningsbanken · ${OVNIN_ANTAL()} övningar</div>
+    <div><div class="lbl" style="margin-bottom:6px">${S("bok.kunskap","Hästkunskap")}</div>${kap}</div>
+    <div><div class="lbl" style="margin-bottom:6px">${S("bok.ovningsbanken","Övningsbanken · "+OVNIN_ANTAL()+" övningar",OVNIN_ANTAL())}</div>
       <div style="max-height:46vh;overflow:auto">${ovn}</div></div>
   </div>
-  <div class="lbl" style="margin-top:22px;margin-bottom:6px">Tangenter</div>
+  <div class="lbl" style="margin-top:22px;margin-bottom:6px">${S("bok.tangenter","Tangenter")}</div>
   <div class="keys">${
     (typeof TANGENTSTEG!=="undefined"?TANGENTSTEG:[]).map(t=>{
       const av=(typeof introNiva==="function")&&t.fran>introNiva();
       return `<div${av?' class="dim"':''}>`
         +t.k.split(" ").map(k=>`<kbd>${k}</kbd>`).join("")+" "+(typeof introText==="function"?introText(t):t.txt)
-        +(av?` <span class="dim">(från ${GRUPPNAMN[GRUPPSTEGE[t.fran]]})</span>`:"")
+        +(av?` <span class="dim">${S("bok.fran","(från "+GRUPPNAMN[GRUPPSTEGE[t.fran]]+")",GRUPPNAMN[GRUPPSTEGE[t.fran]])}</span>`:"")
         +`</div>`;}).join("")
   }${
     (typeof TANGENTOVRIGA!=="undefined"?TANGENTOVRIGA:[])
       .map(t=>`<div><kbd>${t.k}</kbd> ${typeof introText==="function"?introText(t):t.txt}</div>`).join("")
-  }<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gå — till fots</div>
-   <div><kbd>E</kbd> interagera (dörrar, ridlärare, box)</div>
-   <div><kbd>Shift</kbd> jogga — till fots</div></div>
-  <p class="dim" style="font-size:12.5px">Raderna som är nedtonade kommer när du flyttas
-  upp. I ridningen visas bara de du har, de tre första passen.</p>
-  <div class="btnrow"><button class="btn ghost" id="tbTillbaka">Tillbaka</button></div>`);
+  }<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${S("bok.ga","gå — till fots")}</div>
+   <div><kbd>E</kbd> ${S("bok.interagera","interagera (dörrar, ridlärare, box)")}</div>
+   <div><kbd>Shift</kbd> ${S("bok.jogga","jogga — till fots")}</div></div>
+  <p class="dim" style="font-size:12.5px">${S("bok.fot","Raderna som är nedtonade kommer när du flyttas upp. I ridningen visas bara de du har, de tre första passen.")}</p>
+  <div class="btnrow"><button class="btn ghost" id="tbTillbaka">${S("bok.tillbaka","Tillbaka")}</button></div>`);
   stylaTraningsbok();
   for(const el of document.querySelectorAll("[data-k]"))
     el.onclick=()=>visaKunskap(el.dataset.k,tillbaka);
@@ -226,6 +224,12 @@ function visaTraningsbok(fran){
     if(tillbaka==="meny")visaMeny(); else overlay(false);};
 }
 function OVNIN_ANTAL(){return OVNINGAR.length;}
+/* Träningsbokens ram på spelarens språk (#362). Svenskan står kvar i
+   anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten.
+   Kapitlens och övningarnas innehåll är undervisande text och översätts inte här. */
+function sprBok(nyckel,sv,...args){
+  return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
+}
 function stylaTraningsbok(){
   if(document.getElementById("tbStil"))return;
   const s=document.createElement("style");s.id="tbStil";
@@ -239,10 +243,10 @@ function stylaTraningsbok(){
 function visaKunskap(id,fran){
   const K=KUNSKAP.find(x=>x.id===id); if(!K)return visaTraningsbok(fran);
   overlay(true,`
-  <span class="lbl">Träningsboken · hästkunskap · ${K.kalla}</span>
+  <span class="lbl">${sprBok("bok.lbl_kunskap","Träningsboken · hästkunskap · "+K.kalla,K.kalla)}</span>
   <h1 style="margin-top:8px">${K.titel}</h1>
   <p style="font-size:16px;margin-top:10px">${K.text}</p>
-  <div class="btnrow"><button class="btn" id="tbT">Till träningsboken</button></div>`);
+  <div class="btnrow"><button class="btn" id="tbT">${sprBok("bok.till","Till träningsboken")}</button></div>`);
   document.getElementById("tbT").onclick=()=>visaTraningsbok(fran);
 }
 function visaOvning(id,fran){
@@ -251,18 +255,19 @@ function visaOvning(id,fran){
   const fel=o.fel.map(s=>`<li>${s}</li>`).join("");
   const vikt=Object.entries(o.skala).map(([k,v])=>
     `<span>${Skala.LABEL[k]} <b>${Math.round(v*100)} %</b></span>`).join(" · ");
+  const S=sprBok;
   overlay(true,`
-  <span class="lbl">Träningsboken · övning · ${o.gangart} · från ${o.niva}</span>
+  <span class="lbl">${S("bok.lbl_ovning","Träningsboken · övning · "+o.gangart+" · från "+o.niva,o.gangart,o.niva)}</span>
   <h1 style="margin-top:8px">${o.namn}</h1>
   <p style="font-size:15px;margin-top:8px">${o.syfte}</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px">
-    <div><div class="lbl" style="margin-bottom:6px">Utförande</div>
+    <div><div class="lbl" style="margin-bottom:6px">${S("bok.utforande","Utförande")}</div>
       <ol style="font-size:13.5px;line-height:1.6;padding-left:18px">${steg}</ol></div>
-    <div><div class="lbl" style="margin-bottom:6px">Vanliga fel</div>
+    <div><div class="lbl" style="margin-bottom:6px">${S("bok.vanliga_fel","Vanliga fel")}</div>
       <ul style="font-size:13.5px;line-height:1.6;padding-left:18px">${fel}</ul></div>
   </div>
-  <div class="note" style="font-size:12.5px">Bedöms mot utbildningsskalan: ${vikt}</div>
-  <div class="btnrow"><button class="btn" id="tbT">Till träningsboken</button></div>`);
+  <div class="note" style="font-size:12.5px">${S("bok.bedoms","Bedöms mot utbildningsskalan: "+vikt,vikt)}</div>
+  <div class="btnrow"><button class="btn" id="tbT">${S("bok.till","Till träningsboken")}</button></div>`);
   document.getElementById("tbT").onclick=()=>visaTraningsbok(fran);
 }
 
