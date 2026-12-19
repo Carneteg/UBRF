@@ -316,5 +316,52 @@ for (const n of ["dom.ute_olydnad2", "dom.ute_olydnad3", "dom.ute_avfallning", "
 saga(tavKod.includes("map(r2=>`<li>${domRad(r2)}</li>`)") && !tavKod.includes("dom.protokoll.map(r2=>`<li>${r2}"),
   "resultatskärmen visar protokollet genom nyckeln");
 
+/* 15. Resultatskärmen efter en vanlig lektion (#368). Varje ramtext och
+       ridlärarens omdöme går genom nyckeln med svenskan ordagrann;
+       protokollet läses genom domRad som på tävlingen. */
+const scenKod = fs.readFileSync(path.join(ROT, "src/scenes.js"), "utf8");
+const lekRes = scenKod.slice(scenKod.indexOf("function visaResultat"), scenKod.indexOf("function nollstall"));
+const lekSv = {
+  "lekres.lbl": "Efter lektionen", "lekres.bra": "Bra ridet. Ridningen håller för din grupp — fortsätt så.",
+  "lekres.vidare": "Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken.",
+  "lekres.felfri_upp": "Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.",
+  "lekres.felfri_stokig": "Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.",
+  "lekres.prot": "Protokoll — bedömning A, låg klass", "lekres.hinderfel": "Hinderfel", "lekres.tid": "Tid",
+  "lekres.resultat": "Resultat", "lekres.utesluten": "UTESLUTEN", "lekres.plats_utebana": " · uteridbanan",
+  "lekres.plats_stig": " · uteritt på skogsstigen",
+  "lekres.hopp_forst": "Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.",
+  "lekres.snitt": "Snitt", "lekres.uppflyttad_rub": "UPPFLYTTAD.", "lekres.hasten": "Hästen", "lekres.fore": "före",
+};
+for (const [n, sv] of Object.entries(lekSv))
+  saga(lekRes.includes(`S("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+/* Nycklar med argument: svenskan med insatta argument är skärmens gamla text. */
+const lekArg = [
+  ["lekres.uppflyttad", ["Grupp 3"], "Det där satt. Från och med nästa vecka rider du i Grupp 3."],
+  ["lekres.ute", ["Chaplin"], "Det blev inte er dag. Chaplin förtjänade en lugnare ritt — vi tar det igen nästa vecka."],
+  ["lekres.fel_haller", [8], "8 fel, men ridningen håller. Felen försvinner när distanserna sätter sig."],
+  ["lekres.fel", [4], "4 fel. Titta mindre på hindret och mer på vägen dit."],
+  ["lekres.antal_fel", [4], "4 fel"],
+  ["lekres.dagens", ["Grupp 2"], "Dagens lektion — Grupp 2"],
+  ["lekres.inverkan", ["Grupp 2", "0,58"], "Inverkan per moment (förväntan Grupp 2: 0,58)"],
+  ["lekres.uppflyttad_txt", ["<b>Grupp 3</b>"], "Du rider nu i <b>Grupp 3</b> — nya hästar väntar i rotationen."],
+  ["lekres.godkant", ['<b class="gold">1/2</b>'], 'Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: <b class="gold">1/2</b>.'],
+  ["lekres.krav", ["0,58", "1/2"], "Uppflyttning kräver snitt över gruppens förväntan (0,58) utan uteslutning. Just nu: 1/2."],
+  ["lekres.skada", ["Chaplin", "<b>hovböld</b>"], "Efter lektionen visar Chaplin <b>hovböld</b>."],
+  ["lekres.vila", ["Chaplin", 2], "Chaplin sätts på vila i 2 pass — och första passet tillbaka blir bara skritt och trav."],
+  ["lekres.visitera", ["<em>före</em>"], "Nästa gång: visitera och kratsa ordentligt <em>före</em> lektionen."],
+];
+for (const [n, a, sv] of lekArg)
+  saga(lekRes.includes(`S("${n}",`) && W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv,
+    `${n}: svenskan med argument är den gamla texten, engelskan egen`);
+saga(W.sprakText("lekres.ute", "en", "Chaplin").includes("Chaplin")
+  && W.sprakText("lekres.inverkan", "en", "Grupp 2", "0.58") === "Rider influence per movement (expected for Grupp 2: 0.58)",
+  "hästens namn och förväntan räknas in på engelska");
+saga(lekRes.includes("domRad(r)") && !lekRes.includes("dom.protokoll.map(r=>`<li>${r}"),
+  "lektionens protokoll visas genom nyckeln");
+saga(!/>\s*(Hinderfel|Tid|Resultat|Snitt|Efter lektionen|UPPFLYTTAD\.)\s*</.test(lekRes)
+  && !/:`(Bra ridet|Vi jobbar vidare|Felfritt)/.test(lekRes) && !/toFixed\(\d\)\.replace/.test(lekRes),
+  "ingen ramtext på lektionens resultatskärm står kvar utanför nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

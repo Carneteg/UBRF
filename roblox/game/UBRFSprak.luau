@@ -441,6 +441,126 @@ Sprak.text = {
 		sv = "Felfritt på %s sekunder.",
 		en = "Clear in %s seconds.",
 	},
+	["lekres.lbl"] = {
+		sv = "Efter lektionen",
+		en = "After the lesson",
+	},
+	["lekres.uppflyttad"] = {
+		sv = "Det där satt. Från och med nästa vecka rider du i %s.",
+		en = "That was it. From next week you ride in %s.",
+	},
+	["lekres.ute"] = {
+		sv = "Det blev inte er dag. %s förtjänade en lugnare ritt — vi tar det igen nästa vecka.",
+		en = "It wasn't your day. %s deserved a calmer ride — we'll try again next week.",
+	},
+	["lekres.bra"] = {
+		sv = "Bra ridet. Ridningen håller för din grupp — fortsätt så.",
+		en = "Well ridden. Your riding holds up for your group — keep it up.",
+	},
+	["lekres.vidare"] = {
+		sv = "Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken.",
+		en = "We'll keep working on it. Your average didn't reach the group's expectation today — read the exercises in the training book.",
+	},
+	["lekres.felfri_upp"] = {
+		sv = "Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.",
+		en = "Clear, and you rode the track — not the fences. I'm moving you up a group after Christmas.",
+	},
+	["lekres.felfri_stokig"] = {
+		sv = "Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.",
+		en = "Clear! But the riding between the fences was messier than the result. That's what we'll work on.",
+	},
+	["lekres.fel_haller"] = {
+		sv = "%s fel, men ridningen håller. Felen försvinner när distanserna sätter sig.",
+		en = "%s faults, but the riding holds up. The faults will go once the distances settle.",
+	},
+	["lekres.fel"] = {
+		sv = "%s fel. Titta mindre på hindret och mer på vägen dit.",
+		en = "%s faults. Look less at the fence and more at the way there.",
+	},
+	["lekres.prot"] = {
+		sv = "Protokoll — bedömning A, låg klass",
+		en = "Score sheet — judging table A, low class",
+	},
+	["lekres.hinderfel"] = {
+		sv = "Hinderfel",
+		en = "Jumping faults",
+	},
+	["lekres.tid"] = {
+		sv = "Tid",
+		en = "Time",
+	},
+	["lekres.resultat"] = {
+		sv = "Resultat",
+		en = "Result",
+	},
+	["lekres.utesluten"] = {
+		sv = "UTESLUTEN",
+		en = "ELIMINATED",
+	},
+	["lekres.antal_fel"] = {
+		sv = "%s fel",
+		en = "%s faults",
+	},
+	["lekres.dagens"] = {
+		sv = "Dagens lektion — %s",
+		en = "Today's lesson — %s",
+	},
+	["lekres.plats_utebana"] = {
+		sv = " · uteridbanan",
+		en = " · outdoor arena",
+	},
+	["lekres.plats_stig"] = {
+		sv = " · uteritt på skogsstigen",
+		en = " · hack on the forest trail",
+	},
+	["lekres.hopp_forst"] = {
+		sv = "Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.",
+		en = "Jumping comes in the jumping group — the way there goes through the training scale.",
+	},
+	["lekres.inverkan"] = {
+		sv = "Inverkan per moment (förväntan %s: %s)",
+		en = "Rider influence per movement (expected for %s: %s)",
+	},
+	["lekres.snitt"] = {
+		sv = "Snitt",
+		en = "Average",
+	},
+	["lekres.uppflyttad_rub"] = {
+		sv = "UPPFLYTTAD.",
+		en = "MOVED UP.",
+	},
+	["lekres.uppflyttad_txt"] = {
+		sv = "Du rider nu i %s — nya hästar väntar i rotationen.",
+		en = "You now ride in %s — new horses are waiting in the rotation.",
+	},
+	["lekres.godkant"] = {
+		sv = "Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: %s.",
+		en = "Session passed — your average met the group's expectation. Moving up: %s.",
+	},
+	["lekres.krav"] = {
+		sv = "Uppflyttning kräver snitt över gruppens förväntan (%s) utan uteslutning. Just nu: %s.",
+		en = "Moving up needs an average above the group's expectation (%s) without elimination. Right now: %s.",
+	},
+	["lekres.skada"] = {
+		sv = "Efter lektionen visar %s %s.",
+		en = "After the lesson %s shows %s.",
+	},
+	["lekres.vila"] = {
+		sv = "%s sätts på vila i %s pass — och första passet tillbaka blir bara skritt och trav.",
+		en = "%s is rested for %s sessions — and the first session back is walk and trot only.",
+	},
+	["lekres.hasten"] = {
+		sv = "Hästen",
+		en = "The horse",
+	},
+	["lekres.visitera"] = {
+		sv = "Nästa gång: visitera och kratsa ordentligt %s lektionen.",
+		en = "Next time: check the legs and pick out the hooves properly %s the lesson.",
+	},
+	["lekres.fore"] = {
+		sv = "före",
+		en = "before",
+	},
 	["tavres.prot_dressyr"] = {
 		sv = "Protokoll — betyg per moment (0–10)",
 		en = "Score sheet — marks per movement (0–10)",
