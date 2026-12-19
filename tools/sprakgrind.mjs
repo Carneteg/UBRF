@@ -17,6 +17,7 @@
    Kör: python3 tools/build.py && node tools/sprakgrind.mjs */
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -275,6 +276,45 @@ saga(W.sprakText("teori.fel", "sv", "skolorna") === "Inte riktigt — skolorna."
 saga(!/>\s*(Avbryt|Tillbaka till stallet|Öppna träningsboken|Teorisalen · resultat)\s*</.test(teoriRam)
   && !/saga\(ratt\?"/.test(teoriRam),
   "ingen ramtext i teorisalen står kvar utanför nyckeln");
+
+/* 14. Domarprotokollets rader (#366). domaRitt bär nyckel och argument
+       per rad, svenskan är protokollets text ordagrant, och
+       resultatskärmen läser raderna genom nyckeln. */
+const modellKod = fs.readFileSync(path.join(ROT, "src/model.js"), "utf8");
+const domCtx = { Math, window: {} };
+vm.createContext(domCtx);
+vm.runInContext(modellKod.slice(modellKod.indexOf("function domaRitt"),
+  modellKod.indexOf("\n}\n", modellKod.indexOf("function domaRitt")) + 3) + "\nwindow.domaRitt=domaRitt;", domCtx);
+const domaRitt = domCtx.window.domaRitt;
+const domFall = [
+  domaRitt([{ typ: "nedslag", hinder: 3 }, { typ: "olydnad", hinder: 5 }, { typ: "olydnad", hinder: 6 }], 61.2, true),
+  domaRitt([{ typ: "olydnad", hinder: 1 }, { typ: "olydnad", hinder: 2 }], 40, false),
+  domaRitt([{ typ: "olydnad", hinder: 1 }, { typ: "olydnad", hinder: 2 }, { typ: "olydnad", hinder: 4 }], 40, true),
+  domaRitt([{ typ: "avfallning", hinder: 2 }], 20, true),
+  domaRitt([{ typ: "nedslag", hinder: 1 }, { typ: "nedslag", hinder: 2 }, { typ: "nedslag", hinder: 3 },
+    { typ: "nedslag", hinder: 4 }, { typ: "nedslag", hinder: 5 }], 70, true),
+  domaRitt([], 181, true),
+  domaRitt([], 52.34, true),
+];
+const tillSprak = (rad, sp) => W.sprakText(rad.k, sp, ...rad.a.map(x => x && typeof x === "object" ? W.sprakText(x.k, sp) : x));
+let domRaderna = 0, domOk = true, domEngelska = true;
+for (const d of domFall) {
+  if (d.rader.length !== d.protokoll.length) domOk = false;
+  d.rader.forEach((rad, i) => {
+    domRaderna++;
+    if (!W.SPRAK[rad.k] || tillSprak(rad, "sv") !== d.protokoll[i] || rad.sv !== d.protokoll[i]) domOk = false;
+    if (tillSprak(rad, "en") === d.protokoll[i]) domEngelska = false;
+  });
+}
+saga(domOk && domRaderna >= 10, "varje protokollrad bär en nyckel och svenskan är protokollets text ordagrant", `${domRaderna} rader`);
+saga(domEngelska, "varje protokollrad får egen engelsk text");
+saga(tillSprak(domFall[0].rader[1], "en") === "Fence 5: first disobedience, 4 faults"
+  && tillSprak(domFall[1].rader[1], "en") === "ELIMINATED — second disobedience",
+  "hindrets nummer och uteslutningens skäl räknas in på engelska");
+for (const n of ["dom.ute_olydnad2", "dom.ute_olydnad3", "dom.ute_avfallning", "dom.ute_hinderfel", "dom.ute_tid"])
+  saga(domFall.some(d => d.rader.some(r => r.a[0] && r.a[0].k === n)), `${n} prövas av ett fall`);
+saga(tavKod.includes("map(r2=>`<li>${domRad(r2)}</li>`)") && !tavKod.includes("dom.protokoll.map(r2=>`<li>${r2}"),
+  "resultatskärmen visar protokollet genom nyckeln");
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
