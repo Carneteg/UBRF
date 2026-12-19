@@ -205,12 +205,12 @@ function visaTraningsbok(fran){
     (typeof TANGENTSTEG!=="undefined"?TANGENTSTEG:[]).map(t=>{
       const av=(typeof introNiva==="function")&&t.fran>introNiva();
       return `<div${av?' class="dim"':''}>`
-        +t.k.split(" ").map(k=>`<kbd>${k}</kbd>`).join("")+" "+t.txt
+        +t.k.split(" ").map(k=>`<kbd>${k}</kbd>`).join("")+" "+(typeof introText==="function"?introText(t):t.txt)
         +(av?` <span class="dim">(från ${GRUPPNAMN[GRUPPSTEGE[t.fran]]})</span>`:"")
         +`</div>`;}).join("")
   }${
     (typeof TANGENTOVRIGA!=="undefined"?TANGENTOVRIGA:[])
-      .map(t=>`<div><kbd>${t.k}</kbd> ${t.txt}</div>`).join("")
+      .map(t=>`<div><kbd>${t.k}</kbd> ${typeof introText==="function"?introText(t):t.txt}</div>`).join("")
   }<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gå — till fots</div>
    <div><kbd>E</kbd> interagera (dörrar, ridlärare, box)</div>
    <div><kbd>Shift</kbd> jogga — till fots</div></div>
