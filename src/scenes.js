@@ -663,17 +663,24 @@ function visaResultat(dom){
     gruppNamn:GRUPPNAMN[G.grupp]||G.grupp,poang:0};
   const forv=P.forv;
   const radNamn=k=>{const m=(G.lektion||[]).find(x=>x.id===k);return m?m.namn:k;};
+  /* Skärmens text på spelarens språk (#368). Svenskan står kvar som
+     reserv och är den text som stod här före ändringen; decimalkomma bara
+     på svenska. Momentens och gruppernas namn står kvar på svenska, som
+     på tävlingens resultatskärm. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const dec=(v,d)=>{const t=v.toFixed(d);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
   let momRows="";
-  for(const k in G.betyg)momRows+=`<tr><td>${radNamn(k)}</td><td class="num">${G.betyg[k].toFixed(2).replace(".",",")}</td></tr>`;
-  const domRows=dom.protokoll.map(r=>`<li>${r}</li>`).join("");
-  const omdome= P.uppflyttad?`Det där satt. Från och med nästa vecka rider du i ${P.gruppNamn}.`
-    : dom.utesluten?`Det blev inte er dag. ${h.namn} förtjänade en lugnare ritt — vi tar det igen nästa vecka.`
-    : !G.hadeBana?(snitt>=forv?`Bra ridet. Ridningen håller för din grupp — fortsätt så.`
-      :`Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken.`)
-    : dom.totalfel===0&&snitt>=forv?`Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.`
-    : dom.totalfel===0?`Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.`
-    : snitt>=forv?`${dom.totalfel} fel, men ridningen håller. Felen försvinner när distanserna sätter sig.`
-    : `${dom.totalfel} fel. Titta mindre på hindret och mer på vägen dit.`;
+  for(const k in G.betyg)momRows+=`<tr><td>${radNamn(k)}</td><td class="num">${dec(G.betyg[k],2)}</td></tr>`;
+  const domRows=(dom.rader||dom.protokoll.map(sv=>({sv})))
+    .map(r=>`<li>${typeof domRad==="function"?domRad(r):r.sv}</li>`).join("");
+  const omdome= P.uppflyttad?S("lekres.uppflyttad",`Det där satt. Från och med nästa vecka rider du i ${P.gruppNamn}.`,P.gruppNamn)
+    : dom.utesluten?S("lekres.ute",`Det blev inte er dag. ${h.namn} förtjänade en lugnare ritt — vi tar det igen nästa vecka.`,h.namn)
+    : !G.hadeBana?(snitt>=forv?S("lekres.bra","Bra ridet. Ridningen håller för din grupp — fortsätt så.")
+      :S("lekres.vidare","Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken."))
+    : dom.totalfel===0&&snitt>=forv?S("lekres.felfri_upp","Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.")
+    : dom.totalfel===0?S("lekres.felfri_stokig","Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.")
+    : snitt>=forv?S("lekres.fel_haller",`${dom.totalfel} fel, men ridningen håller. Felen försvinner när distanserna sätter sig.`,dom.totalfel)
+    : S("lekres.fel",`${dom.totalfel} fel. Titta mindre på hindret och mer på vägen dit.`,dom.totalfel);
   /* P3: ritten i huvudvägen bedömer inga moment. Då visas inget snitt,
      ingen momenttabell och ingen uppflyttningsrad — bara att passet är
      klart. Sammanfattningen, eftervården i ordning och «Passet är klart»
@@ -683,7 +690,7 @@ function visaResultat(dom){
   const egen=p3&&G.efter?Efter.egenAndel(G.efter):0;
   const nasta=p3&&typeof Lektionsmeny!=="undefined"?Lektionsmeny.nastaPass():null;
   overlay(true,`
-  <span class="lbl">${p3?tSpr(P.sparat?"hud.passet_sparat":"hud.passet_osparat"):"Efter lektionen"}</span>
+  <span class="lbl">${p3?tSpr(P.sparat?"hud.passet_sparat":"hud.passet_osparat"):S("lekres.lbl","Efter lektionen")}</span>
   <h1 style="margin-top:8px">”${p3?tSpr("hud.bra_jobbat"):omdome}”</h1>
   ${nasta?`<p class="note" id="nastaPass">${nasta}</p>`:""}
   ${p3&&G.efter?`<p class="note" id="efterUtfall" style="font-size:14px">${
@@ -691,31 +698,32 @@ function visaResultat(dom){
   ${p3?"":detaljer}
   <div style="display:${p3?"none":"grid"};grid-template-columns:1fr 1fr;gap:22px;margin-top:10px">
     <div>
-      ${G.hadeBana?`<div class="lbl" style="margin-bottom:6px">Protokoll — bedömning A, låg klass</div>
+      ${G.hadeBana?`<div class="lbl" style="margin-bottom:6px">${S("lekres.prot","Protokoll — bedömning A, låg klass")}</div>
       <ul style="font-size:13px;font-family:'IBM Plex Mono',monospace;line-height:1.7">${domRows||"<li>—</li>"}</ul>
       <table><tbody>
-        <tr><td>Hinderfel</td><td class="num">${dom.hinderfel}</td></tr>
-        <tr><td>Tid</td><td class="num">${dom.tid.toFixed(1).replace(".",",")} s</td></tr>
-        <tr><td>Resultat</td><td class="num">${dom.utesluten?"UTESLUTEN":dom.totalfel+" fel"}</td></tr>
+        <tr><td>${S("lekres.hinderfel","Hinderfel")}</td><td class="num">${dom.hinderfel}</td></tr>
+        <tr><td>${S("lekres.tid","Tid")}</td><td class="num">${dec(dom.tid,1)} s</td></tr>
+        <tr><td>${S("lekres.resultat","Resultat")}</td><td class="num">${dom.utesluten?S("lekres.utesluten","UTESLUTEN"):S("lekres.antal_fel",dom.totalfel+" fel",dom.totalfel)}</td></tr>
       </tbody></table>`
-      :`<div class="lbl" style="margin-bottom:6px">Dagens lektion — ${GRUPPNAMN[P.riddenGrupp||G.grupp]||G.grupp}${
-        {utebana:" · uteridbanan",stig:" · uteritt på skogsstigen"}[G.plats]||""}</div>
+      :`<div class="lbl" style="margin-bottom:6px">${S("lekres.dagens","Dagens lektion — "+(GRUPPNAMN[P.riddenGrupp||G.grupp]||G.grupp),GRUPPNAMN[P.riddenGrupp||G.grupp]||G.grupp)}${
+        {utebana:S("lekres.plats_utebana"," · uteridbanan"),stig:S("lekres.plats_stig"," · uteritt på skogsstigen")}[G.plats]||""}</div>
       <ul style="font-size:13px;line-height:1.8">${(G.lektion||[]).map(m=>`<li>${m.namn}</li>`).join("")}</ul>
-      <p class="dim" style="font-size:12.5px">Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.</p>`}
+      <p class="dim" style="font-size:12.5px">${S("lekres.hopp_forst","Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.")}</p>`}
     </div>
     <div>
-      <div class="lbl" style="margin-bottom:6px">Inverkan per moment (förväntan ${P.riddenNamn||GRUPPNAMN[G.grupp]||G.grupp}: ${forv.toFixed(2).replace(".",",")})</div>
+      <div class="lbl" style="margin-bottom:6px">${S("lekres.inverkan",`Inverkan per moment (förväntan ${P.riddenNamn||GRUPPNAMN[G.grupp]||G.grupp}: ${dec(forv,2)})`,P.riddenNamn||GRUPPNAMN[G.grupp]||G.grupp,dec(forv,2))}</div>
       <table><tbody>${momRows}
-        <tr><td><b style="color:var(--ink)">Snitt</b></td><td class="num" style="color:${snitt>=forv?"var(--ok)":"var(--crit)"}">${snitt.toFixed(2).replace(".",",")}</td></tr>
+        <tr><td><b style="color:var(--ink)">${S("lekres.snitt","Snitt")}</b></td><td class="num" style="color:${snitt>=forv?"var(--ok)":"var(--crit)"}">${dec(snitt,2)}</td></tr>
       </tbody></table>
-      ${P.uppflyttad?`<div class="note" style="font-size:14px"><b class="gold">UPPFLYTTAD.</b>
-        Du rider nu i <b>${P.gruppNamn}</b> — nya hästar väntar i rotationen.</div>`
+      ${P.uppflyttad?`<div class="note" style="font-size:14px"><b class="gold">${S("lekres.uppflyttad_rub","UPPFLYTTAD.")}</b>
+        ${S("lekres.uppflyttad_txt",`Du rider nu i <b>${P.gruppNamn}</b> — nya hästar väntar i rotationen.`,`<b>${P.gruppNamn}</b>`)}</div>`
         :`<div class="note" style="font-size:13px">${P.godkand
-          ?`Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: <b class="gold">${P.poang}/2</b>.`
-          :`Uppflyttning kräver snitt över gruppens förväntan (${forv.toFixed(2).replace(".",",")}) utan uteslutning. Just nu: ${P.poang}/2.`}</div>`}
-      ${P.skada?`<div class="note bad" style="font-size:13px">Efter lektionen visar ${h.namn} <b>${P.skada.namn}</b>.
-        ${HORSES[P.skada.hast]?HORSES[P.skada.hast].namn:"Hästen"} sätts på vila i ${P.skada.passKvar} pass — och första passet tillbaka blir bara skritt och trav.
-        Nästa gång: visitera och kratsa ordentligt <em>före</em> lektionen.</div>`:""}
+          ?S("lekres.godkant",`Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: <b class="gold">${P.poang}/2</b>.`,`<b class="gold">${P.poang}/2</b>`)
+          :S("lekres.krav",`Uppflyttning kräver snitt över gruppens förväntan (${dec(forv,2)}) utan uteslutning. Just nu: ${P.poang}/2.`,dec(forv,2),`${P.poang}/2`)}</div>`}
+      ${P.skada?`<div class="note bad" style="font-size:13px">${S("lekres.skada",`Efter lektionen visar ${h.namn} <b>${P.skada.namn}</b>.`,h.namn,`<b>${P.skada.namn}</b>`)}
+        ${S("lekres.vila",`${HORSES[P.skada.hast]?HORSES[P.skada.hast].namn:"Hästen"} sätts på vila i ${P.skada.passKvar} pass — och första passet tillbaka blir bara skritt och trav.`,
+          HORSES[P.skada.hast]?HORSES[P.skada.hast].namn:S("lekres.hasten","Hästen"),P.skada.passKvar)}
+        ${S("lekres.visitera","Nästa gång: visitera och kratsa ordentligt <em>före</em> lektionen.",`<em>${S("lekres.fore","före")}</em>`)}</div>`:""}
     </div>
   </div>
   <div class="btnrow">
