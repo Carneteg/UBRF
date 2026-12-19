@@ -363,5 +363,66 @@ saga(!/>\s*(Hinderfel|Tid|Resultat|Snitt|Efter lektionen|UPPFLYTTAD\.)\s*</.test
   && !/:`(Bra ridet|Vi jobbar vidare|Felfritt)/.test(lekRes) && !/toFixed\(\d\)\.replace/.test(lekRes),
   "ingen ramtext på lektionens resultatskärm står kvar utanför nyckeln");
 
+/* 16. Skötselns resultatskärm (#370). Ramtexterna, ridlärarens omdöme
+       och raderna i tabellen går genom nyckeln; svenskan är skärmens
+       gamla text ordagrant. Två undantag: riskernas namn stavas nu rätt
+       på svenska, och tre omdömen säger «hästen» i stället för ett gissat
+       han/hon (ordvalsregeln ovan). */
+const skRes = scenKod.slice(scenKod.indexOf("function avslutaSkotsel"), scenKod.indexOf('document.getElementById("bLek").onclick'));
+const skSv = {
+  "skotres.igar_forsta": "första passet på länge", "skotres.vila_utvilad": "utvilad",
+  "skotres.ler_torr": "torr efter hagen", "skotres.utr_ratt": "rätt sadel och träns direkt",
+  "skotres.gang_ok": "du gick fram där hästen kunde se dig", "skotres.gang_rakt": "du gick rakt på utan att hälsa",
+  "skotres.vis_inget": "inget att anmärka", "skotres.vis_lat": "du såg det och lät det vara",
+  "skotres.vis_hann": "du hann inte gå igenom allt", "skotres.dagsform": "Dagsform", "skotres.sadellage": "Sadelläge",
+  "skotres.risker": "Risker under lektionen", "skotres.inga": "inga", "skotres.igar": "Gårdagens dagsform",
+  "skotres.vila": "Vila", "skotres.benen": "Benen efter hagen", "skotres.utrustning": "Utrustningen",
+  "skotres.framgang": "Framgången till hästen", "skotres.visitering": "Visiteringen", "skotres.mockad": "Boxen mockad",
+  "skotres.fodrat": "Fodrat efter schema", "skotres.stallro": "Stallro", "skotres.tid": "Tid i stallet",
+  "skotres.ej_mockat": "Boxen är inte färdigmockad. ", "skotres.ej_fodrat": "Fodringen stämmer inte med schemat. ",
+  "skotres.oreda": "Det sänker stallron — hästen känner av oredan.",
+  "skotres.varfor": "Dagsformen skalar hela avsprångskvaliteten i hoppningen, och sadelläget sätter tak på lösgjordheten. Det är därför de tjugo minuterna före lektionen finns.",
+};
+for (const [n, sv] of Object.entries(skSv))
+  saga(skRes.includes(`S("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+const skArg = [
+  ["skotres.lbl", ["Chaplin"], "Ridläraren tittar på Chaplin"],
+  ["skotres.led_ut", ["Chaplin"], "Led Chaplin ut till lektionen"],
+  ["skotres.igar_sitter", ["0,80"], "0,80 — det sitter i"],
+  ["skotres.igar_slarv", ["0,40"], "0,40 — slarvet sitter i"],
+  ["skotres.vila_trott", ["0,08"], "gick lektion nyss (−0,08)"],
+  ["skotres.ler_spolad", ["0,03"], "avspolad i spiltan (+0,03)"],
+  ["skotres.ler_kvar", ["0,09"], "lera kvar på benen (−0,09)"],
+  ["skotres.utr_fel_en", [1, "0,03"], "fel utrustning 1 gång (−0,03) — hästen stod uppbunden och väntade"],
+  ["skotres.utr_fel_flera", [2, "0,06"], "fel utrustning 2 gånger (−0,06) — hästen stod uppbunden och väntade"],
+  ["skotres.gang_bakifran", ["0,07"], "du kom rakt bakifrån (−0,07) — hästen rycker till"],
+  ["skotres.vis_hittade", ["0,05"], "du hittade det och sa till (+0,05)"],
+];
+for (const [n, a, sv] of skArg)
+  saga(skRes.includes(`"${n}"`) && W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv,
+    `${n}: svenskan med argument är den gamla texten, engelskan egen`);
+/* Ridlärarens omdöme: varje omdomeId i modellen har en nyckel vars
+   svenska är modellens text ordagrant. */
+const modKod = fs.readFileSync(path.join(ROT, "src/model.js"), "utf8");
+const omd = [...modKod.matchAll(/omdomeId="(\w+)";omdome="([^"]+)"/g)];
+saga(omd.length === 8, "modellen har åtta omdömen med id", String(omd.length));
+for (const [, id, sv] of omd)
+  saga(W.sprakText("skotres.omd_" + id, "sv") === sv && W.sprakText("skotres.omd_" + id, "en") !== sv,
+    `skotres.omd_${id}: svenskan är modellens text, engelskan egen`);
+const leraSv = (skRes.match(/res\.omdome="([^"]+)"/) || [])[1];
+saga(skRes.includes('res.omdomeId="lera"') && W.sprakText("skotres.omd_lera", "sv") === leraSv,
+  "omdömet om leran går genom nyckeln med svenskan ordagrann");
+/* Varje risk som kan uppstå har en egen nyckel på båda språken. */
+const riskId = new Set([...(modKod + skRes).matchAll(/risker\.push\("(\w+)"\)/g)].map(m => m[1]));
+for (const id of riskId)
+  saga(W.sprakText("skotres.risk_" + id, "sv") !== "skotres.risk_" + id
+    && W.sprakText("skotres.risk_" + id, "en") !== W.sprakText("skotres.risk_" + id, "sv"),
+    `risken ${id} har text på båda språken`);
+saga(!/>\s*(Dagsform|Sadelläge|Vila|Stallro|Tid i stallet|Visiteringen)\s*</.test(skRes)
+  && !/Rad="[^"]+"/.test(skRes) && !/toFixed\(\d\)\.replace/.test(skRes)
+  && !/>Led \$\{/.test(skRes),
+  "ingen ramtext på skötselns resultatskärm står kvar utanför nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
