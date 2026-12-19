@@ -248,5 +248,33 @@ saga(W.sprakText("bok.lbl_ovning", "sv", "trav", "grupp2") === "Träningsboken �
 saga(!/>\s*(Tillbaka|Tangenter|Hästkunskap|Utförande|Vanliga fel|Till träningsboken)\s*</.test(bokRam),
   "ingen ramtext i träningsboken står kvar utanför nyckeln");
 
+/* 13. Teorisalens ram (#364). Ramtexterna går genom nyckeln med svenskan
+       ordagrann; frågorna och svarsalternativen står kvar på svenska. */
+const teoriRam = bokKod.slice(bokKod.indexOf("function visaFraga"), bokKod.indexOf("function visaFraga") + 4000);
+const teoriSv = {
+  "teori.lbl_resultat": "Teorisalen · resultat",
+  "teori.omdome_3": "Ridläraren nickar. Teorin sitter — nu ska den ner i sadeln.",
+  "teori.omdome_2": "Nästan. Slå upp det sista i träningsboken.",
+  "teori.omdome_1": "Sätt dig en stund med träningsboken — teorin gör ridningen billigare.",
+  "teori.tillbaka": "Tillbaka till stallet", "teori.oppna_bok": "Öppna träningsboken",
+  "teori.avbryt": "Avbryt", "teori.ratt": "Rätt.",
+};
+for (const [n, sv] of Object.entries(teoriSv))
+  saga(teoriRam.includes(`("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+for (const n of ["teori.lbl_fraga", "teori.resultat", "teori.fel"])
+  saga(teoriRam.includes(`("${n}",`) && W.SPRAK[n] && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+saga(W.sprakText("teori.lbl_fraga", "sv", 2, 3) === "Teorisalen · fråga 2 av 3",
+  "frågerubriken är oförändrad på svenska");
+saga(W.sprakText("teori.resultat", "sv", 2, 3) === "2 rätt av 3"
+  && W.sprakText("teori.resultat", "en", 2, 3) === "2 out of 3 correct",
+  "resultatet räknas in på båda språken");
+saga(W.sprakText("teori.fel", "sv", "skolorna") === "Inte riktigt — skolorna.",
+  "beskedet vid fel svar är oförändrat på svenska");
+saga(!/>\s*(Avbryt|Tillbaka till stallet|Öppna träningsboken|Teorisalen · resultat)\s*</.test(teoriRam)
+  && !/saga\(ratt\?"/.test(teoriRam),
+  "ingen ramtext i teorisalen står kvar utanför nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
