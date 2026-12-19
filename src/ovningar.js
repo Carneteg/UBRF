@@ -385,14 +385,14 @@ function visaTeori(){
 function visaFraga(){
   if(TE.i>=TE.fragor.length){
     overlay(true,`
-    <span class="lbl">Teorisalen · resultat</span>
-    <h1 style="margin-top:8px">${TE.ratt} rätt av ${TE.fragor.length}</h1>
-    <p style="font-size:16px">${TE.ratt===3?"Ridläraren nickar. Teorin sitter — nu ska den ner i sadeln."
-      :TE.ratt===2?"Nästan. Slå upp det sista i träningsboken."
-      :"Sätt dig en stund med träningsboken — teorin gör ridningen billigare."}</p>
+    <span class="lbl">${sprBok("teori.lbl_resultat","Teorisalen · resultat")}</span>
+    <h1 style="margin-top:8px">${sprBok("teori.resultat",TE.ratt+" rätt av "+TE.fragor.length,TE.ratt,TE.fragor.length)}</h1>
+    <p style="font-size:16px">${TE.ratt===3?sprBok("teori.omdome_3","Ridläraren nickar. Teorin sitter — nu ska den ner i sadeln.")
+      :TE.ratt===2?sprBok("teori.omdome_2","Nästan. Slå upp det sista i träningsboken.")
+      :sprBok("teori.omdome_1","Sätt dig en stund med träningsboken — teorin gör ridningen billigare.")}</p>
     <div class="btnrow">
-      <button class="btn" id="bTeoriOk">Tillbaka till stallet</button>
-      <button class="btn ghost" id="bTeoriBok">Öppna träningsboken</button>
+      <button class="btn" id="bTeoriOk">${sprBok("teori.tillbaka","Tillbaka till stallet")}</button>
+      <button class="btn ghost" id="bTeoriBok">${sprBok("teori.oppna_bok","Öppna träningsboken")}</button>
     </div>`);
     document.getElementById("bTeoriOk").onclick=()=>overlay(false);
     document.getElementById("bTeoriBok").onclick=()=>visaTraningsbok("spel");
@@ -401,18 +401,20 @@ function visaFraga(){
   const q=TE.fragor[TE.i];
   const ordning=[0,1,2].sort((a,b)=>((a*7+TE.i*5+G.seed)%3)-((b*7+TE.i*5+G.seed)%3));
   overlay(true,`
-  <span class="lbl">Teorisalen · fråga ${TE.i+1} av ${TE.fragor.length}</span>
+  <span class="lbl">${sprBok("teori.lbl_fraga","Teorisalen · fråga "+(TE.i+1)+" av "+TE.fragor.length,TE.i+1,TE.fragor.length)}</span>
   <h1 style="margin-top:8px;font-size:clamp(22px,3vw,30px)">${q.f}</h1>
   <div style="display:grid;gap:10px;margin-top:16px">
     ${ordning.map(i=>`<button class="btn ghost te-alt" data-i="${i}"
       style="width:100%;text-align:left;justify-content:flex-start">${q.alt[i]}</button>`).join("")}
   </div>
-  <div class="btnrow"><button class="btn ghost" id="bTeoriAvbryt">Avbryt</button></div>`);
+  <div class="btnrow"><button class="btn ghost" id="bTeoriAvbryt">${sprBok("teori.avbryt","Avbryt")}</button></div>`);
   for(const b of document.querySelectorAll(".te-alt"))
     b.onclick=()=>{
       const ratt=+b.dataset.i===q.ratt;
       if(ratt)TE.ratt++;
-      saga(ratt?"Rätt.":"Inte riktigt — "+q.alt[q.ratt].toLowerCase()+".",2.5);
+      // Teorisalens ram (#364): svaret självt är kunskapstext och står på svenska.
+      const svar=q.alt[q.ratt].toLowerCase();
+      saga(ratt?sprBok("teori.ratt","Rätt."):sprBok("teori.fel","Inte riktigt — "+svar+".",svar),2.5);
       TE.i++; visaFraga();
     };
   document.getElementById("bTeoriAvbryt").onclick=()=>overlay(false);
