@@ -67,6 +67,7 @@ Codex kan för närvarande inte startas med `@codex <uppgift>` från GitHub. Det
 - **Codex granskar.** Codex granskar automatiskt eller via `@codex review`. P0- och P1-fynd åtgärdar Claude i samma PR.
 - **Högst 3 granskningsrundor per PR** gäller fortfarande. Efter runda 3: sammanfattning till Tobias märkt `@Carneteg` och `Beslut behövs`.
 - **Codex öppna PR:er rörs inte.** Behöver en Codex-PR ändras gör Claude det i en egen PR ovanpå den, med Codex gren som bas, och beskriver varför.
-- **Tobias mergar.** Han beslutar också om utgifter, publicering, radering, produktacceptans och riktiga pengar.
+- **Claude mergar granskade PR:er (Tobias 2026-12-17: "På din fråga ja").** En PR mergas när Codex har granskat den utan öppna P0- eller P1-fynd, de obligatoriska kontrollerna (`grindar`, `dubbel-sanning`) är gröna på exakt den head som mergas och grenen är aktuell mot main. Kräver main att grenen uppdateras, får Claude ta in main i grenen om det sker utan konflikt och utan andra ändringar, och mergar sedan när kontrollerna är gröna på den nya headen. Mergen görs med `--match-head-commit` (API: `sha`). Netlify-förhandsvisningen räknas inte.
+- **Kvar hos Tobias:** merge av ändringar i AGENTS.md och CLAUDE.md, av PR:er som väntar på hans beslut eller produktacceptans, och av allt som rör publicering, radering eller den ordinarie Roblox-platsen. Han beslutar också om utgifter, publicering, radering, produktacceptans och riktiga pengar. Teknisk granskning och merge är aldrig produktacceptans.
 - **Repots övriga regler gäller oförändrat**: tester, säkerhetsregler och grindar.
 - **Beslutet går före äldre rollbeskrivningar i repot** medan det gäller. När Codex åter kan startas från GitHub återgår rollerna efter Tobias beslut.
