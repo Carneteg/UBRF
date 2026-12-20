@@ -130,66 +130,73 @@ function visaTilldelning(){
      nollar. */
   sattAktivHast(val);
   const h=HORSES[val];
-  const motiv={toblerone:"Han förlåter det mesta — och du ska få jobba på följsamheten idag.",
+  /* Skärmens text går genom språkkanonen (tilldel.*, #376); svenskan är
+     den gamla texten och står kvar som reserv. Undantag: fyra
+     motiveringar sa «han» (Toblerone, Air, Hamilton, Jack). Det stämde —
+     hästlistan kallar dem valack — men katalogen får inte ha könade
+     pronomen (ordvalsregeln i tools/sprakgrind.mjs), så de säger hästens
+     namn. Raderna för chip, tina, makadu, mara och husky är borta: de
+     hästarna finns inte i HORSES, så raderna kunde aldrig visas. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const dec=v=>{const t=v.toFixed(2);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
+  const MOTIV={toblerone:"Toblerone förlåter det mesta — och du ska få jobba på följsamheten idag.",
     lydia:"Lydia tar hand om dig. Lyssna — då kommer takten.",
     cosmo:"Snäll och okomplicerad. Bra dag att träna vägen till hindret.",
-    air:"Air går i alla grupper — idag går han med dig. Rid framåt.",
+    air:"Air går i alla grupper — idag går Air med dig. Rid framåt.",
     larry:"Larry hoppar gärna. Ge en rak linje, så gör Larry resten.",
     dexter:"Håll i dig. Dexter har lite mer fart — låt inte hästen bestämma tempot.",
-    hamilton:"Arbetsvillig men känslig — sitt stilla, så växer han.",
+    hamilton:"Arbetsvillig men känslig — sitt stilla, så växer Hamilton.",
     crokino:"Stor men lättriden. Och du såg lappen om spöet, va?",
     conor:"Du får Conor idag. Mjuk hand, balanserad sits — Conor ger tillbaka exakt vad du ger.",
     lady:"Lady kan det här bättre än vi båda. Din uppgift är att inte störa.",
-    chip:"Chip testar dig direkt — var vänlig men bestämd, annars bestämmer han.",
-    tina:"Tina har stallets finaste trav. Rykta försiktigt, Tina är kittlig.",
     westside:"Westside gör jobbet om du gör ditt. Rak och ärlig — som en lektionshäst ska vara.",
-    makadu:"Makadu är snäll som få. Men kolla gjorden en extra gång innan du sitter upp.",
-    mara:"Bry dig inte om minen i boxen. Mara ger dig allt när ni väl är på banan.",
-    husky:"Om du får med dig Husky från hagen är halva lektionen redan vunnen.",
-    kennedy:"Kennedy är ung och allt är på riktigt. Visa att världen är ofarlig."}[val]
+    kennedy:"Kennedy är ung och allt är på riktigt. Visa att världen är ofarlig."};
+  const motiv=MOTIV[val]?S("tilldel.motiv_"+val,MOTIV[val])
     /* Första dagen har man inte ridit senast. Standardmotiveringen
        nedan förutsätter ett förra pass, och Jack hade ingen egen rad —
        han fick alltså en replik som inte stämde på dagen han delas ut. */
-    ||(forstaOrdinarie?"Din första dag. Jack är känslig men ärlig — är du lugn, är han lugn."
-      :"Rid som du red senast — fast bättre.");
+    :(forstaOrdinarie?S("tilldel.motiv_forsta","Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn.")
+      :S("tilldel.motiv_std","Rid som du red senast — fast bättre."));
   const tavMotiv=G.tavling?(G.tavling.typ==="hoppning"
-    ?`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`
-    :`Tävlingsdag — dressyr LC i ridhuset. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`):null;
+    ?S("tilldel.tav_hopp",`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`,G.tavling.klass.namn,h.namn,h.namn)
+    :S("tilldel.tav_dressyr",`Tävlingsdag — dressyr LC i ridhuset. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`,h.namn)):null;
   const minne=hastminne(val);
   const EGENHET={radd_for_spo:"är rädd för spö — det står på hästlistan. Låt bli spöet.",
     blaser_upp_magen:"blåser upp magen när du gjordar. Vänta en stund och dra åt igen innan du sitter upp.",
     kittlig:"är kittlig — rykta med lugna, långsamma drag, annars registreras de inte.",
     svarfangad:"är svårfångad i hagen. Drar hästen sig undan: stå still och gå lugnt fram en gång till."};
-  const egenheter=Object.keys(h.flaggor||{}).map(f=>EGENHET[f]).filter(Boolean);
+  const egenheter=Object.keys(h.flaggor||{}).filter(f=>EGENHET[f])
+    .map(f=>S("tilldel.egen_"+f,`${h.namn} ${EGENHET[f]}`,h.namn));
   const trott=minne.pass>0&&minne.sistaPassNr===SPAR.pass;
   const rehab=!!minne.rehab;
+  const form=typeof minne.sistaForm==="number"?S("tilldel.minne_form",` · dagsform senast ${dec(minne.sistaForm)}`,dec(minne.sistaForm)):"";
   overlay(true,`
-  <span class="lbl">${G.tavling?"Tävlingsdag · ridläraren fördelar hästarna":"Ridläraren fördelar hästarna"}</span>
-  <h1 style="margin-top:8px">Du får ${h.namn}</h1>
+  <span class="lbl">${G.tavling?S("tilldel.lbl_tavling","Tävlingsdag · ridläraren fördelar hästarna"):S("tilldel.lbl","Ridläraren fördelar hästarna")}</span>
+  <h1 style="margin-top:8px">${S("tilldel.du_far",`Du får ${h.namn}`,h.namn)}</h1>
   <div class="hcard">
     <div style="flex:1">
       <div class="n">${h.namn}</div>
       <div class="k">”${SPRAKET === "en" && h.beskEn ? h.beskEn : h.besk}”</div>
       <div class="tr">
-        <span>Känslighet <b>${h.kanslighet.toFixed(2).replace(".",",")}</b></span>
-        <span>Förlåter <b>${h.forlatande.toFixed(2).replace(".",",")}</b></span>
-        <span>Framåt <b>${h.framatbjudning.toFixed(2).replace(".",",")}</b></span>
-        <span>Maxhöjd <b>${h.maxhojd.toFixed(2).replace(".",",")} m</b></span>
+        <span>${S("tilldel.kanslighet","Känslighet")} <b>${dec(h.kanslighet)}</b></span>
+        <span>${S("tilldel.forlater","Förlåter")} <b>${dec(h.forlatande)}</b></span>
+        <span>${S("tilldel.framat","Framåt")} <b>${dec(h.framatbjudning)}</b></span>
+        <span>${S("tilldel.maxhojd","Maxhöjd")} <b>${dec(h.maxhojd)} m</b></span>
       </div>
       <div class="why">”${tavMotiv||motiv}”</div>
-      ${minne.pass>0?`<div class="dim" style="font-size:12px;margin-top:8px">Ni har ridit ${minne.pass} pass ihop — ${h.namn} minns dig (rang ${minne.rang.toFixed(2).replace(".",",")})${
-        typeof minne.sistaForm==="number"?` · dagsform senast ${minne.sistaForm.toFixed(2).replace(".",",")}`:""}.</div>`
-        :`<div class="dim" style="font-size:12px;margin-top:8px">Första gången ni möts.</div>`}
+      ${minne.pass>0?`<div class="dim" style="font-size:12px;margin-top:8px">${S("tilldel.minne",
+        `Ni har ridit ${minne.pass} pass ihop — ${h.namn} minns dig (rang ${dec(minne.rang)})${form}.`,
+        minne.pass,h.namn,dec(minne.rang),form)}</div>`
+        :`<div class="dim" style="font-size:12px;margin-top:8px">${S("tilldel.forsta_mote","Första gången ni möts.")}</div>`}
     </div>
   </div>
-  ${egenheter.map(e=>`<div class="note bad">${h.namn} ${e}</div>`).join("")}
-  ${rehab?`<div class="note" style="font-size:13px"><b class="gold">Vägen tillbaka:</b> ${h.namn} är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren.</div>`:""}
-  ${trott?`<div class="note" style="font-size:13px">${h.namn} gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen.</div>`:""}
-  <p class="dim" style="font-size:13.5px">Du väljer inte häst på en ridskola. Ridläraren tilldelar —
-  att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.</p>
+  ${egenheter.map(e=>`<div class="note bad">${e}</div>`).join("")}
+  ${rehab?`<div class="note" style="font-size:13px"><b class="gold">${S("tilldel.rehab_rubrik","Vägen tillbaka:")}</b> ${S("tilldel.rehab",`${h.namn} är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren.`,h.namn)}</div>`:""}
+  ${trott?`<div class="note" style="font-size:13px">${S("tilldel.trott",`${h.namn} gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen.`,h.namn)}</div>`:""}
+  <p class="dim" style="font-size:13.5px">${S("tilldel.regel","Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.")}</p>
   <div class="btnrow">
     <button class="btn" id="bGroom">${hastAnvisning(h.namn).kort}</button>
-    <button class="btn ghost" id="bAnnan">Fråga om en annan häst</button>
+    <button class="btn ghost" id="bAnnan">${S("tilldel.annan","Fråga om en annan häst")}</button>
   </div>`);
   /* Repliken läser PLATSEN (PO 2026-09-06). Den sa förut alltid "går i
      hagen ... ta grimman och hämta honom", oavsett var hästen faktiskt
@@ -202,7 +209,7 @@ function visaTilldelning(){
       : `${h.namn} går i hagen öster om stallet${G.vader&&G.vader.tacke?" — med täcke i det här vädret":""}. Ta grimman och hämta ${h.namn}.`,4);};
   document.getElementById("bAnnan").onclick=()=>{G.seed++;visaTilldelning();
     setTimeout(()=>{const w=document.querySelector(".why");
-      if(w&&G.seed%3===0)w.textContent="”Nej. Du rider den du fått. Så fungerar det här.”";},50);};
+      if(w&&G.seed%3===0)w.textContent="”"+S("tilldel.nej","Nej. Du rider den du fått. Så fungerar det här.")+"”";},50);};
 }
 
 /* ── Skötseln — fyra handgrepp på en canvas ── */
