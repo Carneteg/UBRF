@@ -636,6 +636,26 @@ saga(jagKod.includes('function jagNamn(){ return jag().namn||"Ryttaren"; }')
   && efterKod.includes("jagVisaNamn()") && !efterKod.includes("jagNamn()")
   && !synkKod.includes("jagVisaNamn"),
   "reservnamnet: det sparade namnet är oförändrat, visningen läser nyckeln och synken det sparade");
+/* 22. Hästbytesmenyn hos ridläraren (#383). Svenskan är den gamla
+       texten; menyn och promptraden läser nyckeln. */
+const hbKod = sysKod.slice(sysKod.indexOf("function visaHastbyte"), sysKod.indexOf("function visaSchema"));
+const varldKod = fs.readFileSync(path.join(ROT, "src/world.js"), "utf8");
+const hbSv = {
+  "hastbyte.lbl": [[], "Ridläraren · stallgången", hbKod],
+  "hastbyte.titel": [[], "Byt häst", hbKod],
+  "hastbyte.har": [["Jack"], "Du har Jack i dag. Byter du gör stallet den nya hästen redo i stället.", hbKod],
+  "hastbyte.valj": [[], "Välj hästen du ska rida i dag.", hbKod],
+  "hastbyte.ponny": [[], "ponny", hbKod],
+  "hastbyte.hast": [[], "häst", hbKod],
+  "hastbyte.din": [[], " · din i dag", hbKod],
+  "hastbyte.behall": [["Jack"], "Behåll Jack", hbKod],
+  "hastbyte.prompt": [["Jack"], "Byt häst hos ridläraren (du har Jack)", varldKod],
+  "hastbyte.prata": [[], "Prata med ridläraren", varldKod],
+};
+for (const [n, [a, sv, kodDel]] of Object.entries(hbSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && kodDel.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och koden läser nyckeln`);
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
