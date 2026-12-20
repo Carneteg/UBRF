@@ -965,6 +965,150 @@ Sprak.text = {
 		sv = "vägen",
 		en = "Your line",
 	},
+	["tilldel.lbl"] = {
+		sv = "Ridläraren fördelar hästarna",
+		en = "The instructor assigns the horses",
+	},
+	["tilldel.lbl_tavling"] = {
+		sv = "Tävlingsdag · ridläraren fördelar hästarna",
+		en = "Competition day · the instructor assigns the horses",
+	},
+	["tilldel.du_far"] = {
+		sv = "Du får %s",
+		en = "You get %s",
+	},
+	["tilldel.kanslighet"] = {
+		sv = "Känslighet",
+		en = "Sensitivity",
+	},
+	["tilldel.forlater"] = {
+		sv = "Förlåter",
+		en = "Forgiving",
+	},
+	["tilldel.framat"] = {
+		sv = "Framåt",
+		en = "Forward",
+	},
+	["tilldel.maxhojd"] = {
+		sv = "Maxhöjd",
+		en = "Max height",
+	},
+	["tilldel.motiv_toblerone"] = {
+		sv = "Toblerone förlåter det mesta — och du ska få jobba på följsamheten idag.",
+		en = "Toblerone forgives most things — and today you'll get to work on suppleness.",
+	},
+	["tilldel.motiv_lydia"] = {
+		sv = "Lydia tar hand om dig. Lyssna — då kommer takten.",
+		en = "Lydia will look after you. Listen — and the rhythm will come.",
+	},
+	["tilldel.motiv_cosmo"] = {
+		sv = "Snäll och okomplicerad. Bra dag att träna vägen till hindret.",
+		en = "Kind and uncomplicated. A good day to practise your line to the fence.",
+	},
+	["tilldel.motiv_air"] = {
+		sv = "Air går i alla grupper — idag går Air med dig. Rid framåt.",
+		en = "Air goes in every group — today Air goes with you. Ride forward.",
+	},
+	["tilldel.motiv_larry"] = {
+		sv = "Larry hoppar gärna. Ge en rak linje, så gör Larry resten.",
+		en = "Larry loves to jump. Give a straight line and Larry does the rest.",
+	},
+	["tilldel.motiv_dexter"] = {
+		sv = "Håll i dig. Dexter har lite mer fart — låt inte hästen bestämma tempot.",
+		en = "Hold on. Dexter has a bit more speed — don't let the horse set the pace.",
+	},
+	["tilldel.motiv_hamilton"] = {
+		sv = "Arbetsvillig men känslig — sitt stilla, så växer Hamilton.",
+		en = "Willing but sensitive — sit still and Hamilton will grow.",
+	},
+	["tilldel.motiv_crokino"] = {
+		sv = "Stor men lättriden. Och du såg lappen om spöet, va?",
+		en = "Big but easy to ride. And you saw the note about the whip, right?",
+	},
+	["tilldel.motiv_conor"] = {
+		sv = "Du får Conor idag. Mjuk hand, balanserad sits — Conor ger tillbaka exakt vad du ger.",
+		en = "You get Conor today. Soft hands, balanced seat — Conor gives back exactly what you give.",
+	},
+	["tilldel.motiv_lady"] = {
+		sv = "Lady kan det här bättre än vi båda. Din uppgift är att inte störa.",
+		en = "Lady knows this better than both of us. Your job is not to get in the way.",
+	},
+	["tilldel.motiv_westside"] = {
+		sv = "Westside gör jobbet om du gör ditt. Rak och ärlig — som en lektionshäst ska vara.",
+		en = "Westside does the job if you do yours. Straight and honest — the way a lesson horse should be.",
+	},
+	["tilldel.motiv_kennedy"] = {
+		sv = "Kennedy är ung och allt är på riktigt. Visa att världen är ofarlig.",
+		en = "Kennedy is young and everything is for real. Show that the world is safe.",
+	},
+	["tilldel.motiv_forsta"] = {
+		sv = "Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn.",
+		en = "Your first day. Jack is sensitive but honest — if you're calm, Jack is calm.",
+	},
+	["tilldel.motiv_std"] = {
+		sv = "Rid som du red senast — fast bättre.",
+		en = "Ride the way you rode last time — only better.",
+	},
+	["tilldel.tav_hopp"] = {
+		sv = "Tävlingsdag — %s i Påskhoppet. Du rider %s. Sköt om %s extra noga, domarna ser allt.",
+		en = "Competition day — %s in the Easter jumping show. You're riding %s. Take extra good care of %s, the judges see everything.",
+	},
+	["tilldel.tav_dressyr"] = {
+		sv = "Tävlingsdag — dressyr LC i ridhuset. Du rider %s. Ren ridning slår djärv ridning i dag.",
+		en = "Competition day — dressage LC in the indoor arena. You're riding %s. Clean riding beats bold riding today.",
+	},
+	["tilldel.minne"] = {
+		sv = "Ni har ridit %s pass ihop — %s minns dig (rang %s)%s.",
+		en = "You've ridden %s sessions together — %s remembers you (rank %s)%s.",
+	},
+	["tilldel.minne_form"] = {
+		sv = " · dagsform senast %s",
+		en = " · form last time %s",
+	},
+	["tilldel.forsta_mote"] = {
+		sv = "Första gången ni möts.",
+		en = "The first time you meet.",
+	},
+	["tilldel.egen_radd_for_spo"] = {
+		sv = "%s är rädd för spö — det står på hästlistan. Låt bli spöet.",
+		en = "%s is afraid of the whip — it says so on the horse list. Leave the whip alone.",
+	},
+	["tilldel.egen_blaser_upp_magen"] = {
+		sv = "%s blåser upp magen när du gjordar. Vänta en stund och dra åt igen innan du sitter upp.",
+		en = "%s puffs up their belly when you do up the girth. Wait a moment and tighten it again before you mount.",
+	},
+	["tilldel.egen_kittlig"] = {
+		sv = "%s är kittlig — rykta med lugna, långsamma drag, annars registreras de inte.",
+		en = "%s is ticklish — groom with calm, slow strokes, otherwise they don't register.",
+	},
+	["tilldel.egen_svarfangad"] = {
+		sv = "%s är svårfångad i hagen. Drar hästen sig undan: stå still och gå lugnt fram en gång till.",
+		en = "%s is hard to catch in the paddock. If the horse moves away: stand still and walk up calmly once more.",
+	},
+	["tilldel.rehab_rubrik"] = {
+		sv = "Vägen tillbaka:",
+		en = "The way back:",
+	},
+	["tilldel.rehab"] = {
+		sv = "%s är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren.",
+		en = "%s is back in work after an injury. The first session is ridden carefully — only walk and trot, says the instructor.",
+	},
+	["tilldel.trott"] = {
+		sv = "%s gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen.",
+		en = "%s was in a lesson just now and isn't rested — it will show in today's form.",
+	},
+	["tilldel.regel"] = {
+		sv = "Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.",
+		en = "You don't choose your horse at a riding school. The instructor assigns them — getting to ride a better horse is the reward. Next time you play you'll get a different one.",
+	},
+	["tilldel.annan"] = {
+		sv = "Fråga om en annan häst",
+		en = "Ask for a different horse",
+	},
+	["tilldel.nej"] = {
+		sv = "Nej. Du rider den du fått. Så fungerar det här.",
+		en = "No. You ride the one you've been given. That's how it works here.",
+	},
 	["tavres.prot_dressyr"] = {
 		sv = "Protokoll — betyg per moment (0–10)",
 		en = "Score sheet — marks per movement (0–10)",
