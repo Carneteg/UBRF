@@ -204,9 +204,12 @@ function visaTilldelning(){
      till hagen efter att uppgiftspanelen hade rättats. */
   document.getElementById("bGroom").onclick=()=>{overlay(false);
     const a=hastAnvisning(h.namn);
+    const tacke=G.vader&&G.vader.tacke;
     saga(G.hastPlats==="box"
-      ? `${h.namn} står i sin box inne i stallet${G.vader&&G.vader.tacke?" — täcket hänger på boxdörren":""}. ${a.hur}`
-      : `${h.namn} går i hagen öster om stallet${G.vader&&G.vader.tacke?" — med täcke i det här vädret":""}. Ta grimman och hämta ${h.namn}.`,4);};
+      ? S("anvisning.star_i_box",`${h.namn} står i sin box inne i stallet${tacke?" — täcket hänger på boxdörren":""}. ${a.hur}`,
+          h.namn,tacke?S("anvisning.tacke_box"," — täcket hänger på boxdörren"):"",a.hur)
+      : S("anvisning.gar_i_hagen",`${h.namn} går i hagen öster om stallet${tacke?" — med täcke i det här vädret":""}. Ta grimman och hämta ${h.namn}.`,
+          h.namn,tacke?S("anvisning.tacke_hage"," — med täcke i det här vädret"):"",h.namn),4);};
   document.getElementById("bAnnan").onclick=()=>{G.seed++;visaTilldelning();
     setTimeout(()=>{const w=document.querySelector(".why");
       if(w&&G.seed%3===0)w.textContent="”"+S("tilldel.nej","Nej. Du rider den du fått. Så fungerar det här.")+"”";},50);};
