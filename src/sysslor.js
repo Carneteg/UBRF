@@ -47,32 +47,41 @@ function visaHastbyte(){
 }
 
 /* ── Whiteboarden — dagens schema som checklista ─────────────── */
+/* Texten går genom språkkanonen (schema.*, #385); svenskan är den gamla
+   texten och står kvar som reserv. Skadans namn kommer ur hästminnet
+   och visas som det sparades. */
 function visaSchema(){
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   const v=G.vader||{typ:"sol",temp:12,tacke:false};
-  const vtxt={sol:"Sol",mulet:"Mulet",regn:"Regn"}[v.typ]+` · ${v.temp} °C`
-    +(v.tacke?" — hästarna går med täcke":"");
+  const vnamn={sol:S("schema.sol","Sol"),mulet:S("schema.mulet","Mulet"),regn:S("schema.regn","Regn")};
+  const vtxt=vnamn[v.typ]+` · ${v.temp} °C`
+    +(v.tacke?S("schema.tacke"," — hästarna går med täcke"):"");
   const hast=G.hastId?HORSES[G.hastId].namn:"—";
   const rad=(klar,txt)=>`<li style="display:flex;gap:10px;align-items:baseline">
     <span class="${klar?'grn':'dim'}" style="font-family:'IBM Plex Mono',monospace">${klar?"✓":"○"}</span>
     <span class="${klar?'':'dim'}">${txt}</span></li>`;
+  const handelse=e=>e.typ==="hovslagare"?S("schema.hovslagare",e.text)
+    :e.typ==="veterinar"?S("schema.veterinar",e.text)
+    :e.typ==="skada"&&e.skada?S("schema.skada",e.text,e.skada.namn,e.skada.passKvar)
+    :e.text;
   overlay(true,`
-  <span class="lbl">Whiteboarden i servicedelen · dagens schema</span>
+  <span class="lbl">${S("schema.lbl","Whiteboarden i servicedelen · dagens schema")}</span>
   <h1 style="margin-top:8px">${vtxt}</h1>
-  <p class="dim" style="font-size:13.5px">Din häst i dag: <b style="color:var(--ink)">${hast}</b>.
-  Schemat gäller tills lektionen börjar — ridläraren bockar av resten.</p>
+  <p class="dim" style="font-size:13.5px">${S("schema.din_hast","Din häst i dag:")} <b style="color:var(--ink)">${hast}</b>.
+  ${S("schema.galler","Schemat gäller tills lektionen börjar — ridläraren bockar av resten.")}</p>
   <ul style="list-style:none;padding:0;margin:14px 0;display:grid;gap:9px;font-size:14.5px">
-    ${rad(!!G.hastId,"Din häst i dag — stallet gör hästen redo")}
-    ${rad(!!G.skotselRes,"Rida nu — hästen står i ridhuset")}
-    ${rad(false,"Lektion — sitt upp vid sargporten i ridhuset")}
+    ${rad(!!G.hastId,S("schema.rad_hast","Din häst i dag — stallet gör hästen redo"))}
+    ${rad(!!G.skotselRes,S("schema.rad_rida","Rida nu — hästen står i ridhuset"))}
+    ${rad(false,S("schema.rad_lektion","Lektion — sitt upp vid sargporten i ridhuset"))}
   </ul>
   ${(()=>{
     const hand=(typeof dagensHandelser==="function")?dagensHandelser():{};
     const rader=Object.entries(hand)
-      .map(([id,e])=>`<li><b style="color:var(--ink)">${HORSES[id]?HORSES[id].namn:id}</b> — ${e.text}</li>`);
+      .map(([id,e])=>`<li><b style="color:var(--ink)">${HORSES[id]?HORSES[id].namn:id}</b> — ${handelse(e)}</li>`);
     return rader.length?`<div class="note" style="font-size:13px">
-      <b class="lbl" style="display:block;margin-bottom:4px;color:var(--gold-2)">Går ej i dag</b>
+      <b class="lbl" style="display:block;margin-bottom:4px;color:var(--gold-2)">${S("schema.gar_ej","Går ej i dag")}</b>
       <ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">${rader.join("")}</ul></div>`:"";
   })()}
-  <div class="btnrow"><button class="btn" id="bSchemaOk">Tillbaka till stallet</button></div>`);
+  <div class="btnrow"><button class="btn" id="bSchemaOk">${S("schema.tillbaka","Tillbaka till stallet")}</button></div>`);
   document.getElementById("bSchemaOk").onclick=()=>overlay(false);
 }
