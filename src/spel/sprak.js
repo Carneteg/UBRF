@@ -1561,6 +1561,23 @@ const SPRAK = {
   "hastbyte.prompt": { sv: "Byt häst hos ridläraren (du har %s)", en: "Change horse with the riding instructor (you have %s)" },
   "hastbyte.prata": { sv: "Prata med ridläraren", en: "Talk to the riding instructor" },
 
+  /* ── Whiteboarden: dagens schema (#385) ────────────────────────────── */
+  "schema.lbl": { sv: "Whiteboarden i servicedelen · dagens schema", en: "The whiteboard in the service area · today's schedule" },
+  "schema.sol": { sv: "Sol", en: "Sun" },
+  "schema.mulet": { sv: "Mulet", en: "Overcast" },
+  "schema.regn": { sv: "Regn", en: "Rain" },
+  "schema.tacke": { sv: " — hästarna går med täcke", en: " — the horses are wearing rugs" },
+  "schema.din_hast": { sv: "Din häst i dag:", en: "Your horse today:" },
+  "schema.galler": { sv: "Schemat gäller tills lektionen börjar — ridläraren bockar av resten.", en: "The schedule holds until the lesson starts — the riding instructor ticks off the rest." },
+  "schema.rad_hast": { sv: "Din häst i dag — stallet gör hästen redo", en: "Your horse today — the stable gets the horse ready" },
+  "schema.rad_rida": { sv: "Rida nu — hästen står i ridhuset", en: "Ride now — the horse is waiting in the indoor arena" },
+  "schema.rad_lektion": { sv: "Lektion — sitt upp vid sargporten i ridhuset", en: "Lesson — mount at the arena gate in the indoor arena" },
+  "schema.gar_ej": { sv: "Går ej i dag", en: "Not working today" },
+  "schema.hovslagare": { sv: "skos om — hovslagaren är här", en: "being reshod — the farrier is here" },
+  "schema.veterinar": { sv: "veterinärbesök — vaccination och tandkoll", en: "vet visit — vaccination and dental check" },
+  "schema.skada": { sv: "vila — %s (%d pass kvar)", en: "resting — %s (%d sessions left)" },
+  "schema.tillbaka": { sv: "Tillbaka till stallet", en: "Back to the stable" },
+
 };
 
 /* ÖVERSÄTTNINGSSKULD, redovisad.
