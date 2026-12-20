@@ -305,7 +305,7 @@ function efterPassHTML(){
       <ul class="eLista">${hastLi}</ul>
     </div>
     <div class="eKol">
-      <div class="lbl">${(()=>{const j=typeof jagNamn==="function"?jagNamn():eS("efter.du","Du");
+      <div class="lbl">${(()=>{const j=typeof jagVisaNamn==="function"?jagVisaNamn():eS("efter.du","Du");
         return eS("efter.vaxte",j+" växte",j);})()}</div>
       <ul class="eLista">${duLi}</ul>
     </div>
