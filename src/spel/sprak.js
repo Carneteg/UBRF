@@ -1528,6 +1528,23 @@ const SPRAK = {
   "replay.ord_mindre": { sv: "— mindre än de %s m övningen ber om", en: "— smaller than the %s m the exercise asks for" },
   "replay.ord_nara": { sv: "— nära de %s m övningen ber om", en: "— close to the %s m the exercise asks for" },
   "replay.ord_form": { sv: "Formen höll sig inom %s m från cirkeln.", en: "The shape stayed within %s m of the circle." },
+  /* Vägen till hästen efter hästkortet (#378). En funktion, hastAnvisning,
+     läser var hästen faktiskt står; texten följer spelarens språk. */
+  "anvisning.hasten": { sv: "hästen", en: "the horse" },
+  "anvisning.box_vart": { sv: "Gå till %s i boxen", en: "Go to %s in the stall" },
+  "anvisning.box_hur": { sv: "Följ namnskylten på boxdörren.", en: "Follow the name plate on the stall door." },
+  "anvisning.box_kort": { sv: "Gå till %s i stallet", en: "Go to %s in the stable" },
+  "anvisning.leds_vart": { sv: "Led %s till boxen", en: "Lead %s to the stall" },
+  "anvisning.leds_hur": { sv: "In genom stalldörren och fram till boxen.", en: "In through the stable door and up to the stall." },
+  "anvisning.leds_kort": { sv: "Led %s", en: "Lead %s" },
+  "anvisning.hage_vart": { sv: "Hämta %s i hagen", en: "Fetch %s from the paddock" },
+  "anvisning.hage_hur": { sv: "Grinden sitter på hagens västra sida, öster om stallet.", en: "The gate is on the west side of the paddock, east of the stable." },
+  "anvisning.hage_kort": { sv: "Hämta %s i hagen", en: "Fetch %s from the paddock" },
+  "anvisning.star_i_box": { sv: "%s står i sin box inne i stallet%s. %s", en: "%s is in the stall inside the stable%s. %s" },
+  "anvisning.tacke_box": { sv: " — täcket hänger på boxdörren", en: " — the rug is hanging on the stall door" },
+  "anvisning.gar_i_hagen": { sv: "%s går i hagen öster om stallet%s. Ta grimman och hämta %s.", en: "%s is out in the paddock east of the stable%s. Take the halter and fetch %s." },
+  "anvisning.tacke_hage": { sv: " — med täcke i det här vädret", en: " — wearing a rug in this weather" },
+  "anvisning.din_i_dag": { sv: "%s är din i dag. %s", en: "%s is yours today. %s" },
 
 };
 
