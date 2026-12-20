@@ -905,8 +905,9 @@ function interaktioner(){
        Bytet ska gå att hitta utan att man vet var det finns, så det
        ligger på samma person som delade ut hästen. */
     L.push({pos:S.ridlarare.pos,
-      text:G.hastId?`Byt häst hos ridläraren (du har ${hastNamn()})`
-        :"Prata med ridläraren",
+      text:typeof tSpr==="function"
+        ?(G.hastId?tSpr("hastbyte.prompt",hastNamn()):tSpr("hastbyte.prata"))
+        :(G.hastId?`Byt häst hos ridläraren (du har ${hastNamn()})`:"Prata med ridläraren"),
       gor(){ if(G.hastId&&typeof visaHastbyte==="function")visaHastbyte();
              else visaTilldelning(); }});
     if(G.hastId&&!G.skotselRes){
