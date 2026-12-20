@@ -777,6 +777,34 @@ Sprak.text = {
 		sv = "Led %s ut till lektionen",
 		en = "Lead %s out to the lesson",
 	},
+	["skotres.saga_ut"] = {
+		sv = "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan.",
+		en = "Lead the horse out. Today you can take the lesson in the indoor arena or ride freely in the outdoor arena.",
+	},
+	["skotres.saga_ut_skog"] = {
+		sv = "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan — eller sitta upp för uteritt på skogsstigen.",
+		en = "Lead the horse out. Today you can take the lesson in the indoor arena or ride freely in the outdoor arena — or mount up for a hack on the forest trail.",
+	},
+	["humor.dorren"] = {
+		sv = "%s möter dig i dörren och är med dig idag.",
+		en = "%s meets you at the door and is with you today.",
+	},
+	["humor.lugn"] = {
+		sv = "%s är lugn och lyssnar.",
+		en = "%s is calm and listening.",
+	},
+	["humor.trog"] = {
+		sv = "%s är lite trög idag — du får be om det två gånger.",
+		en = "%s is a bit sluggish today — you'll have to ask twice.",
+	},
+	["humor.spand"] = {
+		sv = "%s är spänd. Ta det lugnt i början och vinn hästens förtroende.",
+		en = "%s is tense. Take it easy at the start and win the horse's trust.",
+	},
+	["humor.noterna"] = {
+		sv = "%s är inte med på noterna idag. Rid försiktigt.",
+		en = "%s isn't in the mood today. Ride carefully.",
+	},
 	["tavres.prot_dressyr"] = {
 		sv = "Protokoll — betyg per moment (0–10)",
 		en = "Score sheet — marks per movement (0–10)",
