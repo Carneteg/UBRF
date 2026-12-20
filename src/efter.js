@@ -111,7 +111,7 @@ function efterHastRader(){
   const namn=h.namn, rad=[];
 
   rad.push({txt:(typeof humorText==="function")
-    ? humorText(PASS.hastId,PASS.humorFore)
+    ? humorText(PASS.hastId,PASS.humorFore,true)
     : `${namn} kom ut i stallgången.`, ton:"in"});
 
   const dSp=(PASS.spanningFore??0)-(PASS.spanningSlut??0);

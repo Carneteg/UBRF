@@ -558,8 +558,9 @@ function avslutaSkotsel(){
   document.getElementById("bLek").onclick=()=>{overlay(false);
     G.hastPlats="leds";VD.spår.length=0;
     const gIdx=GRUPPSTEGE.indexOf(G.grupp);
-    saga("Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan"+
-      (gIdx>=5?" — eller sitta upp för uteritt på skogsstigen.":"."),4.5);};
+    saga(gIdx>=5
+      ?S("skotres.saga_ut_skog","Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan — eller sitta upp för uteritt på skogsstigen.")
+      :S("skotres.saga_ut","Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan."),4.5);};
 }
 
 /* ── Resultatet ── */

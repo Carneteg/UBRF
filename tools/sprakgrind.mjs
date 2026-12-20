@@ -424,5 +424,41 @@ saga(!/>\s*(Dagsform|Sadelläge|Vila|Stallro|Tid i stallet|Visiteringen)\s*</.te
   && !/>Led \$\{/.test(skRes),
   "ingen ramtext på skötselns resultatskärm står kvar utanför nyckeln");
 
+/* 17. Hästens humörrad och beskedet efter skötseln (#372). Humörraden
+       går genom nyckeln (humor.*) med hästens namn som argument; svenskan
+       är radens gamla text, utom den första som sa «Hon» om vilken häst
+       som helst. Eftervårdens sammanfattning är ännu svensk och ber om
+       svenskan uttryckligen, så att skärmen inte blandar språk. */
+const humKod = fs.readFileSync(path.join(ROT, "src/humor.js"), "utf8");
+const humFn = humKod.slice(humKod.indexOf("function humorText"));
+const humSv = {
+  dorren: "Chaplin möter dig i dörren och är med dig idag.",
+  lugn: "Chaplin är lugn och lyssnar.",
+  trog: "Chaplin är lite trög idag — du får be om det två gånger.",
+  spand: "Chaplin är spänd. Ta det lugnt i början och vinn hästens förtroende.",
+  noterna: "Chaplin är inte med på noterna idag. Rid försiktigt.",
+};
+for (const [id, sv] of Object.entries(humSv)) {
+  const n = "humor." + id;
+  saga(W.sprakText(n, "sv", "Chaplin") === sv && W.sprakText(n, "en", "Chaplin") !== sv
+    && W.sprakText(n, "en", "Chaplin").includes("Chaplin")
+    && humFn.includes(`${id}:\`\${namn}${sv.slice("Chaplin".length)}\``),
+    `${n}: svenskan är radens text (även reserven i humor.js), engelskan egen med namnet`);
+}
+saga(humFn.includes('tSpr("humor."+id,namn)') && humFn.includes('sprakText("humor."+id,"sv",namn)')
+  && !/return `\$\{namn\}/.test(humFn),
+  "humorText läser raden ur nyckeln och har ingen egen hårdkodad retur");
+const efterKod = fs.readFileSync(path.join(ROT, "src/efter.js"), "utf8");
+saga(efterKod.includes("humorText(PASS.hastId,PASS.humorFore,true)"),
+  "eftervårdens svenska sammanfattning ber om humörraden på svenska");
+const bLek = scenKod.slice(scenKod.indexOf('document.getElementById("bLek").onclick'));
+const sagaSv = {
+  "skotres.saga_ut": "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan.",
+  "skotres.saga_ut_skog": "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan — eller sitta upp för uteritt på skogsstigen.",
+};
+for (const [n, sv] of Object.entries(sagaSv))
+  saga(bLek.slice(0, 900).includes(`S("${n}","${sv}")`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: beskedet efter skötseln går genom nyckeln, svenskan ordagrann`);
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
