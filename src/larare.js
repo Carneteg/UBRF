@@ -825,13 +825,17 @@ function lararFokusNamn(){return LARARE.fokus?LARARE.fokus.namn:"";}
 function lararDagensId(){return LARARE.start?LARARE.start.id:null;}
 function lararAndel(){return LARARE.tid>4?LARARE.bratid/LARARE.tid:0;}
 
+/* Omdömet visas på spelarens språk (#374). Svenskan är den gamla texten;
+   temats namn står gement som förut. */
 function lararOmdome(){
   if(!LARARE.start||LARARE.tid<8)return "";
-  const n=LARARE.start.namn.toLowerCase(),a=lararAndel();
-  if(LARARE.bytt>0)return `<b>${n}</b> blev tydligt bättre. Nästa pass går vi vidare.`;
-  if(a>=0.62)return `<b>${n}</b> fungerade större delen av passet. Bra grund.`;
-  if(a>=0.30)return `<b>${n}</b> fungerade ibland. Nästa gång tränar vi samma sak igen.`;
-  return `<b>${n}</b> behöver mer tid. Vi tar en sak i taget nästa pass.`;
+  const S=(k,sv,...x)=>typeof tSpr==="function"?tSpr(k,...x):sv;
+  const sv=LARARE.start.namn.toLowerCase(),a=lararAndel();
+  const n=`<b>${S("larare.tema_"+LARARE.start.id,sv)}</b>`;
+  if(LARARE.bytt>0)return S("larare.omd_battre",`${n} blev tydligt bättre. Nästa pass går vi vidare.`,n);
+  if(a>=0.62)return S("larare.omd_mesta",`${n} fungerade större delen av passet. Bra grund.`,n);
+  if(a>=0.30)return S("larare.omd_ibland",`${n} fungerade ibland. Nästa gång tränar vi samma sak igen.`,n);
+  return S("larare.omd_tid",`${n} behöver mer tid. Vi tar en sak i taget nästa pass.`,n);
 }
 
 installeraUgnetaSaga();
