@@ -684,5 +684,20 @@ saga(rytKod.includes('text:"skos om — hovslagaren är här"') && rytKod.includ
   && rytKod.includes("text:`vila — ${m.skada.namn} (${m.skada.passKvar} pass kvar)`"),
   "dagensHandelser: händelsernas svenska text är oförändrad (reserv och övriga läsare)");
 
+/* 24. Profilraden i menyn (#387). Svenskan är den gamla texten; raden
+       läser nyckeln. Gruppens och egenskapernas namn ingår inte. */
+const jpKod = jagKod.slice(jagKod.indexOf("function jagPanelHTML"), jagKod.indexOf("function kopplaJagPanel"));
+const jpSv = {
+  "jagpanel.inga": [[], "inga egenskaper valda"],
+  "jagpanel.kvar": [[2], " · 2 kvar att välja"],
+  "jagpanel.andra": [[], "Ändra ryttare"],
+};
+for (const [n, [a, sv]] of Object.entries(jpSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && jpKod.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och profilraden läser nyckeln`);
+saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
+  "ingen text i profilraden står kvar utanför nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

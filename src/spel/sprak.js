@@ -1578,6 +1578,11 @@ const SPRAK = {
   "schema.skada": { sv: "vila — %s (%d pass kvar)", en: "resting — %s (%d sessions left)" },
   "schema.tillbaka": { sv: "Tillbaka till stallet", en: "Back to the stable" },
 
+  /* ── Profilraden i menyn (#387) ────────────────────────────────────── */
+  "jagpanel.inga": { sv: "inga egenskaper valda", en: "no traits chosen" },
+  "jagpanel.kvar": { sv: " · %d kvar att välja", en: " · %d left to choose" },
+  "jagpanel.andra": { sv: "Ändra ryttare", en: "Edit rider" },
+
 };
 
 /* ÖVERSÄTTNINGSSKULD, redovisad.
