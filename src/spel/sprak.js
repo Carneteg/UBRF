@@ -287,6 +287,9 @@ const SPRAK = {
   "efter.idag": { sv: "%s idag", en: "%s today" },
   "efter.vaxte": { sv: "%s växte", en: "%s grew" },
   "efter.du": { sv: "Du", en: "You" },
+  /* Spelarens reservnamn när skaparen hoppats över (src/jag.js, #381).
+     Sparfilen bär alltid den svenska formen; bara visningen översätts. */
+  "jag.reservnamn": { sv: "Ryttaren", en: "The rider" },
   "efter.kom_ut": { sv: "%s kom ut i stallgången.", en: "%s came out into the stable aisle." },
   "efter.sp_sjonk": { sv: "Spänningen sjönk från %s till %s under passet. Det är du som fick ned den.", en: "Tension dropped from %s to %s during the session. You're the one who brought it down." },
   "efter.sp_steg": { sv: "Spänningen steg från %s till %s. Nästa gång: sakta ned innan hästen hinner låsa sig.", en: "Tension rose from %s to %s. Next time: slow down before the horse has a chance to lock up." },
