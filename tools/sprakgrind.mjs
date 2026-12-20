@@ -445,12 +445,10 @@ for (const [id, sv] of Object.entries(humSv)) {
     && humFn.includes(`${id}:\`\${namn}${sv.slice("Chaplin".length)}\``),
     `${n}: svenskan är radens text (även reserven i humor.js), engelskan egen med namnet`);
 }
-saga(humFn.includes('tSpr("humor."+id,namn)') && humFn.includes('sprakText("humor."+id,"sv",namn)')
+saga(humFn.includes('tSpr("humor."+id,namn)')
   && !/return `\$\{namn\}/.test(humFn),
   "humorText läser raden ur nyckeln och har ingen egen hårdkodad retur");
 const efterKod = fs.readFileSync(path.join(ROT, "src/efter.js"), "utf8");
-saga(efterKod.includes("humorText(PASS.hastId,PASS.humorFore,true)"),
-  "eftervårdens svenska sammanfattning ber om humörraden på svenska");
 const bLek = scenKod.slice(scenKod.indexOf('document.getElementById("bLek").onclick'));
 const sagaSv = {
   "skotres.saga_ut": "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan.",
@@ -459,6 +457,90 @@ const sagaSv = {
 for (const [n, sv] of Object.entries(sagaSv))
   saga(bLek.slice(0, 900).includes(`S("${n}","${sv}")`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
     `${n}: beskedet efter skötseln går genom nyckeln, svenskan ordagrann`);
+
+/* 18. Sammanfattningen efter passet (#374). Varje rad i src/efter.js och
+       ridlärarens omdöme (lararOmdome) går genom nyckeln. Svenskan är
+       skärmens gamla text, med två redovisade undantag: raderna som sa
+       «Hon» om vilken häst som helst säger hästens namn, och riskernas
+       namn stavas som på skötselskärmen. Humörraden följer spelarens
+       språk (svensktvånget från #372 är borta). */
+saga(efterKod.includes("humorText(PASS.hastId,PASS.humorFore)")
+  && !efterKod.includes("humorText(PASS.hastId,PASS.humorFore,true)")
+  && !humFn.includes("iSv"),
+  "humörraden i sammanfattningen följer spelarens språk");
+const efSv = {
+  "efter.idag": [["Chaplin"], "Chaplin idag"],
+  "efter.vaxte": [["Du"], "Du växte"],
+  "efter.du": [[], "Du"],
+  "efter.kom_ut": [["Chaplin"], "Chaplin kom ut i stallgången."],
+  "efter.sp_sjonk": [["0,60", "0,40"], "Spänningen sjönk från 0,60 till 0,40 under passet. Det är du som fick ned den."],
+  "efter.sp_steg": [["0,40", "0,60"], "Spänningen steg från 0,40 till 0,60. Nästa gång: sakta ned innan hästen hinner låsa sig."],
+  "efter.sp_still": [["0,40"], "Spänningen låg still kring 0,40."],
+  "efter.lg_upp": [["0,30", "0,50", "Chaplin"], "Lösgjordheten gick 0,30 → 0,50. Chaplin släppte ryggen."],
+  "efter.lg_ned": [["0,50", "0,30", "Chaplin"], "Lösgjordheten föll 0,50 → 0,30. Chaplin höll emot mot slutet."],
+  "efter.rang_upp": [["Chaplin", "0,50"], "Chaplin minns passet. Förtroendet er emellan steg till 0,50."],
+  "efter.rang_ned": [["0,40"], "Förtroendet sjönk till 0,40. Det byggs långsamt och tappas fort — som hos människor."],
+  "efter.lamnade": [["sten i hoven"], "Du lämnade sten i hoven i morse. Det följer med till imorgon."],
+  "efter.och": [[], "och"],
+  "efter.fard_sits": [[], "Sits"], "efter.fard_hand": [[], "Hand"],
+  "efter.fard_kansla": [[], "Känsla"], "efter.fard_skotsel": [[], "Hästkunskap"],
+  "efter.varfor_sits": [[], "Du satt still. Mjukheten låg över 0,62 stora delar av passet."],
+  "efter.varfor_hand": [[], "Tygeln låg i det mjuka bandet — varken slak eller hård."],
+  "efter.varfor_kansla": [[], "Du fick ned hästens spänning medan du red. Det är timing."],
+  "efter.varfor_skotsel": [[], "Skötseln i morse höll måttet."],
+  "efter.inget_vaxte": [[], "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker."],
+  "efter.hamtningar": [["<b>23</b>"], "<b>23</b> gånger fick du hämta hem hästen"],
+  "efter.utanfor": [[14], ", och 14 sekunder red du utanför tempobandet"],
+  "efter.nyborjare": [["<b>31</b>"], "Samma häst, samma dag, utan din sits och känsla: ungefär <b>31</b>."],
+  "efter.nasta": [["<b>18</b>"], "Nästa pass, med det du lärde dig idag: ungefär <b>18</b>."],
+  "efter.amplitud": [["<b>12 %</b>"], "Handen får darra <b>12 %</b> mer innan mjukheten faller."],
+  "efter.forberett": [["Chaplin"], "Idag hade ridläraren gjort i ordning Chaplin åt dig."],
+  "efter.sjalv": [[], "Nästa gång gör du det själv"],
+  "efter.sjalv_hur": [[], "— visitera, rykta, kratsa och sadla. Det du gör där avgör hur hästen går."],
+};
+for (const [n, [a, sv]] of Object.entries(efSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && (efterKod.includes(`"${n}"`) || (/^efter\.(fard|varfor)_/.test(n)
+      && efterKod.includes(`"${n.replace(/_\w+$/, "_")}"+k.id`))),
+    `${n}: svenskan är skärmens text, engelskan egen, och efter.js läser nyckeln`);
+/* Färdigheternas namn och skälen: svenskan är källornas text ordagrant. */
+const framKod = fs.readFileSync(path.join(ROT, "src/framsteg.js"), "utf8");
+for (const [, id, namn] of framKod.matchAll(/\{id:"(\w+)",\s*namn:"([^"]+)"/g))
+  saga(W.sprakText("efter.fard_" + id, "sv") === namn,
+    `efter.fard_${id}: svenskan är färdighetens namn i framsteg.js`);
+for (const [, id, sv] of efterKod.matchAll(/^\s*(\w+):\s*"([^"]+)",$/gm))
+  saga(W.sprakText("efter.varfor_" + id, "sv") === sv,
+    `efter.varfor_${id}: svenskan är reserven i efter.js`);
+/* De hårdkodade svenska raderna får inte stå kvar som enda väg. */
+const efterRader = efterKod.slice(efterKod.indexOf("function efterHastRader"));
+saga(!/(^|[^\p{L}])Hon (släppte|höll|minns)/u.test(efterRader)
+  && !/rad\.push\(\{txt:`/.test(efterRader)
+  && !/>\$\{h\.namn\} idag</.test(efterRader)
+  && !/\} växte</.test(efterRader)
+  && !/replace\("\.",","\); \}/.test(efterKod),
+  "ingen rad i sammanfattningen står kvar utanför nyckeln, och inget «Hon» om hästen");
+const larKod = fs.readFileSync(path.join(ROT, "src/larare.js"), "utf8");
+const larOmd = larKod.slice(larKod.indexOf("function lararOmdome"), larKod.indexOf("installeraUgnetaSaga();"));
+const larSv = {
+  "larare.omd_battre": "<b>handen</b> blev tydligt bättre. Nästa pass går vi vidare.",
+  "larare.omd_mesta": "<b>handen</b> fungerade större delen av passet. Bra grund.",
+  "larare.omd_ibland": "<b>handen</b> fungerade ibland. Nästa gång tränar vi samma sak igen.",
+  "larare.omd_tid": "<b>handen</b> behöver mer tid. Vi tar en sak i taget nästa pass.",
+};
+for (const [n, sv] of Object.entries(larSv))
+  saga(W.sprakText(n, "sv", "<b>handen</b>") === sv && W.sprakText(n, "en", "<b>handen</b>") !== sv
+    && larOmd.includes(`S("${n}"`),
+    `${n}: ridlärarens omdöme går genom nyckeln, svenskan ordagrann`);
+/* Varje tema i FOKUS har ett namn på båda språken; svenskan är temats
+   namn gement, precis som omdömet visade det. */
+const teman = [...larKod.matchAll(/\{id:"(\w+)",namn:"([^"]+)"/g)];
+saga(teman.length === 6, "ridläraren har sex teman", String(teman.length));
+for (const [, id, namn] of teman)
+  saga(W.sprakText("larare.tema_" + id, "sv") === namn.toLowerCase()
+    && W.sprakText("larare.tema_" + id, "en") !== namn.toLowerCase(),
+    `larare.tema_${id}: svenskan är temats namn gement, engelskan egen`);
+saga(larOmd.includes('S("larare.tema_"+LARARE.start.id') && !/return `<b>/.test(larOmd),
+  "ridlärarens omdöme har ingen egen hårdkodad retur");
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

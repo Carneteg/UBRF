@@ -77,10 +77,10 @@ function dagensHumor(hastId){
    en siffra — spelaren ska lära sig läsa hästen, inte en mätare. */
 /* Raden om hur hästen är i dag. Texten bor i språkkanonen (#372,
    nycklarna humor.*); svenskan här är reserven om kanonen saknas.
-   `iSv` håller raden på svenska där resten av skärmen ännu är svensk
-   (eftervårdens sammanfattning i src/efter.js), så att två språk inte
-   blandas på samma skärm. */
-function humorText(hastId,humor,iSv){
+   Sammanfattningen efter passet (src/efter.js) följer också spelarens
+   språk sedan #374, så raden behöver inte längre kunna tvingas till
+   svenska. */
+function humorText(hastId,humor){
   const h=HORSES[hastId]; if(!h)return "";
   const namn=h.namn;
   const id=humor>0.78?"dorren":humor>0.60?"lugn":humor>0.42?"trog":humor>0.25?"spand":"noterna";
@@ -91,6 +91,5 @@ function humorText(hastId,humor,iSv){
     spand:`${namn} är spänd. Ta det lugnt i början och vinn hästens förtroende.`,
     noterna:`${namn} är inte med på noterna idag. Rid försiktigt.`,
   }[id];
-  if(iSv)return typeof sprakText==="function"?sprakText("humor."+id,"sv",namn):sv;
   return typeof tSpr==="function"?tSpr("humor."+id,namn):sv;
 }

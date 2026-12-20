@@ -805,6 +805,166 @@ Sprak.text = {
 		sv = "%s är inte med på noterna idag. Rid försiktigt.",
 		en = "%s isn't in the mood today. Ride carefully.",
 	},
+	["efter.idag"] = {
+		sv = "%s idag",
+		en = "%s today",
+	},
+	["efter.vaxte"] = {
+		sv = "%s växte",
+		en = "%s grew",
+	},
+	["efter.du"] = {
+		sv = "Du",
+		en = "You",
+	},
+	["efter.kom_ut"] = {
+		sv = "%s kom ut i stallgången.",
+		en = "%s came out into the stable aisle.",
+	},
+	["efter.sp_sjonk"] = {
+		sv = "Spänningen sjönk från %s till %s under passet. Det är du som fick ned den.",
+		en = "Tension dropped from %s to %s during the session. You're the one who brought it down.",
+	},
+	["efter.sp_steg"] = {
+		sv = "Spänningen steg från %s till %s. Nästa gång: sakta ned innan hästen hinner låsa sig.",
+		en = "Tension rose from %s to %s. Next time: slow down before the horse has a chance to lock up.",
+	},
+	["efter.sp_still"] = {
+		sv = "Spänningen låg still kring %s.",
+		en = "Tension stayed steady at around %s.",
+	},
+	["efter.lg_upp"] = {
+		sv = "Lösgjordheten gick %s → %s. %s släppte ryggen.",
+		en = "Suppleness went %s → %s. %s let go through the back.",
+	},
+	["efter.lg_ned"] = {
+		sv = "Lösgjordheten föll %s → %s. %s höll emot mot slutet.",
+		en = "Suppleness fell %s → %s. %s resisted towards the end.",
+	},
+	["efter.rang_upp"] = {
+		sv = "%s minns passet. Förtroendet er emellan steg till %s.",
+		en = "%s will remember this session. The trust between you rose to %s.",
+	},
+	["efter.rang_ned"] = {
+		sv = "Förtroendet sjönk till %s. Det byggs långsamt och tappas fort — som hos människor.",
+		en = "Trust fell to %s. It builds slowly and is lost quickly — just like with people.",
+	},
+	["efter.lamnade"] = {
+		sv = "Du lämnade %s i morse. Det följer med till imorgon.",
+		en = "You left %s this morning. It carries over to tomorrow.",
+	},
+	["efter.och"] = {
+		sv = "och",
+		en = "and",
+	},
+	["efter.fard_sits"] = {
+		sv = "Sits",
+		en = "Seat",
+	},
+	["efter.fard_hand"] = {
+		sv = "Hand",
+		en = "Hands",
+	},
+	["efter.fard_kansla"] = {
+		sv = "Känsla",
+		en = "Feel",
+	},
+	["efter.fard_skotsel"] = {
+		sv = "Hästkunskap",
+		en = "Horse knowledge",
+	},
+	["efter.varfor_sits"] = {
+		sv = "Du satt still. Mjukheten låg över 0,62 stora delar av passet.",
+		en = "You sat still. Softness stayed above 0.62 for much of the session.",
+	},
+	["efter.varfor_hand"] = {
+		sv = "Tygeln låg i det mjuka bandet — varken slak eller hård.",
+		en = "The rein stayed in the soft band — neither slack nor hard.",
+	},
+	["efter.varfor_kansla"] = {
+		sv = "Du fick ned hästens spänning medan du red. Det är timing.",
+		en = "You brought the horse's tension down while riding. That's timing.",
+	},
+	["efter.varfor_skotsel"] = {
+		sv = "Skötseln i morse höll måttet.",
+		en = "This morning's care was up to standard.",
+	},
+	["efter.inget_vaxte"] = {
+		sv = "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker.",
+		en = "Nothing grew this time. Skills don't grow while the horse's tension is above 0.70 — that's when you learn the wrong things.",
+	},
+	["efter.hamtningar"] = {
+		sv = "%s gånger fick du hämta hem hästen",
+		en = "%s times you had to bring the horse back",
+	},
+	["efter.utanfor"] = {
+		sv = ", och %s sekunder red du utanför tempobandet",
+		en = ", and for %s seconds you rode outside the tempo band",
+	},
+	["efter.nyborjare"] = {
+		sv = "Samma häst, samma dag, utan din sits och känsla: ungefär %s.",
+		en = "Same horse, same day, without your seat and feel: about %s.",
+	},
+	["efter.nasta"] = {
+		sv = "Nästa pass, med det du lärde dig idag: ungefär %s.",
+		en = "Next session, with what you learned today: about %s.",
+	},
+	["efter.amplitud"] = {
+		sv = "Handen får darra %s mer innan mjukheten faller.",
+		en = "Your hands can waver %s more before the softness drops.",
+	},
+	["efter.forberett"] = {
+		sv = "Idag hade ridläraren gjort i ordning %s åt dig.",
+		en = "Today the instructor got %s ready for you.",
+	},
+	["efter.sjalv"] = {
+		sv = "Nästa gång gör du det själv",
+		en = "Next time you do it yourself",
+	},
+	["efter.sjalv_hur"] = {
+		sv = "— visitera, rykta, kratsa och sadla. Det du gör där avgör hur hästen går.",
+		en = "— check over, groom, pick out the hooves and saddle up. What you do there decides how the horse goes.",
+	},
+	["larare.omd_battre"] = {
+		sv = "%s blev tydligt bättre. Nästa pass går vi vidare.",
+		en = "%s got clearly better. Next session we move on.",
+	},
+	["larare.omd_mesta"] = {
+		sv = "%s fungerade större delen av passet. Bra grund.",
+		en = "%s worked for most of the session. A good foundation.",
+	},
+	["larare.omd_ibland"] = {
+		sv = "%s fungerade ibland. Nästa gång tränar vi samma sak igen.",
+		en = "%s worked at times. Next time we'll practise the same thing again.",
+	},
+	["larare.omd_tid"] = {
+		sv = "%s behöver mer tid. Vi tar en sak i taget nästa pass.",
+		en = "%s needs more time. We'll take one thing at a time next session.",
+	},
+	["larare.tema_hand"] = {
+		sv = "handen",
+		en = "Your hands",
+	},
+	["larare.tema_sits"] = {
+		sv = "sitsen",
+		en = "Your seat",
+	},
+	["larare.tema_framat"] = {
+		sv = "framåtbjudning",
+		en = "Forward drive",
+	},
+	["larare.tema_timing"] = {
+		sv = "timingen",
+		en = "Your timing",
+	},
+	["larare.tema_lugn"] = {
+		sv = "lugnet",
+		en = "The calm",
+	},
+	["larare.tema_vagen"] = {
+		sv = "vägen",
+		en = "Your line",
+	},
 	["tavres.prot_dressyr"] = {
 		sv = "Protokoll — betyg per moment (0–10)",
 		en = "Score sheet — marks per movement (0–10)",
