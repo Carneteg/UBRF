@@ -623,5 +623,19 @@ for (const [n, [a, sv, kodDel]] of Object.entries(anvSv))
 saga(!/(vart|hur|kort):`/.test(anvKod) && !/:"(Följ namnskylten|In genom stalldörren|Grinden sitter)/.test(anvKod),
   "ingen text i hastAnvisning står kvar utanför nyckeln");
 
+/* 21. Spelarens reservnamn (#381). Sparfilen bär alltid «Ryttaren»;
+       bara visningen går genom nyckeln, och synken läser det sparade. */
+const jagKod = fs.readFileSync(path.join(ROT, "src/jag.js"), "utf8");
+const synkKod = fs.readFileSync(path.join(ROT, "src/synk.js"), "utf8");
+saga(W.sprakText("jag.reservnamn", "sv") === "Ryttaren"
+  && W.sprakText("jag.reservnamn", "en") !== "Ryttaren",
+  "jag.reservnamn: svenskan är det sparade reservnamnet, engelskan egen");
+saga(jagKod.includes('function jagNamn(){ return jag().namn||"Ryttaren"; }')
+  && /function jagVisaNamn\(\)\{[\s\S]*?tSpr\("jag\.reservnamn"\)/.test(jagKod)
+  && jagKod.includes('${jagVisaNamn()}') && !jagKod.includes('<b class="gold">${jagNamn()}</b>')
+  && efterKod.includes("jagVisaNamn()") && !efterKod.includes("jagNamn()")
+  && !synkKod.includes("jagVisaNamn"),
+  "reservnamnet: det sparade namnet är oförändrat, visningen läser nyckeln och synken det sparade");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

@@ -817,6 +817,10 @@ Sprak.text = {
 		sv = "Du",
 		en = "You",
 	},
+	["jag.reservnamn"] = {
+		sv = "Ryttaren",
+		en = "The rider",
+	},
 	["efter.kom_ut"] = {
 		sv = "%s kom ut i stallgången.",
 		en = "%s came out into the stable aisle.",
