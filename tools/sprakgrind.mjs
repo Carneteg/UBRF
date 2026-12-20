@@ -657,5 +657,32 @@ for (const [n, [a, sv, kodDel]] of Object.entries(hbSv))
     && kodDel.includes(`"${n}"`),
     `${n}: svenskan är den gamla texten, engelskan egen, och koden läser nyckeln`);
 
+/* 23. Whiteboarden: dagens schema (#385). Svenskan är den gamla texten;
+       vyn läser nyckeln och ingen svensk rad står kvar utanför den. */
+const schKod = sysKod.slice(sysKod.indexOf("function visaSchema"));
+const schSv = {
+  "schema.lbl": [[], "Whiteboarden i servicedelen · dagens schema"],
+  "schema.sol": [[], "Sol"], "schema.mulet": [[], "Mulet"], "schema.regn": [[], "Regn"],
+  "schema.tacke": [[], " — hästarna går med täcke"],
+  "schema.din_hast": [[], "Din häst i dag:"],
+  "schema.galler": [[], "Schemat gäller tills lektionen börjar — ridläraren bockar av resten."],
+  "schema.rad_hast": [[], "Din häst i dag — stallet gör hästen redo"],
+  "schema.rad_rida": [[], "Rida nu — hästen står i ridhuset"],
+  "schema.rad_lektion": [[], "Lektion — sitt upp vid sargporten i ridhuset"],
+  "schema.gar_ej": [[], "Går ej i dag"],
+  "schema.hovslagare": [[], "skos om — hovslagaren är här"],
+  "schema.veterinar": [[], "veterinärbesök — vaccination och tandkoll"],
+  "schema.skada": [["skav under sadelgjorden", 1], "vila — skav under sadelgjorden (1 pass kvar)"],
+  "schema.tillbaka": [[], "Tillbaka till stallet"],
+};
+for (const [n, [a, sv]] of Object.entries(schSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && schKod.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och whiteboarden läser nyckeln`);
+const rytKod = fs.readFileSync(path.join(ROT, "src/ryttare.js"), "utf8");
+saga(rytKod.includes('text:"skos om — hovslagaren är här"') && rytKod.includes('text:"veterinärbesök — vaccination och tandkoll"')
+  && rytKod.includes("text:`vila — ${m.skada.namn} (${m.skada.passKvar} pass kvar)`"),
+  "dagensHandelser: händelsernas svenska text är oförändrad (reserv och övriga läsare)");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
