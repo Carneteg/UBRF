@@ -509,15 +509,18 @@ function jagPanelHTML(){
     return `<span class="egBricka" title="${e.effekt} (${e.kalla})">${e.namn}</span>`;
   }).join("");
   const saknas=EGENSKAP_ANTAL-j.egenskaper.length;
+  /* Radens egna ord går genom språkkanonen (jagpanel.*, #387); svenskan
+     är den gamla texten och står kvar som reserv. */
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   return `<div class="note" id="jagRuta" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <span class="jagProv" style="--kavaj:${F.kavaj};--hjalm:${F.hjalm};--hy:${F.hy}"></span>
     <span style="flex:1 1 200px;min-width:0">
       <b class="gold">${jagVisaNamn()}</b>
       <span class="dim"> · ${GRUPPNAMN[SPAR.grupp]||SPAR.grupp}</span><br>
-      <span class="egRad">${brickor||'<span class="dim">inga egenskaper valda</span>'}${
-        saknas>0?`<span class="dim"> · ${saknas} kvar att välja</span>`:""}</span>
+      <span class="egRad">${brickor||`<span class="dim">${T("jagpanel.inga","inga egenskaper valda")}</span>`}${
+        saknas>0?`<span class="dim">${T("jagpanel.kvar",` · ${saknas} kvar att välja`,saknas)}</span>`:""}</span>
     </span>
-    <button class="btn ghost" id="bJagAndra" style="padding:6px 12px;font-size:12px">Ändra ryttare</button>
+    <button class="btn ghost" id="bJagAndra" style="padding:6px 12px;font-size:12px">${T("jagpanel.andra","Ändra ryttare")}</button>
   </div>`;
 }
 function kopplaJagPanel(){

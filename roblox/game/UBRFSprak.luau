@@ -4697,6 +4697,18 @@ Sprak.text = {
 		sv = "Tillbaka till stallet",
 		en = "Back to the stable",
 	},
+	["jagpanel.inga"] = {
+		sv = "inga egenskaper valda",
+		en = "no traits chosen",
+	},
+	["jagpanel.kvar"] = {
+		sv = " · %d kvar att välja",
+		en = " · %d left to choose",
+	},
+	["jagpanel.andra"] = {
+		sv = "Ändra ryttare",
+		en = "Edit rider",
+	},
 }
 
 --[[ Redovisad översättningsskuld: innehåll som är svenskt idag och
