@@ -37,7 +37,8 @@ function visaHastbyte(){
       const id=b.dataset.id;
       if(id!==G.hastId){
         sattAktivHast(id);
-        saga(`${HORSES[id].namn} är din i dag. ${hastAnvisning().hur}`,4);
+        saga(typeof tSpr==="function"?tSpr("anvisning.din_i_dag",HORSES[id].namn,hastAnvisning().hur)
+          :`${HORSES[id].namn} är din i dag. ${hastAnvisning().hur}`,4);
       }
       overlay(false);
     };

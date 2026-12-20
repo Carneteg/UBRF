@@ -591,5 +591,37 @@ saga(!/<span>(Känslighet|Förlåter|Framåt|Maxhöjd) </.test(tilKod)
   && !/>Fråga om en annan häst</.test(tilKod),
   "ingen text på hästkortet står kvar utanför nyckeln");
 
+/* 20. Vägen till hästen efter hästkortet (#378). hastAnvisning i game.js,
+       beskedet efter knappen i hästvalet och beskedet vid hästbyte går
+       genom nyckeln; svenskan är den gamla texten. */
+const spelKod = fs.readFileSync(path.join(ROT, "src/game.js"), "utf8");
+const anvKod = spelKod.slice(spelKod.indexOf("function hastAnvisning"),
+  spelKod.indexOf("}", spelKod.indexOf('kort:S("anvisning.hage_kort"')) + 1);
+const sysKod = fs.readFileSync(path.join(ROT, "src/sysslor.js"), "utf8");
+const anvSv = {
+  "anvisning.hasten": [[], "hästen", anvKod],
+  "anvisning.box_vart": [["Jack"], "Gå till Jack i boxen", anvKod],
+  "anvisning.box_hur": [[], "Följ namnskylten på boxdörren.", anvKod],
+  "anvisning.box_kort": [["Jack"], "Gå till Jack i stallet", anvKod],
+  "anvisning.leds_vart": [["Jack"], "Led Jack till boxen", anvKod],
+  "anvisning.leds_hur": [[], "In genom stalldörren och fram till boxen.", anvKod],
+  "anvisning.leds_kort": [["Jack"], "Led Jack", anvKod],
+  "anvisning.hage_vart": [["Jack"], "Hämta Jack i hagen", anvKod],
+  "anvisning.hage_hur": [[], "Grinden sitter på hagens västra sida, öster om stallet.", anvKod],
+  "anvisning.hage_kort": [["Jack"], "Hämta Jack i hagen", anvKod],
+  "anvisning.star_i_box": [["Jack", " — täcket hänger på boxdörren", "Följ namnskylten på boxdörren."],
+    "Jack står i sin box inne i stallet — täcket hänger på boxdörren. Följ namnskylten på boxdörren.", tilKod],
+  "anvisning.tacke_box": [[], " — täcket hänger på boxdörren", tilKod],
+  "anvisning.gar_i_hagen": [["Jack", "", "Jack"], "Jack går i hagen öster om stallet. Ta grimman och hämta Jack.", tilKod],
+  "anvisning.tacke_hage": [[], " — med täcke i det här vädret", tilKod],
+  "anvisning.din_i_dag": [["Jack", "Följ namnskylten på boxdörren."], "Jack är din i dag. Följ namnskylten på boxdörren.", sysKod],
+};
+for (const [n, [a, sv, kodDel]] of Object.entries(anvSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && kodDel.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och koden läser nyckeln`);
+saga(!/(vart|hur|kort):`/.test(anvKod) && !/:"(Följ namnskylten|In genom stalldörren|Grinden sitter)/.test(anvKod),
+  "ingen text i hastAnvisning står kvar utanför nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
