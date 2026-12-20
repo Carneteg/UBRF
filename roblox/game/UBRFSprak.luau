@@ -4597,6 +4597,46 @@ Sprak.text = {
 		sv = "%s är din i dag. %s",
 		en = "%s is yours today. %s",
 	},
+	["hastbyte.lbl"] = {
+		sv = "Ridläraren · stallgången",
+		en = "Riding instructor · stable aisle",
+	},
+	["hastbyte.titel"] = {
+		sv = "Byt häst",
+		en = "Change horse",
+	},
+	["hastbyte.har"] = {
+		sv = "Du har %s i dag. Byter du gör stallet den nya hästen redo i stället.",
+		en = "You have %s today. If you change, the stable gets the new horse ready instead.",
+	},
+	["hastbyte.valj"] = {
+		sv = "Välj hästen du ska rida i dag.",
+		en = "Choose the horse you'll ride today.",
+	},
+	["hastbyte.ponny"] = {
+		sv = "ponny",
+		en = "pony",
+	},
+	["hastbyte.hast"] = {
+		sv = "häst",
+		en = "horse",
+	},
+	["hastbyte.din"] = {
+		sv = " · din i dag",
+		en = " · yours today",
+	},
+	["hastbyte.behall"] = {
+		sv = "Behåll %s",
+		en = "Keep %s",
+	},
+	["hastbyte.prompt"] = {
+		sv = "Byt häst hos ridläraren (du har %s)",
+		en = "Change horse with the riding instructor (you have %s)",
+	},
+	["hastbyte.prata"] = {
+		sv = "Prata med ridläraren",
+		en = "Talk to the riding instructor",
+	},
 }
 
 --[[ Redovisad översättningsskuld: innehåll som är svenskt idag och

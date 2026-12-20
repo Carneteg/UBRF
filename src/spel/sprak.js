@@ -1548,6 +1548,18 @@ const SPRAK = {
   "anvisning.gar_i_hagen": { sv: "%s går i hagen öster om stallet%s. Ta grimman och hämta %s.", en: "%s is out in the paddock east of the stable%s. Take the halter and fetch %s." },
   "anvisning.tacke_hage": { sv: " — med täcke i det här vädret", en: " — wearing a rug in this weather" },
   "anvisning.din_i_dag": { sv: "%s är din i dag. %s", en: "%s is yours today. %s" },
+  /* Hästbytesmenyn hos ridläraren (src/sysslor.js) och promptraden till
+     den (src/world.js), #383. Svenskan är den gamla texten. */
+  "hastbyte.lbl": { sv: "Ridläraren · stallgången", en: "Riding instructor · stable aisle" },
+  "hastbyte.titel": { sv: "Byt häst", en: "Change horse" },
+  "hastbyte.har": { sv: "Du har %s i dag. Byter du gör stallet den nya hästen redo i stället.", en: "You have %s today. If you change, the stable gets the new horse ready instead." },
+  "hastbyte.valj": { sv: "Välj hästen du ska rida i dag.", en: "Choose the horse you'll ride today." },
+  "hastbyte.ponny": { sv: "ponny", en: "pony" },
+  "hastbyte.hast": { sv: "häst", en: "horse" },
+  "hastbyte.din": { sv: " · din i dag", en: " · yours today" },
+  "hastbyte.behall": { sv: "Behåll %s", en: "Keep %s" },
+  "hastbyte.prompt": { sv: "Byt häst hos ridläraren (du har %s)", en: "Change horse with the riding instructor (you have %s)" },
+  "hastbyte.prata": { sv: "Prata med ridläraren", en: "Talk to the riding instructor" },
 
 };
 
