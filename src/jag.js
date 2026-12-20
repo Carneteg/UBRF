@@ -154,6 +154,16 @@ function jag(){
 }
 function jagKlar(){ return !!jag().skapad; }
 function jagNamn(){ return jag().namn||"Ryttaren"; }
+/* Namnet som VISAS. jagNamn() är det som sparas och synkas och får inte
+   ändras: «Ryttaren» är reservnamnet som skrivs in i sparfilen när
+   spelaren hoppar över skaparen. Visningen byter bara just reservnamnet
+   (eller ett tomt namn) mot spelarens språk; ett eget namn visas som det
+   är. Sparfilen ändras aldrig (#381). */
+function jagVisaNamn(){
+  const n=jag().namn;
+  if(n&&n!=="Ryttaren")return n;
+  return typeof tSpr==="function"?tSpr("jag.reservnamn"):"Ryttaren";
+}
 
 /* Färgerna som 3D-delarna byggs av. En enda källa, så klossläget och
    det svepta läget aldrig kan glida isär. */
@@ -502,7 +512,7 @@ function jagPanelHTML(){
   return `<div class="note" id="jagRuta" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <span class="jagProv" style="--kavaj:${F.kavaj};--hjalm:${F.hjalm};--hy:${F.hy}"></span>
     <span style="flex:1 1 200px;min-width:0">
-      <b class="gold">${jagNamn()}</b>
+      <b class="gold">${jagVisaNamn()}</b>
       <span class="dim"> · ${GRUPPNAMN[SPAR.grupp]||SPAR.grupp}</span><br>
       <span class="egRad">${brickor||'<span class="dim">inga egenskaper valda</span>'}${
         saknas>0?`<span class="dim"> · ${saknas} kvar att välja</span>`:""}</span>
