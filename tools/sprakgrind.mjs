@@ -542,5 +542,54 @@ for (const [, id, namn] of teman)
 saga(larOmd.includes('S("larare.tema_"+LARARE.start.id') && !/return `<b>/.test(larOmd),
   "ridlärarens omdöme har ingen egen hårdkodad retur");
 
+/* 19. Ridlärarens hästkort i hästvalet (#376). Varje text på kortet går
+       genom nyckeln, svenskan är den gamla texten. Redovisat undantag: fyra
+       motiveringar som sa «han» säger hästens namn (ordvalsregeln). */
+const tilKod = scenKod.slice(scenKod.indexOf("function visaTilldelning"),
+  scenKod.indexOf("/* ── Skötseln — fyra handgrepp"));
+const tilSv = {
+  "tilldel.lbl": [[], "Ridläraren fördelar hästarna"],
+  "tilldel.lbl_tavling": [[], "Tävlingsdag · ridläraren fördelar hästarna"],
+  "tilldel.du_far": [["Jack"], "Du får Jack"],
+  "tilldel.kanslighet": [[], "Känslighet"], "tilldel.forlater": [[], "Förlåter"],
+  "tilldel.framat": [[], "Framåt"], "tilldel.maxhojd": [[], "Maxhöjd"],
+  "tilldel.motiv_forsta": [[], "Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn."],
+  "tilldel.motiv_std": [[], "Rid som du red senast — fast bättre."],
+  "tilldel.tav_hopp": [["Klass 1 · 0,60 m", "Jack", "Jack"], "Tävlingsdag — Klass 1 · 0,60 m i Påskhoppet. Du rider Jack. Sköt om Jack extra noga, domarna ser allt."],
+  "tilldel.tav_dressyr": [["Jack"], "Tävlingsdag — dressyr LC i ridhuset. Du rider Jack. Ren ridning slår djärv ridning i dag."],
+  "tilldel.minne": [[3, "Jack", "0,40", " · dagsform senast 0,70"], "Ni har ridit 3 pass ihop — Jack minns dig (rang 0,40) · dagsform senast 0,70."],
+  "tilldel.minne_form": [["0,70"], " · dagsform senast 0,70"],
+  "tilldel.forsta_mote": [[], "Första gången ni möts."],
+  "tilldel.rehab_rubrik": [[], "Vägen tillbaka:"],
+  "tilldel.rehab": [["Jack"], "Jack är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren."],
+  "tilldel.trott": [["Jack"], "Jack gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen."],
+  "tilldel.regel": [[], "Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan."],
+  "tilldel.annan": [[], "Fråga om en annan häst"],
+  "tilldel.nej": [[], "Nej. Du rider den du fått. Så fungerar det här."],
+};
+for (const [n, [a, sv]] of Object.entries(tilSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && tilKod.includes(`S("${n}"`),
+    `${n}: svenskan är kortets text, engelskan egen, och hästvalet läser nyckeln`);
+/* Motiveringarna och egenheterna: svenskan är reserven i koden ordagrant,
+   och varje häst i tabellen finns i hästlistan. */
+const hastKod = fs.readFileSync(path.join(ROT, "src/spel/hastar.js"), "utf8");
+const motivBlock = tilKod.slice(tilKod.indexOf("const MOTIV={"), tilKod.indexOf("};", tilKod.indexOf("const MOTIV={")));
+const motivRader = [...motivBlock.matchAll(/(\w+):"([^"]+)"/g)];
+saga(motivRader.length === 12, "tolv motiveringar, alla för hästar som finns", String(motivRader.length));
+for (const [, id, sv] of motivRader)
+  saga(W.sprakText("tilldel.motiv_" + id, "sv") === sv && W.sprakText("tilldel.motiv_" + id, "en") !== sv
+    && hastKod.includes(`{id:"${id}"`),
+    `tilldel.motiv_${id}: svenskan är reserven, engelskan egen, hästen finns`);
+const egenBlock = tilKod.slice(tilKod.indexOf("const EGENHET={"), tilKod.indexOf("};", tilKod.indexOf("const EGENHET={")));
+for (const [, id, sv] of egenBlock.matchAll(/(\w+):"([^"]+)"/g))
+  saga(W.sprakText("tilldel.egen_" + id, "sv", "Jack") === `Jack ${sv}`
+    && W.sprakText("tilldel.egen_" + id, "en", "Jack") !== `Jack ${sv}`,
+    `tilldel.egen_${id}: svenskan är reserven, engelskan egen`);
+saga(!/<span>(Känslighet|Förlåter|Framåt|Maxhöjd) </.test(tilKod)
+  && !/replace\("\.",","\)/.test(tilKod.replace(/const dec=[^\n]+/, ""))
+  && !/>Fråga om en annan häst</.test(tilKod),
+  "ingen text på hästkortet står kvar utanför nyckeln");
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
