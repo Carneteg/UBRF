@@ -516,7 +516,7 @@ function jagPanelHTML(){
     <span class="jagProv" style="--kavaj:${F.kavaj};--hjalm:${F.hjalm};--hy:${F.hy}"></span>
     <span style="flex:1 1 200px;min-width:0">
       <b class="gold">${jagVisaNamn()}</b>
-      <span class="dim"> · ${GRUPPNAMN[SPAR.grupp]||SPAR.grupp}</span><br>
+      <span class="dim"> · ${gruppNamn(SPAR.grupp)}</span><br>
       <span class="egRad">${brickor||`<span class="dim">${T("jagpanel.inga","inga egenskaper valda")}</span>`}${
         saknas>0?`<span class="dim">${T("jagpanel.kvar",` · ${saknas} kvar att välja`,saknas)}</span>`:""}</span>
     </span>

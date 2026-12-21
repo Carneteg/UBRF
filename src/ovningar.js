@@ -205,7 +205,7 @@ function visaTraningsbok(fran){
       const av=(typeof introNiva==="function")&&t.fran>introNiva();
       return `<div${av?' class="dim"':''}>`
         +t.k.split(" ").map(k=>`<kbd>${k}</kbd>`).join("")+" "+(typeof introText==="function"?introText(t):t.txt)
-        +(av?` <span class="dim">${S("bok.fran","(från "+GRUPPNAMN[GRUPPSTEGE[t.fran]]+")",GRUPPNAMN[GRUPPSTEGE[t.fran]])}</span>`:"")
+        +(av?` <span class="dim">${S("bok.fran","(från "+gruppNamn(GRUPPSTEGE[t.fran])+")",gruppNamn(GRUPPSTEGE[t.fran]))}</span>`:"")
         +`</div>`;}).join("")
   }${
     (typeof TANGENTOVRIGA!=="undefined"?TANGENTOVRIGA:[])

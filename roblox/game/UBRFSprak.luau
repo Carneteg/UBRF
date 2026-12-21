@@ -4709,6 +4709,42 @@ Sprak.text = {
 		sv = "Ändra ryttare",
 		en = "Edit rider",
 	},
+	["grupp.ledlektion"] = {
+		sv = "Ledlektion",
+		en = "Lead-rein lesson",
+	},
+	["grupp.knatte"] = {
+		sv = "Knattegruppen",
+		en = "Tots group",
+	},
+	["grupp.minior"] = {
+		sv = "Miniorgruppen",
+		en = "Minis group",
+	},
+	["grupp.grupp1"] = {
+		sv = "Grupp 1",
+		en = "Group 1",
+	},
+	["grupp.grupp2"] = {
+		sv = "Grupp 2",
+		en = "Group 2",
+	},
+	["grupp.grupp3"] = {
+		sv = "Grupp 3",
+		en = "Group 3",
+	},
+	["grupp.grupp4"] = {
+		sv = "Grupp 4",
+		en = "Group 4",
+	},
+	["grupp.grupp5"] = {
+		sv = "Grupp 5",
+		en = "Group 5",
+	},
+	["grupp.hoppgrupp"] = {
+		sv = "Hoppgruppen",
+		en = "Jumping group",
+	},
 }
 
 --[[ Redovisad översättningsskuld: innehåll som är svenskt idag och
