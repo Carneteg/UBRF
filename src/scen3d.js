@@ -2260,7 +2260,7 @@ function s3Kamera(dt){
      degradering: standardvyn ska inte kunna gå förlorad. */
   const KL=(typeof Kameralage!=="undefined")
     ? Kameralage.stega(Kameralage.ritten,dt)
-    : {lage:"ryttare",id:null,vikt:0,yaw:0,bak:1,hojd:1,fov:1,blick:1};
+    : {lage:"ryttare",vald:"sadel",id:null,vikt:0,fbVikt:0,yaw:0,bak:1,hojd:1,fov:1,blick:1};
 
   /* ── Kamerans egen kurs ───────────────────────────────────────────
      Kameran satt fastsvetsad i hästens kurs: varje styrutslag vred hela
@@ -2287,12 +2287,43 @@ function s3Kamera(dt){
      FÄRDRIKTNING, så att vägen framåt är läsbar även mitt i en sväng.
      Feedbackvinkeln vrider BOOMEN, inte hästens kurs — därför fortsätter
      styrningen läsa exakt samma riktning som förut. */
-  const bakat=[Math.cos(k.yaw+KL.yaw),0,Math.sin(k.yaw+KL.yaw)];
-  const fram=[Math.cos(G.rikt),0,Math.sin(G.rikt)];
+  /* RYTTARENS BLICK (#399): höger musdrag eller ett finger på fri yta
+     vrider BILDEN, aldrig hästen. Den läggs på kamerakursen efter
+     utjämningen, som Roblox `lookYaw`, och ligger kvar där spelaren
+     lämnade den tills ritten är slut. Styrningen läser G.rikt och rörs
+     inte. */
+  const bY=k.blickYaw||0, bP=k.blickPitch||0;
+  const kurs=k.yaw+bY;
+  /* SIDOVYN VID SARGEN (#399): från fel sida står kameran mot väggen och
+     ser bara en bit av hästen. Kameran väljer därför den sida där bommen
+     ryms, med marginal så att den inte pendlar, och byter mjukt — den
+     glider runt bakom hästen i stället för att hoppa. Tecknet gäller alla
+     vinklar med yaw ≠ 0, så följvyn hamnar också på den öppna sidan. */
+  if(k.sida===undefined)k.sida=1;
+  if(k.sidaMal===undefined)k.sidaMal=1;
+  if(Math.abs(KL.yaw)>0.05&&S3.rum){
+    const Rm=S3.rum, L=(KAM_GANG.skritt.bak)*(KL.bak||1);
+    const ledigt=t=>{
+      const a=kurs+KL.yaw*t;
+      for(let f=1;f>0.15;f-=0.1){
+        const px=G.px-Math.cos(a)*L*f, pz=G.py-Math.sin(a)*L*f;
+        if(px>=Rm.x0&&px<=Rm.x1&&pz>=Rm.z0&&pz<=Rm.z1)return f;
+      }
+      return 0;
+    };
+    const nu=ledigt(k.sidaMal), annan=ledigt(-k.sidaMal);
+    if(annan>nu+0.25)k.sidaMal=-k.sidaMal;
+  }
+  k.sida+=(k.sidaMal-k.sida)*(1-Math.exp(-dt/0.35));
+  const yawEff=KL.yaw*k.sida;
+  const bakat=[Math.cos(kurs+yawEff),0,Math.sin(kurs+yawEff)];
+  /* Bommen siktar i hästens färdriktning — vriden med blicken, så att
+     musdraget också flyttar vad bommen tittar på. */
+  const fram=[Math.cos(G.rikt+bY),0,Math.sin(G.rikt+bY)];
   /* Sadelns blick följer kamerakursen, inte hästens ögonblickskurs: det
      är den som är stabiliserad, och en blick som rycker per styrutslag
      är precis vad man inte ska ha nära förstaperson. */
-  const blickFram=[Math.cos(k.yaw),0,Math.sin(k.yaw)];
+  const blickFram=[Math.cos(kurs),0,Math.sin(kurs)];
 
   /* ── MÅL B: BOMMEN — KAMERAN ANDAS MED GÅNGARTEN (G02-A.1 P6) ─────
      Boomen låg fast på 4,05 m i alla gångarter. Galoppen såg därför ut
@@ -2349,7 +2380,7 @@ function s3Kamera(dt){
 
   const bomX=G.px-bakat[0]*k.bak, bomZ=G.py-bakat[2]*k.bak;
   const bomTx=G.px+fram[0]*2.6*KL.blick;
-  const bomTy=1.58+(G.luft>0?0.6:0);
+  const bomTy=1.58+(G.luft>0?0.6:0)+bP;
   const bomTz=G.py+fram[2]*2.6*KL.blick;
   const bomFov=(1.02+KG.fov)*KL.fov;
 
@@ -2368,7 +2399,7 @@ function s3Kamera(dt){
        och vägen framför henne ligger i bild. Fallet är litet — en
        ryttare tittar dit hon ska, inte ner i manen. */
     const sadTx=oga.x+blickFram[0]*KAM_SADEL.BLICK;
-    const sadTy=oga.y-KAM_SADEL.FALL;
+    const sadTy=oga.y-KAM_SADEL.FALL+bP*KAM_SADEL.BLICK/2.6;
     const sadTz=oga.z+blickFram[2]*KAM_SADEL.BLICK;
     malX =oga.x+(bomX -oga.x)*vb;
     malY =oga.y+(bomHojd-oga.y)*vb;
@@ -2429,7 +2460,10 @@ function s3Kamera(dt){
      modul, för de ÄR kamerans läge — en andra sanning om samma sak är
      precis det #114 kostade oss. */
   k.vikt=vb;
-  k.lage=vb<0.5?"ryttare":"feedback";
+  /* `lage` som förut: "ryttare" i sadeln, "feedback" medan en vinkel är
+     utlånad — och det valda läget (följ/sido) när spelaren valt en bom. */
+  k.lage=(KL.fbVikt||0)>=0.5?"feedback":(vb<0.5?"ryttare":(KL.vald&&KL.vald!=="sadel"?KL.vald:"feedback"));
+  k.vald=KL.vald||"sadel";
   k.vinkel=KL.id||null;
   k.oga=oga;
   {const p=Math.max(0,Math.min(1,(vb-0.30)/0.40));
@@ -2452,14 +2486,79 @@ function s3Kamera(dt){
    Returnerar om en feedbackvy faktiskt var uppe, så att tester kan mäta
    att avbrottet gjorde något. */
 function ridKameraNollstall(orsak){
-  const brots=(typeof Kameralage!=="undefined")
-    ? Kameralage.nollstall(Kameralage.ritten,orsak||"nollstall") : false;
+  /* #399: VALET AV VY HÖR TILL RITTEN. En ny uppsittning (lektionsstart)
+     och en avsittning börjar om i sadeln; allt annat — overlay, karta,
+     meny, scenbyte — släpper bara feedbackvinkeln och behåller valet. */
+  const ny=orsak==="lektionsstart"||orsak==="avsittning";
+  const KLm=typeof Kameralage!=="undefined"?Kameralage:null;
+  const varAktiv=KLm?KLm.aktiv(KLm.ritten):false;
+  if(KLm){ if(ny)KLm.avslutaRitt(KLm.ritten,orsak); else KLm.nollstall(KLm.ritten,orsak||"nollstall"); }
+  const brots=varAktiv;
   if(S3&&S3.kam){
     S3.kam.satt=false;
-    S3.kam.vikt=0; S3.kam.lage="ryttare"; S3.kam.vinkel=null; S3.kam.egetHuvud=0;
+    S3.kam.vinkel=null;
+    if(ny){
+      S3.kam.vikt=0; S3.kam.lage="ryttare"; S3.kam.egetHuvud=0; S3.kam.vald="sadel";
+      S3.kam.blickYaw=0; S3.kam.blickPitch=0; S3.kam.sida=1; S3.kam.sidaMal=1;
+    }
   }
+  ridBlickSlapp();
   return brots;
 }
+
+/* ── VAL AV VY OCH BLICK UNDER RITTEN (#399) ─────────────────────
+   K eller kameraknappen stegar sadel → följ → sido → sadel. Höger musdrag
+   och ett finger på fri yta vrider blicken. Klick på gränssnittet når
+   aldrig hit: lyssnarna sitter på 3D-duken, inte på dokumentet. */
+function ridVyNasta(){
+  if(typeof Kameralage==="undefined")return null;
+  if(!(G.vy==="3d"&&typeof iSadeln==="function"&&iSadeln()))return null;
+  const id=Kameralage.nastaVy(Kameralage.ritten);
+  if(typeof ridVyEtikett==="function")ridVyEtikett();
+  return id;
+}
+const RIDBLICK={aktiv:false, id:null, x:0, y:0};
+const RIDBLICK_YAW=0.006, RIDBLICK_PITCH=0.012, RIDBLICK_UPP=1.6, RIDBLICK_NED=0.9;
+function ridBlickVrid(dx,dy){
+  if(!S3||!S3.kam||!isFinite(dx)||!isFinite(dy))return;
+  const k=S3.kam;
+  let y=(k.blickYaw||0)+dx*RIDBLICK_YAW;
+  while(y>Math.PI)y-=2*Math.PI; while(y<-Math.PI)y+=2*Math.PI;
+  k.blickYaw=y;
+  k.blickPitch=Math.max(-RIDBLICK_NED,Math.min(RIDBLICK_UPP,(k.blickPitch||0)-dy*RIDBLICK_PITCH));
+}
+function ridBlickSlapp(){ RIDBLICK.aktiv=false; RIDBLICK.id=null; }
+(function ridBlickLyssna(){
+  if(typeof document==="undefined")return;
+  const fas=()=>{
+    /* #cv ligger överst (regn och skärmtext i 3D) och tar alltså pekarna. */
+    const c=document.getElementById("cv");
+    if(!c){ setTimeout(fas,200); return; }
+    const ridning=()=>G&&G.vy==="3d"&&typeof iSadeln==="function"&&iSadeln()&&!(typeof overlayUppe==="function"&&overlayUppe());
+    c.addEventListener("contextmenu",e=>{ if(ridning())e.preventDefault(); });
+    c.addEventListener("pointerdown",e=>{
+      if(!ridning()||RIDBLICK.aktiv)return;
+      /* Mus: bara höger knapp. Pek: ett finger på duken — spaken och
+         knapparna ligger ovanpå och tar sina egna fingrar. */
+      if(e.pointerType==="mouse"&&e.button!==2)return;
+      RIDBLICK.aktiv=true; RIDBLICK.id=e.pointerId; RIDBLICK.x=e.clientX; RIDBLICK.y=e.clientY;
+      try{c.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    c.addEventListener("pointermove",e=>{
+      if(!RIDBLICK.aktiv||e.pointerId!==RIDBLICK.id)return;
+      if(!ridning()){ ridBlickSlapp(); return; }
+      ridBlickVrid(e.clientX-RIDBLICK.x,e.clientY-RIDBLICK.y);
+      RIDBLICK.x=e.clientX; RIDBLICK.y=e.clientY;
+    });
+    const slut=e=>{ if(e.pointerId===RIDBLICK.id)ridBlickSlapp(); };
+    c.addEventListener("pointerup",slut);
+    c.addEventListener("pointercancel",slut);
+    c.addEventListener("lostpointercapture",slut);
+    addEventListener("blur",ridBlickSlapp);
+    document.addEventListener("visibilitychange",()=>{ if(document.hidden)ridBlickSlapp(); });
+  };
+  fas();
+})();
 
 /* ── Bildrutan ────────────────────────────────────────────────── */
 let s3Sist=0;
@@ -2468,7 +2567,8 @@ function rita3D(Gs){
   if(!S3.redo){
     if(S3.forsokt)return false;
     S3.forsokt=true;
-    const c=document.getElementById("gl");
+    /* #cv ligger överst (regn och skärmtext i 3D) och tar alltså pekarna. */
+    const c=document.getElementById("cv");
     if(!c||!GL.init(c)){S3.trasig=true;return false;}
     S3.canvas=c;
     try{ s3Texturer(); GL.behallCpu=true; s3BygHast(); }

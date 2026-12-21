@@ -199,7 +199,13 @@ local RADER = {
 	--[[ Blicken finns bara på pekytan: tangentbord och handkontroll har
 	     ingen fri blick i den här kameran, och `bara` håller raden borta
 	     därifrån hellre än att visa en handling utan reglage. ]]
-	{ nyckel = "hjalp.blick", bara = "touch", pek = "touch.blickytan" },
+	--[[ #399: på PC vrider höger musdrag blicken (init.client), så raden
+	     visas nu också för tangentbord. Handkontrollen har fortfarande ingen
+	     fri blick, och raden hålls borta därifrån. ]]
+	{ nyckel = "hjalp.blick", tgbNyckel = "hjalp.webb.mus_hoger", pek = "touch.blickytan" },
+	--[[ #399: kameravalet under ritten. K, och på pekytan knappen som bär
+	     den visade vyns namn. ]]
+	{ nyckel = "hjalp.kamera", tgb = "K", pek = "hjalp.kameraknapp" },
 	--[[ #161: hjälpen kan öppnas igen på varje yta, och står därför i sin
 	     egen hjälp. En rad som säger "H" till en spelare utan tangentbord
 	     hade varit precis det problemet raden beskriver. ]]
@@ -322,7 +328,7 @@ function KontrollHjalp.rader(): { { vad: string, reglage: string, avancerat: boo
 		--[[ En rad med `bara` hör hemma på EN inmatning. ]]
 		if (r :: any).bara == nil or (r :: any).bara == sort then
 			local reglage =
-				if sort == "tangentbord" then r.tgb
+				if sort == "tangentbord" then (r.tgb or reglageText((r :: any).tgbNyckel))
 				elseif sort == "gamepad" then (r.pad or reglageText(r.padNyckel))
 				elseif sort == "touch" then reglageText(r.pek)
 				else ""
