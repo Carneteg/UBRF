@@ -10,8 +10,8 @@ Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test p
 - **Valet och feedbacken hålls isär:**
   - Spelarens val är basen.
   - Tillfällig feedback lånar bilden och lämnar tillbaka den till det valda, inte till sadeln. Tidsgränserna är oförändrade.
-  - Valet ligger kvar efter overlay, karta, meny och tempoändring.
-  - Avsittning och ny uppsittning börjar i sadeln.
+  - Valet ligger kvar under ritten: efter overlay (karta, menyer, kort), tempoändring och tidsgräns.
+  - Avsittning, scenbyte, återgång till menyn och ny uppsittning börjar i sadeln.
 - **Byten glider på 0,35 s,** också vid täta tryck. Varje byte startar där bilden står.
 - **Vid sargen** väljer följvyn och sidovyn själva den öppna sidan, och kameran åker runt bakom hästen när den byter.
 - **PC:**
