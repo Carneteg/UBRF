@@ -739,5 +739,59 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
       `larare.tema_${m[1]}: svenskan är FOKUS-namnet gement, som raden visade förut`);
 }
 
+/* 27. Skaparrutan (#393). Svenskan är den gamla texten (blanktecken i
+       HTML räknas inte), rutan läser nycklarna, och valens namn är JAGVAL
+       ordagrant per rad och plats. */
+{
+  const skKod = jagKod.slice(jagKod.indexOf("function visaSkaparen"), jagKod.indexOf("/* ── Förhandsbilden"));
+  const namnKod = jagKod.slice(jagKod.indexOf("function ritaSkapNamn"), jagKod.indexOf("function jagBygg"));
+  const norm = t => t.replace(/\s+/g, " ").trim();
+  const skSv = {
+    "skapare.valkommen": [[], "Välkommen till UBRF"],
+    "skapare.din": [[], "Din ryttare"],
+    "skapare.vem": [[], "Vem är du?"],
+    "skapare.andra": [[], "Ändra din ryttare"],
+    "skapare.intro": [[8], `Utseendet är ditt och ändrar ingenting i ridningen.
+    Egenskaperna är <b>tre av 8</b>, och var och en lutar spelet en
+    aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln
+    <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.`],
+    "skapare.namn": [[], "Ditt namn"],
+    "skapare.utseende": [[], "Utseende"],
+    "skapare.egenskaper": [[], "Egenskaper"],
+    "skapare.hy": [[], "Hy"], "skapare.har": [[], "Hårfärg"], "skapare.harstil": [[], "Frisyr"],
+    "skapare.kavaj": [[], "Kavaj"], "skapare.byxa": [[], "Ridbyxor"], "skapare.hjalm": [[], "Hjälm"],
+    "skapare.klubbband": [[], "Hjälmens gröna band är klubbens och går inte att byta."],
+    "skapare.valj": [[3], `Välj <b>3</b>. Du kan ändra dem när du vill —
+              de är en lutning, inte ett låst öde.`],
+    "skapare.klar": [[], "Så här ser jag ut"],
+    "skapare.spara": [[], "Spara"],
+    "skapare.hoppa": [[], "Rid direkt — jag fixar det sen"],
+    "skapare.avbryt": [[], "Avbryt"],
+    "skapare.konto": [[], `Inget konto behövs för att spela — allt sparas i den här webbläsaren.
+    Utseende och egenskaper går att ändra när som helst från menyn.`],
+    "skapare.full": [[3], "Du bär redan 3. Ta bort en först."],
+    "skapare.saknas": [[3], "Välj 3 egenskaper innan du börjar."],
+  };
+  for (const [n, [a, sv]] of Object.entries(skSv))
+    saga(norm(W.sprakText(n, "sv", ...a)) === norm(sv) && W.sprakText(n, "en", ...a) !== W.sprakText(n, "sv", ...a)
+      && skKod.includes(`"${n}"`),
+      `${n}: svenskan är den gamla texten, engelskan egen, och skaparrutan läser nyckeln`);
+  saga(W.sprakText("skapare.namnlos", "sv") === "Namnlös ryttare" && W.sprakText("skapare.namnlos", "en") !== "Namnlös ryttare"
+    && namnKod.includes('"skapare.namnlos"'),
+    "skapare.namnlos: svenskan är den gamla texten, och namnet under figuren läser nyckeln");
+  saga(!/>(Utseende|Avbryt|Spara|Hjälm|Ridbyxor)</.test(skKod) && !skKod.includes('placeholder="Ditt namn"'),
+    "ingen text i skaparrutan står kvar utanför nyckeln");
+  const jc = { window: {} };
+  vm.createContext(jc);
+  vm.runInContext(jagKod.slice(jagKod.indexOf("const JAGVAL={"), jagKod.indexOf("/* Klubbens färg")) + "\nwindow.JAGVAL=JAGVAL;", jc);
+  const JV = jc.window.JAGVAL;
+  saga(JV && Object.keys(JV).length === 6, "JAGVAL: sex rader lästa ur jag.js");
+  for (const [rad, lista] of Object.entries(JV || {}))
+    lista.forEach(([sv], i) => saga(W.sprakText(`skapval.${rad}${i}`, "sv") === sv
+      && W.SPRAK[`skapval.${rad}${i}`] && W.SPRAK[`skapval.${rad}${i}`].en,
+      `skapval.${rad}${i}: svenskan är JAGVAL ordagrant («${sv}»), engelskan finns`));
+  saga(/valNamn\(nyckel,i,v\[0\]\)/.test(skKod), "valen visas genom valNamn(), inte JAGVAL direkt");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
