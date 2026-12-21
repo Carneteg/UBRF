@@ -1,6 +1,7 @@
 """Bygg en enda webbsida utan råmaterial eller texturer hämtade från UBRF-foton."""
 import csv
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +10,23 @@ import tempfile
 
 ROT = Path(__file__).resolve().parents[1]
 MAL = ROT / "dist" / "webb"
+
+
+def bygg_netlify(rot):
+    # Netlify kan lägga netlify.toml i målmappen före byggstart (#342).
+    # Bevara filen utanför webbpaketet. Flytta aldrig länkar eller en mapp
+    # med okänt innehåll. Samma strikta kontroll i bygg() gäller sedan.
+    mal = rot / "dist" / "webb"
+    if mal.parent.is_symlink() or mal.is_symlink():
+        raise ValueError(f"Oväntat innehåll i {mal}. Ingen fil ändrad.")
+    konfig = mal / "netlify.toml"
+    if konfig.is_file() and not konfig.is_symlink():
+        if any(p.name not in ("index.html", "netlify.toml") or p.is_symlink()
+               or not p.is_file() for p in mal.iterdir()):
+            raise ValueError(f"Oväntat innehåll i {mal}. Ingen fil ändrad.")
+        reserv = Path(tempfile.mkdtemp(prefix="netlify-", dir=mal.parent))
+        konfig.rename(reserv / konfig.name)
+    bygg(rot, mal)
 
 
 def bygg(rot, mal):
@@ -64,4 +82,7 @@ def bygg(rot, mal):
 
 
 if __name__ == "__main__":
-    bygg(ROT, MAL)
+    if os.environ.get("NETLIFY") == "true":
+        bygg_netlify(ROT)
+    else:
+        bygg(ROT, MAL)
