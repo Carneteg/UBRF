@@ -552,12 +552,16 @@ jobs:
           test -f tools/fototexturtest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/fototexturtest.mjs (steget 'Stallgångens fotomaterial (Batch 1.4)')" >&2; exit 1; }
           node tools/fototexturtest.mjs
 
-      - name: Kameravalet under ritten (#399)
+      - name: Kameraläget och vyvalet (#150, #399)
         run: |
           set -euo pipefail
-          test -f tools/kameralagetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/kameralagetest.mjs (steget 'Kameravalet under ritten (#399)')" >&2; exit 1; }
+          test -f tools/kameralagetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/kameralagetest.mjs (steget 'Kameraläget och vyvalet (#150, #399)')" >&2; exit 1; }
           node tools/kameralagetest.mjs
-          test -f tools/kameravaltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/kameravaltest.mjs (steget 'Kameravalet under ritten (#399)')" >&2; exit 1; }
+
+      - name: Rid Jack i tre vyer (#399)
+        run: |
+          set -euo pipefail
+          test -f tools/kameravaltest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/kameravaltest.mjs (steget 'Rid Jack i tre vyer (#399)')" >&2; exit 1; }
           node tools/kameravaltest.mjs
 
       - name: Stallets skjutdörrar bakom strömbrytaren
