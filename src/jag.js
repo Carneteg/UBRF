@@ -59,20 +59,24 @@ const KLUBBFARG="#3E6B47";
    det här är ett spel, ingen annonsplats. Pondus är den åttonde och
    kommer ur Ridhandbokens del om hästhantering.
 
+   Texterna säger «hästen», aldrig han/hon: de gäller vilken häst som
+   helst, och språkgrindens ordregel gäller dem sedan de ligger i
+   katalogen (#395).
+
    Håll talen små — de ska kännas, inte bära passet. */
 const EGENSKAP=[
   {id:"balans", namn:"Balans och kärnstyrka",
    kort:"Grunden i sadeln",
    effekt:"Hästen glider mindre ifrån dig, och du hittar tillbaka snabbare efter ett ryck.",
    varfor:"Allt du gör i sadeln börjar i kärnan. Är du obalanserad känner hästen det "+
-     "omedelbart och kompenserar för dina viktförskjutningar — det påverkar hennes "+
+     "omedelbart och kompenserar för dina viktförskjutningar — det påverkar hästens "+
      "rörelser och kan göra ont över tid.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 6",
    mod:{halla:0.10, mjukhetFart:0.22}},
 
   {id:"oberoende", namn:"Oberoende sits",
    kort:"Hand, ben och sits var för sig",
-   effekt:"Hästen blir mindre spänd av dig. Du tynger henne inte framåt.",
+   effekt:"Hästen blir mindre spänd av dig. Du tynger inte hästen framåt.",
    varfor:"En stark kärna ger en oberoende sits: händer, ben och sits kan arbeta "+
      "separat utan att du tappar balansen. Utan den ger varje benrörelse också ett "+
      "handutslag, och hästen får två besked när du menade ett.",
@@ -84,13 +88,13 @@ const EGENSKAP=[
    effekt:"Halvhalten får ett bredare tidsfönster och gesten får vara mindre.",
    varfor:"Hästar lever i nuet. Ber du om en galoppövergång precis när yttre bakbenet "+
      "är på väg att ta steget talar du deras språk; dålig timing skapar förvirring, "+
-     "för hon är inte positionerad för att göra det du ber om.",
+     "för hästen står inte rätt för att göra det du ber om.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 10",
    mod:{hhFonster:0.30, hhAmplitud:-0.12}},
 
   {id:"sjalvfortroende", namn:"Självförtroende",
    kort:"Utan vårdslöshet",
-   effekt:"Hästens spänning sjunker undan fortare när något skrämt henne.",
+   effekt:"Hästens spänning sjunker undan fortare när något skrämt hästen.",
    varfor:"Självförtroende är inte oräddhet — det är att lita på sin förberedelse och "+
      "känna sina gränser. Duktiga ryttare blir också nervösa; skillnaden är att de "+
      "arbetar sig igenom nervositeten i stället för att bli paralyserade av den. "+
@@ -102,7 +106,7 @@ const EGENSKAP=[
    kort:"Ditt sjätte sinne",
    effekt:"Du ser hästens spänning hela tiden, inte bara när den redan är för hög.",
    varfor:"Känsla är att märka vad som händer under dig — spänningen i ryggen, den "+
-     "lilla tvekan innan hon skyggar. Det går inte att läsa sig till, men det går att "+
+     "lilla tvekan innan hästen skyggar. Det går inte att läsa sig till, men det går att "+
      "träna: blunda i skritt och känn efter hur ryggen svänger och när varje bakben "+
      "tar av.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 5",
@@ -112,7 +116,7 @@ const EGENSKAP=[
    kort:"En förbindelse, inte ett grepp",
    effekt:"Du får ta mer tygel innan hästen tolkar det som hårdhet.",
    varfor:"Hästar känner när en fluga landar på huden. Använder du kraft dämpar du "+
-     "hennes svarsförmåga med tiden; lätta, vältajmade hjälper som hon knappt kan se "+
+     "hästens svarsförmåga med tiden; lätta, vältajmade hjälper som hästen knappt kan se "+
      "skapar en villig partner.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 7",
    mod:{tygelband:0.035}},
@@ -204,6 +208,13 @@ function jagMod(){
 }
 function jagHar(id){ return jag().egenskaper.includes(id); }
 
+/* Egenskapens text på spelarens språk (egenskap.<id>_<fält>, #395).
+   EGENSKAP ovan är svenskan och står kvar som reserv; källan (`kalla`)
+   är titlar och översätts inte. */
+function egText(e,falt){
+  return typeof tSpr==="function"?tSpr(`egenskap.${e.id}_${falt}`):e[falt];
+}
+
 /* ══ SKAPARRUTAN ═══════════════════════════════════════════════════
    Ritas som ett vanligt overlay-ark. Förhandsbilden är 2D — samma
    klossiga siluett som i sadeln, men den behöver ingen WebGL-kontext
@@ -237,10 +248,10 @@ function visaSkaparen(retur){
     const pa=u.egenskaper.includes(e.id);
     const full=!pa&&valda>=EGENSKAP_ANTAL;
     return `<button class="egKort${pa?" pa":""}${full?" tom":""}" data-eg="${e.id}">
-      <span class="egNamn">${e.namn}</span>
-      <span class="egKort2">${e.kort}</span>
-      <span class="egEffekt">${e.effekt}</span>
-      <span class="egVarfor">${e.varfor}<br><i>${e.kalla}</i></span>
+      <span class="egNamn">${egText(e,"namn")}</span>
+      <span class="egKort2">${egText(e,"kort")}</span>
+      <span class="egEffekt">${egText(e,"effekt")}</span>
+      <span class="egVarfor">${egText(e,"varfor")}<br><i>${e.kalla}</i></span>
     </button>`;}).join("");
 
   overlay(true,`
@@ -510,7 +521,7 @@ function jagPanelHTML(){
   const F=jagFarg();
   const brickor=j.egenskaper.map(id=>{
     const e=EGENSKAP.find(x=>x.id===id); if(!e)return "";
-    return `<span class="egBricka" title="${e.effekt} (${e.kalla})">${e.namn}</span>`;
+    return `<span class="egBricka" title="${egText(e,"effekt")} (${e.kalla})">${egText(e,"namn")}</span>`;
   }).join("");
   const saknas=EGENSKAP_ANTAL-j.egenskaper.length;
   /* Radens egna ord går genom språkkanonen (jagpanel.*, #387); svenskan
