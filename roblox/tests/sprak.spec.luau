@@ -85,6 +85,8 @@ do
 		["gangart.halt"] = "halt är ridtermen på både svenska och engelska",
 		-- C2 (b6ea134): knappen till textinställningarna. "Text" är samma ord på båda språken.
 		["installning.knapp"] = "text är samma ord på svenska och engelska",
+		-- #393: ridbyxornas färg i skaparrutan. "Beige" är samma färgord på båda språken.
+		["skapval.byxa0"] = "beige är samma färgord på svenska och engelska",
 	}
 	local samma = {}
 	for _, nyckel in ipairs(nycklar) do
