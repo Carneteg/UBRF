@@ -2573,8 +2573,7 @@ function rita3D(Gs){
   if(!S3.redo){
     if(S3.forsokt)return false;
     S3.forsokt=true;
-    /* #cv ligger överst (regn och skärmtext i 3D) och tar alltså pekarna. */
-    const c=document.getElementById("cv");
+    const c=document.getElementById("gl");
     if(!c||!GL.init(c)){S3.trasig=true;return false;}
     S3.canvas=c;
     try{ s3Texturer(); GL.behallCpu=true; s3BygHast(); }
