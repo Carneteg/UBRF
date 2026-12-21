@@ -105,6 +105,12 @@ try {
   prova("uppsuten på Jack i 3D", upp.hast === "blackrock_jack" && (s.scen === "lektion" || s.scen === "bana"), `${upp.hast} · ${s.scen}`);
   prova("ritten börjar i sadeln", s.vald === "sadel" && s.lage === "ryttare", `${s.vald} · ${s.lage}`);
   prova("knappen säger Sadelvy (inte Sidovy) i sadeln", s.knapp === "Sadelvy", s.knapp);
+  /* Codex P1 på #400: bilden ska ritas med 3D-renderaren på #gl. Pekarna
+     lyssnas på #cv, men WebGL får aldrig startas där (2D-kontexten äger
+     den duken, och då faller ridningen till reservritaren utan vyer). */
+  const duk = await page.evaluate(() => ({ id: S3.canvas && S3.canvas.id, trasig: !!S3.trasig, redo: !!S3.redo }));
+  prova("ritten ritas av 3D-renderaren på #gl (inte reservritaren)", duk.id === "gl" && !duk.trasig && duk.redo,
+    `duk ${duk.id} · trasig ${duk.trasig} · redo ${duk.redo}`);
 
   console.log("2  K STEGAR VYN");
   const sett = [];
