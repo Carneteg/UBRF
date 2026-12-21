@@ -4765,6 +4765,222 @@ Sprak.text = {
 		sv = " · tema: %s",
 		en = " · theme: %s",
 	},
+	["skapare.valkommen"] = {
+		sv = "Välkommen till UBRF",
+		en = "Welcome to UBRF",
+	},
+	["skapare.din"] = {
+		sv = "Din ryttare",
+		en = "Your rider",
+	},
+	["skapare.vem"] = {
+		sv = "Vem är du?",
+		en = "Who are you?",
+	},
+	["skapare.andra"] = {
+		sv = "Ändra din ryttare",
+		en = "Edit your rider",
+	},
+	["skapare.intro"] = {
+		sv = "Utseendet är ditt och ändrar ingenting i ridningen. Egenskaperna är <b>tre av %d</b>, och var och en lutar spelet en aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.",
+		en = "Your look is yours and changes nothing about the riding. You carry <b>three of %d</b> traits, and each one tilts the game slightly — none of them makes any exercise unnecessary. Seven come from the Swedish article <i>7 egenskaper hos en skicklig ryttare</i> (7 qualities of a skilled rider), the eighth from Ridhandboken (the Swedish riding handbook).",
+	},
+	["skapare.namn"] = {
+		sv = "Ditt namn",
+		en = "Your name",
+	},
+	["skapare.namnlos"] = {
+		sv = "Namnlös ryttare",
+		en = "Unnamed rider",
+	},
+	["skapare.utseende"] = {
+		sv = "Utseende",
+		en = "Appearance",
+	},
+	["skapare.egenskaper"] = {
+		sv = "Egenskaper",
+		en = "Traits",
+	},
+	["skapare.hy"] = {
+		sv = "Hy",
+		en = "Skin",
+	},
+	["skapare.har"] = {
+		sv = "Hårfärg",
+		en = "Hair colour",
+	},
+	["skapare.harstil"] = {
+		sv = "Frisyr",
+		en = "Hairstyle",
+	},
+	["skapare.kavaj"] = {
+		sv = "Kavaj",
+		en = "Jacket",
+	},
+	["skapare.byxa"] = {
+		sv = "Ridbyxor",
+		en = "Breeches",
+	},
+	["skapare.hjalm"] = {
+		sv = "Hjälm",
+		en = "Helmet",
+	},
+	["skapare.klubbband"] = {
+		sv = "Hjälmens gröna band är klubbens och går inte att byta.",
+		en = "The green band on the helmet is the club's colour and can't be changed.",
+	},
+	["skapare.valj"] = {
+		sv = "Välj <b>%d</b>. Du kan ändra dem när du vill — de är en lutning, inte ett låst öde.",
+		en = "Choose <b>%d</b>. You can change them whenever you like — they tilt the game a little, they don't lock in your fate.",
+	},
+	["skapare.klar"] = {
+		sv = "Så här ser jag ut",
+		en = "That's me",
+	},
+	["skapare.spara"] = {
+		sv = "Spara",
+		en = "Save",
+	},
+	["skapare.hoppa"] = {
+		sv = "Rid direkt — jag fixar det sen",
+		en = "Ride straight away — I'll sort it out later",
+	},
+	["skapare.avbryt"] = {
+		sv = "Avbryt",
+		en = "Cancel",
+	},
+	["skapare.konto"] = {
+		sv = "Inget konto behövs för att spela — allt sparas i den här webbläsaren. Utseende och egenskaper går att ändra när som helst från menyn.",
+		en = "You don't need an account to play — everything is saved in this browser. You can change your look and traits any time from the menu.",
+	},
+	["skapare.full"] = {
+		sv = "Du bär redan %d. Ta bort en först.",
+		en = "You already carry %d. Remove one first.",
+	},
+	["skapare.saknas"] = {
+		sv = "Välj %d egenskaper innan du börjar.",
+		en = "Choose %d traits before you start.",
+	},
+	["skapval.hy0"] = {
+		sv = "ljus",
+		en = "light",
+	},
+	["skapval.hy1"] = {
+		sv = "mellan",
+		en = "medium",
+	},
+	["skapval.hy2"] = {
+		sv = "oliv",
+		en = "olive",
+	},
+	["skapval.hy3"] = {
+		sv = "brun",
+		en = "brown",
+	},
+	["skapval.hy4"] = {
+		sv = "mörk",
+		en = "dark",
+	},
+	["skapval.har0"] = {
+		sv = "ljus",
+		en = "blonde",
+	},
+	["skapval.har1"] = {
+		sv = "ljusbrun",
+		en = "light brown",
+	},
+	["skapval.har2"] = {
+		sv = "brun",
+		en = "brown",
+	},
+	["skapval.har3"] = {
+		sv = "mörk",
+		en = "dark",
+	},
+	["skapval.har4"] = {
+		sv = "röd",
+		en = "red",
+	},
+	["skapval.har5"] = {
+		sv = "grå",
+		en = "grey",
+	},
+	["skapval.harstil0"] = {
+		sv = "hästsvans",
+		en = "ponytail",
+	},
+	["skapval.harstil1"] = {
+		sv = "fläta",
+		en = "plait",
+	},
+	["skapval.harstil2"] = {
+		sv = "kort",
+		en = "short",
+	},
+	["skapval.harstil3"] = {
+		sv = "uppsatt",
+		en = "bun",
+	},
+	["skapval.kavaj0"] = {
+		sv = "marinblå",
+		en = "navy",
+	},
+	["skapval.kavaj1"] = {
+		sv = "mörkgrön",
+		en = "dark green",
+	},
+	["skapval.kavaj2"] = {
+		sv = "vinröd",
+		en = "burgundy",
+	},
+	["skapval.kavaj3"] = {
+		sv = "grå",
+		en = "grey",
+	},
+	["skapval.kavaj4"] = {
+		sv = "svart",
+		en = "black",
+	},
+	["skapval.kavaj5"] = {
+		sv = "ljusblå",
+		en = "light blue",
+	},
+	["skapval.byxa0"] = {
+		sv = "beige",
+		en = "beige",
+	},
+	["skapval.byxa1"] = {
+		sv = "vit",
+		en = "white",
+	},
+	["skapval.byxa2"] = {
+		sv = "grå",
+		en = "grey",
+	},
+	["skapval.byxa3"] = {
+		sv = "mörkblå",
+		en = "dark blue",
+	},
+	["skapval.byxa4"] = {
+		sv = "svart",
+		en = "black",
+	},
+	["skapval.hjalm0"] = {
+		sv = "svart",
+		en = "black",
+	},
+	["skapval.hjalm1"] = {
+		sv = "marinblå",
+		en = "navy",
+	},
+	["skapval.hjalm2"] = {
+		sv = "mörkgrön",
+		en = "dark green",
+	},
+	["skapval.hjalm3"] = {
+		sv = "vinröd",
+		en = "burgundy",
+	},
 }
 
 --[[ Redovisad översättningsskuld: innehåll som är svenskt idag och
