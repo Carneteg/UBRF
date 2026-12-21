@@ -2486,10 +2486,12 @@ function s3Kamera(dt){
    Returnerar om en feedbackvy faktiskt var uppe, så att tester kan mäta
    att avbrottet gjorde något. */
 function ridKameraNollstall(orsak){
-  /* #399: VALET AV VY HÖR TILL RITTEN. En ny uppsittning (lektionsstart)
-     och en avsittning börjar om i sadeln; allt annat — overlay, karta,
-     meny, scenbyte — släpper bara feedbackvinkeln och behåller valet. */
-  const ny=orsak==="lektionsstart"||orsak==="avsittning";
+  /* #399: VALET AV VY HÖR TILL RITTEN. Bara en overlay (karta, menyer,
+     kort) mitt i ritten behåller valet och släpper feedbackvinkeln.
+     Allt annat avslutar eller börjar om ritten — ny uppsittning
+     (lektionsstart), scenbyte, återgång till menyn — och börjar i
+     sadeln. */
+  const ny=orsak!=="overlay";
   const KLm=typeof Kameralage!=="undefined"?Kameralage:null;
   const varAktiv=KLm?KLm.aktiv(KLm.ritten):false;
   if(KLm){ if(ny)KLm.avslutaRitt(KLm.ritten,orsak); else KLm.nollstall(KLm.ritten,orsak||"nollstall"); }
@@ -2500,6 +2502,10 @@ function ridKameraNollstall(orsak){
     if(ny){
       S3.kam.vikt=0; S3.kam.lage="ryttare"; S3.kam.egetHuvud=0; S3.kam.vald="sadel";
       S3.kam.blickYaw=0; S3.kam.blickPitch=0; S3.kam.sida=1; S3.kam.sidaMal=1;
+    }else if(KLm){
+      /* Feedbacken är borta NU — kameran står på det valda direkt. */
+      const L=KLm.las(KLm.ritten);
+      S3.kam.vikt=L.vikt; S3.kam.lage=L.lage; S3.kam.vald=L.vald;
     }
   }
   ridBlickSlapp();

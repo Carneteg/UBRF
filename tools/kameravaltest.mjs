@@ -55,7 +55,7 @@ const byt = (fran, till) => {
 if (flagga("--muter-styr")) { console.log("MUTATION: kamerabytet vrider hästens kurs");
   byt("  const id=Kameralage.nastaVy(Kameralage.ritten);", "  const id=Kameralage.nastaVy(Kameralage.ritten); G.rikt+=0.01;"); }
 if (flagga("--muter-start")) { console.log("MUTATION: ny uppsittning ärver förra rittens vy");
-  byt('const ny=orsak==="lektionsstart"||orsak==="avsittning";', "const ny=false;"); }
+  byt('const ny=orsak!=="overlay";', "const ny=false;"); }
 if (flagga("--muter-ui")) { console.log("MUTATION: drag som börjar på gränssnittet vrider blicken");
   byt('c.addEventListener("pointerdown",e=>{\n      if(!ridning()||RIDBLICK.aktiv)return;',
       'document.addEventListener("pointerdown",e=>{\n      if(!ridning()||RIDBLICK.aktiv)return;'); }
