@@ -718,5 +718,26 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(!utanforHjalp.includes("GRUPPNAMN["), "src/ryttare.js: bara gruppNamn() läser GRUPPNAMN");
 }
 
+/* 26. Lektionsraden under ridpasset (#391). Svenskan är den gamla texten,
+       raden läser nycklarna och temats svenska namn är FOKUS-namnet gement. */
+{
+  const vmKod = gameKod.slice(gameKod.indexOf("function visaMoment"), gameKod.indexOf("\nfunction ", gameKod.indexOf("function visaMoment") + 10));
+  const mrSv = {
+    "momentrad.moment": [[2, 7, "Grupp 1"], "Moment 2 av 7 · Grupp 1"],
+    "momentrad.stor": [[], " · stora banan"],
+    "momentrad.utebana": [[], " · uteridbanan"],
+    "momentrad.stig": [[], " · skogsstigen"],
+    "momentrad.tema": [["handen"], " · tema: handen"],
+  };
+  for (const [n, [a, sv]] of Object.entries(mrSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv && vmKod.includes(`"${n}"`),
+      `${n}: svenskan är den gamla texten, engelskan egen, och lektionsraden läser nyckeln`);
+  saga(!/`Moment \$\{/.test(vmKod.replace(/T\("momentrad\.moment",`Moment/, "")),
+    "ingen «Moment N av M» står kvar utanför nyckeln");
+  for (const m of larKod.matchAll(/\{id:"(\w+)",namn:"([^"]+)"/g))
+    saga(W.sprakText("larare.tema_" + m[1], "sv") === m[2].toLowerCase(),
+      `larare.tema_${m[1]}: svenskan är FOKUS-namnet gement, som raden visade förut`);
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

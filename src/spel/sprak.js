@@ -1595,6 +1595,13 @@ const SPRAK = {
   "grupp.grupp5": { sv: "Grupp 5", en: "Group 5" },
   "grupp.hoppgrupp": { sv: "Hoppgruppen", en: "Jumping group" },
 
+  /* ── Lektionsraden under ridpasset (#391). Svenskan är den gamla texten. */
+  "momentrad.moment": { sv: "Moment %d av %d · %s", en: "Exercise %d of %d · %s" },
+  "momentrad.stor": { sv: " · stora banan", en: " · large arena" },
+  "momentrad.utebana": { sv: " · uteridbanan", en: " · outdoor arena" },
+  "momentrad.stig": { sv: " · skogsstigen", en: " · forest trail" },
+  "momentrad.tema": { sv: " · tema: %s", en: " · theme: %s" },
+
 };
 
 /* ÖVERSÄTTNINGSSKULD, redovisad.
