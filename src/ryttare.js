@@ -14,6 +14,14 @@ const GRUPPSTEGE=["ledlektion","knatte","minior","grupp1","grupp2","grupp3","gru
 const GRUPPNAMN={ledlektion:"Ledlektion",knatte:"Knattegruppen",minior:"Miniorgruppen",
   grupp1:"Grupp 1",grupp2:"Grupp 2",grupp3:"Grupp 3",grupp4:"Grupp 4",grupp5:"Grupp 5",
   hoppgrupp:"Hoppgruppen"};
+/* Gruppens namn för spelaren (#389). GRUPPNAMN är den svenska källan och
+   reserven; spelaren läser namnet på sitt språk genom språkkanonen
+   (grupp.*). Alla ytor som visar gruppens namn läser det här. */
+function gruppNamn(id){
+  const sv=GRUPPNAMN[id]||id;
+  if(typeof tSpr!=="function"||!GRUPPNAMN[id])return sv;
+  return tSpr("grupp."+id);
+}
 /* Från vilket steg varje TUNAD häst anförtros. Det här är gameplay, inte
    verklighetsfakta. S2c neutraliserar Lady, Westside och Kennedy eftersom
    deras gamla profiler hörde till felaktig identitetsdata; nya hästar är
@@ -166,7 +174,7 @@ function hastminne(id){
 
 /* Efter varje ritt: uppdatera minnet, historiken och gruppstegen. */
 function registreraPass(dom){
-  const riddenGrupp=G.grupp, riddenNamn=GRUPPNAMN[riddenGrupp]||riddenGrupp;
+  const riddenGrupp=G.grupp, riddenNamn=gruppNamn(riddenGrupp);
   const inv=Object.values(G.betyg);
   const snitt=inv.length?inv.reduce((a,b)=>a+b,0)/inv.length:0;
   const forv=Skala.FORVANTAN[G.grupp]??0.55;
@@ -281,7 +289,7 @@ function registreraPass(dom){
   }
   const sparat=sparaRyttare();
   return {sparat, snitt, forv, godkand, uppflyttad, grupp:SPAR.grupp,
-    gruppNamn:GRUPPNAMN[SPAR.grupp], poang:SPAR.poang,
+    gruppNamn:gruppNamn(SPAR.grupp), poang:SPAR.poang,
     riddenGrupp, riddenNamn, skada:nySkada,
     /* Efter-passet visar hur förtroendet rörde sig — både ridningen och
        skötseln väger in, och båda ska kunna läsas i en mening. */
@@ -336,7 +344,7 @@ function profilHTML(){
     :"Första passet väntar.";
   const kanda=Object.entries(SPAR.fortroende).filter(([,v])=>v.pass>0).length;
   return `<div class="note" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline">
-    <span><b class="gold">${GRUPPNAMN[SPAR.grupp]}</b>
+    <span><b class="gold">${gruppNamn(SPAR.grupp)}</b>
       <span class="dim"> · ${SPAR.pass} pass · uppflyttning ${SPAR.poang}/${UPPFLYTT_KRAV}
       · ${kanda} hästar du känner</span><br>
       <span class="dim" style="font-size:12.5px">${senast}</span></span>

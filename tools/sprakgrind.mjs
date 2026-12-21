@@ -699,5 +699,24 @@ for (const [n, [a, sv]] of Object.entries(jpSv))
 saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   "ingen text i profilraden står kvar utanför nyckeln");
 
+/* 25. Gruppernas namn (#389). Svenskan är GRUPPNAMN ordagrant, engelskan
+       egen, och ingen yta läser GRUPPNAMN direkt utom gruppNamn(). */
+{
+  const gn = {};
+  const blk = rytKod.slice(rytKod.indexOf("const GRUPPNAMN={"), rytKod.indexOf("};", rytKod.indexOf("const GRUPPNAMN={")));
+  for (const m of blk.matchAll(/(\w+):"([^"]+)"/g)) gn[m[1]] = m[2];
+  saga(Object.keys(gn).length === 9, "GRUPPNAMN: nio grupper lästa ur ryttare.js");
+  for (const [id, sv] of Object.entries(gn))
+    saga(W.sprakText("grupp." + id, "sv") === sv && W.sprakText("grupp." + id, "en") !== sv,
+      `grupp.${id}: svenskan är GRUPPNAMN ordagrant, engelskan egen`);
+  const ytor = ["src/jag.js", "src/scenes.js", "src/game.js", "src/tavling.js", "src/ovningar.js"];
+  for (const rel of ytor) {
+    const k = fs.readFileSync(path.join(ROT, rel), "utf8");
+    saga(!k.includes("GRUPPNAMN["), `${rel}: gruppens namn läses genom gruppNamn(), inte GRUPPNAMN direkt`);
+  }
+  const utanforHjalp = rytKod.replace(/function gruppNamn\(id\)\{[\s\S]*?\n\}/, "");
+  saga(!utanforHjalp.includes("GRUPPNAMN["), "src/ryttare.js: bara gruppNamn() läser GRUPPNAMN");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

@@ -1370,7 +1370,7 @@ function visaMoment(){
      tävling har en domare i stället för ett tema och får ingen. */
   const tema=(typeof lararFokusNamn==="function")?lararFokusNamn():"";
   document.getElementById("momentLbl").textContent=
-    `Moment ${G.momentIx+1} av ${G.lektion.length} · ${GRUPPNAMN[G.grupp]||G.grupp}${platsTxt}`
+    `Moment ${G.momentIx+1} av ${G.lektion.length} · ${gruppNamn(G.grupp)}${platsTxt}`
     +(tema?` · tema: ${tema.toLowerCase()}`:"");
   document.getElementById("momentNamn").textContent=m.namn;
   document.getElementById("momentText").textContent=
