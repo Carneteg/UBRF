@@ -256,7 +256,9 @@ function prova(namn, ok, detalj) {
     G.tavling = null; SPAR.pass = 0;
     return { forsta, efterAnnan, senare, tavling,
       iPool: pool.includes(senare), jackIPool: pool.includes("blackrock_jack"),
-      motivOk: /f\u00f6rsta dag/i.test(motiv) };
+      /* Texterna följer spelarens språk (#391–#395): samma besked på
+         svenska och engelska. */
+      motivOk: /f\u00f6rsta dag|first day/i.test(motiv) };
   });
   prova("första ordinarie dagen tilldelas Blackrock Jack",
     jack.forsta === "blackrock_jack", `fick "${jack.forsta}"`);
@@ -402,7 +404,7 @@ function prova(namn, ok, detalj) {
   prova("hastPlats=box ger ingen hageinstruktion någonstans",
     t.plats === "box" && !/hage|grind/i.test(allaTexter), allaTexter);
   prova("och instruktionen pekar uttryckligen på boxen",
-    /box|stallet/i.test(t.anvisning.vart + t.anvisning.hur),
+    /box|stall/i.test(t.anvisning.vart + t.anvisning.hur),   // sv «boxen/stallet», en «stall»
     `"${t.anvisning.vart}" · "${t.anvisning.hur}"`);
 
   /* 2. Markören sitter på RÄTT häst — och bara på den. */

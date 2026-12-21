@@ -365,6 +365,132 @@ falsifiera("upprepad begäran av SAMMA vinkel förlänger deadlinen för evigt",
     return !Km.aktiv(st) && n < grans;
   });
 
+/* ══ #399 — SPELARENS VAL AV VY ═══════════════════════════════════
+   Tobias 2026-12-21: starta i sadeln, låt spelaren välja sadel, följ och
+   sido. Kontraktet som mäts:
+     · start i sadeln, tre vyer i ordning och tillbaka,
+     · bytet är en glidning — ingen bildruta hoppar, vid 30/60/120 Hz och
+       vid täta byten,
+     · eget val och tillfällig feedback hålls isär: feedbacken lämnar
+       tillbaka bilden till det VALDA, och nollställningen (overlay,
+       scenbyte) rör inte valet — bara en avslutad ritt gör det,
+     · samma tal som Roblox `Kameralage.luau` (paritet). */
+console.log("\n── #399: spelarens val av vy ──");
+const VYF = ["sadel", "yaw", "bak", "hojd", "fov", "blick"];
+/* Största ändring av något tal per bildruta medan ett byte pågår. */
+function glidning(Km, hz, byten) {
+  const st = Km.skapa(), dt = 1 / hz;
+  let forra = Km.las(st), storst = 0, bilder = 0;
+  const steg = () => {
+    const nu = Km.stega(st, dt);
+    for (const f of ["vikt", "yaw", "bak", "hojd", "fov", "blick"])
+      storst = Math.max(storst, Math.abs(nu[f] - forra[f]));
+    forra = nu; bilder++;
+  };
+  for (const [vantaSek] of byten) { Km.nastaVy(st); for (let t = 0; t < vantaSek; t += dt) steg(); }
+  return { storst, st };
+}
+{
+  const st = K.skapa();
+  prova("ny ritt: vald vy är sadeln och bilden är ryttarperspektiv",
+    K.vald(st) === "sadel" && K.las(st).lage === "ryttare" && K.las(st).vikt === 0, K.vald(st));
+  const ordning = [K.nastaVy(st), K.nastaVy(st), K.nastaVy(st)];
+  prova("ett tryck i taget: följ → sido → sadel", ordning.join(",") === "folj,sido,sadel", ordning.join(","));
+  prova("okänd vy avvisas utan att röra valet", K.valjVy(st, "drone") === false && K.vald(st) === "sadel");
+}
+{
+  const st = K.skapa();
+  K.valjVy(st, "folj"); kor(K, st, 1.0);
+  const f = K.las(st);
+  prova("följvyn: bommen, snett bakom (yaw ≠ 0), högre än utifrånvyn",
+    f.vikt === 1 && f.yaw > 0.1 && f.yaw < 0.8 && f.hojd > 1 && f.lage === "folj", JSON.stringify(f));
+  K.valjVy(st, "sido"); kor(K, st, 1.0);
+  const s2 = K.las(st);
+  prova("sidovyn: rakt från sidan, längre ut och lägre, blicken på hästens mitt",
+    Math.abs(s2.yaw - Math.PI / 2) < 1e-9 && s2.bak > 1 && s2.hojd < 1 && s2.blick === 0, JSON.stringify(s2));
+}
+for (const hz of [30, 60, 120]) {
+  const { storst, st } = glidning(K, hz, [[1.0], [1.0], [1.0]]);
+  /* Yaw π/2 på 0,35 s med smoothstep: största steget ≈ 1,5·Δ/T·dt. */
+  const tak = 1.5 * (Math.PI / 2) / K.BYTE_TID / hz * 1.05;
+  prova(`${hz} Hz: inget byte hoppar — största ändring per bildruta ${storst.toFixed(3)} ≤ ${tak.toFixed(3)}`,
+    storst <= tak && K.vald(st) === "sadel", storst.toFixed(4));
+}
+{
+  /* Täta byten: fem tryck med 0,05 s emellan. Varje byte startar där
+     basen står, så inget steg blir större än vid ett lugnt byte. */
+  const { storst, st } = glidning(K, 60, [[0.05], [0.05], [0.05], [0.05], [1.0]]);
+  const tak = 1.5 * (Math.PI / 2) / K.BYTE_TID / 60 * 1.05;
+  /* Fem tryck från sadeln: följ, sido, sadel, följ, sido. */
+  prova("täta byten (5 tryck på 0,25 s): inget hopp, landar i rätt vy (sido)",
+    storst <= tak && K.vald(st) === "sido" && Math.abs(K.las(st).yaw - K.VYER.sido.yaw) < 1e-9, `${storst.toFixed(4)} · ${K.vald(st)}`);
+}
+{
+  /* Feedbacken lånar från det VALDA och lämnar tillbaka det. */
+  const st = K.skapa();
+  K.valjVy(st, "sido"); kor(K, st, 1);
+  K.begar(st, "vagval"); kor(K, st, 1.0);
+  const mitt = K.las(st);
+  kor(K, st, 8);
+  const efter = K.las(st);
+  prova("feedback under sidovyn: vinkeln tar bilden, och sedan är SIDOVYN tillbaka (inte sadeln)",
+    mitt.lage === "feedback" && !K.aktiv(st) && efter.lage === "sido" && K.vald(st) === "sido"
+    && Math.abs(efter.yaw - Math.PI / 2) < 1e-9, `${mitt.lage} → ${efter.lage}`);
+  prova("feedbacken har kvar sin tidsgräns också med eget val (≤ taket)", !K.aktiv(st));
+}
+{
+  const st = K.skapa();
+  K.valjVy(st, "folj"); kor(K, st, 1);
+  K.begar(st, "sits"); kor(K, st, 0.3);
+  K.nollstall(st, "overlay");
+  prova("overlay/karta/scenbyte nollar feedbacken men BEHÅLLER valet",
+    !K.aktiv(st) && K.vald(st) === "folj" && K.las(st).lage === "folj", K.vald(st));
+  /* Tempo och tid ändrar inget val: 20 s ritt utan tryck. */
+  kor(K, st, 20);
+  prova("valet står kvar efter 20 s utan tryck", K.vald(st) === "folj");
+  K.avslutaRitt(st, "avsittning");
+  prova("avslutad ritt: nästa börjar i sadeln, utan glidning från förra vyn",
+    K.vald(st) === "sadel" && K.las(st).vikt === 0 && K.las(st).lage === "ryttare");
+}
+{
+  /* PARITET: Roblox Kameralage.luau ska bära exakt samma vyer. */
+  const lua = fs.readFileSync(new URL("../roblox/src/shared/HorseCore/Kameralage.luau", import.meta.url), "utf8");
+  const tal = t => t.trim() === "math.pi / 2" ? Math.PI / 2 : Number(t);
+  const ok = [], fel2 = [];
+  for (const id of Object.keys(K.VYER)) {
+    const m = lua.match(new RegExp(`\\n\\s*${id} = \\{([^}]*)\\}`));
+    if (!m) { fel2.push(`${id} saknas`); continue; }
+    for (const f of VYF) {
+      const fm = m[1].match(new RegExp(`\\b${f} = ([^,]+)`));
+      if (!fm || Math.abs(tal(fm[1]) - K.VYER[id][f]) > 1e-9) fel2.push(`${id}.${f}`); else ok.push(`${id}.${f}`);
+    }
+  }
+  const tid = lua.match(/local BYTE_TID = ([\d.]+)/);
+  if (!tid || Number(tid[1]) !== K.BYTE_TID) fel2.push("BYTE_TID");
+  const ord = lua.match(/local VYORDNING = \{([^}]*)\}/);
+  if (!ord || ord[1].replace(/[\s"]/g, "") !== K.VYORDNING.join(",")) fel2.push("VYORDNING");
+  prova("paritet: Roblox bär samma tre vyer, ordning och bytestid", fel2.length === 0 && ok.length === 18,
+    fel2.join(", ") || `${ok.length} tal lika`);
+}
+
+/* Falsifiering av #399-kontraktet. */
+falsifiera("nollställningen (overlay) tappar spelarens val",
+  ["    st.orsak=orsak==null?null:String(orsak);\n    return varAktiv;",
+   "    st.orsak=orsak==null?null:String(orsak);\n    st.vald=\"sadel\"; st.bas={...VYER.sadel};\n    return varAktiv;"],
+  Km => { const st = Km.skapa(); Km.valjVy(st, "folj"); kor(Km, st, 1); Km.nollstall(st, "overlay"); return Km.vald(st) === "folj"; });
+falsifiera("vybytet klipper i stället för att glida",
+  ["    st.byteT=0;\n    st.vald=id;", "    st.byteT=BYTE_TID; st.bas=kopiera(VYER[id]);\n    st.vald=id;"],
+  Km => glidning(Km, 60, [[1.0]]).storst <= 1.5 * (Math.PI / 2) / Km.BYTE_TID / 60 * 1.05
+    && glidning(Km, 60, [[1.0], [1.0]]).storst <= 1.5 * (Math.PI / 2) / Km.BYTE_TID / 60 * 1.05);
+falsifiera("feedbacken återgår till sadeln i stället för till det valda",
+  ["const b=st&&st.bas?st.bas:VYER.sadel;", "const b=st&&st.bas&&st.fas===\"vila\"?st.bas:VYER.sadel;"],
+  Km => { const st = Km.skapa(); Km.valjVy(st, "sido"); kor(Km, st, 1); Km.begar(st, "vagval");
+    let storst = 0, f = Km.las(st); for (let i = 0; i < 600; i++) { const n = Km.stega(st, 1 / 60); storst = Math.max(storst, Math.abs(n.vikt - f.vikt), Math.abs(n.yaw - f.yaw)); f = n; }
+    return storst < 0.2 && Km.las(st).lage === "sido"; });
+falsifiera("ny ritt börjar i förra rittens vy",
+  ["    st.vald=\"sadel\"; st.bas=kopiera(VYER.sadel);\n    st.basFran", "    st.basFran"],
+  Km => { const st = Km.skapa(); Km.valjVy(st, "sido"); kor(Km, st, 1); Km.avslutaRitt(st); return Km.vald(st) === "sadel" && Km.las(st).vikt === 0; });
+
 console.log("");
 if (fel > 0) {
   console.log(`${fel} av ${matt} mätningar föll.`);

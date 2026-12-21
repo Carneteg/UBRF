@@ -1170,15 +1170,23 @@ do
 				('(hopp %s · tygel %s)'):format(tostring(pek["Hoppa"]),
 					tostring(pek["Tygel (kontakt)"])))
 
-			--[[ Den fria blicken finns BARA på pekytan. En rad utan reglage
-			     på skrivbordet hade varit en handling spelaren inte kan
-			     utföra; `bara`-fältet i RADER är det som håller den borta. ]]
-			prova("blicken står i pekenhetens hjälp men inte på skrivbordet",
+			--[[ Den fria blicken finns på pekytan och, sedan #399, med höger
+			     musdrag på skrivbordet. Handkontrollen har fortfarande ingen
+			     fri blick, och raden ska inte stå där — en rad utan reglage
+			     hade varit en handling spelaren inte kan utföra. ]]
+			prova("blicken står i pek- och skrivbordshjälpen men inte för handkontroll",
 				pek["Se dig omkring"] == "Dra på högra halvan"
-					and tgb["Se dig omkring"] == nil
+					and tgb["Se dig omkring"] == "Höger musknapp + dra"
 					and pad["Se dig omkring"] == nil,
-				('("%s" · tgb=%s)'):format(tostring(pek["Se dig omkring"]),
-					tostring(tgb["Se dig omkring"])))
+				('("%s" · tgb=%s · pad=%s)'):format(tostring(pek["Se dig omkring"]),
+					tostring(tgb["Se dig omkring"]), tostring(pad["Se dig omkring"])))
+			--[[ #399: kameravalet står i hjälpen: K på skrivbordet och
+			     knappen med vyns namn på pekytan. ]]
+			prova("kameravalet står i hjälpen: K och knappen med vyns namn",
+				tgb["Byt kameravy (sadel, följ, sida)"] == "K"
+					and pek["Byt kameravy (sadel, följ, sida)"] == "Knappen med vyns namn",
+				('(tgb=%s · pek=%s)'):format(tostring(tgb["Byt kameravy (sadel, följ, sida)"]),
+					tostring(pek["Byt kameravy (sadel, följ, sida)"])))
 			do
 				--[[ …och ingen rad för touch får bära en ensam versal
 				     bokstav, alltså en tangent. ]]

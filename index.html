@@ -44,6 +44,8 @@ button{font-family:inherit}
 #gl{position:absolute; inset:0; width:100%; height:100%; display:none; background:var(--ground)}
 #app.gl3d #gl{display:block}
 #app.gl3d #cv{background:transparent}
+/* #399: i 3D vrider ett finger på bilden blicken — sidan ska inte panorera. */
+#app.gl3d #cv{touch-action:none}
 
 /* ── HUD ─────────────────────────────────────────────────────── */
 /* Egen klass, inte .hud: ui.css har en egen .hud (nivåraden ur ui-kit-demo)

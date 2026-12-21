@@ -2,6 +2,43 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-21 · Rid Jack i sadelvy, följvy och sidovy (#399)
+
+[#399](https://github.com/Carneteg/UBRF/issues/399), Tobias beslut 21 december: starta i sadeln, men låt spelaren välja vy. Det gäller både Roblox och webben, och på både PC och iPad. Claude bygger på `claude/ridspel-stall-omnejd-zo2zce`. Basen är `main` på `6f288a4` (kvitterat i issuet). Status: **READY_FOR_REVIEW**.
+
+- **Tre vyer:** sadelvy, följvy och sidovy. Det finns en gemensam vytabell på båda plattformarna: `src/riding/kameralage.js` och `HorseCore/Kameralage.luau` har samma tal, och ett paritetsprov jämför dem.
+- **Valet och feedbacken hålls isär:**
+  - Spelarens val är basen.
+  - Tillfällig feedback lånar bilden och lämnar tillbaka den till det valda, inte till sadeln. Tidsgränserna är oförändrade.
+  - Valet ligger kvar under ritten: efter overlay (karta, menyer, kort), tempoändring och tidsgräns.
+  - Avsittning, scenbyte, återgång till menyn och ny uppsittning börjar i sadeln.
+- **Byten glider på 0,35 s,** också vid täta tryck. Varje byte startar där bilden står.
+- **Vid sargen** väljer följvyn och sidovyn själva den öppna sidan, och kameran åker runt bakom hästen när den byter.
+- **PC:**
+  - K byter vy. Tangenten var ledig; C är sits.
+  - Höger musdrag på bilden vrider blicken. Ett drag som börjar på gränssnittet vrider ingenting.
+  - Fokusförlust och avsittning släpper dragningen.
+  - V och kartan är oförändrade.
+- **iPad:**
+  - En kameraknapp. Etiketten är den vy som visas (svenska och engelska).
+  - Roblox: knappen sitter till vänster om SITT AV. Blocket växer i sidled, så att det inte når hjälpknappen.
+  - Webben: knappen sitter i ridraden.
+  - Ett finger på bilden vrider blicken medan spaken styr.
+- **Webbens vyknapp:** säger nu Sadelvy, Följvy eller Sidovy. Förut stod det «Sidovy» också i sadeln.
+- **Gångarten:** Jack håller vald gångart med ett tryck per steg, åt båda håll. Det fanns redan och är nu provat i webbläsaren.
+- **Prov:**
+  - Webben:
+    - `kameralagetest`: 56 kontroller, varav 4 nya mutationer som ger rött. Provet låg inte i CI förut och är nu registrerat där.
+    - Nya `kameravaltest`: ritt i webbläsaren med Jack, med mutationerna `--muter-styr`, `--muter-start` och `--muter-ui`, som alla ger rött.
+    - Inget av 546 kameraanrop ändrar ridtillståndet.
+    - Vägen med och utan kamerabyten skiljer sig mindre än modellens eget brus mellan två körningar.
+  - Roblox: `camera.spec` mäter vyerna genom den riktiga kameran och sidbytet vid sargen. Tre mutationer ger rött.
+- **Inte verifierat:**
+  - Roblox Studio och faktisk PC och iPad.
+  - Byte mitt i ett hopp.
+  - Hur vyerna känns.
+- `JEV_DECISION: JEV_NOT_NEEDED`. Styrningen och kameran är deterministiska.
+
 ## 2026-12-13 · Ridkarta och omstart
 
 [#313](https://github.com/Carneteg/UBRF/pull/313) är nu sammanslagen med `main` vid `c460531`. Vercel rapporterade färdig publicering. [Roblox serverprov på testplatsen](https://github.com/Carneteg/UBRF/actions/runs/49123326731) kördes på version 88. Ordinarie startplats är oförändrad.

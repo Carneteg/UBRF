@@ -215,8 +215,12 @@ console.log("\n── B. S1: pek — spak + DRIV + BROMS + SITT AV ──");
     };
   });
   prova("pekytan är uppe i sadeln, med spaken", k.pek && k.rittSyns && k.spak);
-  prova("synliga knappar: VY, SITT AV, BROMS, DRIV — och inga andra",
-    [...k.synliga].sort().join("|") === ["BROMS", "DRIV", "SITT AV", "VY"].join("|"), k.synliga.join(" | "));
+  /* #399 (Tobias 2026-12-21): VY-knappen i ridsatsen är ersatt av
+     kameravalet, som bär den VISADE vyns namn — i sadeln «SADELVY».
+     Kartan nås fortfarande med «Bana» överst och V på tangentbord. Fyra
+     knappar, inga fler. */
+  prova("synliga knappar: SADELVY (kameravalet), SITT AV, BROMS, DRIV — och inga andra",
+    [...k.synliga].sort().join("|") === ["BROMS", "DRIV", "SADELVY", "SITT AV"].join("|"), k.synliga.join(" | "));
   prova("TYGEL, HALVHALT, LÄTT, DJUP, LÄTTR. och DIAG finns inte i ridsatsen alls",
     !k.alla.some(t => /TYGEL|HALVHALT|^LÄTT$|DJUP|LÄTTR|DIAG/.test(t)), k.alla.join(" | "));
   prova("…och ingen av dem syns någonstans på pekytan i huvudvägen (tävlingens sats är släckt)",

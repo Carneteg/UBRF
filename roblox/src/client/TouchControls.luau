@@ -85,6 +85,8 @@ local Input = nil :: any            -- sätts av mount, för att undvika cykel
 --[[ #276: hoppknappens klädsel, med den monterade layoutens mått. Sätts
      av `mount`, nollas av `unmount`. ]]
 local klaHoppNu: (() -> ())? = nil
+local klaKameraNu: ((string?) -> ())? = nil   -- #399
+local kameraVald = "sadel"
 
 --[[ ── RYTTARENS BLICK PÅ PEKSKÄRM ──────────────────────────────────
 
@@ -595,7 +597,12 @@ function TouchControls.mount(input: any, hooks: {
 	     längst bort från BROMS, alltså i den ruta tummen når sist. Det är
 	     medvetet: BROMS är den knapp man hamrar på, och en felträff ska
 	     inte kasta av ryttaren. ]]
-	local BLOCK_B = KD * 2 + LUFT
+	--[[ #399: kameraknappen sitter till vänster om SITT AV, mindre än
+	     ridknapparna. Blocket växer i SIDLED — i höjdled hade det nått upp
+	     till hjälpknappen på en telefon i liggande läge (klient-hjalpknapp).
+	     Reserven växer med den, så att inget annat läggs under den. ]]
+	local KK = px(64)
+	local BLOCK_B = KD * 2 + LUFT + LUFT + KK
 	local BLOCK_H = KD * 2 + LUFT
 	reglageBredd = KANT + BLOCK_B + LUFT
 	reglageTopp = skarmH - (BLOCK_H + KANT)
@@ -609,7 +616,7 @@ function TouchControls.mount(input: any, hooks: {
 	     Det är inte ett fel — det är hela skälet att modulen bara monteras
 	     på en pekenhet — så titeln sätts ändå och resten hoppas över. ]]
 	local function klaHandling(handling: string, titel: string,
-		franHoger: number, franBotten: number, genomskin: number)
+		franHoger: number, franBotten: number, genomskin: number, storlek: number?)
 		ContextActionService:SetTitle(handling, titel)
 		--[[ Ankrat i skärmens nedre högra hörn, räknat inåt och uppåt.
 		     Ankringen är knappens egen; positionen är det CAS-anrop
@@ -619,7 +626,7 @@ function TouchControls.mount(input: any, hooks: {
 		local b = ContextActionService:GetButton(handling)
 		if not b then return end
 		b.AnchorPoint = Vector2.new(1, 1)
-		b.Size = UDim2.fromOffset(KD, KD)
+		b.Size = UDim2.fromOffset(storlek or KD, storlek or KD)
 		--[[ Genomskinlighet, inte en solid platta: kontraktet säger att
 		     knapparna ska ligga ÖVER ridningen utan att skymma den. ]]
 		b.BackgroundTransparency = genomskin
@@ -651,12 +658,21 @@ function TouchControls.mount(input: any, hooks: {
 	     svagare och längst från tummen: den ska vara hittbar, inte
 	     lättryckt. ]]
 	klaHandling(Input.AVSITT, Sprak.t("touch.sitt_av"), KD + LUFT, KD + LUFT, 0.55)
+	--[[ #399: kameravalet med ett tryck, till vänster om SITT AV. Titeln är den vy som
+	     VISAS — `klaKamera` skriver om den vid varje byte och språkbyte. ]]
+	klaKameraNu = function(vald: string?)
+		local namn = ({ sadel = "vy.sadel", folj = "vy.folj", sido = "vy.sidovy" })[vald or "sadel"] or "vy.sadel"
+		klaHandling(Input.KAMERA, Sprak.t(namn), 2 * KD + 2 * LUFT, KD + LUFT, 0.40, KK)
+		kameraVald = vald or "sadel"
+	end
+	klaKameraNu(kameraVald)
 	--[[ #264 GAIT_READABILITY_AND_UGNETA: språkflaggan byter knapparnas
 	     etiketter på plats. Kopplingen hör till ritten och rivs med den. ]]
 	local frankoppla = Sprak.vidByte(function()
 		ContextActionService:SetTitle(Input.BROMS, Sprak.t("touch.broms"))
 		ContextActionService:SetTitle(Input.DRIV, Sprak.t("touch.driv"))
 		ContextActionService:SetTitle(Input.AVSITT, Sprak.t("touch.sitt_av"))
+		if klaKameraNu then klaKameraNu(kameraVald) end
 		if Input.hoppBunden and Input.hoppBunden() then
 			ContextActionService:SetTitle(Input.HOPP, Sprak.t("touch.hopp"))
 		end
@@ -765,7 +781,7 @@ function TouchControls.mount(input: any, hooks: {
 	     beteendet lämnade den gamla ordningen ytan `Enabled = false` efter
 	     en fullständig montering. Nu tänds den igen, och `warn` gör att
 	     Studio-QA kan SVARA på om raden behövdes. ]]
-	for _, h in ipairs({ Input.DRIV, Input.BROMS, Input.AVSITT }) do
+	for _, h in ipairs({ Input.DRIV, Input.BROMS, Input.AVSITT, Input.KAMERA }) do
 		sakerstallSynlighet(h)
 	end
 
@@ -798,6 +814,11 @@ function TouchControls.unmount()
 	     halvt förstörd ram. Se noten vid `rittKopplingar`. ]]
 	slappKopplingar()
 	klaHoppNu = nil
+	klaKameraNu = nil
+	--[[ `kameraVald` nollas INTE här (Codex P2 på #400): en vridning
+	     bygger om reglagen genom unmount + mount, och kameran har kvar
+	     spelarens val. Valet nollas när ritten tar slut, i
+	     `nollstallKamera` som `init.client` kallar vid avsittningen. ]]
 	if gui then
 		gui:Destroy()
 		gui = nil
@@ -834,6 +855,18 @@ end
 function TouchControls.klaHopp()
 	local f = klaHoppNu
 	if f then f() end
+end
+
+--[[ #399: ritten är slut — nästa uppsittning börjar i sadeln, och knappen
+     ska säga det. Rör inget annat. ]]
+function TouchControls.nollstallKamera()
+	kameraVald = "sadel"
+end
+
+--[[ #399: kameraknappens etikett efter ett byte. Utan pekyta: ingenting. ]]
+function TouchControls.klaKamera(vald: string?)
+	local f = klaKameraNu
+	if f then f(vald) end
 end
 
 function TouchControls.isActive(): boolean

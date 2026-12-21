@@ -194,6 +194,8 @@ addEventListener("keydown",e=>{
     case"KeyN":G.hoppaMoment=true;break;
     case"KeyP":G.auto=!G.auto;saga(G.auto?"Jag visar. Titta på vägen jag väljer.":"Din tur.",2.5);break;
     case"KeyV":if(!overlayUppe())vaxlaVy();break;
+    /* #399: K byter kameravy under ritten. Tangenten var fri; C är sits. */
+    case"KeyK":if(!overlayUppe()&&typeof ridVyNasta==="function")ridVyNasta();break;
     /* G02-D: H visar reglagen. Tangenten är fri — game.js tar W A S D,
        Space, Shift, Ctrl, E, R, Q, F, N, P, V, M, T. */
     case"KeyH":if(typeof vaxlaKontrollHjalp==="function")vaxlaKontrollHjalp();break;
@@ -425,7 +427,10 @@ function vyEfterFlytt(nyScen){
 }
 document.querySelectorAll("#viewToggle button").forEach(b=>b.addEventListener("click",()=>{
   if(typeof overlayUppe==="function"&&overlayUppe())return;
-  if(b.dataset.v!==G.vy)vaxlaVy();}));
+  if(b.dataset.v!==G.vy)vaxlaVy();
+  /* #399: redan i 3D under ritten — samma knapp stegar kameravyn, så att
+     kameravalet nås med ett tryck också utan tangentbord. */
+  else if(b.dataset.v==="3d"&&typeof ridVyNasta==="function")ridVyNasta();}));
 vyMarkera();
 
 /* ── NPC-ekipage: rider fyrkantspåret olika bra ── */
