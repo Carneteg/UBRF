@@ -793,5 +793,27 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(/valNamn\(nyckel,i,v\[0\]\)/.test(skKod), "valen visas genom valNamn(), inte JAGVAL direkt");
 }
 
+/* 28. Ryttaregenskaperna (#395). Svenskan är EGENSKAP ordagrant, varje
+       fält har egen engelska, och korten och brickorna läser egText(). */
+{
+  const blk = jagKod.slice(jagKod.indexOf("const EGENSKAP=["), jagKod.indexOf("const EGENSKAP_ANTAL"));
+  const ec = { window: {} };
+  vm.createContext(ec);
+  vm.runInContext(blk + "\nwindow.EGENSKAP=EGENSKAP;", ec);
+  const E = ec.window.EGENSKAP || [];
+  saga(E.length === 8, "EGENSKAP: åtta egenskaper lästa ur jag.js");
+  for (const e of E) for (const f of ["namn", "kort", "effekt", "varfor"]) {
+    const n = `egenskap.${e.id}_${f}`;
+    /* «Timing» heter samma sak på båda språken. */
+    const sammaOrd = n === "egenskap.timing_namn";
+    saga(W.sprakText(n, "sv") === e[f] && W.SPRAK[n] && W.SPRAK[n].en && (sammaOrd || W.SPRAK[n].en !== e[f]),
+      `${n}: svenskan är EGENSKAP ordagrant, engelskan egen`);
+  }
+  const skKod = jagKod.slice(jagKod.indexOf("function visaSkaparen"), jagKod.indexOf("function kopplaSkaparen"));
+  const jpKod2 = jagKod.slice(jagKod.indexOf("function jagPanelHTML"), jagKod.indexOf("function kopplaJagPanel"));
+  saga(!/\$\{e\.(namn|kort|effekt|varfor)\}/.test(skKod + jpKod2),
+    "skaparkorten och profilradens brickor läser egenskapernas text genom egText()");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
