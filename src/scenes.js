@@ -31,7 +31,7 @@ function visaMeny(){
     <button class="btn ghost" id="bBok">Träningsboken</button>
   </div>
   <p class="dim" style="font-size:13px;margin-top:10px">
-    Dagens lektion: ${GRUPPNAMN[G.grupp]||G.grupp}${
+    Dagens lektion: ${gruppNamn(G.grupp)}${
       forsta?" · ridläraren har sadlat åt dig idag":""}</p>
   ${typeof jagPanelHTML==="function"?jagPanelHTML():""}
   ${profilHTML()}
@@ -681,7 +681,7 @@ function visaResultat(dom){
   const inv=Object.values(G.betyg);
   const snitt=inv.length?inv.reduce((a,b)=>a+b,0)/inv.length:0;
   const P=G.passRes||{forv:Skala.FORVANTAN[G.grupp]??0.55,godkand:false,uppflyttad:false,
-    gruppNamn:GRUPPNAMN[G.grupp]||G.grupp,poang:0};
+    gruppNamn:gruppNamn(G.grupp),poang:0};
   const forv=P.forv;
   const radNamn=k=>{const m=(G.lektion||[]).find(x=>x.id===k);return m?m.namn:k;};
   /* Skärmens text på spelarens språk (#368). Svenskan står kvar som
@@ -726,13 +726,13 @@ function visaResultat(dom){
         <tr><td>${S("lekres.tid","Tid")}</td><td class="num">${dec(dom.tid,1)} s</td></tr>
         <tr><td>${S("lekres.resultat","Resultat")}</td><td class="num">${dom.utesluten?S("lekres.utesluten","UTESLUTEN"):S("lekres.antal_fel",dom.totalfel+" fel",dom.totalfel)}</td></tr>
       </tbody></table>`
-      :`<div class="lbl" style="margin-bottom:6px">${S("lekres.dagens","Dagens lektion — "+(GRUPPNAMN[P.riddenGrupp||G.grupp]||G.grupp),GRUPPNAMN[P.riddenGrupp||G.grupp]||G.grupp)}${
+      :`<div class="lbl" style="margin-bottom:6px">${S("lekres.dagens","Dagens lektion — "+gruppNamn(P.riddenGrupp||G.grupp),gruppNamn(P.riddenGrupp||G.grupp))}${
         {utebana:S("lekres.plats_utebana"," · uteridbanan"),stig:S("lekres.plats_stig"," · uteritt på skogsstigen")}[G.plats]||""}</div>
       <ul style="font-size:13px;line-height:1.8">${(G.lektion||[]).map(m=>`<li>${m.namn}</li>`).join("")}</ul>
       <p class="dim" style="font-size:12.5px">${S("lekres.hopp_forst","Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.")}</p>`}
     </div>
     <div>
-      <div class="lbl" style="margin-bottom:6px">${S("lekres.inverkan",`Inverkan per moment (förväntan ${P.riddenNamn||GRUPPNAMN[G.grupp]||G.grupp}: ${dec(forv,2)})`,P.riddenNamn||GRUPPNAMN[G.grupp]||G.grupp,dec(forv,2))}</div>
+      <div class="lbl" style="margin-bottom:6px">${S("lekres.inverkan",`Inverkan per moment (förväntan ${P.riddenNamn||gruppNamn(G.grupp)}: ${dec(forv,2)})`,P.riddenNamn||gruppNamn(G.grupp),dec(forv,2))}</div>
       <table><tbody>${momRows}
         <tr><td><b style="color:var(--ink)">${S("lekres.snitt","Snitt")}</b></td><td class="num" style="color:${snitt>=forv?"var(--ok)":"var(--crit)"}">${dec(snitt,2)}</td></tr>
       </tbody></table>

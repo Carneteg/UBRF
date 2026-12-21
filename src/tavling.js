@@ -68,7 +68,7 @@ function visaTavlingsval(){
     ${hopp?`<div style="display:flex;gap:8px;flex-wrap:wrap">
       ${TAVLINGSKLASSER.map(k2=>`<button class="btn ghost tav-klass" data-k="${k2.id}"
         style="padding:9px 14px">${k2.namn}</button>`).join("")}</div>`
-      :`<p class="dim" style="font-size:13px">Rids av hoppgruppen. Du rider i ${GRUPPNAMN[G.grupp]||G.grupp} —
+      :`<p class="dim" style="font-size:13px">Rids av hoppgruppen. Du rider i ${gruppNamn(G.grupp)} —
         vägen dit går genom lektionerna.</p>`}
     <div class="lbl" style="margin:14px 0 6px">Dressyr LC — i ridhuset</div>
     ${dressyr?`<button class="btn ghost" id="bTavDress" style="padding:9px 14px">Starta i Dressyr LC</button>`
