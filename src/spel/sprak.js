@@ -1583,6 +1583,18 @@ const SPRAK = {
   "jagpanel.kvar": { sv: " · %d kvar att välja", en: " · %d left to choose" },
   "jagpanel.andra": { sv: "Ändra ryttare", en: "Edit rider" },
 
+  /* ── Gruppernas namn (#389). Svenskan är GRUPPNAMN i ryttare.js ordagrant;
+       ridskolans grupper heter så på UBRF. ───────────────────────────── */
+  "grupp.ledlektion": { sv: "Ledlektion", en: "Lead-rein lesson" },
+  "grupp.knatte": { sv: "Knattegruppen", en: "Tots group" },
+  "grupp.minior": { sv: "Miniorgruppen", en: "Minis group" },
+  "grupp.grupp1": { sv: "Grupp 1", en: "Group 1" },
+  "grupp.grupp2": { sv: "Grupp 2", en: "Group 2" },
+  "grupp.grupp3": { sv: "Grupp 3", en: "Group 3" },
+  "grupp.grupp4": { sv: "Grupp 4", en: "Group 4" },
+  "grupp.grupp5": { sv: "Grupp 5", en: "Group 5" },
+  "grupp.hoppgrupp": { sv: "Hoppgruppen", en: "Jumping group" },
+
 };
 
 /* ÖVERSÄTTNINGSSKULD, redovisad.
