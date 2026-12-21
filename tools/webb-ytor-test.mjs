@@ -48,6 +48,12 @@ try{
   await p.waitForFunction(()=>G.scen==="stallinne"&&GL._bild["stall-marksten.jpg"]?.lage==="ritad");
   for(const fil of ["stall-boxpanel.jpg","stall-galv.jpg","stall-limtra.jpg","stall-takplat.jpg"])
     assert.equal(await p.evaluate(f=>GL._bild[f]?.lage,fil),"ritad",fil);
+  // Teorisalens egna illustrationer ska sitta på rätt tavlor i webbpaketet.
+  const planscher=["plansch-1.jpg","plansch-2.jpg"];
+  assert.deepEqual(await p.evaluate(()=>V3D.inredModeller
+    .filter(o=>/^teori_plansch_[12]$/.test(o.id))
+    .sort((a,b)=>a.id.localeCompare(b.id)).map(o=>o.fil)),planscher);
+  await p.waitForFunction(filer=>filer.every(f=>GL._bild[f]?.lage==="klar"),planscher);
   if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+"/stall.png"});
   assert.deepEqual(errors,[]);
   console.log("OK · 14 ritade ytor, färger, struktur och stallgång");
