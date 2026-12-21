@@ -11,10 +11,26 @@ ROT = Path(__file__).resolve().parents[1]
 MAL = ROT / "dist" / "webb"
 
 
+def kontrollera_mal(mal):
+    if mal.is_symlink():
+        raise ValueError(f"Oväntat innehåll i {mal}: länk som mål. Ingen fil ändrad.")
+    if not mal.exists():
+        return
+    for p in mal.iterdir():
+        if p.name == "index.html" and not p.is_symlink() and p.is_file():
+            continue
+        # Visa bara kända byggnamn. Övriga namn kan innehålla privata uppgifter.
+        namn = p.name if p.name in {
+            ".gitkeep", ".netlify", "_headers", "_redirects", ".well-known",
+            "index.html", "404.html", "netlify.toml", ".gitignore", ".git",
+            ".netlifyignore", ".deployignore", ".DS_Store", "assets", "favicon.ico",
+        } else "annat namn"
+        typ = "länk" if p.is_symlink() else "katalog" if p.is_dir() else "fil"
+        raise ValueError(f"Oväntat innehåll i {mal}: {typ} ({namn}). Ingen fil ändrad.")
+
+
 def bygg(rot, mal):
-    if mal.is_symlink() or (mal.exists() and any(
-            p.name != "index.html" or p.is_symlink() or not p.is_file() for p in mal.iterdir())):
-        raise ValueError(f"Oväntat innehåll i {mal}. Ingen fil ändrad.")
+    kontrollera_mal(mal)
     with tempfile.TemporaryDirectory() as tmp:
         bas = Path(tmp)
         # En ren rot även vid ombygge. Kopiera aldrig references, assets i
