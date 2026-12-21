@@ -17,6 +17,7 @@
    Kör: python3 tools/build.py && node tools/sprakgrind.mjs */
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -174,6 +175,645 @@ saga(W.sprakText("ritt.rehab", "en", "Chaplin").startsWith("Chaplin ")
   && W.sprakText("ritt.rehab", "sv", "Chaplin").startsWith("Chaplin "),
   "rehabbeskedet bär hästens namn ordagrant på båda språken",
   W.sprakText("ritt.rehab", "en", "Chaplin"));
+
+/* 9. Klubbrummets rosettvägg (#356). Anropen går genom nyckeln och
+      placeringen formateras med samma tal på båda språken. */
+const tavKod = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8");
+for (const n of ["klubb.tom", "klubb.rubrik", "klubb.titel", "klubb.pass", "klubb.plac",
+                 "klubb.utesl", "klubb.fot", "klubb.tillbaka"])
+  saga(tavKod.includes(`sprKlubb("${n}"`) && W.SPRAK[n]
+    && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+saga(W.sprakText("klubb.plac", "sv", 3) === "3:a" && W.sprakText("klubb.plac", "en", 3) === "Place 3",
+  "placeringen: 3:a på svenska, Place 3 på engelska");
+
+/* 10. Resultatskärmen efter tävlingen (#358). Alla anrop går genom
+       nyckeln, och omdömet bär hästens namn på båda språken. */
+const tavNycklar = ["tavres.lbl", "tavres.ute", "tavres.vann", "tavres.plac3", "tavres.plac5",
+  "tavres.ingen", "tavres.lista", "tavres.du_namn", "tavres.du", "tavres.utesl", "tavres.fel",
+  "tavres.rosett_hangs", "tavres.rosett_regel", "tavres.ute_ej", "tavres.din_plac",
+  "tavres.prot_hopp", "tavres.felfri", "tavres.prot_dressyr", "tavres.totalt",
+  "tavres.saga_rosett", "tavres.saga_ingen"];
+for (const n of tavNycklar)
+  saga(tavKod.includes(`S("${n}"`) && W.SPRAK[n] && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+for (let i = 1; i <= 5; i++)
+  saga(W.SPRAK["tavres.pris" + i] && W.sprakText("tavres.pris" + i, "sv") !== W.sprakText("tavres.pris" + i, "en"),
+    `tavres.pris${i} finns och skiljer sig mellan språken`);
+saga(tavKod.includes('S("tavres.pris"+plac'), "rosettens namn läses ur kanonen");
+saga(W.sprakText("tavres.plac3", "sv", "Chaplin").includes("Chaplins boxdörr")
+  && W.sprakText("tavres.plac3", "en", "Chaplin").includes("Chaplin's stall door"),
+  "omdömet bär hästens namn med rätt genitiv på båda språken");
+saga(W.sprakText("tavres.din_plac", "en", 4, 7) === "Your place: 4 of 7.",
+  "placeringen räknas in i rätt ordning");
+
+/* 11. Första passets genomgång och tangentremsan (#360). Varje post bär
+       en nyckel, och nyckelns svenska är postens svenska ordagrant. */
+const introKod = fs.readFileSync(path.join(ROT, "src/intro.js"), "utf8");
+const introPoster = [...introKod.matchAll(/(?:txt|sag):"([^"]+)"[^\n]*?n:"([^"]+)"|n:"([^"]+)",\n\s*sag:"([^"]+)"/g)]
+  .map(m => m[2] ? [m[2], m[1]] : [m[3], m[4]]);
+saga(introPoster.length === 19, "19 poster i introt bär nyckel", introPoster.length);
+for (const [n, sv] of introPoster)
+  saga(W.SPRAK[n] && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+saga(introKod.includes('introText({n:"intro.resten"}') && W.SPRAK["intro.resten"],
+  "avslutningsrepliken läses ur kanonen");
+saga(/dataset\.n=nyckel/.test(introKod) && /SPRAKET/.test(introKod.slice(introKod.indexOf("function ritaIntroTangenter"))),
+  "tangentremsan ritas om när spelaren byter språk");
+saga(!/saga\([^)]*\.sag,/.test(introKod.replace(/introText\([^)]*\)/g, "")),
+  "ingen replik i introt går förbi nyckeln");
+
+/* 12. Träningsbokens ram (#362). Varje ramtext går genom nyckeln, och
+       nyckelns svenska är den text som stod i boken före ändringen. */
+const bokKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+const bokRam = bokKod.slice(bokKod.indexOf("function visaTraningsbok"), bokKod.indexOf("/* ── Lektionsbyggaren"));
+const bokSv = {
+  "bok.lbl": "Träningsboken · efter Markus Ridhandbok (markusholst.com)",
+  "bok.titel": "Allt du behöver veta",
+  "bok.kunskap": "Hästkunskap", "bok.tangenter": "Tangenter",
+  "bok.ga": "gå — till fots", "bok.interagera": "interagera (dörrar, ridlärare, box)",
+  "bok.jogga": "jogga — till fots", "bok.tillbaka": "Tillbaka",
+  "bok.till": "Till träningsboken", "bok.utforande": "Utförande", "bok.vanliga_fel": "Vanliga fel",
+};
+for (const [n, sv] of Object.entries(bokSv))
+  saga(bokRam.includes(`("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+for (const n of ["bok.inledning", "bok.ovningsbanken", "bok.fran", "bok.fot", "bok.lbl_kunskap", "bok.lbl_ovning", "bok.bedoms"])
+  saga(bokRam.includes(`("${n}",`) && W.SPRAK[n] && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+saga(W.sprakText("bok.ovningsbanken", "sv", 15) === "Övningsbanken · 15 övningar"
+  && W.sprakText("bok.ovningsbanken", "en", 15) === "Exercise bank · 15 exercises",
+  "antalet övningar räknas in på båda språken");
+saga(W.sprakText("bok.lbl_ovning", "sv", "trav", "grupp2") === "Träningsboken · övning · trav · från grupp2",
+  "övningssidans rubrik är oförändrad på svenska");
+saga(!/>\s*(Tillbaka|Tangenter|Hästkunskap|Utförande|Vanliga fel|Till träningsboken)\s*</.test(bokRam),
+  "ingen ramtext i träningsboken står kvar utanför nyckeln");
+
+/* 13. Teorisalens ram (#364). Ramtexterna går genom nyckeln med svenskan
+       ordagrann; frågorna och svarsalternativen står kvar på svenska. */
+const teoriRam = bokKod.slice(bokKod.indexOf("function visaFraga"), bokKod.indexOf("function visaFraga") + 4000);
+const teoriSv = {
+  "teori.lbl_resultat": "Teorisalen · resultat",
+  "teori.omdome_3": "Ridläraren nickar. Teorin sitter — nu ska den ner i sadeln.",
+  "teori.omdome_2": "Nästan. Slå upp det sista i träningsboken.",
+  "teori.omdome_1": "Sätt dig en stund med träningsboken — teorin gör ridningen billigare.",
+  "teori.tillbaka": "Tillbaka till stallet", "teori.oppna_bok": "Öppna träningsboken",
+  "teori.avbryt": "Avbryt", "teori.ratt": "Rätt.",
+};
+for (const [n, sv] of Object.entries(teoriSv))
+  saga(teoriRam.includes(`("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+for (const n of ["teori.lbl_fraga", "teori.resultat", "teori.fel"])
+  saga(teoriRam.includes(`("${n}",`) && W.SPRAK[n] && W.sprakText(n, "sv") !== W.sprakText(n, "en"),
+    `${n} läses ur kanonen och skiljer sig mellan språken`);
+saga(W.sprakText("teori.lbl_fraga", "sv", 2, 3) === "Teorisalen · fråga 2 av 3",
+  "frågerubriken är oförändrad på svenska");
+saga(W.sprakText("teori.resultat", "sv", 2, 3) === "2 rätt av 3"
+  && W.sprakText("teori.resultat", "en", 2, 3) === "2 out of 3 correct",
+  "resultatet räknas in på båda språken");
+saga(W.sprakText("teori.fel", "sv", "skolorna") === "Inte riktigt — skolorna.",
+  "beskedet vid fel svar är oförändrat på svenska");
+saga(!/>\s*(Avbryt|Tillbaka till stallet|Öppna träningsboken|Teorisalen · resultat)\s*</.test(teoriRam)
+  && !/saga\(ratt\?"/.test(teoriRam),
+  "ingen ramtext i teorisalen står kvar utanför nyckeln");
+
+/* 14. Domarprotokollets rader (#366). domaRitt bär nyckel och argument
+       per rad, svenskan är protokollets text ordagrant, och
+       resultatskärmen läser raderna genom nyckeln. */
+const modellKod = fs.readFileSync(path.join(ROT, "src/model.js"), "utf8");
+const domCtx = { Math, window: {} };
+vm.createContext(domCtx);
+vm.runInContext(modellKod.slice(modellKod.indexOf("function domaRitt"),
+  modellKod.indexOf("\n}\n", modellKod.indexOf("function domaRitt")) + 3) + "\nwindow.domaRitt=domaRitt;", domCtx);
+const domaRitt = domCtx.window.domaRitt;
+const domFall = [
+  domaRitt([{ typ: "nedslag", hinder: 3 }, { typ: "olydnad", hinder: 5 }, { typ: "olydnad", hinder: 6 }], 61.2, true),
+  domaRitt([{ typ: "olydnad", hinder: 1 }, { typ: "olydnad", hinder: 2 }], 40, false),
+  domaRitt([{ typ: "olydnad", hinder: 1 }, { typ: "olydnad", hinder: 2 }, { typ: "olydnad", hinder: 4 }], 40, true),
+  domaRitt([{ typ: "avfallning", hinder: 2 }], 20, true),
+  domaRitt([{ typ: "nedslag", hinder: 1 }, { typ: "nedslag", hinder: 2 }, { typ: "nedslag", hinder: 3 },
+    { typ: "nedslag", hinder: 4 }, { typ: "nedslag", hinder: 5 }], 70, true),
+  domaRitt([], 181, true),
+  domaRitt([], 52.34, true),
+];
+const tillSprak = (rad, sp) => W.sprakText(rad.k, sp, ...rad.a.map(x => x && typeof x === "object" ? W.sprakText(x.k, sp) : x));
+let domRaderna = 0, domOk = true, domEngelska = true;
+for (const d of domFall) {
+  if (d.rader.length !== d.protokoll.length) domOk = false;
+  d.rader.forEach((rad, i) => {
+    domRaderna++;
+    if (!W.SPRAK[rad.k] || tillSprak(rad, "sv") !== d.protokoll[i] || rad.sv !== d.protokoll[i]) domOk = false;
+    if (tillSprak(rad, "en") === d.protokoll[i]) domEngelska = false;
+  });
+}
+saga(domOk && domRaderna >= 10, "varje protokollrad bär en nyckel och svenskan är protokollets text ordagrant", `${domRaderna} rader`);
+saga(domEngelska, "varje protokollrad får egen engelsk text");
+saga(tillSprak(domFall[0].rader[1], "en") === "Fence 5: first disobedience, 4 faults"
+  && tillSprak(domFall[1].rader[1], "en") === "ELIMINATED — second disobedience",
+  "hindrets nummer och uteslutningens skäl räknas in på engelska");
+for (const n of ["dom.ute_olydnad2", "dom.ute_olydnad3", "dom.ute_avfallning", "dom.ute_hinderfel", "dom.ute_tid"])
+  saga(domFall.some(d => d.rader.some(r => r.a[0] && r.a[0].k === n)), `${n} prövas av ett fall`);
+saga(tavKod.includes("map(r2=>`<li>${domRad(r2)}</li>`)") && !tavKod.includes("dom.protokoll.map(r2=>`<li>${r2}"),
+  "resultatskärmen visar protokollet genom nyckeln");
+
+/* 15. Resultatskärmen efter en vanlig lektion (#368). Varje ramtext och
+       ridlärarens omdöme går genom nyckeln med svenskan ordagrann;
+       protokollet läses genom domRad som på tävlingen. */
+const scenKod = fs.readFileSync(path.join(ROT, "src/scenes.js"), "utf8");
+const lekRes = scenKod.slice(scenKod.indexOf("function visaResultat"), scenKod.indexOf("function nollstall"));
+const lekSv = {
+  "lekres.lbl": "Efter lektionen", "lekres.bra": "Bra ridet. Ridningen håller för din grupp — fortsätt så.",
+  "lekres.vidare": "Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken.",
+  "lekres.felfri_upp": "Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.",
+  "lekres.felfri_stokig": "Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.",
+  "lekres.prot": "Protokoll — bedömning A, låg klass", "lekres.hinderfel": "Hinderfel", "lekres.tid": "Tid",
+  "lekres.resultat": "Resultat", "lekres.utesluten": "UTESLUTEN", "lekres.plats_utebana": " · uteridbanan",
+  "lekres.plats_stig": " · uteritt på skogsstigen",
+  "lekres.hopp_forst": "Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.",
+  "lekres.snitt": "Snitt", "lekres.uppflyttad_rub": "UPPFLYTTAD.", "lekres.hasten": "Hästen", "lekres.fore": "före",
+};
+for (const [n, sv] of Object.entries(lekSv))
+  saga(lekRes.includes(`S("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+/* Nycklar med argument: svenskan med insatta argument är skärmens gamla text. */
+const lekArg = [
+  ["lekres.uppflyttad", ["Grupp 3"], "Det där satt. Från och med nästa vecka rider du i Grupp 3."],
+  ["lekres.ute", ["Chaplin"], "Det blev inte er dag. Chaplin förtjänade en lugnare ritt — vi tar det igen nästa vecka."],
+  ["lekres.fel_haller", [8], "8 fel, men ridningen håller. Felen försvinner när distanserna sätter sig."],
+  ["lekres.fel", [4], "4 fel. Titta mindre på hindret och mer på vägen dit."],
+  ["lekres.antal_fel", [4], "4 fel"],
+  ["lekres.dagens", ["Grupp 2"], "Dagens lektion — Grupp 2"],
+  ["lekres.inverkan", ["Grupp 2", "0,58"], "Inverkan per moment (förväntan Grupp 2: 0,58)"],
+  ["lekres.uppflyttad_txt", ["<b>Grupp 3</b>"], "Du rider nu i <b>Grupp 3</b> — nya hästar väntar i rotationen."],
+  ["lekres.godkant", ['<b class="gold">1/2</b>'], 'Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: <b class="gold">1/2</b>.'],
+  ["lekres.krav", ["0,58", "1/2"], "Uppflyttning kräver snitt över gruppens förväntan (0,58) utan uteslutning. Just nu: 1/2."],
+  ["lekres.skada", ["Chaplin", "<b>hovböld</b>"], "Efter lektionen visar Chaplin <b>hovböld</b>."],
+  ["lekres.vila", ["Chaplin", 2], "Chaplin sätts på vila i 2 pass — och första passet tillbaka blir bara skritt och trav."],
+  ["lekres.visitera", ["<em>före</em>"], "Nästa gång: visitera och kratsa ordentligt <em>före</em> lektionen."],
+];
+for (const [n, a, sv] of lekArg)
+  saga(lekRes.includes(`S("${n}",`) && W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv,
+    `${n}: svenskan med argument är den gamla texten, engelskan egen`);
+saga(W.sprakText("lekres.ute", "en", "Chaplin").includes("Chaplin")
+  && W.sprakText("lekres.inverkan", "en", "Grupp 2", "0.58") === "Rider influence per movement (expected for Grupp 2: 0.58)",
+  "hästens namn och förväntan räknas in på engelska");
+saga(lekRes.includes("domRad(r)") && !lekRes.includes("dom.protokoll.map(r=>`<li>${r}"),
+  "lektionens protokoll visas genom nyckeln");
+saga(!/>\s*(Hinderfel|Tid|Resultat|Snitt|Efter lektionen|UPPFLYTTAD\.)\s*</.test(lekRes)
+  && !/:`(Bra ridet|Vi jobbar vidare|Felfritt)/.test(lekRes) && !/toFixed\(\d\)\.replace/.test(lekRes),
+  "ingen ramtext på lektionens resultatskärm står kvar utanför nyckeln");
+
+/* 16. Skötselns resultatskärm (#370). Ramtexterna, ridlärarens omdöme
+       och raderna i tabellen går genom nyckeln; svenskan är skärmens
+       gamla text ordagrant. Två undantag: riskernas namn stavas nu rätt
+       på svenska, och tre omdömen säger «hästen» i stället för ett gissat
+       han/hon (ordvalsregeln ovan). */
+const skRes = scenKod.slice(scenKod.indexOf("function avslutaSkotsel"), scenKod.indexOf('document.getElementById("bLek").onclick'));
+const skSv = {
+  "skotres.igar_forsta": "första passet på länge", "skotres.vila_utvilad": "utvilad",
+  "skotres.ler_torr": "torr efter hagen", "skotres.utr_ratt": "rätt sadel och träns direkt",
+  "skotres.gang_ok": "du gick fram där hästen kunde se dig", "skotres.gang_rakt": "du gick rakt på utan att hälsa",
+  "skotres.vis_inget": "inget att anmärka", "skotres.vis_lat": "du såg det och lät det vara",
+  "skotres.vis_hann": "du hann inte gå igenom allt", "skotres.dagsform": "Dagsform", "skotres.sadellage": "Sadelläge",
+  "skotres.risker": "Risker under lektionen", "skotres.inga": "inga", "skotres.igar": "Gårdagens dagsform",
+  "skotres.vila": "Vila", "skotres.benen": "Benen efter hagen", "skotres.utrustning": "Utrustningen",
+  "skotres.framgang": "Framgången till hästen", "skotres.visitering": "Visiteringen", "skotres.mockad": "Boxen mockad",
+  "skotres.fodrat": "Fodrat efter schema", "skotres.stallro": "Stallro", "skotres.tid": "Tid i stallet",
+  "skotres.ej_mockat": "Boxen är inte färdigmockad. ", "skotres.ej_fodrat": "Fodringen stämmer inte med schemat. ",
+  "skotres.oreda": "Det sänker stallron — hästen känner av oredan.",
+  "skotres.varfor": "Dagsformen skalar hela avsprångskvaliteten i hoppningen, och sadelläget sätter tak på lösgjordheten. Det är därför de tjugo minuterna före lektionen finns.",
+};
+for (const [n, sv] of Object.entries(skSv))
+  saga(skRes.includes(`S("${n}","${sv}"`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: svenskan ordagrann, engelskan egen`);
+const skArg = [
+  ["skotres.lbl", ["Chaplin"], "Ridläraren tittar på Chaplin"],
+  ["skotres.led_ut", ["Chaplin"], "Led Chaplin ut till lektionen"],
+  ["skotres.igar_sitter", ["0,80"], "0,80 — det sitter i"],
+  ["skotres.igar_slarv", ["0,40"], "0,40 — slarvet sitter i"],
+  ["skotres.vila_trott", ["0,08"], "gick lektion nyss (−0,08)"],
+  ["skotres.ler_spolad", ["0,03"], "avspolad i spiltan (+0,03)"],
+  ["skotres.ler_kvar", ["0,09"], "lera kvar på benen (−0,09)"],
+  ["skotres.utr_fel_en", [1, "0,03"], "fel utrustning 1 gång (−0,03) — hästen stod uppbunden och väntade"],
+  ["skotres.utr_fel_flera", [2, "0,06"], "fel utrustning 2 gånger (−0,06) — hästen stod uppbunden och väntade"],
+  ["skotres.gang_bakifran", ["0,07"], "du kom rakt bakifrån (−0,07) — hästen rycker till"],
+  ["skotres.vis_hittade", ["0,05"], "du hittade det och sa till (+0,05)"],
+];
+for (const [n, a, sv] of skArg)
+  saga(skRes.includes(`"${n}"`) && W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv,
+    `${n}: svenskan med argument är den gamla texten, engelskan egen`);
+/* Ridlärarens omdöme: varje omdomeId i modellen har en nyckel vars
+   svenska är modellens text ordagrant. */
+const modKod = fs.readFileSync(path.join(ROT, "src/model.js"), "utf8");
+const omd = [...modKod.matchAll(/omdomeId="(\w+)";omdome="([^"]+)"/g)];
+saga(omd.length === 8, "modellen har åtta omdömen med id", String(omd.length));
+for (const [, id, sv] of omd)
+  saga(W.sprakText("skotres.omd_" + id, "sv") === sv && W.sprakText("skotres.omd_" + id, "en") !== sv,
+    `skotres.omd_${id}: svenskan är modellens text, engelskan egen`);
+const leraSv = (skRes.match(/res\.omdome="([^"]+)"/) || [])[1];
+saga(skRes.includes('res.omdomeId="lera"') && W.sprakText("skotres.omd_lera", "sv") === leraSv,
+  "omdömet om leran går genom nyckeln med svenskan ordagrann");
+/* Varje risk som kan uppstå har en egen nyckel på båda språken. */
+const riskId = new Set([...(modKod + skRes).matchAll(/risker\.push\("(\w+)"\)/g)].map(m => m[1]));
+for (const id of riskId)
+  saga(W.sprakText("skotres.risk_" + id, "sv") !== "skotres.risk_" + id
+    && W.sprakText("skotres.risk_" + id, "en") !== W.sprakText("skotres.risk_" + id, "sv"),
+    `risken ${id} har text på båda språken`);
+saga(!/>\s*(Dagsform|Sadelläge|Vila|Stallro|Tid i stallet|Visiteringen)\s*</.test(skRes)
+  && !/Rad="[^"]+"/.test(skRes) && !/toFixed\(\d\)\.replace/.test(skRes)
+  && !/>Led \$\{/.test(skRes),
+  "ingen ramtext på skötselns resultatskärm står kvar utanför nyckeln");
+
+/* 17. Hästens humörrad och beskedet efter skötseln (#372). Humörraden
+       går genom nyckeln (humor.*) med hästens namn som argument; svenskan
+       är radens gamla text, utom den första som sa «Hon» om vilken häst
+       som helst. Eftervårdens sammanfattning är ännu svensk och ber om
+       svenskan uttryckligen, så att skärmen inte blandar språk. */
+const humKod = fs.readFileSync(path.join(ROT, "src/humor.js"), "utf8");
+const humFn = humKod.slice(humKod.indexOf("function humorText"));
+const humSv = {
+  dorren: "Chaplin möter dig i dörren och är med dig idag.",
+  lugn: "Chaplin är lugn och lyssnar.",
+  trog: "Chaplin är lite trög idag — du får be om det två gånger.",
+  spand: "Chaplin är spänd. Ta det lugnt i början och vinn hästens förtroende.",
+  noterna: "Chaplin är inte med på noterna idag. Rid försiktigt.",
+};
+for (const [id, sv] of Object.entries(humSv)) {
+  const n = "humor." + id;
+  saga(W.sprakText(n, "sv", "Chaplin") === sv && W.sprakText(n, "en", "Chaplin") !== sv
+    && W.sprakText(n, "en", "Chaplin").includes("Chaplin")
+    && humFn.includes(`${id}:\`\${namn}${sv.slice("Chaplin".length)}\``),
+    `${n}: svenskan är radens text (även reserven i humor.js), engelskan egen med namnet`);
+}
+saga(humFn.includes('tSpr("humor."+id,namn)')
+  && !/return `\$\{namn\}/.test(humFn),
+  "humorText läser raden ur nyckeln och har ingen egen hårdkodad retur");
+const efterKod = fs.readFileSync(path.join(ROT, "src/efter.js"), "utf8");
+const bLek = scenKod.slice(scenKod.indexOf('document.getElementById("bLek").onclick'));
+const sagaSv = {
+  "skotres.saga_ut": "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan.",
+  "skotres.saga_ut_skog": "Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan — eller sitta upp för uteritt på skogsstigen.",
+};
+for (const [n, sv] of Object.entries(sagaSv))
+  saga(bLek.slice(0, 900).includes(`S("${n}","${sv}")`) && W.sprakText(n, "sv") === sv && W.sprakText(n, "en") !== sv,
+    `${n}: beskedet efter skötseln går genom nyckeln, svenskan ordagrann`);
+
+/* 18. Sammanfattningen efter passet (#374). Varje rad i src/efter.js och
+       ridlärarens omdöme (lararOmdome) går genom nyckeln. Svenskan är
+       skärmens gamla text, med två redovisade undantag: raderna som sa
+       «Hon» om vilken häst som helst säger hästens namn, och riskernas
+       namn stavas som på skötselskärmen. Humörraden följer spelarens
+       språk (svensktvånget från #372 är borta). */
+saga(efterKod.includes("humorText(PASS.hastId,PASS.humorFore)")
+  && !efterKod.includes("humorText(PASS.hastId,PASS.humorFore,true)")
+  && !humFn.includes("iSv"),
+  "humörraden i sammanfattningen följer spelarens språk");
+const efSv = {
+  "efter.idag": [["Chaplin"], "Chaplin idag"],
+  "efter.vaxte": [["Du"], "Du växte"],
+  "efter.du": [[], "Du"],
+  "efter.kom_ut": [["Chaplin"], "Chaplin kom ut i stallgången."],
+  "efter.sp_sjonk": [["0,60", "0,40"], "Spänningen sjönk från 0,60 till 0,40 under passet. Det är du som fick ned den."],
+  "efter.sp_steg": [["0,40", "0,60"], "Spänningen steg från 0,40 till 0,60. Nästa gång: sakta ned innan hästen hinner låsa sig."],
+  "efter.sp_still": [["0,40"], "Spänningen låg still kring 0,40."],
+  "efter.lg_upp": [["0,30", "0,50", "Chaplin"], "Lösgjordheten gick 0,30 → 0,50. Chaplin släppte ryggen."],
+  "efter.lg_ned": [["0,50", "0,30", "Chaplin"], "Lösgjordheten föll 0,50 → 0,30. Chaplin höll emot mot slutet."],
+  "efter.rang_upp": [["Chaplin", "0,50"], "Chaplin minns passet. Förtroendet er emellan steg till 0,50."],
+  "efter.rang_ned": [["0,40"], "Förtroendet sjönk till 0,40. Det byggs långsamt och tappas fort — som hos människor."],
+  "efter.lamnade": [["sten i hoven"], "Du lämnade sten i hoven i morse. Det följer med till imorgon."],
+  "efter.och": [[], "och"],
+  "efter.fard_sits": [[], "Sits"], "efter.fard_hand": [[], "Hand"],
+  "efter.fard_kansla": [[], "Känsla"], "efter.fard_skotsel": [[], "Hästkunskap"],
+  "efter.varfor_sits": [[], "Du satt still. Mjukheten låg över 0,62 stora delar av passet."],
+  "efter.varfor_hand": [[], "Tygeln låg i det mjuka bandet — varken slak eller hård."],
+  "efter.varfor_kansla": [[], "Du fick ned hästens spänning medan du red. Det är timing."],
+  "efter.varfor_skotsel": [[], "Skötseln i morse höll måttet."],
+  "efter.inget_vaxte": [[], "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker."],
+  "efter.hamtningar": [["<b>23</b>"], "<b>23</b> gånger fick du hämta hem hästen"],
+  "efter.utanfor": [[14], ", och 14 sekunder red du utanför tempobandet"],
+  "efter.nyborjare": [["<b>31</b>"], "Samma häst, samma dag, utan din sits och känsla: ungefär <b>31</b>."],
+  "efter.nasta": [["<b>18</b>"], "Nästa pass, med det du lärde dig idag: ungefär <b>18</b>."],
+  "efter.amplitud": [["<b>12 %</b>"], "Handen får darra <b>12 %</b> mer innan mjukheten faller."],
+  "efter.forberett": [["Chaplin"], "Idag hade ridläraren gjort i ordning Chaplin åt dig."],
+  "efter.sjalv": [[], "Nästa gång gör du det själv"],
+  "efter.sjalv_hur": [[], "— visitera, rykta, kratsa och sadla. Det du gör där avgör hur hästen går."],
+};
+for (const [n, [a, sv]] of Object.entries(efSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && (efterKod.includes(`"${n}"`) || (/^efter\.(fard|varfor)_/.test(n)
+      && efterKod.includes(`"${n.replace(/_\w+$/, "_")}"+k.id`))),
+    `${n}: svenskan är skärmens text, engelskan egen, och efter.js läser nyckeln`);
+/* Färdigheternas namn och skälen: svenskan är källornas text ordagrant. */
+const framKod = fs.readFileSync(path.join(ROT, "src/framsteg.js"), "utf8");
+for (const [, id, namn] of framKod.matchAll(/\{id:"(\w+)",\s*namn:"([^"]+)"/g))
+  saga(W.sprakText("efter.fard_" + id, "sv") === namn,
+    `efter.fard_${id}: svenskan är färdighetens namn i framsteg.js`);
+for (const [, id, sv] of efterKod.matchAll(/^\s*(\w+):\s*"([^"]+)",$/gm))
+  saga(W.sprakText("efter.varfor_" + id, "sv") === sv,
+    `efter.varfor_${id}: svenskan är reserven i efter.js`);
+/* De hårdkodade svenska raderna får inte stå kvar som enda väg. */
+const efterRader = efterKod.slice(efterKod.indexOf("function efterHastRader"));
+saga(!/(^|[^\p{L}])Hon (släppte|höll|minns)/u.test(efterRader)
+  && !/rad\.push\(\{txt:`/.test(efterRader)
+  && !/>\$\{h\.namn\} idag</.test(efterRader)
+  && !/\} växte</.test(efterRader)
+  && !/replace\("\.",","\); \}/.test(efterKod),
+  "ingen rad i sammanfattningen står kvar utanför nyckeln, och inget «Hon» om hästen");
+const larKod = fs.readFileSync(path.join(ROT, "src/larare.js"), "utf8");
+const larOmd = larKod.slice(larKod.indexOf("function lararOmdome"), larKod.indexOf("installeraUgnetaSaga();"));
+const larSv = {
+  "larare.omd_battre": "<b>handen</b> blev tydligt bättre. Nästa pass går vi vidare.",
+  "larare.omd_mesta": "<b>handen</b> fungerade större delen av passet. Bra grund.",
+  "larare.omd_ibland": "<b>handen</b> fungerade ibland. Nästa gång tränar vi samma sak igen.",
+  "larare.omd_tid": "<b>handen</b> behöver mer tid. Vi tar en sak i taget nästa pass.",
+};
+for (const [n, sv] of Object.entries(larSv))
+  saga(W.sprakText(n, "sv", "<b>handen</b>") === sv && W.sprakText(n, "en", "<b>handen</b>") !== sv
+    && larOmd.includes(`S("${n}"`),
+    `${n}: ridlärarens omdöme går genom nyckeln, svenskan ordagrann`);
+/* Varje tema i FOKUS har ett namn på båda språken; svenskan är temats
+   namn gement, precis som omdömet visade det. */
+const teman = [...larKod.matchAll(/\{id:"(\w+)",namn:"([^"]+)"/g)];
+saga(teman.length === 6, "ridläraren har sex teman", String(teman.length));
+for (const [, id, namn] of teman)
+  saga(W.sprakText("larare.tema_" + id, "sv") === namn.toLowerCase()
+    && W.sprakText("larare.tema_" + id, "en") !== namn.toLowerCase(),
+    `larare.tema_${id}: svenskan är temats namn gement, engelskan egen`);
+saga(larOmd.includes('S("larare.tema_"+LARARE.start.id') && !/return `<b>/.test(larOmd),
+  "ridlärarens omdöme har ingen egen hårdkodad retur");
+
+/* 19. Ridlärarens hästkort i hästvalet (#376). Varje text på kortet går
+       genom nyckeln, svenskan är den gamla texten. Redovisat undantag: fyra
+       motiveringar som sa «han» säger hästens namn (ordvalsregeln). */
+const tilKod = scenKod.slice(scenKod.indexOf("function visaTilldelning"),
+  scenKod.indexOf("/* ── Skötseln — fyra handgrepp"));
+const tilSv = {
+  "tilldel.lbl": [[], "Ridläraren fördelar hästarna"],
+  "tilldel.lbl_tavling": [[], "Tävlingsdag · ridläraren fördelar hästarna"],
+  "tilldel.du_far": [["Jack"], "Du får Jack"],
+  "tilldel.kanslighet": [[], "Känslighet"], "tilldel.forlater": [[], "Förlåter"],
+  "tilldel.framat": [[], "Framåt"], "tilldel.maxhojd": [[], "Maxhöjd"],
+  "tilldel.motiv_forsta": [[], "Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn."],
+  "tilldel.motiv_std": [[], "Rid som du red senast — fast bättre."],
+  "tilldel.tav_hopp": [["Klass 1 · 0,60 m", "Jack", "Jack"], "Tävlingsdag — Klass 1 · 0,60 m i Påskhoppet. Du rider Jack. Sköt om Jack extra noga, domarna ser allt."],
+  "tilldel.tav_dressyr": [["Jack"], "Tävlingsdag — dressyr LC i ridhuset. Du rider Jack. Ren ridning slår djärv ridning i dag."],
+  "tilldel.minne": [[3, "Jack", "0,40", " · dagsform senast 0,70"], "Ni har ridit 3 pass ihop — Jack minns dig (rang 0,40) · dagsform senast 0,70."],
+  "tilldel.minne_form": [["0,70"], " · dagsform senast 0,70"],
+  "tilldel.forsta_mote": [[], "Första gången ni möts."],
+  "tilldel.rehab_rubrik": [[], "Vägen tillbaka:"],
+  "tilldel.rehab": [["Jack"], "Jack är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren."],
+  "tilldel.trott": [["Jack"], "Jack gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen."],
+  "tilldel.regel": [[], "Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan."],
+  "tilldel.annan": [[], "Fråga om en annan häst"],
+  "tilldel.nej": [[], "Nej. Du rider den du fått. Så fungerar det här."],
+};
+for (const [n, [a, sv]] of Object.entries(tilSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && tilKod.includes(`S("${n}"`),
+    `${n}: svenskan är kortets text, engelskan egen, och hästvalet läser nyckeln`);
+/* Motiveringarna och egenheterna: svenskan är reserven i koden ordagrant,
+   och varje häst i tabellen finns i hästlistan. */
+const hastKod = fs.readFileSync(path.join(ROT, "src/spel/hastar.js"), "utf8");
+const motivBlock = tilKod.slice(tilKod.indexOf("const MOTIV={"), tilKod.indexOf("};", tilKod.indexOf("const MOTIV={")));
+const motivRader = [...motivBlock.matchAll(/(\w+):"([^"]+)"/g)];
+saga(motivRader.length === 12, "tolv motiveringar, alla för hästar som finns", String(motivRader.length));
+for (const [, id, sv] of motivRader)
+  saga(W.sprakText("tilldel.motiv_" + id, "sv") === sv && W.sprakText("tilldel.motiv_" + id, "en") !== sv
+    && hastKod.includes(`{id:"${id}"`),
+    `tilldel.motiv_${id}: svenskan är reserven, engelskan egen, hästen finns`);
+const egenBlock = tilKod.slice(tilKod.indexOf("const EGENHET={"), tilKod.indexOf("};", tilKod.indexOf("const EGENHET={")));
+for (const [, id, sv] of egenBlock.matchAll(/(\w+):"([^"]+)"/g))
+  saga(W.sprakText("tilldel.egen_" + id, "sv", "Jack") === `Jack ${sv}`
+    && W.sprakText("tilldel.egen_" + id, "en", "Jack") !== `Jack ${sv}`,
+    `tilldel.egen_${id}: svenskan är reserven, engelskan egen`);
+saga(!/<span>(Känslighet|Förlåter|Framåt|Maxhöjd) </.test(tilKod)
+  && !/replace\("\.",","\)/.test(tilKod.replace(/const dec=[^\n]+/, ""))
+  && !/>Fråga om en annan häst</.test(tilKod),
+  "ingen text på hästkortet står kvar utanför nyckeln");
+
+/* 20. Vägen till hästen efter hästkortet (#378). hastAnvisning i game.js,
+       beskedet efter knappen i hästvalet och beskedet vid hästbyte går
+       genom nyckeln; svenskan är den gamla texten. */
+const spelKod = fs.readFileSync(path.join(ROT, "src/game.js"), "utf8");
+const anvKod = spelKod.slice(spelKod.indexOf("function hastAnvisning"),
+  spelKod.indexOf("}", spelKod.indexOf('kort:S("anvisning.hage_kort"')) + 1);
+const sysKod = fs.readFileSync(path.join(ROT, "src/sysslor.js"), "utf8");
+const anvSv = {
+  "anvisning.hasten": [[], "hästen", anvKod],
+  "anvisning.box_vart": [["Jack"], "Gå till Jack i boxen", anvKod],
+  "anvisning.box_hur": [[], "Följ namnskylten på boxdörren.", anvKod],
+  "anvisning.box_kort": [["Jack"], "Gå till Jack i stallet", anvKod],
+  "anvisning.leds_vart": [["Jack"], "Led Jack till boxen", anvKod],
+  "anvisning.leds_hur": [[], "In genom stalldörren och fram till boxen.", anvKod],
+  "anvisning.leds_kort": [["Jack"], "Led Jack", anvKod],
+  "anvisning.hage_vart": [["Jack"], "Hämta Jack i hagen", anvKod],
+  "anvisning.hage_hur": [[], "Grinden sitter på hagens västra sida, öster om stallet.", anvKod],
+  "anvisning.hage_kort": [["Jack"], "Hämta Jack i hagen", anvKod],
+  "anvisning.star_i_box": [["Jack", " — täcket hänger på boxdörren", "Följ namnskylten på boxdörren."],
+    "Jack står i sin box inne i stallet — täcket hänger på boxdörren. Följ namnskylten på boxdörren.", tilKod],
+  "anvisning.tacke_box": [[], " — täcket hänger på boxdörren", tilKod],
+  "anvisning.gar_i_hagen": [["Jack", "", "Jack"], "Jack går i hagen öster om stallet. Ta grimman och hämta Jack.", tilKod],
+  "anvisning.tacke_hage": [[], " — med täcke i det här vädret", tilKod],
+  "anvisning.din_i_dag": [["Jack", "Följ namnskylten på boxdörren."], "Jack är din i dag. Följ namnskylten på boxdörren.", sysKod],
+};
+for (const [n, [a, sv, kodDel]] of Object.entries(anvSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && kodDel.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och koden läser nyckeln`);
+saga(!/(vart|hur|kort):`/.test(anvKod) && !/:"(Följ namnskylten|In genom stalldörren|Grinden sitter)/.test(anvKod),
+  "ingen text i hastAnvisning står kvar utanför nyckeln");
+
+/* 21. Spelarens reservnamn (#381). Sparfilen bär alltid «Ryttaren»;
+       bara visningen går genom nyckeln, och synken läser det sparade. */
+const jagKod = fs.readFileSync(path.join(ROT, "src/jag.js"), "utf8");
+const synkKod = fs.readFileSync(path.join(ROT, "src/synk.js"), "utf8");
+saga(W.sprakText("jag.reservnamn", "sv") === "Ryttaren"
+  && W.sprakText("jag.reservnamn", "en") !== "Ryttaren",
+  "jag.reservnamn: svenskan är det sparade reservnamnet, engelskan egen");
+saga(jagKod.includes('function jagNamn(){ return jag().namn||"Ryttaren"; }')
+  && /function jagVisaNamn\(\)\{[\s\S]*?tSpr\("jag\.reservnamn"\)/.test(jagKod)
+  && jagKod.includes('${jagVisaNamn()}') && !jagKod.includes('<b class="gold">${jagNamn()}</b>')
+  && efterKod.includes("jagVisaNamn()") && !efterKod.includes("jagNamn()")
+  && !synkKod.includes("jagVisaNamn"),
+  "reservnamnet: det sparade namnet är oförändrat, visningen läser nyckeln och synken det sparade");
+/* 22. Hästbytesmenyn hos ridläraren (#383). Svenskan är den gamla
+       texten; menyn och promptraden läser nyckeln. */
+const hbKod = sysKod.slice(sysKod.indexOf("function visaHastbyte"), sysKod.indexOf("function visaSchema"));
+const varldKod = fs.readFileSync(path.join(ROT, "src/world.js"), "utf8");
+const hbSv = {
+  "hastbyte.lbl": [[], "Ridläraren · stallgången", hbKod],
+  "hastbyte.titel": [[], "Byt häst", hbKod],
+  "hastbyte.har": [["Jack"], "Du har Jack i dag. Byter du gör stallet den nya hästen redo i stället.", hbKod],
+  "hastbyte.valj": [[], "Välj hästen du ska rida i dag.", hbKod],
+  "hastbyte.ponny": [[], "ponny", hbKod],
+  "hastbyte.hast": [[], "häst", hbKod],
+  "hastbyte.din": [[], " · din i dag", hbKod],
+  "hastbyte.behall": [["Jack"], "Behåll Jack", hbKod],
+  "hastbyte.prompt": [["Jack"], "Byt häst hos ridläraren (du har Jack)", varldKod],
+  "hastbyte.prata": [[], "Prata med ridläraren", varldKod],
+};
+for (const [n, [a, sv, kodDel]] of Object.entries(hbSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && kodDel.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och koden läser nyckeln`);
+
+/* 23. Whiteboarden: dagens schema (#385). Svenskan är den gamla texten;
+       vyn läser nyckeln och ingen svensk rad står kvar utanför den. */
+const schKod = sysKod.slice(sysKod.indexOf("function visaSchema"));
+const schSv = {
+  "schema.lbl": [[], "Whiteboarden i servicedelen · dagens schema"],
+  "schema.sol": [[], "Sol"], "schema.mulet": [[], "Mulet"], "schema.regn": [[], "Regn"],
+  "schema.tacke": [[], " — hästarna går med täcke"],
+  "schema.din_hast": [[], "Din häst i dag:"],
+  "schema.galler": [[], "Schemat gäller tills lektionen börjar — ridläraren bockar av resten."],
+  "schema.rad_hast": [[], "Din häst i dag — stallet gör hästen redo"],
+  "schema.rad_rida": [[], "Rida nu — hästen står i ridhuset"],
+  "schema.rad_lektion": [[], "Lektion — sitt upp vid sargporten i ridhuset"],
+  "schema.gar_ej": [[], "Går ej i dag"],
+  "schema.hovslagare": [[], "skos om — hovslagaren är här"],
+  "schema.veterinar": [[], "veterinärbesök — vaccination och tandkoll"],
+  "schema.skada": [["skav under sadelgjorden", 1], "vila — skav under sadelgjorden (1 pass kvar)"],
+  "schema.tillbaka": [[], "Tillbaka till stallet"],
+};
+for (const [n, [a, sv]] of Object.entries(schSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && schKod.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och whiteboarden läser nyckeln`);
+const rytKod = fs.readFileSync(path.join(ROT, "src/ryttare.js"), "utf8");
+saga(rytKod.includes('text:"skos om — hovslagaren är här"') && rytKod.includes('text:"veterinärbesök — vaccination och tandkoll"')
+  && rytKod.includes("text:`vila — ${m.skada.namn} (${m.skada.passKvar} pass kvar)`"),
+  "dagensHandelser: händelsernas svenska text är oförändrad (reserv och övriga läsare)");
+
+/* 24. Profilraden i menyn (#387). Svenskan är den gamla texten; raden
+       läser nyckeln. Gruppens och egenskapernas namn ingår inte. */
+const jpKod = jagKod.slice(jagKod.indexOf("function jagPanelHTML"), jagKod.indexOf("function kopplaJagPanel"));
+const jpSv = {
+  "jagpanel.inga": [[], "inga egenskaper valda"],
+  "jagpanel.kvar": [[2], " · 2 kvar att välja"],
+  "jagpanel.andra": [[], "Ändra ryttare"],
+};
+for (const [n, [a, sv]] of Object.entries(jpSv))
+  saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+    && jpKod.includes(`"${n}"`),
+    `${n}: svenskan är den gamla texten, engelskan egen, och profilraden läser nyckeln`);
+saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
+  "ingen text i profilraden står kvar utanför nyckeln");
+
+/* 25. Gruppernas namn (#389). Svenskan är GRUPPNAMN ordagrant, engelskan
+       egen, och ingen yta läser GRUPPNAMN direkt utom gruppNamn(). */
+{
+  const gn = {};
+  const blk = rytKod.slice(rytKod.indexOf("const GRUPPNAMN={"), rytKod.indexOf("};", rytKod.indexOf("const GRUPPNAMN={")));
+  for (const m of blk.matchAll(/(\w+):"([^"]+)"/g)) gn[m[1]] = m[2];
+  saga(Object.keys(gn).length === 9, "GRUPPNAMN: nio grupper lästa ur ryttare.js");
+  for (const [id, sv] of Object.entries(gn))
+    saga(W.sprakText("grupp." + id, "sv") === sv && W.sprakText("grupp." + id, "en") !== sv,
+      `grupp.${id}: svenskan är GRUPPNAMN ordagrant, engelskan egen`);
+  const ytor = ["src/jag.js", "src/scenes.js", "src/game.js", "src/tavling.js", "src/ovningar.js"];
+  for (const rel of ytor) {
+    const k = fs.readFileSync(path.join(ROT, rel), "utf8");
+    saga(!k.includes("GRUPPNAMN["), `${rel}: gruppens namn läses genom gruppNamn(), inte GRUPPNAMN direkt`);
+  }
+  const utanforHjalp = rytKod.replace(/function gruppNamn\(id\)\{[\s\S]*?\n\}/, "");
+  saga(!utanforHjalp.includes("GRUPPNAMN["), "src/ryttare.js: bara gruppNamn() läser GRUPPNAMN");
+}
+
+/* 26. Lektionsraden under ridpasset (#391). Svenskan är den gamla texten,
+       raden läser nycklarna och temats svenska namn är FOKUS-namnet gement. */
+{
+  const vmKod = gameKod.slice(gameKod.indexOf("function visaMoment"), gameKod.indexOf("\nfunction ", gameKod.indexOf("function visaMoment") + 10));
+  const mrSv = {
+    "momentrad.moment": [[2, 7, "Grupp 1"], "Moment 2 av 7 · Grupp 1"],
+    "momentrad.stor": [[], " · stora banan"],
+    "momentrad.utebana": [[], " · uteridbanan"],
+    "momentrad.stig": [[], " · skogsstigen"],
+    "momentrad.tema": [["handen"], " · tema: handen"],
+  };
+  for (const [n, [a, sv]] of Object.entries(mrSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv && vmKod.includes(`"${n}"`),
+      `${n}: svenskan är den gamla texten, engelskan egen, och lektionsraden läser nyckeln`);
+  saga(!/`Moment \$\{/.test(vmKod.replace(/T\("momentrad\.moment",`Moment/, "")),
+    "ingen «Moment N av M» står kvar utanför nyckeln");
+  for (const m of larKod.matchAll(/\{id:"(\w+)",namn:"([^"]+)"/g))
+    saga(W.sprakText("larare.tema_" + m[1], "sv") === m[2].toLowerCase(),
+      `larare.tema_${m[1]}: svenskan är FOKUS-namnet gement, som raden visade förut`);
+}
+
+/* 27. Skaparrutan (#393). Svenskan är den gamla texten (blanktecken i
+       HTML räknas inte), rutan läser nycklarna, och valens namn är JAGVAL
+       ordagrant per rad och plats. */
+{
+  const skKod = jagKod.slice(jagKod.indexOf("function visaSkaparen"), jagKod.indexOf("/* ── Förhandsbilden"));
+  const namnKod = jagKod.slice(jagKod.indexOf("function ritaSkapNamn"), jagKod.indexOf("function jagBygg"));
+  const norm = t => t.replace(/\s+/g, " ").trim();
+  const skSv = {
+    "skapare.valkommen": [[], "Välkommen till UBRF"],
+    "skapare.din": [[], "Din ryttare"],
+    "skapare.vem": [[], "Vem är du?"],
+    "skapare.andra": [[], "Ändra din ryttare"],
+    "skapare.intro": [[8], `Utseendet är ditt och ändrar ingenting i ridningen.
+    Egenskaperna är <b>tre av 8</b>, och var och en lutar spelet en
+    aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln
+    <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.`],
+    "skapare.namn": [[], "Ditt namn"],
+    "skapare.utseende": [[], "Utseende"],
+    "skapare.egenskaper": [[], "Egenskaper"],
+    "skapare.hy": [[], "Hy"], "skapare.har": [[], "Hårfärg"], "skapare.harstil": [[], "Frisyr"],
+    "skapare.kavaj": [[], "Kavaj"], "skapare.byxa": [[], "Ridbyxor"], "skapare.hjalm": [[], "Hjälm"],
+    "skapare.klubbband": [[], "Hjälmens gröna band är klubbens och går inte att byta."],
+    "skapare.valj": [[3], `Välj <b>3</b>. Du kan ändra dem när du vill —
+              de är en lutning, inte ett låst öde.`],
+    "skapare.klar": [[], "Så här ser jag ut"],
+    "skapare.spara": [[], "Spara"],
+    "skapare.hoppa": [[], "Rid direkt — jag fixar det sen"],
+    "skapare.avbryt": [[], "Avbryt"],
+    "skapare.konto": [[], `Inget konto behövs för att spela — allt sparas i den här webbläsaren.
+    Utseende och egenskaper går att ändra när som helst från menyn.`],
+    "skapare.full": [[3], "Du bär redan 3. Ta bort en först."],
+    "skapare.saknas": [[3], "Välj 3 egenskaper innan du börjar."],
+  };
+  for (const [n, [a, sv]] of Object.entries(skSv))
+    saga(norm(W.sprakText(n, "sv", ...a)) === norm(sv) && W.sprakText(n, "en", ...a) !== W.sprakText(n, "sv", ...a)
+      && skKod.includes(`"${n}"`),
+      `${n}: svenskan är den gamla texten, engelskan egen, och skaparrutan läser nyckeln`);
+  saga(W.sprakText("skapare.namnlos", "sv") === "Namnlös ryttare" && W.sprakText("skapare.namnlos", "en") !== "Namnlös ryttare"
+    && namnKod.includes('"skapare.namnlos"'),
+    "skapare.namnlos: svenskan är den gamla texten, och namnet under figuren läser nyckeln");
+  saga(!/>(Utseende|Avbryt|Spara|Hjälm|Ridbyxor)</.test(skKod) && !skKod.includes('placeholder="Ditt namn"'),
+    "ingen text i skaparrutan står kvar utanför nyckeln");
+  const jc = { window: {} };
+  vm.createContext(jc);
+  vm.runInContext(jagKod.slice(jagKod.indexOf("const JAGVAL={"), jagKod.indexOf("/* Klubbens färg")) + "\nwindow.JAGVAL=JAGVAL;", jc);
+  const JV = jc.window.JAGVAL;
+  saga(JV && Object.keys(JV).length === 6, "JAGVAL: sex rader lästa ur jag.js");
+  for (const [rad, lista] of Object.entries(JV || {}))
+    lista.forEach(([sv], i) => saga(W.sprakText(`skapval.${rad}${i}`, "sv") === sv
+      && W.SPRAK[`skapval.${rad}${i}`] && W.SPRAK[`skapval.${rad}${i}`].en,
+      `skapval.${rad}${i}: svenskan är JAGVAL ordagrant («${sv}»), engelskan finns`));
+  saga(/valNamn\(nyckel,i,v\[0\]\)/.test(skKod), "valen visas genom valNamn(), inte JAGVAL direkt");
+}
+
+/* 28. Ryttaregenskaperna (#395). Svenskan är EGENSKAP ordagrant, varje
+       fält har egen engelska, och korten och brickorna läser egText(). */
+{
+  const blk = jagKod.slice(jagKod.indexOf("const EGENSKAP=["), jagKod.indexOf("const EGENSKAP_ANTAL"));
+  const ec = { window: {} };
+  vm.createContext(ec);
+  vm.runInContext(blk + "\nwindow.EGENSKAP=EGENSKAP;", ec);
+  const E = ec.window.EGENSKAP || [];
+  saga(E.length === 8, "EGENSKAP: åtta egenskaper lästa ur jag.js");
+  for (const e of E) for (const f of ["namn", "kort", "effekt", "varfor"]) {
+    const n = `egenskap.${e.id}_${f}`;
+    /* «Timing» heter samma sak på båda språken. */
+    const sammaOrd = n === "egenskap.timing_namn";
+    saga(W.sprakText(n, "sv") === e[f] && W.SPRAK[n] && W.SPRAK[n].en && (sammaOrd || W.SPRAK[n].en !== e[f]),
+      `${n}: svenskan är EGENSKAP ordagrant, engelskan egen`);
+  }
+  const skKod = jagKod.slice(jagKod.indexOf("function visaSkaparen"), jagKod.indexOf("function kopplaSkaparen"));
+  const jpKod2 = jagKod.slice(jagKod.indexOf("function jagPanelHTML"), jagKod.indexOf("function kopplaJagPanel"));
+  saga(!/\$\{e\.(namn|kort|effekt|varfor)\}/.test(skKod + jpKod2),
+    "skaparkorten och profilradens brickor läser egenskapernas text genom egText()");
+}
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

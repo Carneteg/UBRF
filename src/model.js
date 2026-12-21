@@ -834,38 +834,45 @@ function utvarderaSkotsel(sk,forlatande,stallro){
   let df=0.30*sk.ryktning+0.22*hovM+0.18*sadel+0.12*sk.betsling+0.08*sk.visitering+0.10*tid;
   df*=(0.80+0.20*stallro); df=clamp(0.25+0.75*df,0,1);
   df=clamp(df+(forlatande-0.5)*0.14,0,1);
-  let omdome;
-  if(risker.includes("skrammd_bakifran"))omdome="Du kom rakt bakifrån. Hon är på helspänn nu — gå fram där hon ser dig nästa gång, och säg något.";
-  else if(risker.includes("gar_inte_igenom_ryggen"))omdome="Sadeln ligger på bogbladet. Lägg om den, annars kan han inte gå igenom ryggen.";
-  else if(risker.includes("sadeln_glider"))omdome="Dra åt gjorden ett hål till innan du sitter upp.";
-  else if(risker.includes("sten_i_hoven"))omdome="Kratsa hovarna ordentligt — alla fyra.";
-  else if(risker.length)omdome="Visitera henne innan du sadlar. Mungipor och skav.";
-  else if(df>0.82)omdome="Fint skött. Det syns på hästen.";
-  else if(df>0.62)omdome="Godkänt. Rykta lite noggrannare där sadeln ligger.";
-  else omdome="Du hade bråttom idag. Det märks.";
-  return{dagsform:df,sadellage:sadel,risker,omdome};
+  /* omdomeId pekar ut samma omdöme i språkkanonen (skotres.omd_*), så
+     att skötselns resultatskärm kan visa det på spelarens språk (#370).
+     Den svenska texten står kvar oförändrad i omdome. */
+  let omdome,omdomeId;
+  if(risker.includes("skrammd_bakifran")){omdomeId="skrammd";omdome="Du kom rakt bakifrån. Hästen är på helspänn nu — gå fram där den ser dig nästa gång, och säg något.";}
+  else if(risker.includes("gar_inte_igenom_ryggen")){omdomeId="ryggen";omdome="Sadeln ligger på bogbladet. Lägg om den, annars kan hästen inte gå igenom ryggen.";}
+  else if(risker.includes("sadeln_glider")){omdomeId="glider";omdome="Dra åt gjorden ett hål till innan du sitter upp.";}
+  else if(risker.includes("sten_i_hoven")){omdomeId="sten";omdome="Kratsa hovarna ordentligt — alla fyra.";}
+  else if(risker.length){omdomeId="visitera";omdome="Visitera hästen innan du sadlar. Mungipor och skav.";}
+  else if(df>0.82){omdomeId="fint";omdome="Fint skött. Det syns på hästen.";}
+  else if(df>0.62){omdomeId="godkant";omdome="Godkänt. Rykta lite noggrannare där sadeln ligger.";}
+  else{omdomeId="bratt";omdome="Du hade bråttom idag. Det märks.";}
+  return{dagsform:df,sadellage:sadel,risker,omdome,omdomeId};
 }
 
 /* ── CourseJudge (bedömning A, låg klass) ── */
+/* #366: varje protokollrad sparas också som nyckel + argument i
+   `r.rader`, så att resultatskärmen kan visa raden på spelarens språk.
+   `r.protokoll` är oförändrad svensk text — den är facit och reserv. */
 function domaRitt(handelser,tid,lagKlass){
   const r={hinderfel:0,tidsfel:0,totalfel:0,utesluten:false,anledning:null,
-    olydnader:0,nedslag:0,tid,tillatenTid:180,protokoll:[]};
-  const uteslut=v=>{if(!r.utesluten){r.utesluten=true;r.anledning=v;r.protokoll.push("UTESLUTEN — "+v);}};
+    olydnader:0,nedslag:0,tid,tillatenTid:180,protokoll:[],rader:[]};
+  const rad=(sv,k,...a)=>{r.protokoll.push(sv);r.rader.push({k,a,sv});};
+  const uteslut=(v,k)=>{if(!r.utesluten){r.utesluten=true;r.anledning=v;rad("UTESLUTEN — "+v,"dom.utesluten",{k,sv:v});}};
   for(const h of handelser){
     if(r.utesluten)break;
     if(h.typ==="nedslag"){r.nedslag++;r.hinderfel+=4;
-      r.protokoll.push(`Hinder ${h.hinder}: nedslag, 4 fel`);}
+      rad(`Hinder ${h.hinder}: nedslag, 4 fel`,"dom.nedslag",h.hinder);}
     else if(h.typ==="olydnad"){r.olydnader++;
-      if(r.olydnader===1){r.hinderfel+=4;r.protokoll.push(`Hinder ${h.hinder}: första olydnaden, 4 fel`);}
+      if(r.olydnader===1){r.hinderfel+=4;rad(`Hinder ${h.hinder}: första olydnaden, 4 fel`,"dom.olydnad1",h.hinder);}
       else if(r.olydnader===2){
-        if(lagKlass){r.hinderfel+=8;r.protokoll.push(`Hinder ${h.hinder}: andra olydnaden, 8 fel — ritten fortsätter (låg klass)`);}
-        else uteslut("andra olydnaden");}
-      else uteslut("tredje olydnaden");}
-    else if(h.typ==="avfallning")uteslut("avfallning");
-    if(!r.utesluten&&r.hinderfel>16)uteslut("mer än 16 hinderfel");
+        if(lagKlass){r.hinderfel+=8;rad(`Hinder ${h.hinder}: andra olydnaden, 8 fel — ritten fortsätter (låg klass)`,"dom.olydnad2_lag",h.hinder);}
+        else uteslut("andra olydnaden","dom.ute_olydnad2");}
+      else uteslut("tredje olydnaden","dom.ute_olydnad3");}
+    else if(h.typ==="avfallning")uteslut("avfallning","dom.ute_avfallning");
+    if(!r.utesluten&&r.hinderfel>16)uteslut("mer än 16 hinderfel","dom.ute_hinderfel");
   }
-  if(!r.utesluten&&tid>r.tillatenTid)uteslut("överskriden tillåten tid");
+  if(!r.utesluten&&tid>r.tillatenTid)uteslut("överskriden tillåten tid","dom.ute_tid");
   r.totalfel=r.hinderfel+r.tidsfel;
-  if(!r.utesluten&&r.totalfel===0)r.protokoll.push(`Felfritt på ${tid.toFixed(1)} sekunder.`);
+  if(!r.utesluten&&r.totalfel===0)rad(`Felfritt på ${tid.toFixed(1)} sekunder.`,"dom.felfritt",tid.toFixed(1));
   return r;
 }

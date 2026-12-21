@@ -383,20 +383,22 @@ hastPlatsVy("hamtad", "box");
    Returnerar {vart, hur, kort} — rubrikens riktning, en mening som
    säger vägen, och en knapptext. */
 function hastAnvisning(namn){
+  /* Texten följer spelarens språk (#378); svenskan är reserven. */
+  const S=(k,sv,...a)=>typeof tSpr==="function"?tSpr(k,...a):sv;
   const n = namn || (G.hastId && typeof HORSES!=="undefined" && HORSES[G.hastId]
-    ? HORSES[G.hastId].namn : "hästen");
+    ? HORSES[G.hastId].namn : S("anvisning.hasten","hästen"));
   if(G.hastPlats==="box") return {
-    vart:`Gå till ${n} i boxen`,
-    hur:"Följ namnskylten på boxdörren.",
-    kort:`Gå till ${n} i stallet`};
+    vart:S("anvisning.box_vart",`Gå till ${n} i boxen`,n),
+    hur:S("anvisning.box_hur","Följ namnskylten på boxdörren."),
+    kort:S("anvisning.box_kort",`Gå till ${n} i stallet`,n)};
   if(G.hastPlats==="leds") return {
-    vart:`Led ${n} till boxen`,
-    hur:"In genom stalldörren och fram till boxen.",
-    kort:`Led ${n}`};
+    vart:S("anvisning.leds_vart",`Led ${n} till boxen`,n),
+    hur:S("anvisning.leds_hur","In genom stalldörren och fram till boxen."),
+    kort:S("anvisning.leds_kort",`Led ${n}`,n)};
   return {
-    vart:`Hämta ${n} i hagen`,
-    hur:"Grinden sitter på hagens västra sida, öster om stallet.",
-    kort:`Hämta ${n} i hagen`};
+    vart:S("anvisning.hage_vart",`Hämta ${n} i hagen`,n),
+    hur:S("anvisning.hage_hur","Grinden sitter på hagens västra sida, öster om stallet."),
+    kort:S("anvisning.hage_kort",`Hämta ${n} i hagen`,n)};
 }
 /* Standardvyn är 3D bakom figuren: det är så spelet är tänkt att
    spelas, och kartan är ett uppslag man tar när man vill orientera
@@ -1361,15 +1363,21 @@ function ridAvsittningNu(){
 }
 function visaMoment(){
   const m=G.moment;
-  const platsTxt=G.plats==="stor"?" · stora banan":G.plats==="utebana"?" · uteridbanan":G.plats==="stig"?" · skogsstigen":"";
+  /* Raden visas på spelarens språk (#391). Svenskan är den gamla texten
+     och står kvar som reserv; temats namn står gement som förut. */
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const platsTxt=G.plats==="stor"?T("momentrad.stor"," · stora banan"):G.plats==="utebana"?T("momentrad.utebana"," · uteridbanan"):G.plats==="stig"?T("momentrad.stig"," · skogsstigen"):"";
   /* Dagens tema står kvar i rubriken hela lektionen. Hon säger det en
      gång, sex sekunder in, och sedan är det borta — men det är den enda
      saken hon bedömer, så det ska gå att läsa av när som helst. En
      tävling har en domare i stället för ett tema och får ingen. */
-  const tema=(typeof lararFokusNamn==="function")?lararFokusNamn():"";
+  const temaSv=(typeof lararFokusNamn==="function")?lararFokusNamn().toLowerCase():"";
+  const temaId=(typeof lararFokusId==="function")?lararFokusId():null;
+  const tema=temaSv&&temaId?T("larare.tema_"+temaId,temaSv).toLowerCase():temaSv;
   document.getElementById("momentLbl").textContent=
-    `Moment ${G.momentIx+1} av ${G.lektion.length} · ${GRUPPNAMN[G.grupp]||G.grupp}${platsTxt}`
-    +(tema?` · tema: ${tema.toLowerCase()}`:"");
+    T("momentrad.moment",`Moment ${G.momentIx+1} av ${G.lektion.length} · ${gruppNamn(G.grupp)}`,
+      G.momentIx+1,G.lektion.length,gruppNamn(G.grupp))+platsTxt
+    +(tema?T("momentrad.tema",` · tema: ${tema}`,tema):"");
   document.getElementById("momentNamn").textContent=m.namn;
   document.getElementById("momentText").textContent=
     m.text+((m.ovning||MOMENT_OVNING[m.id])?" · T öppnar övningen i träningsboken.":"");

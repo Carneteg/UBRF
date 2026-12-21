@@ -68,7 +68,7 @@ function visaTavlingsval(){
     ${hopp?`<div style="display:flex;gap:8px;flex-wrap:wrap">
       ${TAVLINGSKLASSER.map(k2=>`<button class="btn ghost tav-klass" data-k="${k2.id}"
         style="padding:9px 14px">${k2.namn}</button>`).join("")}</div>`
-      :`<p class="dim" style="font-size:13px">Rids av hoppgruppen. Du rider i ${GRUPPNAMN[G.grupp]||G.grupp} —
+      :`<p class="dim" style="font-size:13px">Rids av hoppgruppen. Du rider i ${gruppNamn(G.grupp)} —
         vägen dit går genom lektionerna.</p>`}
     <div class="lbl" style="margin:14px 0 6px">Dressyr LC — i ridhuset</div>
     ${dressyr?`<button class="btn ghost" id="bTavDress" style="padding:9px 14px">Starta i Dressyr LC</button>`
@@ -218,50 +218,53 @@ function visaTavlingsResultat(dom){
   SPAR.rosetter.push({tavling:tavNamn, hast:G.hastId, plac:uteJag?0:plac,
     resultat:resultatText, pass:SPAR.pass});
   sparaRyttare();
+  /* Skärmens text på spelarens språk (#358); decimalkomma bara på svenska. */
+  const S=sprKlubb, dec=v=>typeof window!=="undefined"&&window.SPRAKET==="en"?String(v):String(v).replace(".",",");
   const rad=(r,i)=>`<tr${r.du?' style="color:var(--gold-2);font-weight:600"':""}>
     <td>${t.typ==="hoppning"&&r.ute?"—":i+1}</td>
-    <td>${r.namn}${r.du?" (DU)":""} · ${HORSES[r.hast]?HORSES[r.hast].namn:r.hast}</td>
+    <td>${r.du?S("tavres.du_namn","Du"):r.namn}${r.du?" ("+S("tavres.du","DU")+")":""} · ${HORSES[r.hast]?HORSES[r.hast].namn:r.hast}</td>
     <td class="num">${t.typ==="hoppning"
-      ?(r.ute?"UTESL.":`${r.fel} fel · ${String(r.tid).replace(".",",")} s`)
-      :r.proc.toFixed(1).replace(".",",")+" %"}</td></tr>`;
+      ?(r.ute?S("tavres.utesl","UTESL."):S("tavres.fel",`${r.fel} fel · ${dec(r.tid)} s`,r.fel,dec(r.tid)))
+      :dec(r.proc.toFixed(1))+" %"}</td></tr>`;
   const momRows=t.typ==="dressyr"
     ?Object.keys(G.betyg).map(k2=>{const m=(G.lektion||[]).find(x=>x.id===k2);
-      return `<tr><td>${m?m.namn:k2}</td><td class="num">${(G.betyg[k2]*10).toFixed(1).replace(".",",")}</td></tr>`;}).join("")
+      return `<tr><td>${m?m.namn:k2}</td><td class="num">${dec((G.betyg[k2]*10).toFixed(1))}</td></tr>`;}).join("")
     :"";
-  const omdome=uteJag?`Inte er dag. ${h.namn} förtjänar en lugn hemritt — och du en ny chans nästa tävling.`
-    :plac===1?`Ni vann. ${h.namn} visste om det innan resultatet lästes upp.`
-    :plac<=3?`Placerade! Rosetten hängs på ${h.namn}s boxdörr — förtjänad lika mycket av hästen som av dig.`
-    :plac<=5?`En rosett på första försöket är inget att fnysa åt. Vidare mot nästa.`
-    :`Ingen rosett i dag — men ridningen håller. Domarna såg samma sak som jag.`;
+  const omdome=uteJag?S("tavres.ute",`Inte er dag. ${h.namn} förtjänar en lugn hemritt — och du en ny chans nästa tävling.`,h.namn)
+    :plac===1?S("tavres.vann",`Ni vann. ${h.namn} visste om det innan resultatet lästes upp.`,h.namn)
+    :plac<=3?S("tavres.plac3",`Placerade! Rosetten hängs på ${h.namn}s boxdörr — förtjänad lika mycket av hästen som av dig.`,h.namn)
+    :plac<=5?S("tavres.plac5","En rosett på första försöket är inget att fnysa åt. Vidare mot nästa.")
+    :S("tavres.ingen","Ingen rosett i dag — men ridningen håller. Domarna såg samma sak som jag.");
   overlay(true,`
-  <span class="lbl">${tavNamn} · resultat</span>
+  <span class="lbl">${S("tavres.lbl",tavNamn+" · resultat",tavNamn)}</span>
   <h1 style="margin-top:8px">”${omdome}”</h1>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:10px">
     <div>
-      <div class="lbl" style="margin-bottom:6px">Resultatlista</div>
+      <div class="lbl" style="margin-bottom:6px">${S("tavres.lista","Resultatlista")}</div>
       <table><tbody>${rader.map(rad).join("")}</tbody></table>
     </div>
     <div>
       ${ro?`<div class="note" style="display:flex;align-items:center;gap:14px">
-        ${rosettHTML(ro)}<span><b class="gold">${ro.namn}.</b><br>
-        <span class="dim" style="font-size:12.5px">Rosetten hängs i klubbrummet — och på boxdörren.</span></span></div>`
-        :`<div class="note dim" style="font-size:13px">Rosett till placering 1–5. ${uteJag?"Uteslutna placeras inte.":"Din placering: "+plac+" av "+rader.length+"."}</div>`}
+        ${rosettHTML(ro)}<span><b class="gold">${S("tavres.pris"+plac,ro.namn)}.</b><br>
+        <span class="dim" style="font-size:12.5px">${S("tavres.rosett_hangs","Rosetten hängs i klubbrummet — och på boxdörren.")}</span></span></div>`
+        :`<div class="note dim" style="font-size:13px">${S("tavres.rosett_regel","Rosett till placering 1–5.")} ${uteJag?S("tavres.ute_ej","Uteslutna placeras inte."):S("tavres.din_plac","Din placering: "+plac+" av "+rader.length+".",plac,rader.length)}</div>`}
       ${t.typ==="hoppning"
-        ?`<div class="lbl" style="margin:12px 0 6px">Protokoll — bedömning A</div>
+        ?`<div class="lbl" style="margin:12px 0 6px">${S("tavres.prot_hopp","Protokoll — bedömning A")}</div>
           <ul style="font-size:12.5px;font-family:'IBM Plex Mono',monospace;line-height:1.7">${
-            dom.protokoll.map(r2=>`<li>${r2}</li>`).join("")||"<li>Felfri runda.</li>"}</ul>`
-        :`<div class="lbl" style="margin:12px 0 6px">Protokoll — betyg per moment (0–10)</div>
+            (dom.rader||dom.protokoll.map(sv=>({sv}))).map(r2=>`<li>${domRad(r2)}</li>`).join("")||`<li>${S("tavres.felfri","Felfri runda.")}</li>`}</ul>`
+        :`<div class="lbl" style="margin:12px 0 6px">${S("tavres.prot_dressyr","Protokoll — betyg per moment (0–10)")}</div>
           <table><tbody>${momRows}
-          <tr><td><b style="color:var(--ink)">Totalt</b></td>
-          <td class="num">${(snitt*100).toFixed(1).replace(".",",")} %</td></tr></tbody></table>`}
+          <tr><td><b style="color:var(--ink)">${S("tavres.totalt","Totalt")}</b></td>
+          <td class="num">${dec((snitt*100).toFixed(1))} %</td></tr></tbody></table>`}
     </div>
   </div>
-  <div class="btnrow"><button class="btn" id="bTavKlar">Tillbaka till stallet</button></div>`);
+  <div class="btnrow"><button class="btn" id="bTavKlar">${S("klubb.tillbaka","Tillbaka till stallet")}</button></div>`);
   document.getElementById("bTavKlar").onclick=()=>{
     G.seed++;nollstall();
     G.hastId=null;G.skotselRes=null;overlay(false);hudLage("gang");
     gaTill("stallinne",{x:7.5,y:40,rikt:-Math.PI/2});
-    saga(ro?"Rosetten sitter på boxdörren. Resultatlistan hänger i klubbrummet.":"Resultatlistan hänger i klubbrummet. Nästa tävling kommer.",4);
+    saga(ro?S("tavres.saga_rosett","Rosetten sitter på boxdörren. Resultatlistan hänger i klubbrummet.")
+      :S("tavres.saga_ingen","Resultatlistan hänger i klubbrummet. Nästa tävling kommer."),4);
   };
 }
 
@@ -286,22 +289,35 @@ function hastRosett(id){
   return bast?ROSETTER[bast-1]:null;
 }
 
+/* Rosettväggens text på spelarens språk (#356). Svenskan står kvar i
+   anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten. */
+function sprKlubb(nyckel,sv,...args){
+  return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
+}
+/* Domarprotokollets rad på spelarens språk (#366). Raden bär nyckel och
+   argument från domaRitt; uteslutningens skäl är själv en nyckel. Den
+   svenska raden står kvar som reserv. */
+function domRad(rad){
+  if(!rad||!rad.k||typeof tSpr!=="function")return rad?rad.sv:"";
+  const a=(rad.a||[]).map(x=>x&&typeof x==="object"?sprKlubb(x.k,x.sv):x);
+  return sprKlubb(rad.k,rad.sv,...a);
+}
 /* ── Klubbrummet: rosettväggen och resultatlistan ─────────────── */
 function visaKlubbrum(){
   const ros=(SPAR&&SPAR.rosetter)||[];
   if(!ros.length){
-    saga("Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Rosettväggen är tom ännu — klubbtävlingen väntar.",4.5);
+    saga(sprKlubb("klubb.tom","Uppehållsrummet: svarta soffor, hästfoton på pärlsponten och en rosa träponny med riktig sadel. Rosettväggen är tom ännu — klubbtävlingen väntar."),4.5);
     return;
   }
   const rad=r=>`<tr>
     <td style="width:34px">${r.plac>=1&&r.plac<=5?rosettHTML(ROSETTER[r.plac-1],true):'<span class="dim">—</span>'}</td>
-    <td>${r.tavling}<br><span class="dim" style="font-size:12px">${HORSES[r.hast]?HORSES[r.hast].namn:r.hast} · pass ${r.pass}</span></td>
-    <td class="num">${r.plac===0?"utesl.":r.plac+":a"}<br><span class="dim" style="font-size:12px">${r.resultat}</span></td></tr>`;
+    <td>${r.tavling}<br><span class="dim" style="font-size:12px">${HORSES[r.hast]?HORSES[r.hast].namn:r.hast} · ${sprKlubb("klubb.pass","pass "+r.pass,r.pass)}</span></td>
+    <td class="num">${r.plac===0?sprKlubb("klubb.utesl","utesl."):sprKlubb("klubb.plac",r.plac+":a",r.plac)}<br><span class="dim" style="font-size:12px">${r.resultat}</span></td></tr>`;
   overlay(true,`
-  <span class="lbl">Klubbrummet · rosettväggen</span>
-  <h1 style="margin-top:8px">Resultat att peka på</h1>
+  <span class="lbl">${sprKlubb("klubb.rubrik","Klubbrummet · rosettväggen")}</span>
+  <h1 style="margin-top:8px">${sprKlubb("klubb.titel","Resultat att peka på")}</h1>
   <table style="margin-top:8px"><tbody>${ros.slice().reverse().map(rad).join("")}</tbody></table>
-  <p class="dim" style="font-size:13px;margin-top:10px">Rosetterna sitter kvar mellan passen — och hästens finaste hänger på boxdörren.</p>
-  <div class="btnrow"><button class="btn" id="bKlubbOk">Tillbaka till stallet</button></div>`);
+  <p class="dim" style="font-size:13px;margin-top:10px">${sprKlubb("klubb.fot","Rosetterna sitter kvar mellan passen — och hästens finaste hänger på boxdörren.")}</p>
+  <div class="btnrow"><button class="btn" id="bKlubbOk">${sprKlubb("klubb.tillbaka","Tillbaka till stallet")}</button></div>`);
   document.getElementById("bKlubbOk").onclick=()=>overlay(false);
 }

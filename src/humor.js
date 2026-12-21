@@ -75,12 +75,21 @@ function dagensHumor(hastId){
 
 /* Vad ridläraren säger om humöret när du hämtar henne. Konkret, inte
    en siffra — spelaren ska lära sig läsa hästen, inte en mätare. */
+/* Raden om hur hästen är i dag. Texten bor i språkkanonen (#372,
+   nycklarna humor.*); svenskan här är reserven om kanonen saknas.
+   Sammanfattningen efter passet (src/efter.js) följer också spelarens
+   språk sedan #374, så raden behöver inte längre kunna tvingas till
+   svenska. */
 function humorText(hastId,humor){
   const h=HORSES[hastId]; if(!h)return "";
   const namn=h.namn;
-  if(humor>0.78)return `${namn} möter dig i dörren. Hon är med dig idag.`;
-  if(humor>0.60)return `${namn} är lugn och lyssnar.`;
-  if(humor>0.42)return `${namn} är lite trög idag — du får be om det två gånger.`;
-  if(humor>0.25)return `${namn} är spänd. Ta det lugnt i början och vinn hästens förtroende.`;
-  return `${namn} är inte med på noterna idag. Rid försiktigt.`;
+  const id=humor>0.78?"dorren":humor>0.60?"lugn":humor>0.42?"trog":humor>0.25?"spand":"noterna";
+  const sv={
+    dorren:`${namn} möter dig i dörren och är med dig idag.`,
+    lugn:`${namn} är lugn och lyssnar.`,
+    trog:`${namn} är lite trög idag — du får be om det två gånger.`,
+    spand:`${namn} är spänd. Ta det lugnt i början och vinn hästens förtroende.`,
+    noterna:`${namn} är inte med på noterna idag. Rid försiktigt.`,
+  }[id];
+  return typeof tSpr==="function"?tSpr("humor."+id,namn):sv;
 }
