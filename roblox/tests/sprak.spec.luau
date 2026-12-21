@@ -87,6 +87,8 @@ do
 		["installning.knapp"] = "text är samma ord på svenska och engelska",
 		-- #393: ridbyxornas färg i skaparrutan. "Beige" är samma färgord på båda språken.
 		["skapval.byxa0"] = "beige är samma färgord på svenska och engelska",
+		-- #395: ryttaregenskapen "Timing" heter samma sak på båda språken.
+		["egenskap.timing_namn"] = "timing är samma ord på svenska och engelska",
 	}
 	local samma = {}
 	for _, nyckel in ipairs(nycklar) do
