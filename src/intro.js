@@ -35,24 +35,29 @@
    `fran` är index i GRUPPSTEGE: raden visas från och med den gruppen.
    Ordningen inom varje steg är den man lär sig dem i. */
 const TANGENTSTEG=[
-  {fran:0, k:"W",     txt:"skänkel på — be om framåt"},
-  {fran:0, k:"S",     txt:"skänkel av"},
-  {fran:0, k:"Space", txt:"tygeltag — håll i det gröna"},
-  {fran:0, k:"A D",   txt:"styrning"},
-  {fran:2, k:"R",     txt:"lättridning"},
-  {fran:2, k:"Q",     txt:"byt diagonal"},
-  {fran:3, k:"E",     txt:"halvhalt — det enda som samlar"},
-  {fran:5, k:"Shift", txt:"lätt sits"},
-  {fran:5, k:"Ctrl",  txt:"djup nedsittning"},
+  {fran:0, k:"W",     txt:"skänkel på — be om framåt", n:"intro.tangent.w"},
+  {fran:0, k:"S",     txt:"skänkel av", n:"intro.tangent.s"},
+  {fran:0, k:"Space", txt:"tygeltag — håll i det gröna", n:"intro.tangent.space"},
+  {fran:0, k:"A D",   txt:"styrning", n:"intro.tangent.ad"},
+  {fran:2, k:"R",     txt:"lättridning", n:"intro.tangent.r"},
+  {fran:2, k:"Q",     txt:"byt diagonal", n:"intro.tangent.q"},
+  {fran:3, k:"E",     txt:"halvhalt — det enda som samlar", n:"intro.tangent.e"},
+  {fran:5, k:"Shift", txt:"lätt sits", n:"intro.tangent.shift"},
+  {fran:5, k:"Ctrl",  txt:"djup nedsittning", n:"intro.tangent.ctrl"},
 ];
 /* Alltid tillgängliga, men de hör inte till ridningen — de står i
    träningsboken och tar ingen plats i HUD:en. */
 const TANGENTOVRIGA=[
-  {k:"T", txt:"träningsboken"}, {k:"V", txt:"växla vy"},
-  {k:"M", txt:"ljud av/på"},    {k:"P", txt:"ridläraren visar"},
-  {k:"F", txt:"spö — läs hästlistan först"},
+  {k:"T", txt:"träningsboken", n:"intro.tangent.t"}, {k:"V", txt:"växla vy", n:"intro.tangent.v"},
+  {k:"M", txt:"ljud av/på", n:"intro.tangent.m"},    {k:"P", txt:"ridläraren visar", n:"intro.tangent.p"},
+  {k:"F", txt:"spö — läs hästlistan först", n:"intro.tangent.f"},
 ];
 
+/* Text på spelarens språk (#360): posten bär nyckeln `n`, och svenskan
+   i posten står kvar som reserv om språkkanonen saknas. */
+function introText(post,sv){
+  return post&&post.n&&typeof tSpr==="function"?tSpr(post.n):(sv!==undefined?sv:post.txt);
+}
 function introNiva(){
   const i=GRUPPSTEGE.indexOf((typeof SPAR!=="undefined"&&SPAR&&SPAR.grupp)||"ledlektion");
   return i<0?0:i;
@@ -73,11 +78,14 @@ function ritaIntroTangenter(){
   if(!introVisaTangenter()){ el.hidden=true; return; }
   el.hidden=false;
   const nya=introTangenter();
-  if(el.dataset.n===String(nya.length))return;      // ritas om bara när den ändras
-  el.dataset.n=String(nya.length);
+  /* Ritas om bara när raderna eller språket ändras (#360): språkknappen
+     byter window.SPRAKET utan att antalet rader ändras. */
+  const nyckel=nya.length+"|"+((typeof window!=="undefined"&&window.SPRAKET)||"");
+  if(el.dataset.n===nyckel)return;
+  el.dataset.n=nyckel;
   el.innerHTML=nya.map(t=>`<div class="tRad">`
     +t.k.split(" ").map(k=>`<kbd>${k}</kbd>`).join("")
-    +`<span>${t.txt}</span></div>`).join("");
+    +`<span>${introText(t)}</span></div>`).join("");
 }
 
 /* ══ FÖRSTA PASSET ═════════════════════════════════════════════════ */
@@ -114,19 +122,19 @@ function introForberedd(){
    steg har en klocka: det som stänger ett steg är att spelaren FAKTISKT
    gjort det, annars lär man sig ingenting av att vänta ut det. */
 const INTROSTEG=[
-  {id:"skankel",
-   sag:"Lägg på skänkeln med W. Hon behöver veta att du vill framåt.",
+  {id:"skankel", n:"intro.steg.skankel",
+   sag:"Lägg på skänkeln med W. Hästen behöver veta att du vill framåt.",
    klar:()=>G.aids&&G.aids.skankel>0.30},
-  {id:"tygel",
+  {id:"tygel", n:"intro.steg.tygel",
    sag:"Bra. Ta upp tygeln med Space och håll kvar — sikta på det gröna bandet.",
    klar:()=>G.aids&&G.aids.tygel>K.TYGEL_BAND_MIN&&G.aids.tygel<K.TYGEL_BAND_MAX},
-  {id:"gang",
+  {id:"gang", n:"intro.steg.gang",
    sag:"Där. Nu går hästen. Känn rörelsen under dig.",
    klar:()=>G.ride&&G.ride.tempo>0.9},
-  {id:"styr",
+  {id:"styr", n:"intro.steg.styr",
    sag:"Styr med A och D. Rid mot långsidan.",
    klar:()=>G.aids&&Math.abs(G.aids.styrning)>0.25},
-  {id:"klart",
+  {id:"klart", n:"intro.steg.klart",
    sag:"Så. Mer än så är det inte — resten är att göra det jämnt. Nu rider vi.",
    klar:()=>true},
 ];
@@ -143,7 +151,7 @@ function introRittSteg(dt){
   INTRO.t+=dt;
   if(INTRO.steg<0){                       // första repliken
     INTRO.steg=0; INTRO.kvar=0;
-    saga(INTROSTEG[0].sag,6);
+    saga(introText(INTROSTEG[0],INTROSTEG[0].sag),6);
     return true;
   }
   const s=INTROSTEG[INTRO.steg];
@@ -151,7 +159,7 @@ function introRittSteg(dt){
   if(s.klar()&&INTRO.kvar<=0){
     INTRO.steg++;
     if(INTRO.steg>=INTROSTEG.length)return false;
-    saga(INTROSTEG[INTRO.steg].sag,6);
+    saga(introText(INTROSTEG[INTRO.steg],INTROSTEG[INTRO.steg].sag),6);
     INTRO.kvar=1.6;                       // låt repliken höras innan nästa mäts
     return true;
   }
@@ -169,11 +177,11 @@ function introRittSteg(dt){
     if(INTRO.pafminnelser>=3){
       INTRO.pafminnelser=0; INTRO.steg++;
       if(INTRO.steg>=INTROSTEG.length){
-        saga("Vi tar resten medan vi rider. Nu kör vi.",4); return false; }
-      saga(INTROSTEG[INTRO.steg].sag,6); INTRO.kvar=1.6;
+        saga(introText({n:"intro.resten"},"Vi tar resten medan vi rider. Nu kör vi."),4); return false; }
+      saga(introText(INTROSTEG[INTRO.steg],INTROSTEG[INTRO.steg].sag),6); INTRO.kvar=1.6;
       return true;
     }
-    saga(s.sag,5);
+    saga(introText(s,s.sag),5);
   }
   return true;
 }

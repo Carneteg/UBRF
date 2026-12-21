@@ -59,20 +59,24 @@ const KLUBBFARG="#3E6B47";
    det här är ett spel, ingen annonsplats. Pondus är den åttonde och
    kommer ur Ridhandbokens del om hästhantering.
 
+   Texterna säger «hästen», aldrig han/hon: de gäller vilken häst som
+   helst, och språkgrindens ordregel gäller dem sedan de ligger i
+   katalogen (#395).
+
    Håll talen små — de ska kännas, inte bära passet. */
 const EGENSKAP=[
   {id:"balans", namn:"Balans och kärnstyrka",
    kort:"Grunden i sadeln",
    effekt:"Hästen glider mindre ifrån dig, och du hittar tillbaka snabbare efter ett ryck.",
    varfor:"Allt du gör i sadeln börjar i kärnan. Är du obalanserad känner hästen det "+
-     "omedelbart och kompenserar för dina viktförskjutningar — det påverkar hennes "+
+     "omedelbart och kompenserar för dina viktförskjutningar — det påverkar hästens "+
      "rörelser och kan göra ont över tid.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 6",
    mod:{halla:0.10, mjukhetFart:0.22}},
 
   {id:"oberoende", namn:"Oberoende sits",
    kort:"Hand, ben och sits var för sig",
-   effekt:"Hästen blir mindre spänd av dig. Du tynger henne inte framåt.",
+   effekt:"Hästen blir mindre spänd av dig. Du tynger inte hästen framåt.",
    varfor:"En stark kärna ger en oberoende sits: händer, ben och sits kan arbeta "+
      "separat utan att du tappar balansen. Utan den ger varje benrörelse också ett "+
      "handutslag, och hästen får två besked när du menade ett.",
@@ -84,13 +88,13 @@ const EGENSKAP=[
    effekt:"Halvhalten får ett bredare tidsfönster och gesten får vara mindre.",
    varfor:"Hästar lever i nuet. Ber du om en galoppövergång precis när yttre bakbenet "+
      "är på väg att ta steget talar du deras språk; dålig timing skapar förvirring, "+
-     "för hon är inte positionerad för att göra det du ber om.",
+     "för hästen står inte rätt för att göra det du ber om.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 10",
    mod:{hhFonster:0.30, hhAmplitud:-0.12}},
 
   {id:"sjalvfortroende", namn:"Självförtroende",
    kort:"Utan vårdslöshet",
-   effekt:"Hästens spänning sjunker undan fortare när något skrämt henne.",
+   effekt:"Hästens spänning sjunker undan fortare när något skrämt hästen.",
    varfor:"Självförtroende är inte oräddhet — det är att lita på sin förberedelse och "+
      "känna sina gränser. Duktiga ryttare blir också nervösa; skillnaden är att de "+
      "arbetar sig igenom nervositeten i stället för att bli paralyserade av den. "+
@@ -102,7 +106,7 @@ const EGENSKAP=[
    kort:"Ditt sjätte sinne",
    effekt:"Du ser hästens spänning hela tiden, inte bara när den redan är för hög.",
    varfor:"Känsla är att märka vad som händer under dig — spänningen i ryggen, den "+
-     "lilla tvekan innan hon skyggar. Det går inte att läsa sig till, men det går att "+
+     "lilla tvekan innan hästen skyggar. Det går inte att läsa sig till, men det går att "+
      "träna: blunda i skritt och känn efter hur ryggen svänger och när varje bakben "+
      "tar av.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 5",
@@ -112,7 +116,7 @@ const EGENSKAP=[
    kort:"En förbindelse, inte ett grepp",
    effekt:"Du får ta mer tygel innan hästen tolkar det som hårdhet.",
    varfor:"Hästar känner när en fluga landar på huden. Använder du kraft dämpar du "+
-     "hennes svarsförmåga med tiden; lätta, vältajmade hjälper som hon knappt kan se "+
+     "hästens svarsförmåga med tiden; lätta, vältajmade hjälper som hästen knappt kan se "+
      "skapar en villig partner.",
    kalla:"7 egenskaper hos en skicklig ryttare · Ridhandboken del 7",
    mod:{tygelband:0.035}},
@@ -154,6 +158,16 @@ function jag(){
 }
 function jagKlar(){ return !!jag().skapad; }
 function jagNamn(){ return jag().namn||"Ryttaren"; }
+/* Namnet som VISAS. jagNamn() är det som sparas och synkas och får inte
+   ändras: «Ryttaren» är reservnamnet som skrivs in i sparfilen när
+   spelaren hoppar över skaparen. Visningen byter bara just reservnamnet
+   (eller ett tomt namn) mot spelarens språk; ett eget namn visas som det
+   är. Sparfilen ändras aldrig (#381). */
+function jagVisaNamn(){
+  const n=jag().namn;
+  if(n&&n!=="Ryttaren")return n;
+  return typeof tSpr==="function"?tSpr("jag.reservnamn"):"Ryttaren";
+}
 
 /* Färgerna som 3D-delarna byggs av. En enda källa, så klossläget och
    det svepta läget aldrig kan glida isär. */
@@ -194,6 +208,13 @@ function jagMod(){
 }
 function jagHar(id){ return jag().egenskaper.includes(id); }
 
+/* Egenskapens text på spelarens språk (egenskap.<id>_<fält>, #395).
+   EGENSKAP ovan är svenskan och står kvar som reserv; källan (`kalla`)
+   är titlar och översätts inte. */
+function egText(e,falt){
+  return typeof tSpr==="function"?tSpr(`egenskap.${e.id}_${falt}`):e[falt];
+}
+
 /* ══ SKAPARRUTAN ═══════════════════════════════════════════════════
    Ritas som ett vanligt overlay-ark. Förhandsbilden är 2D — samma
    klossiga siluett som i sadeln, men den behöver ingen WebGL-kontext
@@ -205,6 +226,12 @@ function visaSkaparen(retur){
   SKAP.utkast=SKAP.utkast||{...jag()};
   const u=SKAP.utkast;
   const forsta=!jag().skapad;
+  /* Rutans egna ord går genom språkkanonen (skapare.*, #393); svenskan
+     är den gamla texten och står kvar som reserv. Valens namn läses per
+     rad och plats (skapval.<rad><i>) — JAGVAL ändras inte, sparfilen
+     sparar bara platsen. */
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const valNamn=(nyckel,i,sv)=>T(`skapval.${nyckel}${i}`,sv);
 
   const rad=(nyckel,etikett)=>`
     <div class="skapRad">
@@ -212,7 +239,7 @@ function visaSkaparen(retur){
       <div class="skapChipp">${JAGVAL[nyckel].map((v,i)=>`
         <button class="skapChip${u[nyckel]===i?" pa":""}" data-f="${nyckel}" data-i="${i}"
           ${nyckel==="harstil"?"":`style="--prov:${v[1]}"`}>
-          ${nyckel==="harstil"?"":'<i class="skapProv"></i>'}${v[0]}
+          ${nyckel==="harstil"?"":'<i class="skapProv"></i>'}${valNamn(nyckel,i,v[0])}
         </button>`).join("")}</div>
     </div>`;
 
@@ -221,65 +248,62 @@ function visaSkaparen(retur){
     const pa=u.egenskaper.includes(e.id);
     const full=!pa&&valda>=EGENSKAP_ANTAL;
     return `<button class="egKort${pa?" pa":""}${full?" tom":""}" data-eg="${e.id}">
-      <span class="egNamn">${e.namn}</span>
-      <span class="egKort2">${e.kort}</span>
-      <span class="egEffekt">${e.effekt}</span>
-      <span class="egVarfor">${e.varfor}<br><i>${e.kalla}</i></span>
+      <span class="egNamn">${egText(e,"namn")}</span>
+      <span class="egKort2">${egText(e,"kort")}</span>
+      <span class="egEffekt">${egText(e,"effekt")}</span>
+      <span class="egVarfor">${egText(e,"varfor")}<br><i>${e.kalla}</i></span>
     </button>`;}).join("");
 
   overlay(true,`
-  <span class="lbl">${forsta?"Välkommen till UBRF":"Din ryttare"}</span>
-  <h1 style="margin-top:6px">${forsta?"Vem är du?":"Ändra din ryttare"}</h1>
+  <span class="lbl">${forsta?T("skapare.valkommen","Välkommen till UBRF"):T("skapare.din","Din ryttare")}</span>
+  <h1 style="margin-top:6px">${forsta?T("skapare.vem","Vem är du?"):T("skapare.andra","Ändra din ryttare")}</h1>
   <p class="dim" style="font-size:13.5px;margin-top:2px">
-    Utseendet är ditt och ändrar ingenting i ridningen.
-    Egenskaperna är <b>tre av ${EGENSKAP.length}</b>, och var och en lutar spelet en
-    aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln
-    <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.</p>
+    ${T("skapare.intro",`Utseendet är ditt och ändrar ingenting i ridningen. Egenskaperna är <b>tre av ${EGENSKAP.length}</b>, och var och en lutar spelet en aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.`,EGENSKAP.length)}</p>
 
   <div id="skapDelar">
     <div>
       <canvas id="skapDuk"></canvas>
       <div class="skapNamn">
-        <input id="skapNamnFalt" maxlength="18" placeholder="Ditt namn"
+        <input id="skapNamnFalt" maxlength="18" placeholder="${T("skapare.namn","Ditt namn")}"
           value="${(u.namn||"").replace(/"/g,"&quot;")}">
       </div>
     </div>
     <div id="skapVal">
       <div class="skapFlikar">
-        <button class="skapFlik${SKAP.flik===0?" pa":""}" data-flik="0">Utseende</button>
+        <button class="skapFlik${SKAP.flik===0?" pa":""}" data-flik="0">${T("skapare.utseende","Utseende")}</button>
         <button class="skapFlik${SKAP.flik===1?" pa":""}" data-flik="1">
-          Egenskaper <span class="dim">${valda}/${EGENSKAP_ANTAL}</span></button>
+          ${T("skapare.egenskaper","Egenskaper")} <span class="dim">${valda}/${EGENSKAP_ANTAL}</span></button>
       </div>
       <div id="skapKropp">
         ${SKAP.flik===0
-          ? rad("hy","Hy")+rad("har","Hårfärg")+rad("harstil","Frisyr")+
-            rad("kavaj","Kavaj")+rad("byxa","Ridbyxor")+rad("hjalm","Hjälm")+
+          ? rad("hy",T("skapare.hy","Hy"))+rad("har",T("skapare.har","Hårfärg"))+
+            rad("harstil",T("skapare.harstil","Frisyr"))+rad("kavaj",T("skapare.kavaj","Kavaj"))+
+            rad("byxa",T("skapare.byxa","Ridbyxor"))+rad("hjalm",T("skapare.hjalm","Hjälm"))+
             `<p class="dim" style="font-size:12px;margin-top:10px">
-              Hjälmens gröna band är klubbens och går inte att byta.</p>`
+              ${T("skapare.klubbband","Hjälmens gröna band är klubbens och går inte att byta.")}</p>`
           : `<p class="dim" style="font-size:12.5px;margin:0 0 10px">
-              Välj <b>${EGENSKAP_ANTAL}</b>. Du kan ändra dem när du vill —
-              de är en lutning, inte ett låst öde.</p>
+              ${T("skapare.valj",`Välj <b>${EGENSKAP_ANTAL}</b>. Du kan ändra dem när du vill — de är en lutning, inte ett låst öde.`,EGENSKAP_ANTAL)}</p>
              <div id="egLista">${egenskapKort}</div>`}
       </div>
     </div>
   </div>
 
   <div class="btnrow">
-    <button class="btn" id="bSkapKlar">${forsta?"Så här ser jag ut":"Spara"}</button>
+    <button class="btn" id="bSkapKlar">${forsta?T("skapare.klar","Så här ser jag ut"):T("skapare.spara","Spara")}</button>
     ${forsta
-      ? '<button class="btn ghost" id="bSkapHoppa">Rid direkt — jag fixar det sen</button>'
-      : '<button class="btn ghost" id="bSkapAvbryt">Avbryt</button>'}
+      ? `<button class="btn ghost" id="bSkapHoppa">${T("skapare.hoppa","Rid direkt — jag fixar det sen")}</button>`
+      : `<button class="btn ghost" id="bSkapAvbryt">${T("skapare.avbryt","Avbryt")}</button>`}
     <span class="dim" style="font-size:13px" id="skapVarning"></span>
   </div>
   ${forsta?`<p class="dim" style="font-size:12.5px;margin-top:10px">
-    Inget konto behövs för att spela — allt sparas i den här webbläsaren.
-    Utseende och egenskaper går att ändra när som helst från menyn.</p>`:""}`);
+    ${T("skapare.konto","Inget konto behövs för att spela — allt sparas i den här webbläsaren. Utseende och egenskaper går att ändra när som helst från menyn.")}</p>`:""}`);
 
   kopplaSkaparen(forsta);
 }
 
 function kopplaSkaparen(forsta){
   const rita=()=>ritaSkapDuk();
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   for(const b of document.querySelectorAll(".skapChip"))
     b.onclick=()=>{ SKAP.utkast[b.dataset.f]=+b.dataset.i; visaSkaparen(SKAP.retur); };
   for(const b of document.querySelectorAll(".skapFlik"))
@@ -290,7 +314,7 @@ function kopplaSkaparen(forsta){
       if(i>=0)e.splice(i,1);
       else if(e.length<EGENSKAP_ANTAL)e.push(id);
       else{ const v=document.getElementById("skapVarning");
-        if(v)v.textContent=`Du bär redan ${EGENSKAP_ANTAL}. Ta bort en först.`;
+        if(v)v.textContent=T("skapare.full",`Du bär redan ${EGENSKAP_ANTAL}. Ta bort en först.`,EGENSKAP_ANTAL);
         return; }
       visaSkaparen(SKAP.retur);
     };
@@ -322,7 +346,7 @@ function kopplaSkaparen(forsta){
     if(SKAP.utkast.egenskaper.length<EGENSKAP_ANTAL){
       SKAP.flik=1; visaSkaparen(SKAP.retur);
       const w=document.getElementById("skapVarning");
-      if(w)w.textContent=`Välj ${EGENSKAP_ANTAL} egenskaper innan du börjar.`;
+      if(w)w.textContent=T("skapare.saknas",`Välj ${EGENSKAP_ANTAL} egenskaper innan du börjar.`,EGENSKAP_ANTAL);
       return;
     }
     SKAP.utkast.namn=(SKAP.utkast.namn||"").trim();
@@ -472,7 +496,8 @@ function ritaSkapNamn(cx,u,W,H){
   const namn=(u.namn||"").trim();
   cx.textAlign="center"; cx.fillStyle="#E6E4DE";
   cx.font=`600 ${Math.max(12,Math.round(H*0.045))}px "IBM Plex Sans", sans-serif`;
-  cx.fillText(namn||"Namnlös ryttare", W*0.5, H*0.965);
+  const reserv=typeof tSpr==="function"?tSpr("skapare.namnlos"):"Namnlös ryttare";
+  cx.fillText(namn||reserv, W*0.5, H*0.965);
 }
 
 /* ── 3D-delarna byggs om ──────────────────────────────────────────
@@ -496,18 +521,21 @@ function jagPanelHTML(){
   const F=jagFarg();
   const brickor=j.egenskaper.map(id=>{
     const e=EGENSKAP.find(x=>x.id===id); if(!e)return "";
-    return `<span class="egBricka" title="${e.effekt} (${e.kalla})">${e.namn}</span>`;
+    return `<span class="egBricka" title="${egText(e,"effekt")} (${e.kalla})">${egText(e,"namn")}</span>`;
   }).join("");
   const saknas=EGENSKAP_ANTAL-j.egenskaper.length;
+  /* Radens egna ord går genom språkkanonen (jagpanel.*, #387); svenskan
+     är den gamla texten och står kvar som reserv. */
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   return `<div class="note" id="jagRuta" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <span class="jagProv" style="--kavaj:${F.kavaj};--hjalm:${F.hjalm};--hy:${F.hy}"></span>
     <span style="flex:1 1 200px;min-width:0">
-      <b class="gold">${jagNamn()}</b>
-      <span class="dim"> · ${GRUPPNAMN[SPAR.grupp]||SPAR.grupp}</span><br>
-      <span class="egRad">${brickor||'<span class="dim">inga egenskaper valda</span>'}${
-        saknas>0?`<span class="dim"> · ${saknas} kvar att välja</span>`:""}</span>
+      <b class="gold">${jagVisaNamn()}</b>
+      <span class="dim"> · ${gruppNamn(SPAR.grupp)}</span><br>
+      <span class="egRad">${brickor||`<span class="dim">${T("jagpanel.inga","inga egenskaper valda")}</span>`}${
+        saknas>0?`<span class="dim">${T("jagpanel.kvar",` · ${saknas} kvar att välja`,saknas)}</span>`:""}</span>
     </span>
-    <button class="btn ghost" id="bJagAndra" style="padding:6px 12px;font-size:12px">Ändra ryttare</button>
+    <button class="btn ghost" id="bJagAndra" style="padding:6px 12px;font-size:12px">${T("jagpanel.andra","Ändra ryttare")}</button>
   </div>`;
 }
 function kopplaJagPanel(){

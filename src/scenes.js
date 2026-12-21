@@ -31,7 +31,7 @@ function visaMeny(){
     <button class="btn ghost" id="bBok">Träningsboken</button>
   </div>
   <p class="dim" style="font-size:13px;margin-top:10px">
-    Dagens lektion: ${GRUPPNAMN[G.grupp]||G.grupp}${
+    Dagens lektion: ${gruppNamn(G.grupp)}${
       forsta?" · ridläraren har sadlat åt dig idag":""}</p>
   ${typeof jagPanelHTML==="function"?jagPanelHTML():""}
   ${profilHTML()}
@@ -130,66 +130,73 @@ function visaTilldelning(){
      nollar. */
   sattAktivHast(val);
   const h=HORSES[val];
-  const motiv={toblerone:"Han förlåter det mesta — och du ska få jobba på följsamheten idag.",
+  /* Skärmens text går genom språkkanonen (tilldel.*, #376); svenskan är
+     den gamla texten och står kvar som reserv. Undantag: fyra
+     motiveringar sa «han» (Toblerone, Air, Hamilton, Jack). Det stämde —
+     hästlistan kallar dem valack — men katalogen får inte ha könade
+     pronomen (ordvalsregeln i tools/sprakgrind.mjs), så de säger hästens
+     namn. Raderna för chip, tina, makadu, mara och husky är borta: de
+     hästarna finns inte i HORSES, så raderna kunde aldrig visas. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const dec=v=>{const t=v.toFixed(2);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
+  const MOTIV={toblerone:"Toblerone förlåter det mesta — och du ska få jobba på följsamheten idag.",
     lydia:"Lydia tar hand om dig. Lyssna — då kommer takten.",
     cosmo:"Snäll och okomplicerad. Bra dag att träna vägen till hindret.",
-    air:"Air går i alla grupper — idag går han med dig. Rid framåt.",
+    air:"Air går i alla grupper — idag går Air med dig. Rid framåt.",
     larry:"Larry hoppar gärna. Ge en rak linje, så gör Larry resten.",
     dexter:"Håll i dig. Dexter har lite mer fart — låt inte hästen bestämma tempot.",
-    hamilton:"Arbetsvillig men känslig — sitt stilla, så växer han.",
+    hamilton:"Arbetsvillig men känslig — sitt stilla, så växer Hamilton.",
     crokino:"Stor men lättriden. Och du såg lappen om spöet, va?",
     conor:"Du får Conor idag. Mjuk hand, balanserad sits — Conor ger tillbaka exakt vad du ger.",
     lady:"Lady kan det här bättre än vi båda. Din uppgift är att inte störa.",
-    chip:"Chip testar dig direkt — var vänlig men bestämd, annars bestämmer han.",
-    tina:"Tina har stallets finaste trav. Rykta försiktigt, Tina är kittlig.",
     westside:"Westside gör jobbet om du gör ditt. Rak och ärlig — som en lektionshäst ska vara.",
-    makadu:"Makadu är snäll som få. Men kolla gjorden en extra gång innan du sitter upp.",
-    mara:"Bry dig inte om minen i boxen. Mara ger dig allt när ni väl är på banan.",
-    husky:"Om du får med dig Husky från hagen är halva lektionen redan vunnen.",
-    kennedy:"Kennedy är ung och allt är på riktigt. Visa att världen är ofarlig."}[val]
+    kennedy:"Kennedy är ung och allt är på riktigt. Visa att världen är ofarlig."};
+  const motiv=MOTIV[val]?S("tilldel.motiv_"+val,MOTIV[val])
     /* Första dagen har man inte ridit senast. Standardmotiveringen
        nedan förutsätter ett förra pass, och Jack hade ingen egen rad —
        han fick alltså en replik som inte stämde på dagen han delas ut. */
-    ||(forstaOrdinarie?"Din första dag. Jack är känslig men ärlig — är du lugn, är han lugn."
-      :"Rid som du red senast — fast bättre.");
+    :(forstaOrdinarie?S("tilldel.motiv_forsta","Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn.")
+      :S("tilldel.motiv_std","Rid som du red senast — fast bättre."));
   const tavMotiv=G.tavling?(G.tavling.typ==="hoppning"
-    ?`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`
-    :`Tävlingsdag — dressyr LC i ridhuset. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`):null;
+    ?S("tilldel.tav_hopp",`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`,G.tavling.klass.namn,h.namn,h.namn)
+    :S("tilldel.tav_dressyr",`Tävlingsdag — dressyr LC i ridhuset. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`,h.namn)):null;
   const minne=hastminne(val);
   const EGENHET={radd_for_spo:"är rädd för spö — det står på hästlistan. Låt bli spöet.",
     blaser_upp_magen:"blåser upp magen när du gjordar. Vänta en stund och dra åt igen innan du sitter upp.",
     kittlig:"är kittlig — rykta med lugna, långsamma drag, annars registreras de inte.",
     svarfangad:"är svårfångad i hagen. Drar hästen sig undan: stå still och gå lugnt fram en gång till."};
-  const egenheter=Object.keys(h.flaggor||{}).map(f=>EGENHET[f]).filter(Boolean);
+  const egenheter=Object.keys(h.flaggor||{}).filter(f=>EGENHET[f])
+    .map(f=>S("tilldel.egen_"+f,`${h.namn} ${EGENHET[f]}`,h.namn));
   const trott=minne.pass>0&&minne.sistaPassNr===SPAR.pass;
   const rehab=!!minne.rehab;
+  const form=typeof minne.sistaForm==="number"?S("tilldel.minne_form",` · dagsform senast ${dec(minne.sistaForm)}`,dec(minne.sistaForm)):"";
   overlay(true,`
-  <span class="lbl">${G.tavling?"Tävlingsdag · ridläraren fördelar hästarna":"Ridläraren fördelar hästarna"}</span>
-  <h1 style="margin-top:8px">Du får ${h.namn}</h1>
+  <span class="lbl">${G.tavling?S("tilldel.lbl_tavling","Tävlingsdag · ridläraren fördelar hästarna"):S("tilldel.lbl","Ridläraren fördelar hästarna")}</span>
+  <h1 style="margin-top:8px">${S("tilldel.du_far",`Du får ${h.namn}`,h.namn)}</h1>
   <div class="hcard">
     <div style="flex:1">
       <div class="n">${h.namn}</div>
       <div class="k">”${SPRAKET === "en" && h.beskEn ? h.beskEn : h.besk}”</div>
       <div class="tr">
-        <span>Känslighet <b>${h.kanslighet.toFixed(2).replace(".",",")}</b></span>
-        <span>Förlåter <b>${h.forlatande.toFixed(2).replace(".",",")}</b></span>
-        <span>Framåt <b>${h.framatbjudning.toFixed(2).replace(".",",")}</b></span>
-        <span>Maxhöjd <b>${h.maxhojd.toFixed(2).replace(".",",")} m</b></span>
+        <span>${S("tilldel.kanslighet","Känslighet")} <b>${dec(h.kanslighet)}</b></span>
+        <span>${S("tilldel.forlater","Förlåter")} <b>${dec(h.forlatande)}</b></span>
+        <span>${S("tilldel.framat","Framåt")} <b>${dec(h.framatbjudning)}</b></span>
+        <span>${S("tilldel.maxhojd","Maxhöjd")} <b>${dec(h.maxhojd)} m</b></span>
       </div>
       <div class="why">”${tavMotiv||motiv}”</div>
-      ${minne.pass>0?`<div class="dim" style="font-size:12px;margin-top:8px">Ni har ridit ${minne.pass} pass ihop — ${h.namn} minns dig (rang ${minne.rang.toFixed(2).replace(".",",")})${
-        typeof minne.sistaForm==="number"?` · dagsform senast ${minne.sistaForm.toFixed(2).replace(".",",")}`:""}.</div>`
-        :`<div class="dim" style="font-size:12px;margin-top:8px">Första gången ni möts.</div>`}
+      ${minne.pass>0?`<div class="dim" style="font-size:12px;margin-top:8px">${S("tilldel.minne",
+        `Ni har ridit ${minne.pass} pass ihop — ${h.namn} minns dig (rang ${dec(minne.rang)})${form}.`,
+        minne.pass,h.namn,dec(minne.rang),form)}</div>`
+        :`<div class="dim" style="font-size:12px;margin-top:8px">${S("tilldel.forsta_mote","Första gången ni möts.")}</div>`}
     </div>
   </div>
-  ${egenheter.map(e=>`<div class="note bad">${h.namn} ${e}</div>`).join("")}
-  ${rehab?`<div class="note" style="font-size:13px"><b class="gold">Vägen tillbaka:</b> ${h.namn} är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren.</div>`:""}
-  ${trott?`<div class="note" style="font-size:13px">${h.namn} gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen.</div>`:""}
-  <p class="dim" style="font-size:13.5px">Du väljer inte häst på en ridskola. Ridläraren tilldelar —
-  att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.</p>
+  ${egenheter.map(e=>`<div class="note bad">${e}</div>`).join("")}
+  ${rehab?`<div class="note" style="font-size:13px"><b class="gold">${S("tilldel.rehab_rubrik","Vägen tillbaka:")}</b> ${S("tilldel.rehab",`${h.namn} är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren.`,h.namn)}</div>`:""}
+  ${trott?`<div class="note" style="font-size:13px">${S("tilldel.trott",`${h.namn} gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen.`,h.namn)}</div>`:""}
+  <p class="dim" style="font-size:13.5px">${S("tilldel.regel","Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.")}</p>
   <div class="btnrow">
     <button class="btn" id="bGroom">${hastAnvisning(h.namn).kort}</button>
-    <button class="btn ghost" id="bAnnan">Fråga om en annan häst</button>
+    <button class="btn ghost" id="bAnnan">${S("tilldel.annan","Fråga om en annan häst")}</button>
   </div>`);
   /* Repliken läser PLATSEN (PO 2026-09-06). Den sa förut alltid "går i
      hagen ... ta grimman och hämta honom", oavsett var hästen faktiskt
@@ -197,12 +204,15 @@ function visaTilldelning(){
      till hagen efter att uppgiftspanelen hade rättats. */
   document.getElementById("bGroom").onclick=()=>{overlay(false);
     const a=hastAnvisning(h.namn);
+    const tacke=G.vader&&G.vader.tacke;
     saga(G.hastPlats==="box"
-      ? `${h.namn} står i sin box inne i stallet${G.vader&&G.vader.tacke?" — täcket hänger på boxdörren":""}. ${a.hur}`
-      : `${h.namn} går i hagen öster om stallet${G.vader&&G.vader.tacke?" — med täcke i det här vädret":""}. Ta grimman och hämta ${h.namn}.`,4);};
+      ? S("anvisning.star_i_box",`${h.namn} står i sin box inne i stallet${tacke?" — täcket hänger på boxdörren":""}. ${a.hur}`,
+          h.namn,tacke?S("anvisning.tacke_box"," — täcket hänger på boxdörren"):"",a.hur)
+      : S("anvisning.gar_i_hagen",`${h.namn} går i hagen öster om stallet${tacke?" — med täcke i det här vädret":""}. Ta grimman och hämta ${h.namn}.`,
+          h.namn,tacke?S("anvisning.tacke_hage"," — med täcke i det här vädret"):"",h.namn),4);};
   document.getElementById("bAnnan").onclick=()=>{G.seed++;visaTilldelning();
     setTimeout(()=>{const w=document.querySelector(".why");
-      if(w&&G.seed%3===0)w.textContent="”Nej. Du rider den du fått. Så fungerar det här.”";},50);};
+      if(w&&G.seed%3===0)w.textContent="”"+S("tilldel.nej","Nej. Du rider den du fått. Så fungerar det här.")+"”";},50);};
 }
 
 /* ── Skötseln — fyra handgrepp på en canvas ── */
@@ -454,52 +464,59 @@ function avslutaSkotsel(){
   },HORSES[G.hastId].forlatande,G.stallro);
   /* Individen: gårdagens skötsel sitter i kroppen, och en häst som
      gick lektion nyss är inte utvilad. */
+  /* Skärmens text på spelarens språk (#370). Svenskan står kvar som
+     reserv och är den text som stod här före ändringen; decimalkomma bara
+     på svenska. Regler och siffror är orörda. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const dec=(v,d)=>{const t=v.toFixed(d);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
   const m0=hastminne(G.hastId);
   const trott=m0.pass>0&&m0.sistaPassNr===SPAR.pass;
-  let igarRad="första passet på länge", vilaRad="utvilad";
+  let igarRad=S("skotres.igar_forsta","första passet på länge"), vilaRad=S("skotres.vila_utvilad","utvilad");
   if(typeof m0.sistaForm==="number"){
     res.dagsform=clamp(res.dagsform+(m0.sistaForm-0.66)*0.18,0,1);
-    igarRad=m0.sistaForm.toFixed(2).replace(".",",")
-      +(m0.sistaForm>=0.72?" — det sitter i":m0.sistaForm<0.55?" — slarvet sitter i":"");
+    const f=dec(m0.sistaForm,2);
+    igarRad=m0.sistaForm>=0.72?S("skotres.igar_sitter",f+" — det sitter i",f)
+      :m0.sistaForm<0.55?S("skotres.igar_slarv",f+" — slarvet sitter i",f):f;
   }
-  if(trott){res.dagsform=clamp(res.dagsform-0.08,0,1);vilaRad="gick lektion nyss (−0,08)";}
+  if(trott){res.dagsform=clamp(res.dagsform-0.08,0,1);vilaRad=S("skotres.vila_trott","gick lektion nyss (−0,08)",dec(0.08,2));}
   /* Leran från hagen: spolad häst går att sköta, olerad gör det inte. */
-  let lerRad="torr efter hagen";
+  let lerRad=S("skotres.ler_torr","torr efter hagen");
   if(G.spolad>=0.8&&!G.lerig){res.dagsform=clamp(res.dagsform+0.03,0,1);
-    lerRad="avspolad i spiltan (+0,03)";}
+    lerRad=S("skotres.ler_spolad","avspolad i spiltan (+0,03)",dec(0.03,2));}
   else if(G.lerig){res.dagsform=clamp(res.dagsform-0.09,0,1);
     res.risker.push("lera_kvar");
-    lerRad="lera kvar på benen (−0,09)";
+    lerRad=S("skotres.ler_kvar","lera kvar på benen (−0,09)",dec(0.09,2));
+    res.omdomeId="lera";
     res.omdome="Du sköter ingen häst genom leran. Spola av benen i spiltan innan du borstar nästa gång.";}
   /* Fel utrustning räknades men kostade ingenting. Nu gör den det: varje
      vända tillbaka till sadelkammaren är en häst som står uppbunden och
      väntar, och det syns på dagsformen. Priset är litet — poängen är att
      misstaget inte glöms bort utan får ett skäl. */
-  let utrRad="rätt sadel och träns direkt";
+  let utrRad=S("skotres.utr_ratt","rätt sadel och träns direkt");
   if(G.felUtrustning>0){
     res.dagsform=clamp(res.dagsform-0.03*Math.min(G.felUtrustning,3),0,1);
-    utrRad=`fel utrustning ${G.felUtrustning} gång${G.felUtrustning>1?"er":""} `
-      +`(−${(0.03*Math.min(G.felUtrustning,3)).toFixed(2).replace(".",",")}) — `
-      +`hästen stod uppbunden och väntade`;
+    const n=G.felUtrustning, avdr=dec(0.03*Math.min(n,3),2);
+    utrRad=S(n>1?"skotres.utr_fel_flera":"skotres.utr_fel_en",
+      `fel utrustning ${n} gång${n>1?"er":""} (−${avdr}) — hästen stod uppbunden och väntade`,n,avdr);
   }
   /* Att komma rakt bakifrån skrämmer henne, och det sitter i hela
      passet. Det är den enda regeln på en ridskola som kan sluta illa. */
-  let gangRad="du gick fram där hästen kunde se dig";
+  let gangRad=S("skotres.gang_ok","du gick fram där hästen kunde se dig");
   if(visitSkrammd()){
     res.dagsform=clamp(res.dagsform-0.07,0,1);
     res.risker.push("skrammd_bakifran");
-    gangRad="du kom rakt bakifrån (−0,07) — hästen rycker till";
-  }else if(VIS.gang<0)gangRad="du gick rakt på utan att hälsa";
+    gangRad=S("skotres.gang_bakifran","du kom rakt bakifrån (−0,07) — hästen rycker till",dec(0.07,2));
+  }else if(VIS.gang<0)gangRad=S("skotres.gang_rakt","du gick rakt på utan att hälsa");
   /* Visiteringen ska löna sig, inte bara straffa. Hittade du något och
      sa till får hon en bättre dag — det är hela poängen med att titta. */
-  let visRad="inget att anmärka";
+  let visRad=S("skotres.vis_inget","inget att anmärka");
   if(visitMissat()){
     if(!res.risker.includes("missat_skav"))res.risker.push("missat_skav");
-    visRad=VIS.sedd.has(VIS.fynd)?"du såg det och lät det vara"
-      :"du hann inte gå igenom allt";
+    visRad=VIS.sedd.has(VIS.fynd)?S("skotres.vis_lat","du såg det och lät det vara")
+      :S("skotres.vis_hann","du hann inte gå igenom allt");
   }else if(VIS.fynd){
     res.dagsform=clamp(res.dagsform+0.05,0,1);
-    visRad="du hittade det och sa till (+0,05)";
+    visRad=S("skotres.vis_hittade","du hittade det och sa till (+0,05)",dec(0.05,2));
   }
   G.dagsform=res.dagsform;G.sadellage=res.sadellage;G.skotselRes=res;
   /* Skötseln ger hästkunskap. Måttet är dagsformen du lyckades lämna
@@ -520,36 +537,40 @@ function avslutaSkotsel(){
   if(typeof ridNollstallHjalp==="function")ridNollstallHjalp();
   initNPC();
   G.px=10;G.py=52;G.rikt=-Math.PI/2;
+  const hn=HORSES[G.hastId].namn;
+  /* Riskernas id visas som text; ett okänt id faller tillbaka på det
+     gamla sättet (understreck blir mellanslag). */
+  const riskTxt=id=>S("skotres.risk_"+id,id.replaceAll("_"," "));
   overlay(true,`
-  <span class="lbl">Ridläraren tittar på ${HORSES[G.hastId].namn}</span>
+  <span class="lbl">${S("skotres.lbl","Ridläraren tittar på "+hn,hn)}</span>
   <p class="humor">${humorText(G.hastId,G.humor)}</p>
-  <h1 style="margin-top:8px" ${res.dagsform<0.55?'class="red"':""}>”${res.omdome}”</h1>
+  <h1 style="margin-top:8px" ${res.dagsform<0.55?'class="red"':""}>”${res.omdomeId?S("skotres.omd_"+res.omdomeId,res.omdome):res.omdome}”</h1>
   <table><tbody>
-    <tr><td>Dagsform</td><td class="num">${res.dagsform.toFixed(2).replace(".",",")}</td></tr>
-    <tr><td>Sadelläge</td><td class="num">${res.sadellage.toFixed(2).replace(".",",")}</td></tr>
-    <tr><td>Risker under lektionen</td><td class="num">${res.risker.length?res.risker.join(", ").replaceAll("_"," "):"inga"}</td></tr>
-    <tr><td>Gårdagens dagsform</td><td class="num">${igarRad}</td></tr>
-    <tr><td>Vila</td><td class="num">${vilaRad}</td></tr>
-    <tr><td>Benen efter hagen</td><td class="num">${lerRad}</td></tr>
-    <tr><td>Utrustningen</td><td class="num">${utrRad}</td></tr>
-    <tr><td>Framgången till hästen</td><td class="num">${gangRad}</td></tr>
-    <tr><td>Visiteringen</td><td class="num">${visRad}</td></tr>
-    <tr><td>Boxen mockad</td><td class="num">${Math.round(sys.mockat*100)} %</td></tr>
-    <tr><td>Fodrat efter schema</td><td class="num">${Math.round(sys.fodrat*100)} %</td></tr>
-    <tr><td>Stallro</td><td class="num">${G.stallro.toFixed(2).replace(".",",")}</td></tr>
-    <tr><td>Tid i stallet</td><td class="num">${Math.round(tid)} s</td></tr>
+    <tr><td>${S("skotres.dagsform","Dagsform")}</td><td class="num">${dec(res.dagsform,2)}</td></tr>
+    <tr><td>${S("skotres.sadellage","Sadelläge")}</td><td class="num">${dec(res.sadellage,2)}</td></tr>
+    <tr><td>${S("skotres.risker","Risker under lektionen")}</td><td class="num">${res.risker.length?res.risker.map(riskTxt).join(", "):S("skotres.inga","inga")}</td></tr>
+    <tr><td>${S("skotres.igar","Gårdagens dagsform")}</td><td class="num">${igarRad}</td></tr>
+    <tr><td>${S("skotres.vila","Vila")}</td><td class="num">${vilaRad}</td></tr>
+    <tr><td>${S("skotres.benen","Benen efter hagen")}</td><td class="num">${lerRad}</td></tr>
+    <tr><td>${S("skotres.utrustning","Utrustningen")}</td><td class="num">${utrRad}</td></tr>
+    <tr><td>${S("skotres.framgang","Framgången till hästen")}</td><td class="num">${gangRad}</td></tr>
+    <tr><td>${S("skotres.visitering","Visiteringen")}</td><td class="num">${visRad}</td></tr>
+    <tr><td>${S("skotres.mockad","Boxen mockad")}</td><td class="num">${Math.round(sys.mockat*100)} %</td></tr>
+    <tr><td>${S("skotres.fodrat","Fodrat efter schema")}</td><td class="num">${Math.round(sys.fodrat*100)} %</td></tr>
+    <tr><td>${S("skotres.stallro","Stallro")}</td><td class="num">${dec(G.stallro,2)}</td></tr>
+    <tr><td>${S("skotres.tid","Tid i stallet")}</td><td class="num">${Math.round(tid)} s</td></tr>
   </tbody></table>
   ${sys.mockat<0.99||sys.fodrat<0.99?`<div class="note bad" style="font-size:13px">${
-    sys.mockat<0.99?"Boxen är inte färdigmockad. ":""}${
-    sys.fodrat<0.99?"Fodringen stämmer inte med schemat. ":""}Det sänker stallron — hästen känner av oredan.</div>`:""}
-  <p class="dim" style="font-size:13.5px">Dagsformen skalar hela avsprångskvaliteten i hoppningen,
-  och sadelläget sätter tak på lösgjordheten. Det är därför de tjugo minuterna före lektionen finns.</p>
-  <div class="btnrow"><button class="btn" id="bLek">Led ${HORSES[G.hastId].namn} ut till lektionen</button></div>`);
+    sys.mockat<0.99?S("skotres.ej_mockat","Boxen är inte färdigmockad. "):""}${
+    sys.fodrat<0.99?S("skotres.ej_fodrat","Fodringen stämmer inte med schemat. "):""}${S("skotres.oreda","Det sänker stallron — hästen känner av oredan.")}</div>`:""}
+  <p class="dim" style="font-size:13.5px">${S("skotres.varfor","Dagsformen skalar hela avsprångskvaliteten i hoppningen, och sadelläget sätter tak på lösgjordheten. Det är därför de tjugo minuterna före lektionen finns.")}</p>
+  <div class="btnrow"><button class="btn" id="bLek">${S("skotres.led_ut","Led "+hn+" ut till lektionen",hn)}</button></div>`);
   document.getElementById("bLek").onclick=()=>{overlay(false);
     G.hastPlats="leds";VD.spår.length=0;
     const gIdx=GRUPPSTEGE.indexOf(G.grupp);
-    saga("Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan"+
-      (gIdx>=5?" — eller sitta upp för uteritt på skogsstigen.":"."),4.5);};
+    saga(gIdx>=5
+      ?S("skotres.saga_ut_skog","Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan — eller sitta upp för uteritt på skogsstigen.")
+      :S("skotres.saga_ut","Led hästen ut. I dag kan ni ta lektionen i ridhuset eller rida fritt på utebanan."),4.5);};
 }
 
 /* ── Resultatet ── */
@@ -660,20 +681,27 @@ function visaResultat(dom){
   const inv=Object.values(G.betyg);
   const snitt=inv.length?inv.reduce((a,b)=>a+b,0)/inv.length:0;
   const P=G.passRes||{forv:Skala.FORVANTAN[G.grupp]??0.55,godkand:false,uppflyttad:false,
-    gruppNamn:GRUPPNAMN[G.grupp]||G.grupp,poang:0};
+    gruppNamn:gruppNamn(G.grupp),poang:0};
   const forv=P.forv;
   const radNamn=k=>{const m=(G.lektion||[]).find(x=>x.id===k);return m?m.namn:k;};
+  /* Skärmens text på spelarens språk (#368). Svenskan står kvar som
+     reserv och är den text som stod här före ändringen; decimalkomma bara
+     på svenska. Momentens och gruppernas namn står kvar på svenska, som
+     på tävlingens resultatskärm. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const dec=(v,d)=>{const t=v.toFixed(d);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
   let momRows="";
-  for(const k in G.betyg)momRows+=`<tr><td>${radNamn(k)}</td><td class="num">${G.betyg[k].toFixed(2).replace(".",",")}</td></tr>`;
-  const domRows=dom.protokoll.map(r=>`<li>${r}</li>`).join("");
-  const omdome= P.uppflyttad?`Det där satt. Från och med nästa vecka rider du i ${P.gruppNamn}.`
-    : dom.utesluten?`Det blev inte er dag. ${h.namn} förtjänade en lugnare ritt — vi tar det igen nästa vecka.`
-    : !G.hadeBana?(snitt>=forv?`Bra ridet. Ridningen håller för din grupp — fortsätt så.`
-      :`Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken.`)
-    : dom.totalfel===0&&snitt>=forv?`Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.`
-    : dom.totalfel===0?`Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.`
-    : snitt>=forv?`${dom.totalfel} fel, men ridningen håller. Felen försvinner när distanserna sätter sig.`
-    : `${dom.totalfel} fel. Titta mindre på hindret och mer på vägen dit.`;
+  for(const k in G.betyg)momRows+=`<tr><td>${radNamn(k)}</td><td class="num">${dec(G.betyg[k],2)}</td></tr>`;
+  const domRows=(dom.rader||dom.protokoll.map(sv=>({sv})))
+    .map(r=>`<li>${typeof domRad==="function"?domRad(r):r.sv}</li>`).join("");
+  const omdome= P.uppflyttad?S("lekres.uppflyttad",`Det där satt. Från och med nästa vecka rider du i ${P.gruppNamn}.`,P.gruppNamn)
+    : dom.utesluten?S("lekres.ute",`Det blev inte er dag. ${h.namn} förtjänade en lugnare ritt — vi tar det igen nästa vecka.`,h.namn)
+    : !G.hadeBana?(snitt>=forv?S("lekres.bra","Bra ridet. Ridningen håller för din grupp — fortsätt så.")
+      :S("lekres.vidare","Vi jobbar vidare. Snittet nådde inte gruppens förväntan idag — läs övningarna i träningsboken."))
+    : dom.totalfel===0&&snitt>=forv?S("lekres.felfri_upp","Felfritt, och du red vägen — inte hindren. Jag flyttar upp dig en grupp efter jul.")
+    : dom.totalfel===0?S("lekres.felfri_stokig","Felfritt! Men ridningen mellan hindren var stökigare än resultatet. Vi jobbar vidare där.")
+    : snitt>=forv?S("lekres.fel_haller",`${dom.totalfel} fel, men ridningen håller. Felen försvinner när distanserna sätter sig.`,dom.totalfel)
+    : S("lekres.fel",`${dom.totalfel} fel. Titta mindre på hindret och mer på vägen dit.`,dom.totalfel);
   /* P3: ritten i huvudvägen bedömer inga moment. Då visas inget snitt,
      ingen momenttabell och ingen uppflyttningsrad — bara att passet är
      klart. Sammanfattningen, eftervården i ordning och «Passet är klart»
@@ -683,7 +711,7 @@ function visaResultat(dom){
   const egen=p3&&G.efter?Efter.egenAndel(G.efter):0;
   const nasta=p3&&typeof Lektionsmeny!=="undefined"?Lektionsmeny.nastaPass():null;
   overlay(true,`
-  <span class="lbl">${p3?tSpr(P.sparat?"hud.passet_sparat":"hud.passet_osparat"):"Efter lektionen"}</span>
+  <span class="lbl">${p3?tSpr(P.sparat?"hud.passet_sparat":"hud.passet_osparat"):S("lekres.lbl","Efter lektionen")}</span>
   <h1 style="margin-top:8px">”${p3?tSpr("hud.bra_jobbat"):omdome}”</h1>
   ${nasta?`<p class="note" id="nastaPass">${nasta}</p>`:""}
   ${p3&&G.efter?`<p class="note" id="efterUtfall" style="font-size:14px">${
@@ -691,31 +719,32 @@ function visaResultat(dom){
   ${p3?"":detaljer}
   <div style="display:${p3?"none":"grid"};grid-template-columns:1fr 1fr;gap:22px;margin-top:10px">
     <div>
-      ${G.hadeBana?`<div class="lbl" style="margin-bottom:6px">Protokoll — bedömning A, låg klass</div>
+      ${G.hadeBana?`<div class="lbl" style="margin-bottom:6px">${S("lekres.prot","Protokoll — bedömning A, låg klass")}</div>
       <ul style="font-size:13px;font-family:'IBM Plex Mono',monospace;line-height:1.7">${domRows||"<li>—</li>"}</ul>
       <table><tbody>
-        <tr><td>Hinderfel</td><td class="num">${dom.hinderfel}</td></tr>
-        <tr><td>Tid</td><td class="num">${dom.tid.toFixed(1).replace(".",",")} s</td></tr>
-        <tr><td>Resultat</td><td class="num">${dom.utesluten?"UTESLUTEN":dom.totalfel+" fel"}</td></tr>
+        <tr><td>${S("lekres.hinderfel","Hinderfel")}</td><td class="num">${dom.hinderfel}</td></tr>
+        <tr><td>${S("lekres.tid","Tid")}</td><td class="num">${dec(dom.tid,1)} s</td></tr>
+        <tr><td>${S("lekres.resultat","Resultat")}</td><td class="num">${dom.utesluten?S("lekres.utesluten","UTESLUTEN"):S("lekres.antal_fel",dom.totalfel+" fel",dom.totalfel)}</td></tr>
       </tbody></table>`
-      :`<div class="lbl" style="margin-bottom:6px">Dagens lektion — ${GRUPPNAMN[P.riddenGrupp||G.grupp]||G.grupp}${
-        {utebana:" · uteridbanan",stig:" · uteritt på skogsstigen"}[G.plats]||""}</div>
+      :`<div class="lbl" style="margin-bottom:6px">${S("lekres.dagens","Dagens lektion — "+gruppNamn(P.riddenGrupp||G.grupp),gruppNamn(P.riddenGrupp||G.grupp))}${
+        {utebana:S("lekres.plats_utebana"," · uteridbanan"),stig:S("lekres.plats_stig"," · uteritt på skogsstigen")}[G.plats]||""}</div>
       <ul style="font-size:13px;line-height:1.8">${(G.lektion||[]).map(m=>`<li>${m.namn}</li>`).join("")}</ul>
-      <p class="dim" style="font-size:12.5px">Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.</p>`}
+      <p class="dim" style="font-size:12.5px">${S("lekres.hopp_forst","Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.")}</p>`}
     </div>
     <div>
-      <div class="lbl" style="margin-bottom:6px">Inverkan per moment (förväntan ${P.riddenNamn||GRUPPNAMN[G.grupp]||G.grupp}: ${forv.toFixed(2).replace(".",",")})</div>
+      <div class="lbl" style="margin-bottom:6px">${S("lekres.inverkan",`Inverkan per moment (förväntan ${P.riddenNamn||gruppNamn(G.grupp)}: ${dec(forv,2)})`,P.riddenNamn||gruppNamn(G.grupp),dec(forv,2))}</div>
       <table><tbody>${momRows}
-        <tr><td><b style="color:var(--ink)">Snitt</b></td><td class="num" style="color:${snitt>=forv?"var(--ok)":"var(--crit)"}">${snitt.toFixed(2).replace(".",",")}</td></tr>
+        <tr><td><b style="color:var(--ink)">${S("lekres.snitt","Snitt")}</b></td><td class="num" style="color:${snitt>=forv?"var(--ok)":"var(--crit)"}">${dec(snitt,2)}</td></tr>
       </tbody></table>
-      ${P.uppflyttad?`<div class="note" style="font-size:14px"><b class="gold">UPPFLYTTAD.</b>
-        Du rider nu i <b>${P.gruppNamn}</b> — nya hästar väntar i rotationen.</div>`
+      ${P.uppflyttad?`<div class="note" style="font-size:14px"><b class="gold">${S("lekres.uppflyttad_rub","UPPFLYTTAD.")}</b>
+        ${S("lekres.uppflyttad_txt",`Du rider nu i <b>${P.gruppNamn}</b> — nya hästar väntar i rotationen.`,`<b>${P.gruppNamn}</b>`)}</div>`
         :`<div class="note" style="font-size:13px">${P.godkand
-          ?`Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: <b class="gold">${P.poang}/2</b>.`
-          :`Uppflyttning kräver snitt över gruppens förväntan (${forv.toFixed(2).replace(".",",")}) utan uteslutning. Just nu: ${P.poang}/2.`}</div>`}
-      ${P.skada?`<div class="note bad" style="font-size:13px">Efter lektionen visar ${h.namn} <b>${P.skada.namn}</b>.
-        ${HORSES[P.skada.hast]?HORSES[P.skada.hast].namn:"Hästen"} sätts på vila i ${P.skada.passKvar} pass — och första passet tillbaka blir bara skritt och trav.
-        Nästa gång: visitera och kratsa ordentligt <em>före</em> lektionen.</div>`:""}
+          ?S("lekres.godkant",`Godkänt pass — snittet höll gruppens förväntan. Uppflyttning: <b class="gold">${P.poang}/2</b>.`,`<b class="gold">${P.poang}/2</b>`)
+          :S("lekres.krav",`Uppflyttning kräver snitt över gruppens förväntan (${dec(forv,2)}) utan uteslutning. Just nu: ${P.poang}/2.`,dec(forv,2),`${P.poang}/2`)}</div>`}
+      ${P.skada?`<div class="note bad" style="font-size:13px">${S("lekres.skada",`Efter lektionen visar ${h.namn} <b>${P.skada.namn}</b>.`,h.namn,`<b>${P.skada.namn}</b>`)}
+        ${S("lekres.vila",`${HORSES[P.skada.hast]?HORSES[P.skada.hast].namn:"Hästen"} sätts på vila i ${P.skada.passKvar} pass — och första passet tillbaka blir bara skritt och trav.`,
+          HORSES[P.skada.hast]?HORSES[P.skada.hast].namn:S("lekres.hasten","Hästen"),P.skada.passKvar)}
+        ${S("lekres.visitera","Nästa gång: visitera och kratsa ordentligt <em>före</em> lektionen.",`<em>${S("lekres.fore","före")}</em>`)}</div>`:""}
     </div>
   </div>
   <div class="btnrow">

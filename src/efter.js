@@ -27,7 +27,14 @@ const PASS={aktiv:false, klart:false};
 
 /* Ett tal som procent med tecken, för de små deltamärkena. */
 function pTecken(x){ return (x>=0?"+":"−")+Math.abs(Math.round(x)); }
-function kommatal(x,d){ return x.toFixed(d===undefined?2:d).replace(".",","); }
+/* Decimaltecknet följer spelarens språk: komma på svenska, punkt på
+   engelska. Skärmens text går genom språkkanonen (#374); svenskan är
+   reserven om kanonen saknas. */
+function kommatal(x,d){
+  const t=x.toFixed(d===undefined?2:d);
+  return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");
+}
+function eS(nyckel,sv,...a){ return typeof tSpr==="function"?tSpr(nyckel,...a):sv; }
 
 /* ── Skötseln, före ritten ────────────────────────────────────────
    Hästkunskapen växer när du sköter henne, alltså innan passet börjar.
@@ -112,28 +119,30 @@ function efterHastRader(){
 
   rad.push({txt:(typeof humorText==="function")
     ? humorText(PASS.hastId,PASS.humorFore)
-    : `${namn} kom ut i stallgången.`, ton:"in"});
+    : eS("efter.kom_ut",`${namn} kom ut i stallgången.`,namn), ton:"in"});
 
   const dSp=(PASS.spanningFore??0)-(PASS.spanningSlut??0);
+  const spF=kommatal(PASS.spanningFore??0), spS=kommatal(PASS.spanningSlut??0);
   if(dSp>0.08)
-    rad.push({txt:`Spänningen sjönk från ${kommatal(PASS.spanningFore)} till `
-      +`${kommatal(PASS.spanningSlut)} under passet. Det är du som fick ned den.`,
+    rad.push({txt:eS("efter.sp_sjonk",`Spänningen sjönk från ${spF} till ${spS} under passet. `
+      +`Det är du som fick ned den.`,spF,spS),
       ton:"bra", tal:pTecken(-dSp*100)});
   else if(dSp<-0.08)
-    rad.push({txt:`Spänningen steg från ${kommatal(PASS.spanningFore)} till `
-      +`${kommatal(PASS.spanningSlut)}. Nästa gång: sakta ned innan hästen hinner låsa sig.`,
+    rad.push({txt:eS("efter.sp_steg",`Spänningen steg från ${spF} till ${spS}. `
+      +`Nästa gång: sakta ned innan hästen hinner låsa sig.`,spF,spS),
       ton:"dalig", tal:pTecken(-dSp*100)});
   else
-    rad.push({txt:`Spänningen låg still kring ${kommatal(PASS.spanningSlut)}.`, ton:"in"});
+    rad.push({txt:eS("efter.sp_still",`Spänningen låg still kring ${spS}.`,spS), ton:"in"});
 
+  /* Raderna sa «Hon» om vilken häst som helst, även valacker. Nu står
+     hästens namn (ordvalsregeln i tools/sprakgrind.mjs). */
   const dL=(PASS.losgjordSlut??0)-(PASS.losgjordFore??0);
+  const lgF=kommatal(PASS.losgjordFore??0), lgS=kommatal(PASS.losgjordSlut??0);
   if(dL>0.06)
-    rad.push({txt:`Lösgjordheten gick ${kommatal(PASS.losgjordFore)} → `
-      +`${kommatal(PASS.losgjordSlut)}. Hon släppte ryggen.`,
+    rad.push({txt:eS("efter.lg_upp",`Lösgjordheten gick ${lgF} → ${lgS}. ${namn} släppte ryggen.`,lgF,lgS,namn),
       ton:"bra", tal:pTecken(dL*100)});
   else if(dL<-0.06)
-    rad.push({txt:`Lösgjordheten föll ${kommatal(PASS.losgjordFore)} → `
-      +`${kommatal(PASS.losgjordSlut)}. Hon höll emot mot slutet.`,
+    rad.push({txt:eS("efter.lg_ned",`Lösgjordheten föll ${lgF} → ${lgS}. ${namn} höll emot mot slutet.`,lgF,lgS,namn),
       ton:"dalig", tal:pTecken(dL*100)});
 
   /* Relationen. Den rör sig av både ridningen och skötseln, och priset
@@ -141,19 +150,25 @@ function efterHastRader(){
   const P=G.passRes||{};
   if(typeof P.rangEfter==="number"&&typeof P.rangFore==="number"){
     const d=P.rangEfter-P.rangFore;
+    const rE=kommatal(P.rangEfter);
     if(d>0.004)
-      rad.push({txt:`Hon minns passet. Förtroendet er emellan steg till `
-        +`${kommatal(P.rangEfter)}.`, ton:"bra", tal:pTecken(d*100)});
+      rad.push({txt:eS("efter.rang_upp",`${namn} minns passet. Förtroendet er emellan steg till ${rE}.`,namn,rE),
+        ton:"bra", tal:pTecken(d*100)});
     else if(d<-0.004)
-      rad.push({txt:`Förtroendet sjönk till ${kommatal(P.rangEfter)}. `
-        +`Det byggs långsamt och tappas fort — som hos människor.`,
+      rad.push({txt:eS("efter.rang_ned",`Förtroendet sjönk till ${rE}. `
+        +`Det byggs långsamt och tappas fort — som hos människor.`,rE),
         ton:"dalig", tal:pTecken(d*100)});
   }
 
   const risker=(PASS.skotselRes&&PASS.skotselRes.risker)||[];
-  if(risker.length)
-    rad.push({txt:`Du lämnade ${risker.join(" och ").replaceAll("_"," ")} i morse. `
-      +`Det följer med till imorgon.`, ton:"dalig"});
+  if(risker.length){
+    /* Riskernas namn är skötselskärmens (skotres.risk_*), så de stavas
+       likadant på båda skärmarna. */
+    const lista=risker.map(id=>eS("skotres.risk_"+id,String(id).replaceAll("_"," ")))
+      .join(" "+eS("efter.och","och")+" ");
+    rad.push({txt:eS("efter.lamnade",`Du lämnade ${lista} i morse. Det följer med till imorgon.`,lista),
+      ton:"dalig"});
+  }
 
   return rad;
 }
@@ -167,6 +182,8 @@ const VARFOR={
   kansla:"Du fick ned hästens spänning medan du red. Det är timing.",
   skotsel:"Skötseln i morse höll måttet.",
 };
+/* Svenskan ovan är reserven; skärmen läser efter.varfor_* och
+   efter.fard_* ur kanonen. */
 function efterDuRader(){
   const rad=[];
   if(!PASS.fardFore||!PASS.fardEfter)return rad;
@@ -178,8 +195,8 @@ function efterDuRader(){
   for(const k of (typeof FARDIGHETER!=="undefined"?FARDIGHETER:[])){
     const d=(efter[k.id]??0)-(fore[k.id]??0);
     if(d<0.004)continue;
-    rad.push({namn:k.namn, id:k.id, fore:fore[k.id], efter:efter[k.id],
-      txt:VARFOR[k.id]||k.text, tal:pTecken(d*100)});
+    rad.push({namn:eS("efter.fard_"+k.id,k.namn), id:k.id, fore:fore[k.id], efter:efter[k.id],
+      txt:VARFOR[k.id]?eS("efter.varfor_"+k.id,VARFOR[k.id]):k.text, tal:pTecken(d*100)});
   }
   return rad;
 }
@@ -242,9 +259,9 @@ function efterPassHTML(){
         +`<u style="left:${(r.fore*100).toFixed(1)}%"></u></span>`
         +`<span class="eTal upp">${r.tal}</span>`
         +`<span class="eTxt">${r.txt}</span>`,"vaxte")).join("")
-    : rad(`<span class="eTxt">Ingenting växte den här gången. `
-        +`Färdigheter växer inte medan hästen är spänd över 0,70 — `
-        +`då lär man sig fel saker.</span>`,"in");
+    : rad(`<span class="eTxt">${eS("efter.inget_vaxte","Ingenting växte den här gången. "
+        +"Färdigheter växer inte medan hästen är spänd över 0,70 — "
+        +"då lär man sig fel saker.")}</span>`,"in");
 
   /* Ridlärarens omdöme om dagens tema. Står först i den breda spalten,
      före siffrorna: det är hennes lektion man just ridit, och det är
@@ -254,17 +271,21 @@ function efterPassHTML(){
   const omd=(typeof lararOmdome==="function")?lararOmdome():"";
   let loftet=omd?`<p class="eLofte eRad" style="--i:${i++}">${omd}</p>`:"";
   if(L){
-    const bitar=[];
-    bitar.push(`<b>${L.hamtningar}</b> gånger fick du hämta hem hästen`
-      +(L.tidUte>2?`, och ${Math.round(L.tidUte)} sekunder red du utanför tempobandet`:""));
-    let txt=bitar.join("")+".";
-    if(L.nyborjare&&L.nyborjare>L.hamtningar)
-      txt+=` Samma häst, samma dag, utan din sits och känsla: ungefär `
-        +`<b>${L.nyborjare}</b>.`;
-    if(L.nasta)
-      txt+=` Nästa pass, med det du lärde dig idag: ungefär <b>${L.nasta}</b>.`;
-    if(L.amplitud)
-      txt+=` Handen får darra <b>${L.amplitud} %</b> mer innan mjukheten faller.`;
+    const hN=`<b>${L.hamtningar}</b>`, ute=Math.round(L.tidUte);
+    let txt=eS("efter.hamtningar",`${hN} gånger fick du hämta hem hästen`,hN)
+      +(L.tidUte>2?eS("efter.utanfor",`, och ${ute} sekunder red du utanför tempobandet`,ute):"")+".";
+    if(L.nyborjare&&L.nyborjare>L.hamtningar){
+      const b=`<b>${L.nyborjare}</b>`;
+      txt+=" "+eS("efter.nyborjare",`Samma häst, samma dag, utan din sits och känsla: ungefär ${b}.`,b);
+    }
+    if(L.nasta){
+      const b=`<b>${L.nasta}</b>`;
+      txt+=" "+eS("efter.nasta",`Nästa pass, med det du lärde dig idag: ungefär ${b}.`,b);
+    }
+    if(L.amplitud){
+      const b=`<b>${L.amplitud} %</b>`;
+      txt+=" "+eS("efter.amplitud",`Handen får darra ${b} mer innan mjukheten faller.`,b);
+    }
     loftet+=`<p class="eLofte eRad" style="--i:${i++}">${txt}</p>`;
   }
 
@@ -272,17 +293,20 @@ function efterPassHTML(){
      försvinna. Annars undrar spelaren nästa gång varför hästen plötsligt
      är sämre. */
   if(G.forberettPass)
-    loftet+=`<p class="eLofte eRad" style="--i:${i++}">Idag hade ridläraren `
-      +`gjort i ordning ${h.namn} åt dig. <b>Nästa gång gör du det själv</b> — `
-      +`visitera, rykta, kratsa och sadla. Det du gör där avgör hur hästen går.</p>`;
+    loftet+=`<p class="eLofte eRad" style="--i:${i++}">`
+      +eS("efter.forberett",`Idag hade ridläraren gjort i ordning ${h.namn} åt dig.`,h.namn)
+      +` <b>${eS("efter.sjalv","Nästa gång gör du det själv")}</b> `
+      +eS("efter.sjalv_hur","— visitera, rykta, kratsa och sadla. Det du gör där avgör hur hästen går.")
+      +`</p>`;
 
   return `<div class="efterPass" id="efterPass">
     <div class="eKol">
-      <div class="lbl">${h.namn} idag</div>
+      <div class="lbl">${eS("efter.idag",h.namn+" idag",h.namn)}</div>
       <ul class="eLista">${hastLi}</ul>
     </div>
     <div class="eKol">
-      <div class="lbl">${(typeof jagNamn==="function"?jagNamn():"Du")} växte</div>
+      <div class="lbl">${(()=>{const j=typeof jagVisaNamn==="function"?jagVisaNamn():eS("efter.du","Du");
+        return eS("efter.vaxte",j+" växte",j);})()}</div>
       <ul class="eLista">${duLi}</ul>
     </div>
     <div class="eBred">${loftet}</div>
