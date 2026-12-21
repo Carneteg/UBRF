@@ -203,4 +203,11 @@ teorisalens vägg (en anatomisk hästplansch och «Hästens förutsättningar f�
 De är 128 och 256 pixlar och texten går knappt att läsa, men planschernas motiv är
 någon annans tryck, och klubbens samtycke gäller klubbens lokaler, inte förlagets
 bild. [antagande] Det ändrar inget i steg 4b; texturerna stannar enligt planen.
-Frågan är Tobias: behålla, eller byta mot egna planschmotiv.
+**Tobias beslut 2026-12-21.** Byt båda planscherna mot egna illustrationer.
+
+De två JPEG-filerna innehåller nu en stående fux och en svart häst i rörelse.
+Motiven är skapade för spelet utan fotoförlaga. De föreställer inga specifika
+individer. De kvadratiska texturerna visas på de befintliga tavlorna i 4:3.
+Fotogeneratorn hanterar inte längre planscherna. Av de 17 granskade
+fototexturerna återstår därför 15. De tio jämförelsebilderna ovan hanteras
+fortfarande separat.

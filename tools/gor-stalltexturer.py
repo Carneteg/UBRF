@@ -146,22 +146,8 @@ MATERIAL += [
      "vad": "ridhusklubbens plastgolv (INTERIORYTOR.ridhusEntre, struktur)"},
 ]
 
-# TEORISALENS PLANSCHER (Tobias 2026-12-06: «gör … tavlorna också»). En
-# plansch är ett platt tryck: det som gör den lik är motivet, och det kan
-# varken en målad ruta eller Tripo återge. Därför rätas fotots två
-# planscher upp, med ramen, och läggs som bild på tavlans framsida. Inga
-# sömlösa kanter och ingen färgjustering ("bild"). stall-inne-04 har enligt
-# manifestet inga personer, skyltar eller läsbara namn.
-MATERIAL += [
-    {"fil": "plansch-1.jpg", "kalla": STALL + "stall-inne-04-teorisalen.jpg",
-     "quad": [(1365, 438), (1505, 392), (1501, 762), (1365, 702)],
-     "storlek": (128, 128), "bild": True,
-     "vad": "teorisalens vänstra plansch med ramen (muskelhästen)"},
-    {"fil": "plansch-2.jpg", "kalla": STALL + "stall-inne-04-teorisalen.jpg",
-     "quad": [(1522, 392), (1843, 350), (1823, 912), (1521, 782)],
-     "storlek": (256, 256), "bild": True,
-     "vad": "teorisalens högra plansch med ramen («Hästens förutsättningar för arbete»)"},
-]
+# Teorisalens två planscher är egna illustrationer. De ingår inte i
+# MATERIAL så att en omkörning bevarar både bilderna och deras källrader.
 
 
 def los(a, b):
@@ -272,17 +258,13 @@ def main():
     for m in MATERIAL:
         orig = Image.open(referensfil(m["kalla"])).convert("RGB")
         r = perspektiv(orig, m["quad"], m["storlek"])
-        if m.get("bild"):
-            fotomedel = tuple(int(v) for v in r.resize((1, 1), Image.BOX).getpixel((0, 0)))
-            m = {**m, "kort": "som fotot"}
-        else:
-            r = utjamna(r)
-            if m.get("lodrat"):
-                r = lodrat(r, m["lodrat"])
-            if m.get("vagrat"):
-                r = lodrat(r.transpose(Image.Transpose.ROTATE_90), m["vagrat"], m.get("fog", 2.0)).transpose(Image.Transpose.ROTATE_270)
-            r = somlos(r)
-            r, fotomedel = till_kort(r, m["kort"])
+        r = utjamna(r)
+        if m.get("lodrat"):
+            r = lodrat(r, m["lodrat"])
+        if m.get("vagrat"):
+            r = lodrat(r.transpose(Image.Transpose.ROTATE_90), m["vagrat"], m.get("fog", 2.0)).transpose(Image.Transpose.ROTATE_270)
+        r = somlos(r)
+        r, fotomedel = till_kort(r, m["kort"])
         mal = UT / m["fil"]
         r.save(mal, "JPEG", quality=85, optimize=True)
         storlek = mal.stat().st_size
