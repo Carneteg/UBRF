@@ -4981,6 +4981,134 @@ Sprak.text = {
 		sv = "vinröd",
 		en = "burgundy",
 	},
+	["egenskap.balans_namn"] = {
+		sv = "Balans och kärnstyrka",
+		en = "Balance and core strength",
+	},
+	["egenskap.balans_kort"] = {
+		sv = "Grunden i sadeln",
+		en = "The foundation in the saddle",
+	},
+	["egenskap.balans_effekt"] = {
+		sv = "Hästen glider mindre ifrån dig, och du hittar tillbaka snabbare efter ett ryck.",
+		en = "The horse drifts away from you less, and you recover faster after a jolt.",
+	},
+	["egenskap.balans_varfor"] = {
+		sv = "Allt du gör i sadeln börjar i kärnan. Är du obalanserad känner hästen det omedelbart och kompenserar för dina viktförskjutningar — det påverkar hästens rörelser och kan göra ont över tid.",
+		en = "Everything you do in the saddle starts in your core. If you are unbalanced the horse feels it at once and compensates for your shifts in weight — it affects the horse's movement and can hurt over time.",
+	},
+	["egenskap.oberoende_namn"] = {
+		sv = "Oberoende sits",
+		en = "Independent seat",
+	},
+	["egenskap.oberoende_kort"] = {
+		sv = "Hand, ben och sits var för sig",
+		en = "Hands, legs and seat each on their own",
+	},
+	["egenskap.oberoende_effekt"] = {
+		sv = "Hästen blir mindre spänd av dig. Du tynger inte hästen framåt.",
+		en = "The horse gets less tense because of you. You don't weigh the horse down at the front.",
+	},
+	["egenskap.oberoende_varfor"] = {
+		sv = "En stark kärna ger en oberoende sits: händer, ben och sits kan arbeta separat utan att du tappar balansen. Utan den ger varje benrörelse också ett handutslag, och hästen får två besked när du menade ett.",
+		en = "A strong core gives you an independent seat: hands, legs and seat can work separately without you losing your balance. Without it every leg aid also jerks your hand, and the horse gets two messages when you meant one.",
+	},
+	["egenskap.timing_namn"] = {
+		sv = "Timing",
+		en = "Timing",
+	},
+	["egenskap.timing_kort"] = {
+		sv = "Rätt ögonblick, inte rätt kraft",
+		en = "The right moment, not the right force",
+	},
+	["egenskap.timing_effekt"] = {
+		sv = "Halvhalten får ett bredare tidsfönster och gesten får vara mindre.",
+		en = "The half-halt gets a wider window of time, and the gesture can be smaller.",
+	},
+	["egenskap.timing_varfor"] = {
+		sv = "Hästar lever i nuet. Ber du om en galoppövergång precis när yttre bakbenet är på väg att ta steget talar du deras språk; dålig timing skapar förvirring, för hästen står inte rätt för att göra det du ber om.",
+		en = "Horses live in the moment. If you ask for a canter transition just as the outside hind leg is about to step, you are speaking their language; bad timing creates confusion, because the horse isn't positioned to do what you ask.",
+	},
+	["egenskap.sjalvfortroende_namn"] = {
+		sv = "Självförtroende",
+		en = "Self-confidence",
+	},
+	["egenskap.sjalvfortroende_kort"] = {
+		sv = "Utan vårdslöshet",
+		en = "Without recklessness",
+	},
+	["egenskap.sjalvfortroende_effekt"] = {
+		sv = "Hästens spänning sjunker undan fortare när något skrämt hästen.",
+		en = "The horse's tension fades faster after a fright.",
+	},
+	["egenskap.sjalvfortroende_varfor"] = {
+		sv = "Självförtroende är inte oräddhet — det är att lita på sin förberedelse och känna sina gränser. Duktiga ryttare blir också nervösa; skillnaden är att de arbetar sig igenom nervositeten i stället för att bli paralyserade av den. Hästen känner skillnaden.",
+		en = "Self-confidence is not fearlessness — it is trusting your preparation and knowing your limits. Good riders get nervous too; the difference is that they work through the nerves instead of freezing up. The horse feels the difference.",
+	},
+	["egenskap.kansla_namn"] = {
+		sv = "Känsla och lyhördhet",
+		en = "Feel and sensitivity",
+	},
+	["egenskap.kansla_kort"] = {
+		sv = "Ditt sjätte sinne",
+		en = "Your sixth sense",
+	},
+	["egenskap.kansla_effekt"] = {
+		sv = "Du ser hästens spänning hela tiden, inte bara när den redan är för hög.",
+		en = "You see the horse's tension all the time, not just when it is already too high.",
+	},
+	["egenskap.kansla_varfor"] = {
+		sv = "Känsla är att märka vad som händer under dig — spänningen i ryggen, den lilla tvekan innan hästen skyggar. Det går inte att läsa sig till, men det går att träna: blunda i skritt och känn efter hur ryggen svänger och när varje bakben tar av.",
+		en = "Feel is noticing what is happening underneath you — the tension in the back, the small hesitation before the horse shies. You can't learn it from a book, but you can train it: close your eyes at the walk and feel how the back swings and when each hind leg pushes off.",
+	},
+	["egenskap.mjukhet_namn"] = {
+		sv = "Mjukhet",
+		en = "Softness",
+	},
+	["egenskap.mjukhet_kort"] = {
+		sv = "En förbindelse, inte ett grepp",
+		en = "A connection, not a grip",
+	},
+	["egenskap.mjukhet_effekt"] = {
+		sv = "Du får ta mer tygel innan hästen tolkar det som hårdhet.",
+		en = "You can take up more rein before the horse reads it as harshness.",
+	},
+	["egenskap.mjukhet_varfor"] = {
+		sv = "Hästar känner när en fluga landar på huden. Använder du kraft dämpar du hästens svarsförmåga med tiden; lätta, vältajmade hjälper som hästen knappt kan se skapar en villig partner.",
+		en = "Horses feel a fly landing on their skin. If you use force you dull the horse's responsiveness over time; light, well-timed aids the horse can barely see make a willing partner.",
+	},
+	["egenskap.larande_namn"] = {
+		sv = "Kontinuerligt lärande",
+		en = "Continuous learning",
+	},
+	["egenskap.larande_kort"] = {
+		sv = "Du slutar aldrig ta lektioner",
+		en = "You never stop taking lessons",
+	},
+	["egenskap.larande_effekt"] = {
+		sv = "Färdigheterna växer omkring en tiondel snabbare — men bara av pass som räknas.",
+		en = "Your skills grow about a tenth faster — but only from sessions that count.",
+	},
+	["egenskap.larande_varfor"] = {
+		sv = "De bästa ryttarna du känner tar fortfarande lektioner. Bra hästhantering är inget mål man når och sedan vilar på; varje ritt bär en lärdom om man är uppmärksam. Egenskapen ger dig ingenting gratis — den gör bara att det du faktiskt gör bra fastnar lite fortare.",
+		en = "The best riders you know still take lessons. Good horsemanship is not a goal you reach and then rest on; every ride carries a lesson if you pay attention. The trait gives you nothing for free — it just makes what you actually do well stick a little faster.",
+	},
+	["egenskap.pondus_namn"] = {
+		sv = "Pondus",
+		en = "Presence",
+	},
+	["egenskap.pondus_kort"] = {
+		sv = "Hästen följer när du leder",
+		en = "The horse follows when you lead",
+	},
+	["egenskap.pondus_effekt"] = {
+		sv = "En skygg häst blir mindre skygg av dig. Märks mest på de nervösa.",
+		en = "A spooky horse becomes less spooky with you. Most noticeable on the nervous ones.",
+	},
+	["egenskap.pondus_varfor"] = {
+		sv = "Rätt hantering är den viktigaste olycksförebyggande åtgärd som finns. Led i grimskaft med handen nära grimman, och låt hästen veta var du är.",
+		en = "Correct handling is the most important accident prevention there is. Lead on a lead rope with your hand close to the headcollar, and let the horse know where you are.",
+	},
 }
 
 --[[ Redovisad översättningsskuld: innehåll som är svenskt idag och
