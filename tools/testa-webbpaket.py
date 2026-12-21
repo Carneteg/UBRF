@@ -10,7 +10,8 @@ import shutil
 import tempfile
 
 ROT = Path(__file__).resolve().parents[1]
-bygg = runpy.run_path(str(ROT / "tools/bygg-webb.py"))["bygg"]
+verktyg = runpy.run_path(str(ROT / "tools/bygg-webb.py"))
+bygg = verktyg["bygg"]
 
 
 def krav_pa_stopp(rot, ut, skal):
@@ -52,6 +53,41 @@ with tempfile.TemporaryDirectory() as tmp:
             if post["rattighet"] == "ubrf-foto":
                 raw = (rot / "assets/textures" / post["fil"]).read_bytes()
                 assert base64.b64encode(raw).decode() not in html
+    # #342: bara i Netlify-bygget får en vanlig netlify.toml flyttas undan.
+    mal = rot / "dist" / "webb"
+    mal.mkdir(parents=True)
+    konfig = mal / "netlify.toml"
+    konfig.write_bytes(marker)
+    krav_pa_stopp(rot, mal, "Oväntat innehåll")
+    extra_netlify = mal / "extra.jpg"
+    extra_netlify.write_bytes(marker)
+    try:
+        verktyg["bygg_netlify"](rot)
+    except ValueError as exc:
+        assert "Oväntat innehåll" in str(exc)
+    else:
+        raise AssertionError("Extra fil släpptes igenom i Netlify-bygget")
+    assert konfig.read_bytes() == extra_netlify.read_bytes() == marker
+    extra_netlify.unlink()
+    for namn in ("okand.jpg", "index.html", "netlify.toml"):
+        hinder = mal / namn
+        if hinder == konfig:
+            konfig.unlink()
+        hinder.symlink_to(sida)
+        try:
+            verktyg["bygg_netlify"](rot)
+        except ValueError as exc:
+            assert "Oväntat innehåll" in str(exc)
+        else:
+            raise AssertionError(f"Länk släpptes igenom: {namn}")
+        assert hinder.is_symlink() and konfig.exists()
+        hinder.unlink()
+    konfig.write_bytes(marker)
+    verktyg["bygg_netlify"](rot)
+    assert list(mal.iterdir()) == [mal / "index.html"]
+    assert (mal / "index.html").read_bytes() == sida.read_bytes()
+    assert [p.read_bytes() for p in mal.parent.glob("netlify-*/netlify.toml")] == [marker]
+
     extra = ut / "bild.jpg"
     extra.write_bytes(marker)
     krav_pa_stopp(rot, ut, "Oväntat innehåll")
