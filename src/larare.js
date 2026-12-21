@@ -822,6 +822,7 @@ function lararSteg(dt){
 
 function lararFokusId(){return LARARE.fokus?LARARE.fokus.id:null;}
 function lararFokusNamn(){return LARARE.fokus?LARARE.fokus.namn:"";}
+function lararFokusId(){return LARARE.fokus?LARARE.fokus.id:null;}
 function lararDagensId(){return LARARE.start?LARARE.start.id:null;}
 function lararAndel(){return LARARE.tid>4?LARARE.bratid/LARARE.tid:0;}
 
