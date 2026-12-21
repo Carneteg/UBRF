@@ -815,7 +815,10 @@ function TouchControls.unmount()
 	slappKopplingar()
 	klaHoppNu = nil
 	klaKameraNu = nil
-	kameraVald = "sadel"
+	--[[ `kameraVald` nollas INTE här (Codex P2 på #400): en vridning
+	     bygger om reglagen genom unmount + mount, och kameran har kvar
+	     spelarens val. Valet nollas när ritten tar slut, i
+	     `nollstallKamera` som `init.client` kallar vid avsittningen. ]]
 	if gui then
 		gui:Destroy()
 		gui = nil
@@ -852,6 +855,12 @@ end
 function TouchControls.klaHopp()
 	local f = klaHoppNu
 	if f then f() end
+end
+
+--[[ #399: ritten är slut — nästa uppsittning börjar i sadeln, och knappen
+     ska säga det. Rör inget annat. ]]
+function TouchControls.nollstallKamera()
+	kameraVald = "sadel"
 end
 
 --[[ #399: kameraknappens etikett efter ett byte. Utan pekyta: ingenting. ]]

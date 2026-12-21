@@ -181,6 +181,8 @@ local function dismount(skal: Slutskal?)
 	--[[ #399: en pågående högerdragning hör till ritten. ]]
 	hogerDrag = false
 	TouchControls.unmount()
+	--[[ Valet av vy hör till ritten: nästa uppsittning börjar i sadeln. ]]
+	TouchControls.nollstallKamera()
 	--[[ Dagsformslyssnaren först: den skriver i lektionens kontext, och
 	     ska inte kunna skriva i nästa ritts. ]]
 	if ride.dagsformLyssnare then
