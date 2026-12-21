@@ -215,6 +215,12 @@ function visaSkaparen(retur){
   SKAP.utkast=SKAP.utkast||{...jag()};
   const u=SKAP.utkast;
   const forsta=!jag().skapad;
+  /* Rutans egna ord går genom språkkanonen (skapare.*, #393); svenskan
+     är den gamla texten och står kvar som reserv. Valens namn läses per
+     rad och plats (skapval.<rad><i>) — JAGVAL ändras inte, sparfilen
+     sparar bara platsen. */
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const valNamn=(nyckel,i,sv)=>T(`skapval.${nyckel}${i}`,sv);
 
   const rad=(nyckel,etikett)=>`
     <div class="skapRad">
@@ -222,7 +228,7 @@ function visaSkaparen(retur){
       <div class="skapChipp">${JAGVAL[nyckel].map((v,i)=>`
         <button class="skapChip${u[nyckel]===i?" pa":""}" data-f="${nyckel}" data-i="${i}"
           ${nyckel==="harstil"?"":`style="--prov:${v[1]}"`}>
-          ${nyckel==="harstil"?"":'<i class="skapProv"></i>'}${v[0]}
+          ${nyckel==="harstil"?"":'<i class="skapProv"></i>'}${valNamn(nyckel,i,v[0])}
         </button>`).join("")}</div>
     </div>`;
 
@@ -238,58 +244,55 @@ function visaSkaparen(retur){
     </button>`;}).join("");
 
   overlay(true,`
-  <span class="lbl">${forsta?"Välkommen till UBRF":"Din ryttare"}</span>
-  <h1 style="margin-top:6px">${forsta?"Vem är du?":"Ändra din ryttare"}</h1>
+  <span class="lbl">${forsta?T("skapare.valkommen","Välkommen till UBRF"):T("skapare.din","Din ryttare")}</span>
+  <h1 style="margin-top:6px">${forsta?T("skapare.vem","Vem är du?"):T("skapare.andra","Ändra din ryttare")}</h1>
   <p class="dim" style="font-size:13.5px;margin-top:2px">
-    Utseendet är ditt och ändrar ingenting i ridningen.
-    Egenskaperna är <b>tre av ${EGENSKAP.length}</b>, och var och en lutar spelet en
-    aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln
-    <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.</p>
+    ${T("skapare.intro",`Utseendet är ditt och ändrar ingenting i ridningen. Egenskaperna är <b>tre av ${EGENSKAP.length}</b>, och var och en lutar spelet en aning — ingen av dem gör något moment onödigt. Sju kommer ur artikeln <i>7 egenskaper hos en skicklig ryttare</i>, den åttonde ur Ridhandboken.`,EGENSKAP.length)}</p>
 
   <div id="skapDelar">
     <div>
       <canvas id="skapDuk"></canvas>
       <div class="skapNamn">
-        <input id="skapNamnFalt" maxlength="18" placeholder="Ditt namn"
+        <input id="skapNamnFalt" maxlength="18" placeholder="${T("skapare.namn","Ditt namn")}"
           value="${(u.namn||"").replace(/"/g,"&quot;")}">
       </div>
     </div>
     <div id="skapVal">
       <div class="skapFlikar">
-        <button class="skapFlik${SKAP.flik===0?" pa":""}" data-flik="0">Utseende</button>
+        <button class="skapFlik${SKAP.flik===0?" pa":""}" data-flik="0">${T("skapare.utseende","Utseende")}</button>
         <button class="skapFlik${SKAP.flik===1?" pa":""}" data-flik="1">
-          Egenskaper <span class="dim">${valda}/${EGENSKAP_ANTAL}</span></button>
+          ${T("skapare.egenskaper","Egenskaper")} <span class="dim">${valda}/${EGENSKAP_ANTAL}</span></button>
       </div>
       <div id="skapKropp">
         ${SKAP.flik===0
-          ? rad("hy","Hy")+rad("har","Hårfärg")+rad("harstil","Frisyr")+
-            rad("kavaj","Kavaj")+rad("byxa","Ridbyxor")+rad("hjalm","Hjälm")+
+          ? rad("hy",T("skapare.hy","Hy"))+rad("har",T("skapare.har","Hårfärg"))+
+            rad("harstil",T("skapare.harstil","Frisyr"))+rad("kavaj",T("skapare.kavaj","Kavaj"))+
+            rad("byxa",T("skapare.byxa","Ridbyxor"))+rad("hjalm",T("skapare.hjalm","Hjälm"))+
             `<p class="dim" style="font-size:12px;margin-top:10px">
-              Hjälmens gröna band är klubbens och går inte att byta.</p>`
+              ${T("skapare.klubbband","Hjälmens gröna band är klubbens och går inte att byta.")}</p>`
           : `<p class="dim" style="font-size:12.5px;margin:0 0 10px">
-              Välj <b>${EGENSKAP_ANTAL}</b>. Du kan ändra dem när du vill —
-              de är en lutning, inte ett låst öde.</p>
+              ${T("skapare.valj",`Välj <b>${EGENSKAP_ANTAL}</b>. Du kan ändra dem när du vill — de är en lutning, inte ett låst öde.`,EGENSKAP_ANTAL)}</p>
              <div id="egLista">${egenskapKort}</div>`}
       </div>
     </div>
   </div>
 
   <div class="btnrow">
-    <button class="btn" id="bSkapKlar">${forsta?"Så här ser jag ut":"Spara"}</button>
+    <button class="btn" id="bSkapKlar">${forsta?T("skapare.klar","Så här ser jag ut"):T("skapare.spara","Spara")}</button>
     ${forsta
-      ? '<button class="btn ghost" id="bSkapHoppa">Rid direkt — jag fixar det sen</button>'
-      : '<button class="btn ghost" id="bSkapAvbryt">Avbryt</button>'}
+      ? `<button class="btn ghost" id="bSkapHoppa">${T("skapare.hoppa","Rid direkt — jag fixar det sen")}</button>`
+      : `<button class="btn ghost" id="bSkapAvbryt">${T("skapare.avbryt","Avbryt")}</button>`}
     <span class="dim" style="font-size:13px" id="skapVarning"></span>
   </div>
   ${forsta?`<p class="dim" style="font-size:12.5px;margin-top:10px">
-    Inget konto behövs för att spela — allt sparas i den här webbläsaren.
-    Utseende och egenskaper går att ändra när som helst från menyn.</p>`:""}`);
+    ${T("skapare.konto","Inget konto behövs för att spela — allt sparas i den här webbläsaren. Utseende och egenskaper går att ändra när som helst från menyn.")}</p>`:""}`);
 
   kopplaSkaparen(forsta);
 }
 
 function kopplaSkaparen(forsta){
   const rita=()=>ritaSkapDuk();
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   for(const b of document.querySelectorAll(".skapChip"))
     b.onclick=()=>{ SKAP.utkast[b.dataset.f]=+b.dataset.i; visaSkaparen(SKAP.retur); };
   for(const b of document.querySelectorAll(".skapFlik"))
@@ -300,7 +303,7 @@ function kopplaSkaparen(forsta){
       if(i>=0)e.splice(i,1);
       else if(e.length<EGENSKAP_ANTAL)e.push(id);
       else{ const v=document.getElementById("skapVarning");
-        if(v)v.textContent=`Du bär redan ${EGENSKAP_ANTAL}. Ta bort en först.`;
+        if(v)v.textContent=T("skapare.full",`Du bär redan ${EGENSKAP_ANTAL}. Ta bort en först.`,EGENSKAP_ANTAL);
         return; }
       visaSkaparen(SKAP.retur);
     };
@@ -332,7 +335,7 @@ function kopplaSkaparen(forsta){
     if(SKAP.utkast.egenskaper.length<EGENSKAP_ANTAL){
       SKAP.flik=1; visaSkaparen(SKAP.retur);
       const w=document.getElementById("skapVarning");
-      if(w)w.textContent=`Välj ${EGENSKAP_ANTAL} egenskaper innan du börjar.`;
+      if(w)w.textContent=T("skapare.saknas",`Välj ${EGENSKAP_ANTAL} egenskaper innan du börjar.`,EGENSKAP_ANTAL);
       return;
     }
     SKAP.utkast.namn=(SKAP.utkast.namn||"").trim();
@@ -482,7 +485,8 @@ function ritaSkapNamn(cx,u,W,H){
   const namn=(u.namn||"").trim();
   cx.textAlign="center"; cx.fillStyle="#E6E4DE";
   cx.font=`600 ${Math.max(12,Math.round(H*0.045))}px "IBM Plex Sans", sans-serif`;
-  cx.fillText(namn||"Namnlös ryttare", W*0.5, H*0.965);
+  const reserv=typeof tSpr==="function"?tSpr("skapare.namnlos"):"Namnlös ryttare";
+  cx.fillText(namn||reserv, W*0.5, H*0.965);
 }
 
 /* ── 3D-delarna byggs om ──────────────────────────────────────────
