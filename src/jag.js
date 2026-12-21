@@ -396,8 +396,9 @@ function ritaSkapDuk3D(duk,u,W,H){
   if(!L)return false;
   try{
     GL.start(W,H,DPR,L);
-    /* Stallgångens mörka ton bakom figuren, i stället för motorns svarta. */
-    const gl=GL.gl; gl.clearColor(0.20,0.17,0.19,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0,0,0,0);
+    /* Panelens egen mörkgröna ton bakom figuren (#402: den gamla
+       vinröda rutan stack ut mot den gröna panelen). */
+    const gl=GL.gl; gl.clearColor(0.165,0.205,0.180,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0,0,0,0);
     /* Rakt framifrån och lite ovanifrån, hela figuren i bild. Modellen
        tittar mot +X; kameran står framför henne. */
     GL.kamera([3.2,1.15,0.35],[0,0.86,0],0.62);
@@ -408,8 +409,31 @@ function ritaSkapDuk3D(duk,u,W,H){
     cx.save(); cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,duk.width,duk.height);
     cx.drawImage(GL.canvas,0,0,GL.canvas.width,GL.canvas.height,0,0,duk.width,duk.height);
     cx.restore();
+    /* Provet (tools/utforskatest.mjs) läser vilket läge texturen hade
+       när bilden som syns ritades. */
+    const tp=GL._bild&&GL._bild[m.textur]; duk.dataset.textur=tp?tp.lage:"";
+    skapDukVantaTextur(m);
     return true;
   }catch(e){return false;}
+}
+/* Klädernas färger är ett tal gånger modellens textur. Bilden laddas
+   först efter att rutan öppnats, och dessförinnan ligger en grå
+   reservruta i dess ställe: förhandsbilden, som ritas en gång, fick då
+   ljusblå hjälm, för ljus kavaj och fläckar vid jackans nederkant (#402).
+   Väntar texturen ritas bilden om när den är laddad, så länge rutan
+   är öppen. Spelet ritar om varje ruta och behöver inte detta. */
+const SKAP_TEXTURVANTAN={tid:null};
+function skapDukVantaTextur(m){
+  const post=GL._bild&&GL._bild[m.textur];
+  if(!post||post.lage!=="vantar"||SKAP_TEXTURVANTAN.tid)return;
+  let varv=0;
+  const kolla=()=>{
+    SKAP_TEXTURVANTAN.tid=null;
+    if(!document.getElementById("skapDuk"))return;
+    if(post.lage==="vantar"){ if(++varv<100)SKAP_TEXTURVANTAN.tid=setTimeout(kolla,100); return; }
+    ritaSkapDuk();
+  };
+  SKAP_TEXTURVANTAN.tid=setTimeout(kolla,100);
 }
 function ritaSkapDuk(){
   const duk=document.getElementById("skapDuk"); if(!duk)return;
@@ -432,7 +456,7 @@ function ritaSkapDuk(){
   cx.clearRect(0,0,W,H);
   /* Stallgången bakom: en vägg och ett golv, inget mer. */
   const him=cx.createLinearGradient(0,0,0,H);
-  him.addColorStop(0,"#3A3038"); him.addColorStop(1,"#241E24");
+  him.addColorStop(0,"#2E3A32"); him.addColorStop(1,"#222B25");
   cx.fillStyle=him; cx.fillRect(0,0,W,H);
   cx.fillStyle="#4A3B2E"; cx.fillRect(0,H*0.84,W,H*0.16);
 
