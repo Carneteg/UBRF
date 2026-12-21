@@ -1187,8 +1187,15 @@ function sprakEtiketter(){
   const gang=G.hudLage!=="ritt";
   const t=(k)=>typeof tSpr==="function"?tSpr(k):k;
   vt.querySelector('[data-v="2d"]').textContent=t(gang?"vy.karta":"vy.bana");
-  vt.querySelector('[data-v="3d"]').textContent=t(gang?"vy.bakom_dig":"vy.sidovy");
+  /* #399: i ritten säger knappen vilken vy som VISAS — tidigare stod det
+     «Sidovy» också i sadeln. */
+  const VYNYCKEL={sadel:"vy.sadel",folj:"vy.folj",sido:"vy.sidovy"};
+  const vald=typeof Kameralage!=="undefined"?Kameralage.vald(Kameralage.ritten):"sadel";
+  vt.querySelector('[data-v="3d"]').textContent=t(gang?"vy.bakom_dig":(VYNYCKEL[vald]||"vy.sadel"));
+  const pk=document.getElementById("pekKamera");
+  if(pk)pk.textContent=t(VYNYCKEL[vald]||"vy.sadel").toUpperCase();
 }
+function ridVyEtikett(){ sprakEtiketter(); }
 /* Rubrik + punkter. PO 2026-09-06: gameplay-text ska vara kort och
    skannbar — en rubrik och 1–3 punkter, inte ett stycke. Texten tas
    emot som lista; en sträng får fortfarande skickas in (tävlingen och

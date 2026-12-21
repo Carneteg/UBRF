@@ -153,6 +153,51 @@
     }
   }
 
+  /* ── SPELARENS VAL AV VY (#399, Tobias 2026-12-21) ─────────────────
+     «Starta i sadeln men låt spelaren välja vy.» Tre vyer, i den ordning
+     ett tryck stegar dem:
+
+       sadel — vid varje ny uppsittning: Jacks öron, hals och vägen fram,
+       folj — snett bakom, hela ekipaget och vägen,
+       sido  — från sidan, med plats för hela hästen, hovarna och sitsen,
+
+     och nästa tryck tillbaka till sadeln.
+
+     DET EGNA VALET OCH DEN TILLFÄLLIGA FEEDBACKEN HÅLLS ISÄR. Valet är
+     BASEN; en feedbackvinkel lånar bilden från basen och lämnar tillbaka
+     den till basen — inte till sadeln — när tiden är ute. Valet ändras
+     bara av spelaren och av en avslutad ritt (`avslutaRitt`). Scenbyte,
+     overlay, karta och menyer nollställer feedbacken men rör inte valet.
+
+     VYERNA ÄR TAL I SAMMA RUM SOM FEEDBACKVINKLARNA: yaw runt hästen och
+     multiplikatorer på den gångartsburna bommen, plus `sadel` — hur
+     mycket av bilden som är sadeln. Sadeln är sadel 1; de andra 0. Allt
+     blandas i det rummet, så ett byte är en glidning av sex tal och aldrig
+     ett klipp, oavsett hur tätt spelaren trycker: varje nytt byte startar
+     från där basen JUST NU står.
+
+     Talen är DERIVED (spelkänsla). Strideway är referens för hur enkelt
+     det ska vara att se hästen, men dess kamerainställningar är inte
+     verifierade och inget är kopierat. Roblox `Kameralage.luau` bär samma
+     tal, och paritetsprovet jämför dem. */
+  const VYER={
+    sadel:{sadel:1, yaw:0,         bak:1.00, hojd:1.00, fov:1.00, blick:1.00},
+    /* Snett bakom: en dryg sjättedels varv åt sidan, högre och lite
+       längre bak än den gamla utifrånvyn, så att både ekipaget och vägen
+       ryms. Bommens egen kurs släpar redan i svängar. */
+    folj :{sadel:0, yaw:0.32,      bak:1.10, hojd:1.20, fov:1.00, blick:1.00},
+    /* Från sidan: rakt ut från hästen, längre ut och lägre, med blicken
+       på hästens mitt — då ryms hovarna, hela hästen och ryttaren, och
+       gångarten går att läsa. */
+    sido :{sadel:0, yaw:Math.PI/2, bak:1.30, hojd:0.62, fov:1.00, blick:0.00},
+  };
+  const VYORDNING=["sadel","folj","sido"];
+  /* Hur lång tid ett byte tar. Kort nog att kännas direkt, lång nog att
+     inte vara ett klipp. */
+  const BYTE_TID=0.35;
+  const VYFALT=["sadel","yaw","bak","hojd","fov","blick"];
+  const kopiera=v=>{const o={}; for(const f of VYFALT)o[f]=v[f]; return o;};
+
   function giltig(id){ return typeof id==="string"&&Object.prototype.hasOwnProperty.call(VINKLAR,id); }
   function vinkel(id){ return giltig(id)?VINKLAR[id]:null; }
   function vinkelnamn(){ return Object.keys(VINKLAR); }
@@ -166,10 +211,44 @@
      Det finns AVSIKTLIGT ingen femte fas och ingen kö. */
   function skapa(){
     return {lage:"ryttare", id:null, fas:"vila", t:0, total:0,
-            vikt:0, startVikt:0, orsak:null};
+            vikt:0, startVikt:0, orsak:null,
+            /* Det egna valet och basens glidning (#399). */
+            vald:"sadel", bas:kopiera(VYER.sadel),
+            basFran:kopiera(VYER.sadel), byteT:BYTE_TID};
   }
 
   const mjuk=p=>{const w=p<0?0:p>1?1:p; return w*w*(3-2*w);};
+
+  /* Välj vy. Byter BARA basen; en pågående feedbackvinkel ligger kvar
+     och lämnar sedan tillbaka bilden till den nya basen. Glidningen
+     startar från basens nuvarande tal, så täta byten blir en enda
+     sammanhängande rörelse. Okänd vy avvisas utan att röra något. */
+  function valjVy(st,id){
+    if(!st||typeof id!=="string"||!Object.prototype.hasOwnProperty.call(VYER,id))return false;
+    if(id===st.vald)return true;
+    st.basFran=kopiera(st.bas);
+    st.byteT=0;
+    st.vald=id;
+    return true;
+  }
+  /* Nästa vy i ordningen sadel → följ → sido → sadel. Returnerar den nya. */
+  function nastaVy(st){
+    if(!st)return null;
+    const i=VYORDNING.indexOf(st.vald);
+    const id=VYORDNING[(i+1)%VYORDNING.length];
+    valjVy(st,id);
+    return id;
+  }
+  function vald(st){ return st?st.vald:"sadel"; }
+  /* Ritten är slut (avsittning). Feedback och val nollställs HÅRT: nästa
+     uppsittning börjar i sadeln, utan glidning från förra rittens vy. */
+  function avslutaRitt(st,orsak){
+    if(!st)return false;
+    nollstall(st,orsak||"ritt-slut");
+    st.vald="sadel"; st.bas=kopiera(VYER.sadel);
+    st.basFran=kopiera(VYER.sadel); st.byteT=BYTE_TID;
+    return true;
+  }
 
   /* Begär en tillfällig feedbackvinkel.
 
@@ -252,12 +331,22 @@
      vid vikt 0 lämnas de som neutrala så att en anropare som ändå läser
      dem inte får skräp. */
   function las(st){
+    /* Basen: spelarens val, mitt i en eventuell glidning. */
+    const b=st&&st.bas?st.bas:VYER.sadel;
+    const valt=st&&st.vald?st.vald:"sadel";
     const v=st&&st.vikt>0?vinkel(st.id):null;
-    if(!v)return {lage:"ryttare", id:null, vikt:0,
-                  yaw:NEUTRAL.yaw, bak:NEUTRAL.bak, hojd:NEUTRAL.hojd,
-                  fov:NEUTRAL.fov, blick:NEUTRAL.blick};
-    return {lage:"feedback", id:st.id, vikt:st.vikt,
-            yaw:v.yaw, bak:v.bak, hojd:v.hojd, fov:v.fov, blick:v.blick};
+    /* `vikt` är hur mycket av bilden som är BOMMEN (1 − sadel). Med sadeln
+       vald och ingen feedback är den 0, precis som före #399. */
+    if(!v)return {lage:valt==="sadel"&&b.sadel>=1?"ryttare":valt, vald:valt, id:null,
+                  vikt:1-b.sadel, fbVikt:0,
+                  yaw:b.yaw, bak:b.bak, hojd:b.hojd, fov:b.fov, blick:b.blick};
+    /* Feedbacken lånar bilden FRÅN BASEN: talen glider från basens mot
+       vinkelns, och sadeln tonas ut med samma vikt. */
+    const w=st.vikt, m=(x,y)=>x+(y-x)*w;
+    return {lage:"feedback", vald:valt, id:st.id,
+            vikt:1-b.sadel*(1-w), fbVikt:w,
+            yaw:m(b.yaw,v.yaw), bak:m(b.bak,v.bak), hojd:m(b.hojd,v.hojd),
+            fov:m(b.fov,v.fov), blick:m(b.blick,v.blick)};
   }
 
   /* Stega övergången en bildruta och lämna tillbaka det upplösta läget.
@@ -269,6 +358,14 @@
     if(!st)return las(null);
     let d=typeof dt==="number"&&isFinite(dt)?dt:0;
     if(d<0)d=0; else if(d>DT_TAK)d=DT_TAK;
+
+    /* Basens glidning mot det valda — samma dt, samma smoothstep. */
+    if(st.bas&&st.byteT<BYTE_TID){
+      st.byteT=Math.min(BYTE_TID,st.byteT+d);
+      const p=mjuk(st.byteT/BYTE_TID), mal=VYER[st.vald]||VYER.sadel;
+      for(const f of VYFALT)st.bas[f]=st.basFran[f]+(mal[f]-st.basFran[f])*p;
+      if(st.byteT>=BYTE_TID)st.bas=kopiera(mal);
+    }
 
     if(st.fas!=="vila"){
       const v=vinkel(st.id);
@@ -312,7 +409,9 @@
 
   root.Kameralage={
     VINKLAR, GRANS, NEUTRAL, MAX_TOTAL,
+    VYER, VYORDNING, BYTE_TID,
     skapa, begar, slapp, nollstall, aktiv, las, stega,
+    valjVy, nastaVy, vald, avslutaRitt,
     giltig, vinkel, vinkelnamn, validera,
     ritten,
   };

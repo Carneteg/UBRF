@@ -182,6 +182,10 @@ Input.AVSITT = "ActionSittAv"
      relevant — se `Input.satHopp`. Annars är grundridningens tre knappar
      hela pekytan, precis som förut. ]]
 Input.HOPP = "ActionHopp"
+--[[ #399: KAMERAVALET under ritten. K på tangentbordet och en pekknapp
+     (`TouchControls` kläder den). `init.client` binder den vid
+     uppsittningen och river den vid avsittningen, som avsittningen. ]]
+Input.KAMERA = "ActionKamera"
 
 --[[ Spärren, i sekunder. Kontraktet ger spannet 0,5–0,8; 0,60 ligger i
      mitten. Lägre och hamrandet går igenom, högre och en ärlig

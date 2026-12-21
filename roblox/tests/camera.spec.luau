@@ -589,6 +589,100 @@ do
 		("%.5f mot %.5f rad"):format(efterEn(1 / 60), efterEn(1 / 15)))
 end
 
+--[[ ══ #399 — SPELARENS VAL AV VY, genom den RIKTIGA kamerans step() ══
+     Webbens tools/kameralagetest.mjs mäter modulens kontrakt och pariteten
+     tal för tal. Här mäts att CameraController KONSUMERAR valet: K stegar
+     vyn, bilden flyttas dit, feedbacken lämnar tillbaka till det valda,
+     och avsittningen nollar valet. ]]
+print("\n── #399: spelarens val av vy i CameraController ──")
+do
+	--[[ Bänkens Raycast träffar alltid marken rakt under startpunkten och
+	     drar då in bommen i hästen. Här mäts vyerna i fri luft. ]]
+	local forraMark = __markyta
+	__markyta = function() return nil end
+	local dt = 1 / 60
+	local cam = newCam()
+	for _ = 1, 30 do cam:step(loco({ heading = 0 }), dt) end
+	check("ny ritt börjar i sadeln", cam:vald() == "sadel" and Kameralage.las(cam.lage).lage == "ryttare",
+		("%s / %s"):format(cam:vald(), Kameralage.las(cam.lage).lage))
+	local root = cam.rig.root.Position
+	local sadelPos = cam.camera.CFrame.Position
+
+	cam:nastaVy()
+	for _ = 1, 60 do cam:step(loco({ heading = 0 }), dt) end
+	local fPos = cam.camera.CFrame.Position
+	check("K → följvy: kameran står bakom och över hästen, inte i sadeln",
+		cam:vald() == "folj" and cam.lageNamn == "folj" and (fPos - sadelPos).Magnitude > 5
+			and fPos.Z < root.Z and fPos.Y > root.Y + 2,
+		("%s · (%.1f, %.1f, %.1f)"):format(cam.lageNamn, fPos.X, fPos.Y, fPos.Z))
+
+	cam:nastaVy()
+	for _ = 1, 60 do cam:step(loco({ heading = 0 }), dt) end
+	local sPos = cam.camera.CFrame.Position
+	local ut = sPos - root
+	check("K → sidovy: kameran står vid sidan av hästen (mer i sidled än bakåt)",
+		cam:vald() == "sido" and math.abs(ut.X) > 2 * math.abs(ut.Z),
+		("x %.1f · z %.1f"):format(ut.X, ut.Z))
+
+	--[[ Glidning: inget klipp per bildruta när vyn byts. ]]
+	cam:nastaVy()     -- tillbaka mot sadeln
+	local forra, storst = cam.camera.CFrame.Position, 0
+	for _ = 1, 40 do
+		cam:step(loco({ heading = 0 }), dt)
+		local p = cam.camera.CFrame.Position
+		storst = math.max(storst, (p - forra).Magnitude)
+		forra = p
+	end
+	check("bytet tillbaka till sadeln glider — inget hopp över en tredjedel av vägen på en bildruta",
+		cam:vald() == "sadel" and storst < (sPos - sadelPos).Magnitude / 3,
+		("största steg %.2f av %.2f studs"):format(storst, (sPos - sadelPos).Magnitude))
+
+	--[[ Feedback under följvyn lämnar tillbaka till följvyn. ]]
+	cam:nastaVy()
+	for _ = 1, 60 do cam:step(loco({ heading = 0 }), dt) end
+	cam:begarFeedback("vagval", "prov")
+	for _ = 1, 60 do cam:step(loco({ heading = 0 }), dt) end
+	local underFb = cam.lageNamn
+	for _ = 1, 8 * 60 do cam:step(loco({ heading = 0 }), dt) end
+	check("tillfällig feedback återgår till spelarens val (följvy), inte till sadeln",
+		underFb == "feedback" and cam.lageNamn == "folj" and cam:vald() == "folj",
+		("%s → %s"):format(tostring(underFb), tostring(cam.lageNamn)))
+
+	--[[ Blicken vrider bilden men rör inte valet. ]]
+	cam:vridBlick(0.5, 0)
+	cam:step(loco({ heading = 0 }), dt)
+	check("blicken ändrar inte vyvalet", cam:vald() == "folj")
+
+	cam:release()
+	check("avsittning nollar valet: nästa ritt börjar i sadeln", cam:vald() == "sadel")
+	__markyta = forraMark
+end
+
+print("\n── #399: sidovyn vid sargen väljer den öppna sidan ──")
+do
+	local forraMark = __markyta
+	--[[ En vägg 2 studs ut åt −X (dit sidovyn först lägger bommen vid kurs
+	     0). Åt +X är det fritt. ]]
+	__markyta = function(origin, dir)
+		if dir.X < -0.5 then
+			local t = 2 / math.abs(dir.X)
+			if t < 1 then
+				return { Position = vec(origin.X - 2, origin.Y + dir.Y * t, origin.Z + dir.Z * t),
+					Normal = vec(1, 0, 0), Instance = { Name = "Sarg", GetAttribute = function() return nil end } }
+			end
+		end
+		return nil
+	end
+	local dt = 1 / 60
+	local cam = newCam()
+	cam:nastaVy(); cam:nastaVy()      -- sido
+	for _ = 1, 120 do cam:step(loco({ heading = 0 }), dt) end
+	local ut = cam.camera.CFrame.Position - cam.rig.root.Position
+	check("med sargen till vänster står sidovyn på den öppna sidan, långt ut",
+		cam:vald() == "sido" and ut.X > 10, ("x %.1f · z %.1f"):format(ut.X, ut.Z))
+	__markyta = forraMark
+end
+
 if fails > 0 then
 	print(string.format("%d mätning(ar) föll.", fails))
 else

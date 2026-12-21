@@ -63,6 +63,7 @@ local Genomsikt = require(script.Genomsikt)
 
 local player = Players.LocalPlayer
 local ride: { [string]: any }? = nil
+local hogerDrag = false   -- #399: höger musknapp nere och dragningen tillhör ritten
 
 --[[ POSEN TILL INSPELNINGEN (G02-D).
 
@@ -176,6 +177,9 @@ local function dismount(skal: Slutskal?)
 	     förut satt bakom `if not ride`: tangenten ska vara fri till fots.
 	     `UnbindAction` river också pekknappen. ]]
 	ContextActionService:UnbindAction(Input.AVSITT)
+	ContextActionService:UnbindAction(Input.KAMERA)
+	--[[ #399: en pågående högerdragning hör till ritten. ]]
+	hogerDrag = false
 	TouchControls.unmount()
 	--[[ Dagsformslyssnaren först: den skriver i lektionens kontext, och
 	     ska inte kunna skriva i nästa ritts. ]]
@@ -452,6 +456,20 @@ local function mount(model: Model, rittId: string?, plats: string?)
 	     styrkorset ned, och en pekknapp som `TouchControls` kläder. Den
 	     binds vid uppsittningen och rivs vid avsittningen, så att `E` är
 	     fri till fots — det var den förut också, genom `if not ride`. ]]
+	--[[ #399: KAMERAVALET. K och en pekknapp stegar sadel → följ → sido →
+	     sadel. Rör bara bilden; etiketten på knappen säger vilken vy som
+	     visas. Bunden hela ritten, riven i `dismount`. ]]
+	ContextActionService:BindAction(Input.KAMERA,
+		function(_, inputState: Enum.UserInputState)
+			if inputState == Enum.UserInputState.Begin then
+				local r = ride
+				if r then
+					r.camera:nastaVy()
+					TouchControls.klaKamera(r.camera:vald())
+				end
+			end
+			return Enum.ContextActionResult.Sink
+		end, true, Enum.KeyCode.K)
 	ContextActionService:BindAction(Input.AVSITT,
 		function(_, inputState: Enum.UserInputState)
 			if inputState == Enum.UserInputState.Begin then onskarAvsittning() end
@@ -1074,6 +1092,29 @@ Net.get("RidTillstand").OnClientEvent:Connect(function(tillstand)
 	if tillstand.ritt ~= ride.rittId then return end
 	ride.movement:reconcile(tillstand.gangart, tillstand.ryggar, tillstand.version)
 end)
+
+--[[ #399: HÖGER MUSDRAG VRIDER BLICKEN — på PC, som fingret på pekytan.
+     Dragningen startar bara när högerklicket INTE träffade gränssnittet
+     (`processed`), så ett klick på en knapp vrider aldrig kameran. Samma
+     känslighet som `TouchControls` (radianer respektive studs per pixel).
+     Rensas när knappen släpps, när fönstret tappar fokus och vid
+     avsittning. Rör bara kameran — styrningen läser hästens kurs. ]]
+local MUS_YAW, MUS_PITCH = 0.006, 0.02
+UserInputService.InputBegan:Connect(function(input, processed)
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		hogerDrag = (not processed) and ride ~= nil
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then hogerDrag = false end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if not hogerDrag or input.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+	local r = ride
+	if not r then hogerDrag = false return end
+	r.camera:vridBlick(input.Delta.X * MUS_YAW, -input.Delta.Y * MUS_PITCH)
+end)
+UserInputService.WindowFocusReleased:Connect(function() hogerDrag = false end)
 
 --[[ Sitt av med E, och alltid om karaktären dör. Lektionens fortsättning
      ligger före avsittningen: den är ett svar på ett kort som står uppe,

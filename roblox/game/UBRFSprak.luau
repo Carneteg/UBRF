@@ -4405,6 +4405,26 @@ Sprak.text = {
 		sv = "Sidovy",
 		en = "Side view",
 	},
+	["vy.sadel"] = {
+		sv = "Sadelvy",
+		en = "Saddle view",
+	},
+	["vy.folj"] = {
+		sv = "Följvy",
+		en = "Follow view",
+	},
+	["hjalp.kameraknapp"] = {
+		sv = "Knappen med vyns namn",
+		en = "The button with the view's name",
+	},
+	["hjalp.kamera"] = {
+		sv = "Byt kameravy (sadel, följ, sida)",
+		en = "Change camera (saddle, follow, side)",
+	},
+	["hjalp.webb.mus_hoger"] = {
+		sv = "Höger musknapp + dra",
+		en = "Right mouse + drag",
+	},
 	["replay.din_ritt"] = {
 		sv = "Din ritt",
 		en = "Your ride",

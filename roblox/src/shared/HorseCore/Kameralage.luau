@@ -46,13 +46,18 @@ export type Vinkel = {
 	["in"]: number, hall: number, ut: number,
 }
 
+export type Vy = {
+	sadel: number, yaw: number, bak: number, hojd: number, fov: number, blick: number,
+}
+
 export type Lage = {
 	lage: string, id: string?, fas: string,
 	t: number, total: number, vikt: number, startVikt: number, orsak: string?,
+	vald: string, bas: Vy, basFran: Vy, byteT: number,
 }
 
 export type Upplost = {
-	lage: string, id: string?, vikt: number,
+	lage: string, vald: string, id: string?, vikt: number, fbVikt: number,
 	yaw: number, bak: number, hojd: number, fov: number, blick: number,
 }
 
@@ -145,6 +150,37 @@ end
 
 Kameralage.VINKLAR = VINKLAR
 
+--[[ ── SPELARENS VAL AV VY (#399, Tobias 2026-12-21) ─────────────────
+     «Starta i sadeln men låt spelaren välja vy.» Webbens
+     src/riding/kameralage.js, tal för tal och regel för regel:
+
+       sadel — vid varje ny uppsittning: Jacks öron, hals och vägen fram,
+       folj — snett bakom, hela ekipaget och vägen,
+       sido  — från sidan, med plats för hela hästen, hovarna och sitsen,
+
+     och nästa tryck tillbaka till sadeln.
+
+     Valet är BASEN; en feedbackvinkel lånar bilden från basen och lämnar
+     tillbaka den till basen. Valet ändras bara av spelaren och av en
+     avslutad ritt (`avslutaRitt`). Allt blandas i samma talrum (sadel +
+     yaw + multiplikatorer), så ett byte är en glidning och aldrig ett
+     klipp, hur tätt spelaren än trycker. Talen är DERIVED. ]]
+local VYER: { [string]: Vy } = {
+	sadel = { sadel = 1, yaw = 0, bak = 1.00, hojd = 1.00, fov = 1.00, blick = 1.00 },
+	folj = { sadel = 0, yaw = 0.32, bak = 1.10, hojd = 1.20, fov = 1.00, blick = 1.00 },
+	sido = { sadel = 0, yaw = math.pi / 2, bak = 1.30, hojd = 0.62, fov = 1.00, blick = 0.00 },
+}
+local VYORDNING = { "sadel", "folj", "sido" }
+local BYTE_TID = 0.35
+local VYFALT = { "sadel", "yaw", "bak", "hojd", "fov", "blick" }
+Kameralage.VYER = VYER
+Kameralage.VYORDNING = VYORDNING
+Kameralage.BYTE_TID = BYTE_TID
+
+local function kopiera(v: Vy): Vy
+	return { sadel = v.sadel, yaw = v.yaw, bak = v.bak, hojd = v.hojd, fov = v.fov, blick = v.blick }
+end
+
 function Kameralage.giltig(id: any): boolean
 	return typeof(id) == "string" and VINKLAR[id] ~= nil
 end
@@ -163,12 +199,38 @@ end
      Det finns AVSIKTLIGT ingen femte fas och ingen kö. ]]
 function Kameralage.skapa(): Lage
 	return { lage = "ryttare", id = nil, fas = "vila",
-		t = 0, total = 0, vikt = 0, startVikt = 0, orsak = nil }
+		t = 0, total = 0, vikt = 0, startVikt = 0, orsak = nil,
+		vald = "sadel", bas = kopiera(VYER.sadel), basFran = kopiera(VYER.sadel), byteT = BYTE_TID }
 end
 
 local function mjuk(p: number): number
 	local w = if p < 0 then 0 elseif p > 1 then 1 else p
 	return w * w * (3 - 2 * w)
+end
+
+--[[ Välj vy. Byter BARA basen; en pågående feedbackvinkel ligger kvar och
+     lämnar sedan tillbaka bilden till den nya basen. Glidningen startar
+     från basens nuvarande tal. Okänd vy avvisas utan att röra något. ]]
+function Kameralage.valjVy(st: Lage, id: any): boolean
+	if not st or typeof(id) ~= "string" or VYER[id] == nil then return false end
+	if id == st.vald then return true end
+	st.basFran = kopiera(st.bas)
+	st.byteT = 0
+	st.vald = id
+	return true
+end
+
+--[[ Nästa vy i ordningen sadel → följ → sido → sadel. ]]
+function Kameralage.nastaVy(st: Lage): string?
+	if not st then return nil end
+	local i = table.find(VYORDNING, st.vald) or 0
+	local id = VYORDNING[(i % #VYORDNING) + 1]
+	Kameralage.valjVy(st, id)
+	return id
+end
+
+function Kameralage.vald(st: Lage?): string
+	return if st then (st :: Lage).vald else "sadel"
 end
 
 --[[ Begär en tillfällig feedbackvinkel.
@@ -237,21 +299,43 @@ function Kameralage.nollstall(st: Lage, orsak: string?): boolean
 	return varAktiv
 end
 
+--[[ Ritten är slut (avsittning, ny uppsittning). Feedback OCH val
+     nollställs hårt: nästa ritt börjar i sadeln. ]]
+function Kameralage.avslutaRitt(st: Lage, orsak: string?): boolean
+	if not st then return false end
+	Kameralage.nollstall(st, orsak or "ritt-slut")
+	st.vald = "sadel"
+	st.bas = kopiera(VYER.sadel)
+	st.basFran = kopiera(VYER.sadel)
+	st.byteT = BYTE_TID
+	return true
+end
+
 function Kameralage.aktiv(st: Lage?): boolean
 	return st ~= nil and (st :: Lage).fas ~= "vila"
 end
 
 --[[ Vad kameran ska använda just nu. Ren avläsning — stegar ingenting. ]]
 function Kameralage.las(st: Lage?): Upplost
+	--[[ Basen: spelarens val, mitt i en eventuell glidning. `vikt` är hur
+	     mycket av bilden som är BOMMEN (1 − sadel); sadeln vald och ingen
+	     feedback ger 0, precis som före #399. ]]
+	local b: Vy = if st and st.bas then st.bas else VYER.sadel
+	local valt = if st and st.vald then st.vald else "sadel"
 	local v = if st and st.vikt > 0 then Kameralage.vinkel(st.id) else nil
 	if not v then
-		local N = Kameralage.NEUTRAL
-		return { lage = "ryttare", id = nil, vikt = 0,
-			yaw = N.yaw, bak = N.bak, hojd = N.hojd, fov = N.fov, blick = N.blick }
+		return { lage = if valt == "sadel" and b.sadel >= 1 then "ryttare" else valt,
+			vald = valt, id = nil, vikt = 1 - b.sadel, fbVikt = 0,
+			yaw = b.yaw, bak = b.bak, hojd = b.hojd, fov = b.fov, blick = b.blick }
 	end
 	local s = st :: Lage
-	return { lage = "feedback", id = s.id, vikt = s.vikt,
-		yaw = v.yaw, bak = v.bak, hojd = v.hojd, fov = v.fov, blick = v.blick }
+	local vv = v :: Vinkel
+	local w = s.vikt
+	local function m(x: number, y: number): number return x + (y - x) * w end
+	return { lage = "feedback", vald = valt, id = s.id,
+		vikt = 1 - b.sadel * (1 - w), fbVikt = w,
+		yaw = m(b.yaw, vv.yaw), bak = m(b.bak, vv.bak), hojd = m(b.hojd, vv.hojd),
+		fov = m(b.fov, vv.fov), blick = m(b.blick, vv.blick) }
 end
 
 --[[ Stega övergången en bildruta och lämna tillbaka det upplösta läget.
@@ -263,6 +347,17 @@ function Kameralage.stega(st: Lage, dt: number): Upplost
 	if not st then return Kameralage.las(nil) end
 	local d = if typeof(dt) == "number" and dt == dt then dt else 0
 	if d < 0 then d = 0 elseif d > DT_TAK then d = DT_TAK end
+
+	--[[ Basens glidning mot det valda — samma dt, samma smoothstep. ]]
+	if st.bas and st.byteT < BYTE_TID then
+		st.byteT = math.min(BYTE_TID, st.byteT + d)
+		local p = mjuk(st.byteT / BYTE_TID)
+		local mal = VYER[st.vald] or VYER.sadel
+		for _, f in VYFALT do
+			(st.bas :: any)[f] = (st.basFran :: any)[f] + ((mal :: any)[f] - (st.basFran :: any)[f]) * p
+		end
+		if st.byteT >= BYTE_TID then st.bas = kopiera(mal) end
+	end
 
 	if st.fas ~= "vila" then
 		local v = Kameralage.vinkel(st.id)

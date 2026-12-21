@@ -1496,6 +1496,12 @@ const SPRAK = {
   "vy.bakom_dig": { sv: "Bakom dig", en: "Behind you" },
   "vy.bana": { sv: "Bana", en: "Arena" },
   "vy.sidovy": { sv: "Sidovy", en: "Side view" },
+  /* Kameravalet under ritten (#399): etiketten säger vilken vy som visas. */
+  "vy.sadel": { sv: "Sadelvy", en: "Saddle view" },
+  "vy.folj": { sv: "Följvy", en: "Follow view" },
+  "hjalp.kameraknapp": { sv: "Knappen med vyns namn", en: "The button with the view's name" },
+  "hjalp.kamera": { sv: "Byt kameravy (sadel, följ, sida)", en: "Change camera (saddle, follow, side)" },
+  "hjalp.webb.mus_hoger": { sv: "Höger musknapp + dra", en: "Right mouse + drag" },
   /* Återspelningen (src/replayvy.js, src/riding/ridanalys.js) — P3 § 1.6. */
   "replay.din_ritt": { sv: "Din ritt", en: "Your ride" },
   "replay.se_igen": { sv: "Se ritten igen", en: "Watch the ride again" },
