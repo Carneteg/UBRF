@@ -558,6 +558,12 @@ jobs:
           test -f tools/kameralagetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/kameralagetest.mjs (steget 'Kameraläget och vyvalet (#150, #399)')" >&2; exit 1; }
           node tools/kameralagetest.mjs
 
+      - name: Stallkartans hästnamn (#401)
+        run: |
+          set -euo pipefail
+          test -f tools/stallkartatest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/stallkartatest.mjs (steget 'Stallkartans hästnamn (#401)')" >&2; exit 1; }
+          node tools/stallkartatest.mjs
+
       - name: Rid Jack i tre vyer (#399)
         run: |
           set -euo pipefail

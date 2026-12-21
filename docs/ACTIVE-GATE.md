@@ -2,6 +2,25 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-21 · Stallkartans hästnamn (#401)
+
+[#401](https://github.com/Carneteg/UBRF/issues/401) kommer från Tobias provspel på PC: hästnamnen på stallets 2D-karta låg ovanpå varandra och var svårlästa. Claude bygger på `claude/ridspel-stall-omnejd-zo2zce`, med bas `main` på `024d6e9`. Status: **READY_FOR_REVIEW**.
+
+- **Orsak:** namnet skrevs ut i gången, åt boxdörrens håll. Raderna på var sin sida vetter mot samma smala gång, cirka 24 px bred på 1280×720, så två namn hamnade på samma ställe.
+- **Rättelse (bara webben, `src/world.js`):**
+  - Namnet står inne i hästens egen box, på en mörk platta. Hästen ritas i boxens övre del.
+  - Högst två rader. Typsnittet krymps till boxens bredd men aldrig under 7 px. Det som ändå inte ryms kortas med «…».
+  - Ett namn kan alltså inte nå grannboxen.
+- **Roblox:** har ingen 2D-karta över stallet. Där står namnen på skyltar vid boxarna i 3D, och de rörs inte. Det finns alltså ingen motsvarighet att ändra.
+- **Prov:** nytt `stallkartatest` i jobbet `ridning`, på PC 1280×720 och 1920×1080 och på iPad 1180×820:
+  - varje häst har sitt namn inne i sin box;
+  - inga namn överlappar;
+  - typsnittet är minst 7 px;
+  - kortade namn är början av rätt ord.
+  - `--muter-gang`, som återställer den gamla placeringen, ger rött.
+- **Inte verifierat:** läsbarheten på riktig iPad. På 1280×720 visas 26 av 33 namn hela, och resten kortas.
+- `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-21 · Rid Jack i sadelvy, följvy och sidovy (#399)
 
 [#399](https://github.com/Carneteg/UBRF/issues/399), Tobias beslut 21 december: starta i sadeln, men låt spelaren välja vy. Det gäller både Roblox och webben, och på både PC och iPad. Claude bygger på `claude/ridspel-stall-omnejd-zo2zce`. Basen är `main` på `6f288a4` (kvitterat i issuet). Status: **READY_FOR_REVIEW**.
