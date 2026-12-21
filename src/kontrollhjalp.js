@@ -34,6 +34,9 @@ const KONTROLL_RADER = [
   { nyckel: "hjalp.webb.bromsa",       tgb: "S / ↓",                  pek: "touch.broms" },
   { nyckel: "hjalp.styr",              tgb: "A / D",                  pek: "hjalp.spaken" },
   { nyckel: "hjalp.sitt_upp_av",       tgb: "E",                      pek: "touch.sitt_av" },
+  /* #399: kameravalet under ritten och blicken. */
+  { nyckel: "hjalp.kamera",            tgb: "K",                      pek: "hjalp.kameraknapp" },
+  { nyckel: "hjalp.blick",             tgb: "%MUSHOGER%",             pek: "touch.blickytan" },
   { nyckel: "hjalp.webb.vy",           tgb: "V",                      pek: "touch.webb.vy" },
   { nyckel: "hjalp.denna_hjalp",       tgb: "H",                      pek: "?" },
   { nyckel: "hjalp.tygel",             tgb: "%MELLANSLAG%",           pek: "", avancerat: true },
@@ -67,7 +70,8 @@ function kontrollReglage(r, sort){
     if (!r.pek) return "";
     return r.pek === "?" ? "?" : khT(r.pek);
   }
-  return String(r.tgb || "").replace("%MELLANSLAG%", khT("hjalp.webb.mellanslag"));
+  return String(r.tgb || "").replace("%MELLANSLAG%", khT("hjalp.webb.mellanslag"))
+    .replace("%MUSHOGER%", khT("hjalp.webb.mus_hoger"));
 }
 
 /* Raderna som text. Ren avläsning — inget tillstånd, inget DOM. */

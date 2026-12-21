@@ -97,6 +97,11 @@ function CameraController.new(rig: Types.Rig)
 	     `release`, som `dismount` redan anropar — så ingen begäran kan
 	     överleva en avsittning och tändas på nästa häst. ]]
 	self.lage = Kameralage.skapa()
+	--[[ #399: vilken sida bommen står på när vinkeln har yaw ≠ 0. Vid
+	     sargen väljs den sida där bommen ryms; bytet glider runt bakom
+	     hästen i stället för att hoppa. ]]
+	self.sida = 1
+	self.sidaMal = 1
 	self.eye = nil :: Vector3?          -- dämpad ögonpunkt i sadeln
 	self.dolda = {} :: { [BasePart]: number }  -- eget huvud som tonats bort
 	return self
@@ -302,6 +307,14 @@ end
 function CameraController:nollstallLage(orsak: string?): boolean
 	return Kameralage.nollstall(self.lage, orsak)
 end
+--[[ #399: spelarens kameraval. Stegar sadel → följ → sido → sadel och
+     returnerar den nya vyn. Rör bara bilden. ]]
+function CameraController:nastaVy(): string?
+	return Kameralage.nastaVy(self.lage)
+end
+function CameraController:vald(): string
+	return Kameralage.vald(self.lage)
+end
 
 --[[ ── RYTTARENS BLICK ──────────────────────────────────────────────
 
@@ -359,8 +372,28 @@ function CameraController:step(loco: Types.Locomotion, dt: number)
 	     Kameran hänger efter i svängen i stället för att sitta stelt
 	     bakom. Det är den detaljen som gör att svängar läses som svängar. ]]
 	local trail = right * math.clamp(-loco.turnRate, -1, 1) * C.Shoulder
-	local bomBak = if KL.yaw ~= 0
-		then Vector3.new(-math.sin(heading + KL.yaw), 0, -math.cos(heading + KL.yaw))
+	--[[ #399: SIDAN. Med yaw ≠ 0 (följ, sido, sits, ansats) kastas en
+	     stråle åt vardera hållet; bommen byter sida bara om den andra
+	     sidan ger tydligt mer plats (marginal mot pendling), och tecknet
+	     glider så att kameran åker runt bakom hästen. ]]
+	local sparams = RaycastParams.new()
+	sparams.FilterType = Enum.RaycastFilterType.Exclude
+	sparams.FilterDescendantsInstances = { self.rig.model, game.Players.LocalPlayer.Character }
+	if math.abs(KL.yaw) > 0.05 then
+		local o = root.Position + Vector3.new(0, 2, 0)
+		local function ledigt(t: number): number
+			local a = heading + KL.yaw * t
+			local riktn = Vector3.new(-math.sin(a), 0, -math.cos(a)) * self.dist
+			local h = Workspace:Raycast(o, riktn, sparams)
+			return if h then (h.Position - o).Magnitude / self.dist else 1
+		end
+		local nu, annan = ledigt(self.sidaMal), ledigt(-self.sidaMal)
+		if annan > nu + 0.25 then self.sidaMal = -self.sidaMal end
+	end
+	self.sida = smooth(self.sida, self.sidaMal, 0.35, dt)
+	local yawEff = KL.yaw * self.sida
+	local bomBak = if yawEff ~= 0
+		then Vector3.new(-math.sin(heading + yawEff), 0, -math.cos(heading + yawEff))
 		else back
 	--[[ Blickens höjd. `lookPitch` är studs som fokuspunkten lyfts eller
 	     sänks — inte en vinkel — så att den verkar likadant oavsett hur
@@ -427,14 +460,21 @@ function CameraController:step(loco: Types.Locomotion, dt: number)
 	--[[ Läget sparas för specarna och för Debug: EN sanning om vad kameran
 	     gör, avläst där den faktiskt gör det. ]]
 	self.vikt = vb
-	self.lageNamn = if vb < 0.5 then "ryttare" else "feedback"
+	--[[ Som förut: "ryttare" i sadeln och "feedback" medan en vinkel är
+	     utlånad — och det valda läget (folj/sido) när spelaren valt en bom. ]]
+	self.lageNamn = if KL.fbVikt >= 0.5 then "feedback"
+		elseif vb < 0.5 then "ryttare"
+		elseif KL.vald ~= "sadel" then KL.vald
+		else "feedback"
+	self.valdVy = KL.vald
 	self.vinkel = KL.id
 end
 
 function CameraController:release()
 	--[[ Ritten är slut. Läget släpps HÅRT: ingen uttoning över en
 	     avsittning, och ingen begäran kvar som kan tändas på nästa häst. ]]
-	Kameralage.nollstall(self.lage, "avsittning")
+	--[[ #399: valet av vy hör till ritten — nästa börjar i sadeln. ]]
+	Kameralage.avslutaRitt(self.lage, "avsittning")
 	self.eye = nil
 	self:_aterstallHuvud()
 	self.camera.CameraType = self.previousType

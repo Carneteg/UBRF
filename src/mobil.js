@@ -110,7 +110,9 @@ const PEKSKARM = matchMedia("(pointer:coarse)").matches || "ontouchstart" in win
          SITT AV i sadeln. -->
     <div class="pekKnappar" id="pekRitt" style="display:none">
       <div class="pekSmaRad">
-        <button class="pekKnapp liten" data-tap="KeyV" data-etikett="touch.webb.vy">VY</button>
+        <!-- #399: kameravalet med ett tryck. Etiketten är den vy som
+             visas (sprakEtiketter i src/world.js skriver om den). -->
+        <button class="pekKnapp liten" data-tap="KeyK" data-etikett="vy.sadel" id="pekKamera">SADELVY</button>
         <button class="pekKnapp liten" data-tap="KeyE" data-etikett="touch.sitt_av" id="pekSittAv">SITT AV</button>
       </div>
       <button class="pekKnapp stor" data-rid="broms" data-etikett="touch.broms" id="pekBroms">BROMS</button>
@@ -259,6 +261,11 @@ const PEKSKARM = matchMedia("(pointer:coarse)").matches || "ontouchstart" in win
 function pekEtiketter(){
   if(typeof document==="undefined"||typeof tSpr!=="function")return;
   for(const b of document.querySelectorAll("#pekUI [data-etikett]")){
+    /* Kameraknappen bär den VISADE vyn (#399), inte en fast nyckel. */
+    if(b.id==="pekKamera"&&typeof Kameralage!=="undefined"){
+      const n={sadel:"vy.sadel",folj:"vy.folj",sido:"vy.sidovy"}[Kameralage.vald(Kameralage.ritten)]||"vy.sadel";
+      const t=tSpr(n).toUpperCase(); if(b.textContent!==t)b.textContent=t; continue;
+    }
     const txt=tSpr(b.dataset.etikett);
     if(b.textContent!==txt)b.textContent=txt;
   }

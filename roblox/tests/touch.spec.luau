@@ -588,6 +588,14 @@ do
 		Studio. 390 ar namnaren i `mount`, sa skalan blir 0,79 mot
 		surfplattans 1,0 — hade jag valt en hojd nara 390 hade provet varit
 		gront utan att mata nagot. ]]
+	--[[ #400 (Codex P2): spelaren har valt följvy före vridningen. Knappen
+		ska säga Följvy också efter ombyggnaden, för kameran har kvar valet. ]]
+	local CAS = game:GetService("ContextActionService")
+	TouchControls.klaKamera("folj")
+	local foljTitel = CAS._titel and CAS._titel[Input.KAMERA]
+	TouchControls.klaKamera("sadel")
+	local sadelTitel = CAS._titel and CAS._titel[Input.KAMERA]
+	TouchControls.klaKamera("folj")
 	kam.ViewportSize = { _typ = "Vector2", X = 749, Y = 345 }
 	if ht then ht:GetPropertyChangedSignal("AbsoluteSize"):Fire() end
 	--[[ Ombyggnaden ligger i en `task.defer`; bänken kör den direkt. ]]
@@ -596,6 +604,10 @@ do
 	check("reglagen byggdes OM när höjden krympte — inte kvar i gammal skala",
 		smalTelefon > 0 and smalTelefon < bredPlatta,
 		("%d -> %d"):format(bredPlatta, smalTelefon))
+	local efterTitel = CAS._titel and CAS._titel[Input.KAMERA]
+	check("kameraknappen säger fortfarande Följvy efter vridningen (#400 P2)",
+		foljTitel ~= nil and foljTitel ~= sadelTitel and efterTitel == foljTitel,
+		("före %s · efter %s · sadel %s"):format(tostring(foljTitel), tostring(efterTitel), tostring(sadelTitel)))
 
 	--[[ Och tillbaka upp igen: regeln är symmetrisk. ]]
 	kam.ViewportSize = { _typ = "Vector2", X = 1180, Y = 1000 }
