@@ -1363,15 +1363,21 @@ function ridAvsittningNu(){
 }
 function visaMoment(){
   const m=G.moment;
-  const platsTxt=G.plats==="stor"?" · stora banan":G.plats==="utebana"?" · uteridbanan":G.plats==="stig"?" · skogsstigen":"";
+  /* Raden visas på spelarens språk (#391). Svenskan är den gamla texten
+     och står kvar som reserv; temats namn står gement som förut. */
+  const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  const platsTxt=G.plats==="stor"?T("momentrad.stor"," · stora banan"):G.plats==="utebana"?T("momentrad.utebana"," · uteridbanan"):G.plats==="stig"?T("momentrad.stig"," · skogsstigen"):"";
   /* Dagens tema står kvar i rubriken hela lektionen. Hon säger det en
      gång, sex sekunder in, och sedan är det borta — men det är den enda
      saken hon bedömer, så det ska gå att läsa av när som helst. En
      tävling har en domare i stället för ett tema och får ingen. */
-  const tema=(typeof lararFokusNamn==="function")?lararFokusNamn():"";
+  const temaSv=(typeof lararFokusNamn==="function")?lararFokusNamn().toLowerCase():"";
+  const temaId=(typeof lararFokusId==="function")?lararFokusId():null;
+  const tema=temaSv&&temaId?T("larare.tema_"+temaId,temaSv).toLowerCase():temaSv;
   document.getElementById("momentLbl").textContent=
-    `Moment ${G.momentIx+1} av ${G.lektion.length} · ${gruppNamn(G.grupp)}${platsTxt}`
-    +(tema?` · tema: ${tema.toLowerCase()}`:"");
+    T("momentrad.moment",`Moment ${G.momentIx+1} av ${G.lektion.length} · ${gruppNamn(G.grupp)}`,
+      G.momentIx+1,G.lektion.length,gruppNamn(G.grupp))+platsTxt
+    +(tema?T("momentrad.tema",` · tema: ${tema}`,tema):"");
   document.getElementById("momentNamn").textContent=m.namn;
   document.getElementById("momentText").textContent=
     m.text+((m.ovning||MOMENT_OVNING[m.id])?" · T öppnar övningen i träningsboken.":"");

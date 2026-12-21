@@ -4745,6 +4745,26 @@ Sprak.text = {
 		sv = "Hoppgruppen",
 		en = "Jumping group",
 	},
+	["momentrad.moment"] = {
+		sv = "Moment %d av %d · %s",
+		en = "Exercise %d of %d · %s",
+	},
+	["momentrad.stor"] = {
+		sv = " · stora banan",
+		en = " · large arena",
+	},
+	["momentrad.utebana"] = {
+		sv = " · uteridbanan",
+		en = " · outdoor arena",
+	},
+	["momentrad.stig"] = {
+		sv = " · skogsstigen",
+		en = " · forest trail",
+	},
+	["momentrad.tema"] = {
+		sv = " · tema: %s",
+		en = " · theme: %s",
+	},
 }
 
 --[[ Redovisad översättningsskuld: innehåll som är svenskt idag och
