@@ -15,6 +15,7 @@
    Falsifiering (ska ge RÖTT):
      --muter-utforska   knappen startar First Ride ändå
      --muter-forhand    förhandsbilden ritas som klossfigur
+     --muter-textur     förhandsbilden ritas inte om när texturen laddats (#402)
 
    Kör: python3 tools/build.py && node tools/utforskatest.mjs */
 import { chromium } from "playwright";
@@ -38,6 +39,12 @@ if (arg.has("--muter-utforska")) {
   if (html.split(fran).length !== 2) { console.error("FEL  mutationen hittar inte sin rad"); process.exit(2); }
   html = html.replace(fran, 'if(id&&typeof forstaRittenGaller==="function"&&forstaRittenGaller())forstaRitten();');
 }
+if (arg.has("--muter-textur")) {
+  console.log("MUTATION: förhandsbilden ritas inte om när texturen laddats");
+  const fran = "    skapDukVantaTextur(m);";
+  if (html.split(fran).length !== 2) { console.error("FEL  mutationen hittar inte sin rad"); process.exit(2); }
+  html = html.replace(fran, "");
+}
 if (arg.has("--muter-forhand")) {
   console.log("MUTATION: förhandsbilden ritas som klossfigur");
   const fran = "  if(ritaSkapDuk3D(duk,u,W,H)){";
@@ -50,6 +57,7 @@ const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux
 const browser = await chromium.launch({ executablePath: fs.existsSync(exe) ? exe : undefined,
   args: ["--use-angle=swiftshader", "--no-sandbox", "--enable-unsafe-swiftshader"] });
 const forhand = [];
+const texturLage = [];
 const sida = async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const sidfel = []; page.on("pageerror", e => sidfel.push(e.message));
@@ -57,6 +65,12 @@ const sida = async () => {
   await page.waitForFunction(() => !!document.getElementById("bSkapHoppa"), null, { timeout: 30000 });
   await page.waitForTimeout(500);
   forhand.push(await page.evaluate(() => { const d = document.getElementById("skapDuk"); return d ? d.dataset.stil : null; }));
+  /* #402: bilden som syns ska vara ritad med klädernas riktiga textur,
+     inte med den grå reservrutan som ligger där tills bilden laddats. */
+  texturLage.push(await page.waitForFunction(() => { const d = document.getElementById("skapDuk");
+    return d && d.dataset.textur === "klar" ? "klar" : false; }, null, { timeout: 8000 })
+    .then(h => h.jsonValue()).catch(() => page.evaluate(() => { const d = document.getElementById("skapDuk");
+      return d ? d.dataset.textur || "(inget)" : null; })));
   await page.click("#bSkapHoppa");
   await page.waitForFunction(() => !!document.getElementById("bStart"), null, { timeout: 30000 });
   return { page, sidfel };
@@ -69,6 +83,7 @@ try {
      fortfarande roblox design»): förhandsbilden är den riktiga 3D-ryttaren,
      inte klossfiguren. */
   prova("startskärmens förhandsbild är 3D-ryttaren", forhand[0] === "3d", String(forhand[0]));
+  prova("förhandsbilden ritas om med klädernas textur när den laddats (#402)", texturLage[0] === "klar", String(texturLage[0]));
   prova("en ny gäst ser «Gå runt på UBRF» i menyn", finns === "Gå runt på UBRF", finns || "ingen knapp");
   await page.click("#bUtforska");
   await page.waitForTimeout(6000);
