@@ -1981,7 +1981,53 @@ function ritaInredning3Dfallback(k,items,scen){
   }
 }
 
+/* ── NAMNET I BOXEN PÅ STALLKARTAN (#401, Tobias provspel 2026-12-21) ──
+   Namnen skrevs förut ut i gången, åt boxdörrens håll. Gången är bara ett
+   par meter bred, och raderna på var sin sida vetter mot SAMMA gång, så
+   två namn krockade mitt i den («Tobleroney/Tennessee»). Nu står namnet
+   INNE i hästens egen box, på en mörk platta: högst två rader, typsnittet
+   krymps till boxens bredd, och det som ändå inte ryms avslutas med «…».
+   Ett namn kan alltså aldrig nå grannboxen. Rutan sparas i V2T.namnRutor
+   så att tools/stallkartatest.mjs kan mäta att inga namn överlappar. */
+function ritaBoxNamn2D(cx,h,a,b,bw,bh,s){
+  const PAD=2, maxB=bw-PAD*2, radH=f=>f*1.15;
+  const font=f=>`600 ${f}px "IBM Plex Mono",monospace`;
+  const ord=String(h.namn).split(/\s+/).filter(Boolean);
+  const radbryt=f=>{
+    cx.font=font(f);
+    const rader=[]; let rad="";
+    for(const w of ord){
+      const prov=rad?rad+" "+w:w;
+      if(!rad||cx.measureText(prov).width<=maxB)rad=prov;
+      else{rader.push(rad); rad=w;}
+    }
+    if(rad)rader.push(rad);
+    return rader;
+  };
+  let f=Math.min(13,Math.max(7,s*0.62)), rader=radbryt(f);
+  const passar=r=>r.length<=2&&r.every(t=>{cx.font=font(f);return cx.measureText(t).width<=maxB;})
+    &&r.length*radH(f)<=bh*0.55;
+  while(f>7&&!passar(rader)){f=Math.max(7,f-0.5); rader=radbryt(f);}
+  cx.font=font(f);
+  if(rader.length>2)rader=[rader[0],rader.slice(1).join(" ")];
+  rader=rader.map(t=>{
+    if(cx.measureText(t).width<=maxB)return t;
+    while(t.length>1&&cx.measureText(t+"…").width>maxB)t=t.slice(0,-1);
+    return t.trimEnd()+"…";
+  });
+  const hoj=rader.length*radH(f)+PAD*2;
+  const bred=Math.max(...rader.map(t=>cx.measureText(t).width))+PAD*2;
+  const px=a+bw/2-bred/2, py=b+bh-hoj-1;
+  cx.fillStyle="rgba(18,20,22,.78)";cx.fillRect(px,py,bred,hoj);
+  cx.fillStyle=h.spelbar?"#F2F0EA":"#A39C8E";
+  cx.textAlign="center";cx.textBaseline="middle";
+  rader.forEach((t,j)=>cx.fillText(t,a+bw/2,py+PAD+radH(f)*(j+0.5)));
+  cx.textBaseline="alphabetic";
+  (V2T.namnRutor||(V2T.namnRutor=[])).push({namn:h.namn,rader,f,x:px,y:py,w:bred,h:hoj,
+    box:{x:a,y:b,w:bw,h:bh}});
+}
 function ritaStall2D(){
+  V2T.namnRutor=[];
   const S=STALLINNE, m=30;
   /* Avdraget lämnar plats åt HUD-rutorna på en bred skärm. På en telefon
      (CW 390) blev (390−60−340)/15 = −0,67 och hela kartan ritades ut och
@@ -2023,17 +2069,14 @@ function ritaStall2D(){
       cx.strokeStyle="#4A4438";cx.lineWidth=1.5;
       cx.strokeRect(a,b,rad.djup*s,S.boxB*s);
       const h=boxHast(lista[i]);
-      if(h){cx.fillStyle=h.farg;
+      if(h){
+        const bw=rad.djup*s, bh=S.boxB*s;
+        /* Hästen i boxens övre del, namnet i den nedre (#401). */
+        cx.fillStyle=h.farg;
         cx.beginPath();
-        cx.ellipse(a+rad.djup*s/2,b+S.boxB*s/2,s*1.1,s*0.5,
+        cx.ellipse(a+bw/2,b+bh*0.30,Math.min(s*1.1,bw*0.36),Math.min(s*0.5,bh*0.16),
           rad.vetter>0?0.4:-0.4,0,Math.PI*2);cx.fill();
-        if(s>6){cx.fillStyle=h.spelbar?"#E6E4DE":"#8E877A";
-          cx.font=`500 ${Math.max(8,s*0.6)}px "IBM Plex Mono",monospace`;
-          /* Namnet skrivs ut mot gången, alltså åt det håll boxdörren
-             öppnar — annars hamnar det inne i grannboxen. */
-          cx.textAlign=rad.vetter>0?"left":"right";
-          cx.fillText(h.namn,
-            rad.vetter>0?a+rad.djup*s+6:a-6, b+S.boxB*s/2+3);}}
+        if(s>6)ritaBoxNamn2D(cx,h,a,b,bw,bh,s);}
     }
   }
   for(const grupp of [S.rum,S.service]) for(const r of grupp){
