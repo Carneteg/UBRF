@@ -4801,6 +4801,50 @@ Sprak.text = {
 		sv = "Klass 3 · 0,85 m",
 		en = "Class 3 · 0.85 m",
 	},
+	["tavsek.lbl"] = {
+		sv = "Sekretariatet · %s",
+		en = "Show office · %s",
+	},
+	["tavsek.dressyr"] = {
+		sv = "Dressyr LC · ridhuset",
+		en = "Dressyr LC · the indoor arena",
+	},
+	["tavsek.rubrik"] = {
+		sv = "Startordning",
+		en = "Start order",
+	},
+	["tavsek.nr"] = {
+		sv = "Nr",
+		en = "No.",
+	},
+	["tavsek.ryttare"] = {
+		sv = "Ryttare",
+		en = "Rider",
+	},
+	["tavsek.hast"] = {
+		sv = "Häst",
+		en = "Horse",
+	},
+	["tavsek.hopp_text"] = {
+		sv = "Publiken har satt sig på läktaren och sorlet lägger sig när klockan ringer. Banan får besiktigas till fots — sedan är framridningen din.",
+		en = "The audience has taken their seats in the stands, and the murmur dies down when the bell rings. You may walk the course on foot — then the warm-up is yours.",
+	},
+	["tavsek.dressyr_text"] = {
+		sv = "Domaren sitter i kuren vid C. När klockan ringer har du en minut på dig att komma in på medellinjen.",
+		en = "The judge sits in the box at C. When the bell rings, you have one minute to come in on the centre line.",
+	},
+	["tavsek.till_start"] = {
+		sv = "Framridning — till start",
+		en = "Warm-up — to the start",
+	},
+	["tavsek.plats_hopp"] = {
+		sv = "Tävlingsdag — Påskhoppet rids i ridhuset. Gå dit och sitt upp på %s.",
+		en = "Competition day — Påskhoppet is ridden in the indoor arena. Go there and mount %s.",
+	},
+	["tavsek.plats_dressyr"] = {
+		sv = "Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på %s.",
+		en = "Competition day — the dressage test is ridden in the indoor arena. Go there and mount %s.",
+	},
 	["konto.pa_rubrik"] = {
 		sv = "Molnet är på.",
 		en = "Cloud saving is on.",
@@ -5365,9 +5409,9 @@ Sprak.backlog = {
 		skal = "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift",
 	},
 	{
-		kalla = "src/tavling.js — sekretariatet och framridningen",
+		kalla = "src/tavling.js — framridningen och tävlingsmomenten",
 		firstPlayable = false,
-		vad = "sekretariatets skärm, framridningens rad och tävlingsmomentens namn; klassnamnet står där på svenska tills hela skärmen översätts (#412)",
+		vad = "framridningens rad och tävlingsmomentens namn och text under ritten; klassnamnet står där på svenska tills momenten översätts (#412). Sekretariatet är översatt (#414)",
 		skal = "webbyta utan Roblox-motsvarighet; samma steg som webbens övriga textmassa",
 	},
 }
