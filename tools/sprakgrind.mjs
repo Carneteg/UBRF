@@ -933,5 +933,29 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "ingen statusrad i kontopanelen skrivs direkt på svenska");
 }
 
+/* 29. Tävlingsklassernas namn (#412). Svenskan är TAVLINGSKLASSER ordagrant,
+       engelskan egen; de översatta ytorna läser namnet via klassNamn, och
+       det sparade resultatet behåller det svenska namnet. */
+{
+  const tvKod = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8");
+  const klasser = [...tvKod.matchAll(/\{id:(\d), namn:"([^"]+)"/g)].map(m => [m[1], m[2]]);
+  saga(klasser.length === 3, "TAVLINGSKLASSER har tre klasser", String(klasser.length));
+  for (const [id, sv] of klasser)
+    saga(W.sprakText(`tavklass.${id}`, "sv") === sv && W.sprakText(`tavklass.${id}`, "en") !== sv,
+      `tavklass.${id}: svenskan är klassens namn, engelskan egen`);
+  const vKod = tvKod.slice(tvKod.indexOf("function visaTavlingsval"), tvKod.indexOf("function sittUpp("));
+  saga(vKod.includes("${klassNamn(k2)}") && !vKod.includes("${k2.namn}"),
+    "tävlingsvalets knappar läser klassnamnet via nyckeln");
+  const sKod = fs.readFileSync(path.join(ROT, "src/scenes.js"), "utf8");
+  const wKod = fs.readFileSync(path.join(ROT, "src/world.js"), "utf8");
+  saga(sKod.includes("klassNamn(G.tavling.klass)") && wKod.includes("klassNamn(G.tavling.klass)"),
+    "tilldelningen och sargporten läser klassnamnet via nyckeln");
+  const rKod = tvKod.slice(tvKod.indexOf("function visaTavlingsResultat"), tvKod.indexOf("function rosettHTML"));
+  saga(/tavNamn=t\.typ==="hoppning"\?`Påskhoppet · \$\{t\.klass\.namn\}`/.test(rKod)
+    && rKod.includes("SPAR.rosetter.push({tavling:tavNamn")
+    && rKod.includes("klassNamn(t.klass)"),
+    "resultatet sparas med det svenska namnet och rubriken visas på spelarens språk");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
