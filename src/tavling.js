@@ -58,23 +58,25 @@ function simDressyr(f,seed){
 function visaTavlingsval(){
   const gIdx=GRUPPSTEGE.indexOf(G.grupp);
   const hopp=gIdx>=8, dressyr=gIdx>=5;
+  /* Skärmens text går genom språkkanonen (tavval.*); svenskan är den
+     gamla texten och står kvar som reserv. Klassernas namn (TAVLINGSKLASSER)
+     står kvar på svenska tills de översätts på alla ytor samtidigt. */
+  const S=sprKlubb;
   overlay(true,`
-  <span class="lbl">Klubbtävling · anmälan i sekretariatet</span>
-  <h1 style="margin-top:8px">Tävlingsdag på UBRF</h1>
-  <p class="dim" style="font-size:13.5px">Du rider den häst ridläraren ger dig, och hela stalldagen
-  gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten.</p>
+  <span class="lbl">${S("tavval.lbl","Klubbtävling · anmälan i sekretariatet")}</span>
+  <h1 style="margin-top:8px">${S("tavval.rubrik","Tävlingsdag på UBRF")}</h1>
+  <p class="dim" style="font-size:13.5px">${S("tavval.intro","Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten.")}</p>
   <div style="margin-top:14px">
-    <div class="lbl" style="margin-bottom:6px">Påskhoppet — bedömning A, i ridhuset</div>
+    <div class="lbl" style="margin-bottom:6px">${S("tavval.hopp_rubrik","Påskhoppet — bedömning A, i ridhuset")}</div>
     ${hopp?`<div style="display:flex;gap:8px;flex-wrap:wrap">
       ${TAVLINGSKLASSER.map(k2=>`<button class="btn ghost tav-klass" data-k="${k2.id}"
         style="padding:9px 14px">${k2.namn}</button>`).join("")}</div>`
-      :`<p class="dim" style="font-size:13px">Rids av hoppgruppen. Du rider i ${gruppNamn(G.grupp)} —
-        vägen dit går genom lektionerna.</p>`}
-    <div class="lbl" style="margin:14px 0 6px">Dressyr LC — i ridhuset</div>
-    ${dressyr?`<button class="btn ghost" id="bTavDress" style="padding:9px 14px">Starta i Dressyr LC</button>`
-      :`<p class="dim" style="font-size:13px">Öppen från grupp 3. Programmet kräver säkra fattningar.</p>`}
+      :`<p class="dim" style="font-size:13px">${S("tavval.hopp_last","Rids av hoppgruppen. Du rider i "+gruppNamn(G.grupp)+" — vägen dit går genom lektionerna.",gruppNamn(G.grupp))}</p>`}
+    <div class="lbl" style="margin:14px 0 6px">${S("tavval.dress_rubrik","Dressyr LC — i ridhuset")}</div>
+    ${dressyr?`<button class="btn ghost" id="bTavDress" style="padding:9px 14px">${S("tavval.dress_start","Starta i Dressyr LC")}</button>`
+      :`<p class="dim" style="font-size:13px">${S("tavval.dress_last","Öppen från grupp 3. Programmet kräver säkra fattningar.")}</p>`}
   </div>
-  <div class="btnrow"><button class="btn ghost" id="bTavTillbaka">Tillbaka</button></div>`);
+  <div class="btnrow"><button class="btn ghost" id="bTavTillbaka">${S("tavval.tillbaka","Tillbaka")}</button></div>`);
   for(const b of document.querySelectorAll(".tav-klass"))
     b.onclick=()=>{
       G.tavling={typ:"hoppning", klass:TAVLINGSKLASSER.find(k2=>k2.id===+b.dataset.k)};

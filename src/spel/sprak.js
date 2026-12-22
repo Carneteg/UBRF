@@ -1595,6 +1595,17 @@ const SPRAK = {
   "meny.bok": { sv: "Träningsboken", en: "The training book" },
   "meny.dagens": { sv: "Dagens lektion: %s", en: "Today's lesson: %s" },
   "meny.sadlat": { sv: " · ridläraren har sadlat åt dig idag", en: " · the instructor has saddled up for you today" },
+  /* Tävlingsvalet från menyn (src/tavling.js visaTavlingsval). Klassernas
+     namn ingår inte ännu, se SPRAK_BACKLOG. */
+  "tavval.lbl": { sv: "Klubbtävling · anmälan i sekretariatet", en: "Club show · entries at the show office" },
+  "tavval.rubrik": { sv: "Tävlingsdag på UBRF", en: "Competition day at UBRF" },
+  "tavval.intro": { sv: "Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten.", en: "You ride the horse the instructor gives you, and the whole stable day works as usual: fetch, muck out, feed, groom. The judges see everything — even what happened before the ride." },
+  "tavval.hopp_rubrik": { sv: "Påskhoppet — bedömning A, i ridhuset", en: "The Easter jumping show — judging A, in the indoor arena" },
+  "tavval.hopp_last": { sv: "Rids av hoppgruppen. Du rider i %s — vägen dit går genom lektionerna.", en: "Ridden by the jumping group. You ride in %s — the way there is through the lessons." },
+  "tavval.dress_rubrik": { sv: "Dressyr LC — i ridhuset", en: "Dressage LC — in the indoor arena" },
+  "tavval.dress_start": { sv: "Starta i Dressyr LC", en: "Enter Dressage LC" },
+  "tavval.dress_last": { sv: "Öppen från grupp 3. Programmet kräver säkra fattningar.", en: "Open from group 3. The test requires clean canter departs." },
+  "tavval.tillbaka": { sv: "Tillbaka", en: "Back" },
 
   /* ── Profilraden i menyn (#387) ────────────────────────────────────── */
   "jagpanel.inga": { sv: "inga egenskaper valda", en: "no traits chosen" },
@@ -1738,6 +1749,9 @@ const SPRAK_BACKLOG = [
   { kalla: "src/spel/hastar.js — foderschemats notis", firstPlayable: false,
     vad: "foderradens notis på webbens sysslo-vy",
     skal: "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift" },
+  { kalla: "src/tavling.js — TAVLINGSKLASSER", firstPlayable: false,
+    vad: "klassernas namn (\"Klass 1 · 0,60 m\") i tävlingsvalet, sekretariatet och tilldelningen",
+    skal: "namnet går in som argument i flera redan översatta rader och i sparade resultat; översätts på alla ytor i ett eget steg så att samma klass inte heter olika saker" },
 ];
 
 /* Språkvalet: svenska för svenska spelare, engelska annars. Regeln står
