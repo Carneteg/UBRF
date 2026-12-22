@@ -15,6 +15,13 @@ const TAVLINGSKLASSER=[
   {id:2, namn:"Klass 2 · 0,75 m", hojd:0.75},
   {id:3, namn:"Klass 3 · 0,85 m", hojd:0.85},
 ];
+/* Klassens namn på spelarens språk (#412). Svenskan i TAVLINGSKLASSER är
+   klassens identitet och det som sparas i resultatet; skärmar med översatt
+   text runt omkring visar det här namnet. */
+function klassNamn(k){
+  if(!k)return "";
+  return typeof tSpr==="function"?tSpr("tavklass."+k.id):k.namn;
+}
 const ROSETTER=[
   {namn:"1:a pris", farg:"#2F5C8F", farg2:"#E8C33C"},
   {namn:"2:a pris", farg:"#2F5C8F"},
@@ -59,8 +66,8 @@ function visaTavlingsval(){
   const gIdx=GRUPPSTEGE.indexOf(G.grupp);
   const hopp=gIdx>=8, dressyr=gIdx>=5;
   /* Skärmens text går genom språkkanonen (tavval.*); svenskan är den
-     gamla texten och står kvar som reserv. Klassernas namn (TAVLINGSKLASSER)
-     står kvar på svenska tills de översätts på alla ytor samtidigt. */
+     gamla texten och står kvar som reserv. Klassernas namn går genom
+     klassNamn. */
   const S=sprKlubb;
   overlay(true,`
   <span class="lbl">${S("tavval.lbl","Klubbtävling · anmälan i sekretariatet")}</span>
@@ -70,7 +77,7 @@ function visaTavlingsval(){
     <div class="lbl" style="margin-bottom:6px">${S("tavval.hopp_rubrik","Påskhoppet — bedömning A, i ridhuset")}</div>
     ${hopp?`<div style="display:flex;gap:8px;flex-wrap:wrap">
       ${TAVLINGSKLASSER.map(k2=>`<button class="btn ghost tav-klass" data-k="${k2.id}"
-        style="padding:9px 14px">${k2.namn}</button>`).join("")}</div>`
+        style="padding:9px 14px">${klassNamn(k2)}</button>`).join("")}</div>`
       :`<p class="dim" style="font-size:13px">${S("tavval.hopp_last","Rids av hoppgruppen. Du rider i "+gruppNamn(G.grupp)+" — vägen dit går genom lektionerna.",gruppNamn(G.grupp))}</p>`}
     <div class="lbl" style="margin:14px 0 6px">${S("tavval.dress_rubrik","Dressyr LC — i ridhuset")}</div>
     ${dressyr?`<button class="btn ghost" id="bTavDress" style="padding:9px 14px">${S("tavval.dress_start","Starta i Dressyr LC")}</button>`
@@ -237,8 +244,10 @@ function visaTavlingsResultat(dom){
     :plac<=3?S("tavres.plac3",`Placerade! Rosetten hängs på ${h.namn}s boxdörr — förtjänad lika mycket av hästen som av dig.`,h.namn)
     :plac<=5?S("tavres.plac5","En rosett på första försöket är inget att fnysa åt. Vidare mot nästa.")
     :S("tavres.ingen","Ingen rosett i dag — men ridningen håller. Domarna såg samma sak som jag.");
+  /* Rubriken på spelarens språk; det sparade namnet (tavNamn) är svenskt. */
+  const tavNamnVisas=t.typ==="hoppning"?`Påskhoppet · ${klassNamn(t.klass)}`:"Dressyr LC";
   overlay(true,`
-  <span class="lbl">${S("tavres.lbl",tavNamn+" · resultat",tavNamn)}</span>
+  <span class="lbl">${S("tavres.lbl",tavNamn+" · resultat",tavNamnVisas)}</span>
   <h1 style="margin-top:8px">”${omdome}”</h1>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:10px">
     <div>
