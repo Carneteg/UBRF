@@ -910,6 +910,25 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(!/>\s*(Skapa konto|Logga in|Logga ut|Hämta senaste|Jag har redan ett konto)\s*</.test(pKod)
     && !/placeholder="[A-ZÅÄÖ]/.test(pKod),
     "ingen knapptext eller platshållare i kontopanelen står kvar utanför nyckeln");
+  /* Statusraden följer språket den ritas på, inte det den skrevs på
+     (Codex #411): utloggad på engelska, byt till svenska, rita om. */
+  {
+    let spr = "en";
+    const ns = new Function("tSpr", "localStorage", "document",
+      kKod + "; return {SYNK, synkLoggaUt, synkPanelHTML, synkGranska, synkInfoText};")(
+      (n, ...a) => W.sprakText(n, spr, ...a),
+      { getItem: () => null, setItem() {}, removeItem() {} }, {});
+    ns.synkLoggaUt();
+    const en = ns.synkInfoText();
+    spr = "sv";
+    const html = ns.synkPanelHTML();
+    saga(en === W.sprakText("konto.utloggad", "en")
+      && html.includes(W.sprakText("konto.utloggad", "sv")) && !html.includes(en),
+      "statusraden översätts när panelen ritas, så ett språkbyte slår igenom",
+      `${en} → ${ns.synkInfoText()}`);
+    ns.SYNK.info = "Server says no";
+    saga(ns.synkInfoText() === "Server says no", "fel från servern visas som de kom");
+  }
   saga(!/SYNK\.info\s*=\s*"[^"]/.test(kKod),
     "ingen statusrad i kontopanelen skrivs direkt på svenska");
 }
