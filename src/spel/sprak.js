@@ -1584,6 +1584,18 @@ const SPRAK = {
   "schema.skada": { sv: "vila — %s (%d pass kvar)", en: "resting — %s (%d sessions left)" },
   "schema.tillbaka": { sv: "Tillbaka till stallet", en: "Back to the stable" },
 
+  /* ── Huvudmenyn på webben. Svenskan är menyns gamla text ordagrant.
+       Spelets namn «Ridskolan» är ett egennamn och översätts inte. ── */
+  "meny.intro_forsta": { sv: "Styr, driv på och bromsa — mer behöver du inte för att rida. Ridläraren visar dig resten.", en: "Steer, ride forward and slow down — that's all you need to ride. The instructor will show you the rest." },
+  "meny.intro": { sv: "Styr, driv på och bromsa. Hästen svarar på dig.", en: "Steer, ride forward and slow down. The horse responds to you." },
+  "meny.rid_nu": { sv: "Rid nu", en: "Ride now" },
+  "meny.till_stallet": { sv: "Till stallet", en: "To the stable" },
+  "meny.utforska": { sv: "Gå runt på UBRF", en: "Walk around UBRF" },
+  "meny.tavling": { sv: "Tävlingsdag", en: "Competition day" },
+  "meny.bok": { sv: "Träningsboken", en: "The training book" },
+  "meny.dagens": { sv: "Dagens lektion: %s", en: "Today's lesson: %s" },
+  "meny.sadlat": { sv: " · ridläraren har sadlat åt dig idag", en: " · the instructor has saddled up for you today" },
+
   /* ── Profilraden i menyn (#387) ────────────────────────────────────── */
   "jagpanel.inga": { sv: "inga egenskaper valda", en: "no traits chosen" },
   "jagpanel.kvar": { sv: " · %d kvar att välja", en: " · %d left to choose" },
