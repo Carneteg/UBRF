@@ -4789,6 +4789,18 @@ Sprak.text = {
 		sv = "Tillbaka",
 		en = "Back",
 	},
+	["tavklass.1"] = {
+		sv = "Klass 1 · 0,60 m",
+		en = "Class 1 · 0.60 m",
+	},
+	["tavklass.2"] = {
+		sv = "Klass 2 · 0,75 m",
+		en = "Class 2 · 0.75 m",
+	},
+	["tavklass.3"] = {
+		sv = "Klass 3 · 0,85 m",
+		en = "Class 3 · 0.85 m",
+	},
 	["konto.pa_rubrik"] = {
 		sv = "Molnet är på.",
 		en = "Cloud saving is on.",
@@ -5353,10 +5365,10 @@ Sprak.backlog = {
 		skal = "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift",
 	},
 	{
-		kalla = "src/tavling.js — TAVLINGSKLASSER",
+		kalla = "src/tavling.js — sekretariatet och framridningen",
 		firstPlayable = false,
-		vad = "klassernas namn (\"Klass 1 · 0,60 m\") i tävlingsvalet, sekretariatet och tilldelningen",
-		skal = "namnet går in som argument i flera redan översatta rader och i sparade resultat; översätts på alla ytor i ett eget steg så att samma klass inte heter olika saker",
+		vad = "sekretariatets skärm, framridningens rad och tävlingsmomentens namn; klassnamnet står där på svenska tills hela skärmen översätts (#412)",
+		skal = "webbyta utan Roblox-motsvarighet; samma steg som webbens övriga textmassa",
 	},
 }
 

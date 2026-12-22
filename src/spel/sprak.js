@@ -1596,7 +1596,7 @@ const SPRAK = {
   "meny.dagens": { sv: "Dagens lektion: %s", en: "Today's lesson: %s" },
   "meny.sadlat": { sv: " · ridläraren har sadlat åt dig idag", en: " · the instructor has saddled up for you today" },
   /* Tävlingsvalet från menyn (src/tavling.js visaTavlingsval). Klassernas
-     namn ingår inte ännu, se SPRAK_BACKLOG. */
+     namn står under tavklass.* nedan. */
   "tavval.lbl": { sv: "Klubbtävling · anmälan i sekretariatet", en: "Club show · entries at the show office" },
   "tavval.rubrik": { sv: "Tävlingsdag på UBRF", en: "Competition day at UBRF" },
   "tavval.intro": { sv: "Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten.", en: "You ride the horse the instructor gives you, and the whole stable day works as usual: fetch, muck out, feed, groom. The judges see everything — even what happened before the ride." },
@@ -1606,6 +1606,13 @@ const SPRAK = {
   "tavval.dress_start": { sv: "Starta i Dressyr LC", en: "Enter Dressage LC" },
   "tavval.dress_last": { sv: "Öppen från grupp 3. Programmet kräver säkra fattningar.", en: "Open from group 3. The test requires clean canter departs." },
   "tavval.tillbaka": { sv: "Tillbaka", en: "Back" },
+  /* Tävlingsklassernas namn (src/tavling.js TAVLINGSKLASSER, #412).
+     Svenskan är klassens namn ordagrant. Det sparade resultatet i
+     rosettväggen står som det sparades; sekretariatet och framridningen
+     är ännu svenska skärmar och visar klassen på svenska. */
+  "tavklass.1": { sv: "Klass 1 · 0,60 m", en: "Class 1 · 0.60 m" },
+  "tavklass.2": { sv: "Klass 2 · 0,75 m", en: "Class 2 · 0.75 m" },
+  "tavklass.3": { sv: "Klass 3 · 0,85 m", en: "Class 3 · 0.85 m" },
   /* Kontopanelen i menyn (src/synk.js, #410). Fel som servern själv
      skickar visas som de kommer. */
   "konto.pa_rubrik": { sv: "Molnet är på.", en: "Cloud saving is on." },
@@ -1783,9 +1790,9 @@ const SPRAK_BACKLOG = [
   { kalla: "src/spel/hastar.js — foderschemats notis", firstPlayable: false,
     vad: "foderradens notis på webbens sysslo-vy",
     skal: "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift" },
-  { kalla: "src/tavling.js — TAVLINGSKLASSER", firstPlayable: false,
-    vad: "klassernas namn (\"Klass 1 · 0,60 m\") i tävlingsvalet, sekretariatet och tilldelningen",
-    skal: "namnet går in som argument i flera redan översatta rader och i sparade resultat; översätts på alla ytor i ett eget steg så att samma klass inte heter olika saker" },
+  { kalla: "src/tavling.js — sekretariatet och framridningen", firstPlayable: false,
+    vad: "sekretariatets skärm, framridningens rad och tävlingsmomentens namn; klassnamnet står där på svenska tills hela skärmen översätts (#412)",
+    skal: "webbyta utan Roblox-motsvarighet; samma steg som webbens övriga textmassa" },
 ];
 
 /* Språkvalet: svenska för svenska spelare, engelska annars. Regeln står
