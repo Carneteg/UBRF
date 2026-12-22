@@ -1608,11 +1608,26 @@ const SPRAK = {
   "tavval.tillbaka": { sv: "Tillbaka", en: "Back" },
   /* Tävlingsklassernas namn (src/tavling.js TAVLINGSKLASSER, #412).
      Svenskan är klassens namn ordagrant. Det sparade resultatet i
-     rosettväggen står som det sparades; sekretariatet och framridningen
-     är ännu svenska skärmar och visar klassen på svenska. */
+     rosettväggen står som det sparades; framridningen och momenten under
+     ritten är ännu svenska och visar klassen på svenska. */
   "tavklass.1": { sv: "Klass 1 · 0,60 m", en: "Class 1 · 0.60 m" },
   "tavklass.2": { sv: "Klass 2 · 0,75 m", en: "Class 2 · 0.75 m" },
   "tavklass.3": { sv: "Klass 3 · 0,85 m", en: "Class 3 · 0.85 m" },
+  /* Sekretariatet: startordningen före ritten (src/tavling.js
+     visaSekretariat, #414). Tävlingarnas egna namn (Påskhoppet, Dressyr LC)
+     står som på resultatskärmen; ryttarnas och hästarnas namn översätts inte.
+     Fel-plats-raden när man sitter upp utanför ridhuset hör till samma steg. */
+  "tavsek.lbl": { sv: "Sekretariatet · %s", en: "Show office · %s" },
+  "tavsek.dressyr": { sv: "Dressyr LC · ridhuset", en: "Dressyr LC · the indoor arena" },
+  "tavsek.rubrik": { sv: "Startordning", en: "Start order" },
+  "tavsek.nr": { sv: "Nr", en: "No." },
+  "tavsek.ryttare": { sv: "Ryttare", en: "Rider" },
+  "tavsek.hast": { sv: "Häst", en: "Horse" },
+  "tavsek.hopp_text": { sv: "Publiken har satt sig på läktaren och sorlet lägger sig när klockan ringer. Banan får besiktigas till fots — sedan är framridningen din.", en: "The audience has taken their seats in the stands, and the murmur dies down when the bell rings. You may walk the course on foot — then the warm-up is yours." },
+  "tavsek.dressyr_text": { sv: "Domaren sitter i kuren vid C. När klockan ringer har du en minut på dig att komma in på medellinjen.", en: "The judge sits in the box at C. When the bell rings, you have one minute to come in on the centre line." },
+  "tavsek.till_start": { sv: "Framridning — till start", en: "Warm-up — to the start" },
+  "tavsek.plats_hopp": { sv: "Tävlingsdag — Påskhoppet rids i ridhuset. Gå dit och sitt upp på %s.", en: "Competition day — Påskhoppet is ridden in the indoor arena. Go there and mount %s." },
+  "tavsek.plats_dressyr": { sv: "Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på %s.", en: "Competition day — the dressage test is ridden in the indoor arena. Go there and mount %s." },
   /* Kontopanelen i menyn (src/synk.js, #410). Fel som servern själv
      skickar visas som de kommer. */
   "konto.pa_rubrik": { sv: "Molnet är på.", en: "Cloud saving is on." },
@@ -1790,8 +1805,8 @@ const SPRAK_BACKLOG = [
   { kalla: "src/spel/hastar.js — foderschemats notis", firstPlayable: false,
     vad: "foderradens notis på webbens sysslo-vy",
     skal: "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift" },
-  { kalla: "src/tavling.js — sekretariatet och framridningen", firstPlayable: false,
-    vad: "sekretariatets skärm, framridningens rad och tävlingsmomentens namn; klassnamnet står där på svenska tills hela skärmen översätts (#412)",
+  { kalla: "src/tavling.js — framridningen och tävlingsmomenten", firstPlayable: false,
+    vad: "framridningens rad och tävlingsmomentens namn och text under ritten; klassnamnet står där på svenska tills momenten översätts (#412). Sekretariatet är översatt (#414)",
     skal: "webbyta utan Roblox-motsvarighet; samma steg som webbens övriga textmassa" },
 ];
 

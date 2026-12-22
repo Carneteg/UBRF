@@ -957,5 +957,38 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "resultatet sparas med det svenska namnet och rubriken visas på spelarens språk");
 }
 
+/* 30. Sekretariatet (#414). Svenskan är skärmens gamla text, engelskan
+       egen, och skärmen och fel-plats-raden läser nycklarna. */
+{
+  const tvKod = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8");
+  const sKod = tvKod.slice(tvKod.indexOf("function visaSekretariat"), tvKod.indexOf("function byggTavlingsprogram"));
+  const pKod = tvKod.slice(tvKod.indexOf("function sittUppDirekt"), tvKod.indexOf("function visaSekretariat"));
+  const sSv = {
+    "tavsek.lbl": [["Dressyr LC · ridhuset"], "Sekretariatet · Dressyr LC · ridhuset"],
+    "tavsek.dressyr": [[], "Dressyr LC · ridhuset"],
+    "tavsek.rubrik": [[], "Startordning"],
+    "tavsek.nr": [[], "Nr"],
+    "tavsek.ryttare": [[], "Ryttare"],
+    "tavsek.hast": [[], "Häst"],
+    "tavsek.hopp_text": [[], "Publiken har satt sig på läktaren och sorlet lägger sig när klockan ringer. Banan får besiktigas till fots — sedan är framridningen din."],
+    "tavsek.dressyr_text": [[], "Domaren sitter i kuren vid C. När klockan ringer har du en minut på dig att komma in på medellinjen."],
+    "tavsek.till_start": [[], "Framridning — till start"],
+  };
+  for (const [n, [a, sv]] of Object.entries(sSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+      && sKod.includes(`"${n}"`),
+      `${n}: svenskan är sekretariatets gamla text, engelskan egen, och skärmen läser nyckeln`);
+  for (const [n, sv] of [["tavsek.plats_hopp", "Tävlingsdag — Påskhoppet rids i ridhuset. Gå dit och sitt upp på Jack."],
+                          ["tavsek.plats_dressyr", "Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på Jack."]])
+    saga(W.sprakText(n, "sv", "Jack") === sv && W.sprakText(n, "en", "Jack") !== sv
+      && pKod.includes(`"${n}"`),
+      `${n}: svenskan är fel-plats-radens gamla text, engelskan egen, och uppsittningen läser nyckeln`);
+  saga(sKod.includes("klassNamn(t.klass)") && !sKod.includes("t.klass.namn"),
+    "sekretariatets rubrik visar klassen via nyckeln");
+  saga(!/>\s*(Startordning|Nr|Ryttare|Häst|Framridning — till start)\s*</.test(sKod)
+    && !/\?"(Publiken|Domaren)/.test(sKod) && !/saga\(G\.tavling\.typ==="hoppning"\s*\?`/.test(pKod),
+    "ingen text i sekretariatet eller fel-plats-raden står kvar utanför nyckeln");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

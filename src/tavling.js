@@ -112,9 +112,10 @@ function sittUppDirekt(plats){
   if(G.tavling){
     const ratt="ridhus";   // båda klasserna rids i ridhuset (Tobias 2026-12-06)
     if(plats!==ratt){
+      const hn=HORSES[G.hastId].namn;
       saga(G.tavling.typ==="hoppning"
-        ?`Tävlingsdag — Påskhoppet rids i ridhuset. Gå dit och sitt upp på ${HORSES[G.hastId].namn}.`
-        :`Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på ${HORSES[G.hastId].namn}.`,4);
+        ?sprKlubb("tavsek.plats_hopp",`Tävlingsdag — Påskhoppet rids i ridhuset. Gå dit och sitt upp på ${hn}.`,hn)
+        :sprKlubb("tavsek.plats_dressyr",`Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på ${hn}.`,hn),4);
       return;
     }
     G.plats=plats;
@@ -151,21 +152,24 @@ function visaSekretariat(vidare){
   const t=G.tavling, falt=startfalt();
   const plats=(G.seed+SPAR.pass)%(falt.length+1);
   const lista=[...falt.slice(0,plats),{namn:"Du",hast:G.hastId,du:true},...falt.slice(plats)];
-  const rubrik=t.typ==="hoppning"?`Påskhoppet · ${t.klass.namn}`:"Dressyr LC · ridhuset";
+  /* Skärmens text på spelarens språk (#414); svenskan står kvar som reserv.
+     Klassen visas via klassNamn, som på tävlingsvalet och resultatet. */
+  const S=sprKlubb;
+  const rubrik=t.typ==="hoppning"?`Påskhoppet · ${klassNamn(t.klass)}`:S("tavsek.dressyr","Dressyr LC · ridhuset");
   const rad=(f,i)=>`<tr${f.du?' style="color:var(--gold-2);font-weight:600"':""}>
-    <td>${i+1}</td><td>${f.namn}${f.du?" (DU)":""}</td>
+    <td>${i+1}</td><td>${f.du?S("tavres.du_namn","Du"):f.namn}${f.du?" ("+S("tavres.du","DU")+")":""}</td>
     <td class="num">${HORSES[f.hast]?HORSES[f.hast].namn:f.hast}</td></tr>`;
   overlay(true,`
-  <span class="lbl">Sekretariatet · ${rubrik}</span>
-  <h1 style="margin-top:8px">Startordning</h1>
+  <span class="lbl">${S("tavsek.lbl","Sekretariatet · "+rubrik,rubrik)}</span>
+  <h1 style="margin-top:8px">${S("tavsek.rubrik","Startordning")}</h1>
   <table style="margin-top:8px"><tbody>
-    <tr><td class="lbl">Nr</td><td class="lbl">Ryttare</td><td class="lbl" style="text-align:right">Häst</td></tr>
+    <tr><td class="lbl">${S("tavsek.nr","Nr")}</td><td class="lbl">${S("tavsek.ryttare","Ryttare")}</td><td class="lbl" style="text-align:right">${S("tavsek.hast","Häst")}</td></tr>
     ${lista.map(rad).join("")}
   </tbody></table>
   <p class="dim" style="font-size:13.5px;margin-top:10px">${t.typ==="hoppning"
-    ?"Publiken har satt sig på läktaren och sorlet lägger sig när klockan ringer. Banan får besiktigas till fots — sedan är framridningen din."
-    :"Domaren sitter i kuren vid C. När klockan ringer har du en minut på dig att komma in på medellinjen."}</p>
-  <div class="btnrow"><button class="btn" id="bTillStart">Framridning — till start</button></div>`);
+    ?S("tavsek.hopp_text","Publiken har satt sig på läktaren och sorlet lägger sig när klockan ringer. Banan får besiktigas till fots — sedan är framridningen din.")
+    :S("tavsek.dressyr_text","Domaren sitter i kuren vid C. När klockan ringer har du en minut på dig att komma in på medellinjen.")}</p>
+  <div class="btnrow"><button class="btn" id="bTillStart">${S("tavsek.till_start","Framridning — till start")}</button></div>`);
   document.getElementById("bTillStart").onclick=()=>{overlay(false);vidare();};
 }
 
