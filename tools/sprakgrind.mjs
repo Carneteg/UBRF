@@ -840,5 +840,29 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(mKod.includes("<h1>Ridskolan</h1>"), "spelets namn «Ridskolan» står oöversatt i menyn");
 }
 
+/* 27. Tävlingsvalet från menyn. Svenskan är skärmens gamla text, engelskan
+       egen, och skärmen läser nycklarna. */
+{
+  const tvKod = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8");
+  const vKod = tvKod.slice(tvKod.indexOf("function visaTavlingsval"), tvKod.indexOf("function sittUpp("));
+  const tSv = {
+    "tavval.lbl": [[], "Klubbtävling · anmälan i sekretariatet"],
+    "tavval.rubrik": [[], "Tävlingsdag på UBRF"],
+    "tavval.intro": [[], "Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten."],
+    "tavval.hopp_rubrik": [[], "Påskhoppet — bedömning A, i ridhuset"],
+    "tavval.hopp_last": [["Grupp 2"], "Rids av hoppgruppen. Du rider i Grupp 2 — vägen dit går genom lektionerna."],
+    "tavval.dress_rubrik": [[], "Dressyr LC — i ridhuset"],
+    "tavval.dress_start": [[], "Starta i Dressyr LC"],
+    "tavval.dress_last": [[], "Öppen från grupp 3. Programmet kräver säkra fattningar."],
+    "tavval.tillbaka": [[], "Tillbaka"],
+  };
+  for (const [n, [a, sv]] of Object.entries(tSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+      && vKod.includes(`"${n}"`),
+      `${n}: svenskan är tävlingsvalets gamla text, engelskan egen, och skärmen läser nyckeln`);
+  saga(!/>\s*(Tillbaka|Starta i Dressyr LC|Tävlingsdag på UBRF)\s*</.test(vKod),
+    "ingen text i tävlingsvalet står kvar utanför nyckeln");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
