@@ -4789,6 +4789,134 @@ Sprak.text = {
 		sv = "Tillbaka",
 		en = "Back",
 	},
+	["konto.pa_rubrik"] = {
+		sv = "Molnet är på.",
+		en = "Cloud saving is on.",
+	},
+	["konto.pa_text"] = {
+		sv = "Inloggad som %s. Framstegen följer med till mobilen och tillbaka.",
+		en = "Logged in as %s. Your progress follows you to your phone and back.",
+	},
+	["konto.hamta"] = {
+		sv = "Hämta senaste",
+		en = "Fetch latest",
+	},
+	["konto.logga_ut"] = {
+		sv = "Logga ut",
+		en = "Log out",
+	},
+	["konto.skapa_rubrik"] = {
+		sv = "Skapa ett konto",
+		en = "Create an account",
+	},
+	["konto.logga_in"] = {
+		sv = "Logga in",
+		en = "Log in",
+	},
+	["konto.frivilligt"] = {
+		sv = "— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut.",
+		en = "— optional. With an account your progress follows you between computer and phone. Without one, everything is saved in this browser, just as before.",
+	},
+	["konto.ph_namn"] = {
+		sv = "Ditt namn",
+		en = "Your name",
+	},
+	["konto.ph_epost"] = {
+		sv = "E-post",
+		en = "Email",
+	},
+	["konto.ph_losen_ny"] = {
+		sv = "Lösenord (minst 6 tecken)",
+		en = "Password (at least 6 characters)",
+	},
+	["konto.ph_losen"] = {
+		sv = "Lösenord",
+		en = "Password",
+	},
+	["konto.skapa"] = {
+		sv = "Skapa konto",
+		en = "Create account",
+	},
+	["konto.har_konto"] = {
+		sv = "Jag har redan ett konto",
+		en = "I already have an account",
+	},
+	["konto.nytt_i_stallet"] = {
+		sv = "Skapa ett nytt konto i stället",
+		en = "Create a new account instead",
+	},
+	["konto.g_namn"] = {
+		sv = "Skriv ditt namn först.",
+		en = "Enter your name first.",
+	},
+	["konto.g_epost"] = {
+		sv = "Skriv din e-postadress.",
+		en = "Enter your email address.",
+	},
+	["konto.g_epost_form"] = {
+		sv = "Det där ser inte ut som en e-postadress.",
+		en = "That doesn't look like an email address.",
+	},
+	["konto.g_losen"] = {
+		sv = "Skriv ett lösenord.",
+		en = "Enter a password.",
+	},
+	["konto.g_losen_kort"] = {
+		sv = "Lösenordet behöver vara minst sex tecken.",
+		en = "The password needs to be at least six characters.",
+	},
+	["konto.skapar"] = {
+		sv = "Skapar ryttaren…",
+		en = "Creating your rider…",
+	},
+	["konto.kunde_inte"] = {
+		sv = "Kunde inte skapa kontot.",
+		en = "Couldn't create the account.",
+	},
+	["konto.bekrafta"] = {
+		sv = "Kontot är skapat. Bekräfta e-posten och logga sedan in.",
+		en = "The account is created. Confirm your email, then log in.",
+	},
+	["konto.inloggad_som"] = {
+		sv = "Inloggad som %s.",
+		en = "Logged in as %s.",
+	},
+	["konto.loggar_in"] = {
+		sv = "Loggar in…",
+		en = "Logging in…",
+	},
+	["konto.fel_inlogg"] = {
+		sv = "Fel e-post eller lösenord.",
+		en = "Wrong email or password.",
+	},
+	["konto.ingen_kontakt"] = {
+		sv = "Ingen kontakt med servern.",
+		en = "No contact with the server.",
+	},
+	["konto.utloggad"] = {
+		sv = "Utloggad. Framstegen ligger kvar i den här webbläsaren.",
+		en = "Logged out. Your progress stays in this browser.",
+	},
+	["konto.sparat"] = {
+		sv = "Sparat i molnet.",
+		en = "Saved to the cloud.",
+	},
+	["konto.kunde_inte_spara"] = {
+		sv = "Kunde inte spara — framstegen ligger kvar lokalt.",
+		en = "Couldn't save — your progress stays on this device.",
+	},
+	["konto.enhet_nyast"] = {
+		sv = "Den här enheten var nyast — molnet uppdaterat.",
+		en = "This device was newest — the cloud is updated.",
+	},
+	["konto.hamtat"] = {
+		sv = "Hämtat från molnet.",
+		en = "Fetched from the cloud.",
+	},
+	["konto.ingen_kontakt_lokalt"] = {
+		sv = "Ingen kontakt — spelar vidare lokalt.",
+		en = "No contact — playing on locally.",
+	},
 	["jagpanel.inga"] = {
 		sv = "inga egenskaper valda",
 		en = "no traits chosen",
