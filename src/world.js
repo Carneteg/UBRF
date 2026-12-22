@@ -886,7 +886,7 @@ function interaktioner(){
     const sp=SPELABSTRAKTIONER.ridhus.sargport, portX=(sp.x0+sp.x1)/2;
     L.push({pos:[portX,R.bana.y+R.bana.h], text:G.leder
         ? (G.tavling&&G.tavling.typ==="hoppning"
-          ? tSpr("sargport.sitt_upp_hoppning", G.tavling.klass.namn)
+          ? tSpr("sargport.sitt_upp_hoppning", klassNamn(G.tavling.klass))
           : G.tavling&&G.tavling.typ==="dressyr"
           ? tSpr("sargport.sitt_upp_dressyr")
           : tSpr("sargport.sitt_upp_lektion", hastNamn()))

@@ -161,7 +161,7 @@ function visaTilldelning(){
     :(forstaOrdinarie?S("tilldel.motiv_forsta","Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn.")
       :S("tilldel.motiv_std","Rid som du red senast — fast bättre."));
   const tavMotiv=G.tavling?(G.tavling.typ==="hoppning"
-    ?S("tilldel.tav_hopp",`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`,G.tavling.klass.namn,h.namn,h.namn)
+    ?S("tilldel.tav_hopp",`Tävlingsdag — ${G.tavling.klass.namn} i Påskhoppet. Du rider ${h.namn}. Sköt om ${h.namn} extra noga, domarna ser allt.`,typeof klassNamn==="function"?klassNamn(G.tavling.klass):G.tavling.klass.namn,h.namn,h.namn)
     :S("tilldel.tav_dressyr",`Tävlingsdag — dressyr LC i ridhuset. Du rider ${h.namn}. Ren ridning slår djärv ridning i dag.`,h.namn)):null;
   const minne=hastminne(val);
   const EGENHET={radd_for_spo:"är rädd för spö — det står på hästlistan. Låt bli spöet.",
