@@ -59,7 +59,9 @@ const browser = await chromium.launch({ executablePath: fs.existsSync(exe) ? exe
 const forhand = [];
 const texturLage = [];
 const sida = async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  /* Språket låses: provet läser menyns svenska knapptext, och utan locale
+     följer webbläsaren maskinens språk (menyn går genom meny.*). */
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: "sv-SE" });
   const sidfel = []; page.on("pageerror", e => sidfel.push(e.message));
   await page.goto(`http://localhost:${PORT}/ridskolan.html`, { waitUntil: "load" });
   await page.waitForFunction(() => !!document.getElementById("bSkapHoppa"), null, { timeout: 30000 });

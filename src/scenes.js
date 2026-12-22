@@ -18,21 +18,24 @@ function visaMeny(){
      rida. Den som redan vet vad spelet är ska inte behöva läsa om det,
      och den som inte vet lär sig det snabbare i sadeln än i en meny.
      Tangenterna bor numera i träningsboken och i HUD-remsan. */
+  /* Menyns text går genom språkkanonen (meny.*); svenskan är den gamla
+     texten och står kvar som reserv. */
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   overlay(true,`
   <h1>Ridskolan</h1>
   <p style="font-size:16px;margin-top:4px">
     ${forsta
-      ? "Styr, driv på och bromsa — mer behöver du inte för att rida. Ridläraren visar dig resten."
-      : "Styr, driv på och bromsa. Hästen svarar på dig."}</p>
+      ? S("meny.intro_forsta","Styr, driv på och bromsa — mer behöver du inte för att rida. Ridläraren visar dig resten.")
+      : S("meny.intro","Styr, driv på och bromsa. Hästen svarar på dig.")}</p>
   <div class="btnrow" style="margin-top:16px">
-    <button class="btn" id="bStart">${forsta?"Rid nu":"Till stallet"}</button>
-    ${forsta?'<button class="btn ghost" id="bUtforska">Gå runt på UBRF</button>':""}
-    <button class="btn ghost" id="bTavling">Tävlingsdag</button>
-    <button class="btn ghost" id="bBok">Träningsboken</button>
+    <button class="btn" id="bStart">${forsta?S("meny.rid_nu","Rid nu"):S("meny.till_stallet","Till stallet")}</button>
+    ${forsta?`<button class="btn ghost" id="bUtforska">${S("meny.utforska","Gå runt på UBRF")}</button>`:""}
+    <button class="btn ghost" id="bTavling">${S("meny.tavling","Tävlingsdag")}</button>
+    <button class="btn ghost" id="bBok">${S("meny.bok","Träningsboken")}</button>
   </div>
   <p class="dim" style="font-size:13px;margin-top:10px">
-    Dagens lektion: ${gruppNamn(G.grupp)}${
-      forsta?" · ridläraren har sadlat åt dig idag":""}</p>
+    ${S("meny.dagens","Dagens lektion: "+gruppNamn(G.grupp),gruppNamn(G.grupp))}${
+      forsta?S("meny.sadlat"," · ridläraren har sadlat åt dig idag"):""}</p>
   ${typeof jagPanelHTML==="function"?jagPanelHTML():""}
   ${profilHTML()}
   ${typeof synkPanelHTML==="function"?synkPanelHTML():""}`);

@@ -815,5 +815,30 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "skaparkorten och profilradens brickor läser egenskapernas text genom egText()");
 }
 
+/* 26. Huvudmenyn på webben. Svenskan är menyns gamla text ordagrant, engelskan
+       egen, och menyn läser nycklarna. Spelets namn «Ridskolan» står kvar. */
+{
+  const scKod = fs.readFileSync(path.join(ROT, "src/scenes.js"), "utf8");
+  const mKod = scKod.slice(scKod.indexOf("function visaMeny"), scKod.indexOf("function visaIngenHastIdag"));
+  const mSv = {
+    "meny.intro_forsta": [[], "Styr, driv på och bromsa — mer behöver du inte för att rida. Ridläraren visar dig resten."],
+    "meny.intro": [[], "Styr, driv på och bromsa. Hästen svarar på dig."],
+    "meny.rid_nu": [[], "Rid nu"],
+    "meny.till_stallet": [[], "Till stallet"],
+    "meny.utforska": [[], "Gå runt på UBRF"],
+    "meny.tavling": [[], "Tävlingsdag"],
+    "meny.bok": [[], "Träningsboken"],
+    "meny.dagens": [["Grupp 2"], "Dagens lektion: Grupp 2"],
+    "meny.sadlat": [[], " · ridläraren har sadlat åt dig idag"],
+  };
+  for (const [n, [a, sv]] of Object.entries(mSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+      && mKod.includes(`"${n}"`),
+      `${n}: svenskan är menyns gamla text, engelskan egen, och menyn läser nyckeln`);
+  saga(!/>(Rid nu|Till stallet|Gå runt på UBRF|Tävlingsdag|Träningsboken)</.test(mKod),
+    "ingen knapptext i menyn står kvar utanför nyckeln");
+  saga(mKod.includes("<h1>Ridskolan</h1>"), "spelets namn «Ridskolan» står oöversatt i menyn");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
