@@ -27,9 +27,9 @@ return {
 	lage = "rojo",
 	kallor = 114,
 	modeller = 1,
-	sha = "0fe884c0f905cfcf2c4cd26b3856dd33c26a9b2f",
-	miljo_sha = "0fe884c0f905cfcf2c4cd26b3856dd33c26a9b2f",
-	genererad = "2026-12-22T12:21:24Z",
+	sha = "70543c8f179ca31ed8b31a86599baca78738d8d4",
+	miljo_sha = "70543c8f179ca31ed8b31a86599baca78738d8d4",
+	genererad = "2026-12-22T12:28:37Z",
 	vag = "tools/bygg-identitet.py ur roblox/default.project.json",
 
 	--[[ Vad Rojo AGER per tjanst. Integritet.luau skiljer kallstyrt
