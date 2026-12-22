@@ -73,46 +73,62 @@ async function synkFornya(){
   }catch(_){ return false; }
 }
 
+/* Kontopanelens text på spelarens språk (#410). Svenskan är den gamla
+   texten och står kvar som reserv. Fel som servern själv skickar visas
+   som de kommer. */
+function sprSynk(nyckel,sv,...args){
+  return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
+}
+/* Statusraden sparas som nyckel och argument, inte som färdig text, och
+   översätts först när panelen ritas. Byter spelaren språk mellan två
+   besök i menyn följer raden med. Fel från servern är vanliga strängar
+   och visas som de kom. */
+function synkBesked(nyckel,sv,...args){ return {k:nyckel,sv,a:args}; }
+function synkInfoText(){
+  const i=SYNK.info;
+  return i&&typeof i==="object"?sprSynk(i.k,i.sv,...i.a):(i||"");
+}
+
 /* ── Konto ────────────────────────────────────────────────────────
    E-post och lösenord. Är e-postbekräftelse påslagen i projektet får
    man ingen session direkt — då säger vi det rakt ut i stället för att
    låtsas att något gick fel. */
 async function synkRegistrera(namn,epost,losen){
-  SYNK.status="jobbar"; SYNK.info="Skapar ryttaren…";
+  SYNK.status="jobbar"; SYNK.info=synkBesked("konto.skapar","Skapar ryttaren…");
   try{
     const svar=await synkFetch("/auth/v1/signup",{method:"POST",
       body:JSON.stringify({email:epost,password:losen,data:{namn}})},true);
     const d=await svar.json();
-    if(!svar.ok){SYNK.status="fel";SYNK.info=d.msg||d.error_description||"Kunde inte skapa kontot.";return false;}
+    if(!svar.ok){SYNK.status="fel";SYNK.info=d.msg||d.error_description||synkBesked("konto.kunde_inte","Kunde inte skapa kontot.");return false;}
     if(!d.access_token){
       SYNK.status="ute";
-      SYNK.info="Kontot är skapat. Bekräfta e-posten och logga sedan in.";
+      SYNK.info=synkBesked("konto.bekrafta","Kontot är skapat. Bekräfta e-posten och logga sedan in.");
       return false;
     }
     synkSparaSession(d); SYNK.status="inne";
     await synkTryck();                    // första raden fylls med det man redan har
-    SYNK.info="Inloggad som "+namn+".";
+    SYNK.info=synkBesked("konto.inloggad_som","Inloggad som "+namn+".",namn);
     return true;
-  }catch(e){ SYNK.status="fel"; SYNK.info="Ingen kontakt med servern."; return false; }
+  }catch(e){ SYNK.status="fel"; SYNK.info=synkBesked("konto.ingen_kontakt","Ingen kontakt med servern."); return false; }
 }
 async function synkLoggaIn(epost,losen){
-  SYNK.status="jobbar"; SYNK.info="Loggar in…";
+  SYNK.status="jobbar"; SYNK.info=synkBesked("konto.loggar_in","Loggar in…");
   try{
     const svar=await synkFetch("/auth/v1/token?grant_type=password",{method:"POST",
       body:JSON.stringify({email:epost,password:losen})},true);
     const d=await svar.json();
     if(!svar.ok||!d.access_token){
-      SYNK.status="ute"; SYNK.info=d.error_description||d.msg||"Fel e-post eller lösenord.";
+      SYNK.status="ute"; SYNK.info=d.error_description||d.msg||synkBesked("konto.fel_inlogg","Fel e-post eller lösenord.");
       return false;
     }
     synkSparaSession(d); SYNK.status="inne";
     await synkDra();
     return true;
-  }catch(e){ SYNK.status="fel"; SYNK.info="Ingen kontakt med servern."; return false; }
+  }catch(e){ SYNK.status="fel"; SYNK.info=synkBesked("konto.ingen_kontakt","Ingen kontakt med servern."); return false; }
 }
 function synkLoggaUt(){
   synkSparaSession(null); SYNK.status="ute";
-  SYNK.info="Utloggad. Framstegen ligger kvar i den här webbläsaren.";
+  SYNK.info=synkBesked("konto.utloggad","Utloggad. Framstegen ligger kvar i den här webbläsaren.");
 }
 
 /* ── Ryttaren, ut och in ──────────────────────────────────────────
@@ -153,9 +169,9 @@ async function synkTryck(){
       await synkFetch("/rest/v1/hastminne?on_conflict=ryttare_id,hast_id",{method:"POST",
         headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
         body:JSON.stringify(rader)});
-    SYNK.info="Sparat i molnet.";
+    SYNK.info=synkBesked("konto.sparat","Sparat i molnet.");
     return true;
-  }catch(_){ SYNK.info="Kunde inte spara — framstegen ligger kvar lokalt."; return false; }
+  }catch(_){ SYNK.info=synkBesked("konto.kunde_inte_spara","Kunde inte spara — framstegen ligger kvar lokalt."); return false; }
 }
 async function synkDra(){
   if(!synkInne())return false;
@@ -167,7 +183,7 @@ async function synkDra(){
     if(!rad){ await synkTryck(); return true; }
     const lokalT=Date.parse(SPAR.uppdaterad||0)||0;
     const synkT=Date.parse(rad.uppdaterad||0)||0;
-    if(synkT<=lokalT){ await synkTryck(); SYNK.info="Den här enheten var nyast — molnet uppdaterat."; return true; }
+    if(synkT<=lokalT){ await synkTryck(); SYNK.info=synkBesked("konto.enhet_nyast","Den här enheten var nyast — molnet uppdaterat."); return true; }
 
     SPAR.grupp=rad.grupp; SPAR.poang=rad.poang; SPAR.pass=rad.pass;
     if(rad.fardighet)SPAR.fardighet={...(SPAR.fardighet||{}),...rad.fardighet};
@@ -189,9 +205,9 @@ async function synkDra(){
     SPAR.uppdaterad=rad.uppdaterad;
     G.grupp=SPAR.grupp;
     try{localStorage.setItem(SPAR_NYCKEL,JSON.stringify(SPAR));}catch(_){}
-    SYNK.info="Hämtat från molnet.";
+    SYNK.info=synkBesked("konto.hamtat","Hämtat från molnet.");
     return true;
-  }catch(_){ SYNK.info="Ingen kontakt — spelar vidare lokalt."; return false; }
+  }catch(_){ SYNK.info=synkBesked("konto.ingen_kontakt_lokalt","Ingen kontakt — spelar vidare lokalt."); return false; }
 }
 
 /* ── Passet ───────────────────────────────────────────────────────
@@ -225,37 +241,35 @@ async function synkSparaPass(dom){
    familjeprojekt, inte en tjänst. */
 function synkPanelHTML(){
   if(!synkPa())return "";
+  const S=sprSynk;
   if(synkInne()){
     const e=(SYNK.session.user&&SYNK.session.user.email)||"";
     return `<div class="note" id="synkRuta" style="font-size:13px">
-      <b class="gold">Molnet är på.</b> Inloggad som ${e}.
-      Framstegen följer med till mobilen och tillbaka.
-      ${SYNK.info?`<br><span class="dim">${SYNK.info}</span>`:""}
+      <b class="gold">${S("konto.pa_rubrik","Molnet är på.")}</b> ${S("konto.pa_text","Inloggad som "+e+". Framstegen följer med till mobilen och tillbaka.",e)}
+      ${SYNK.info?`<br><span class="dim">${synkInfoText()}</span>`:""}
       <div class="btnrow" style="margin-top:8px">
-        <button class="btn ghost" id="bSynkDra" style="padding:6px 12px;font-size:12px">Hämta senaste</button>
-        <button class="btn ghost" id="bSynkUt" style="padding:6px 12px;font-size:12px">Logga ut</button>
+        <button class="btn ghost" id="bSynkDra" style="padding:6px 12px;font-size:12px">${S("konto.hamta","Hämta senaste")}</button>
+        <button class="btn ghost" id="bSynkUt" style="padding:6px 12px;font-size:12px">${S("konto.logga_ut","Logga ut")}</button>
       </div></div>`;
   }
   const ny=SYNK.lage!=="in";
   const namn=(typeof jagNamn==="function")?jagNamn():"";
   return `<div class="note" id="synkRuta" style="font-size:13px">
-    <b class="gold">${ny?"Skapa ett konto":"Logga in"}</b> — frivilligt.
-    Med konto följer framstegen med mellan datorn och mobilen. Utan konto
-    sparas allt i den här webbläsaren, precis som förut.
+    <b class="gold">${ny?S("konto.skapa_rubrik","Skapa ett konto"):S("konto.logga_in","Logga in")}</b> ${S("konto.frivilligt","— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut.")}
     <div class="synkFalt">
-      ${ny?`<input id="synkNamn" placeholder="Ditt namn" maxlength="18"
+      ${ny?`<input id="synkNamn" placeholder="${S("konto.ph_namn","Ditt namn")}" maxlength="18"
         value="${namn.replace(/"/g,"&quot;")}">`:""}
-      <input id="synkEpost" placeholder="E-post" type="email" autocomplete="email"
+      <input id="synkEpost" placeholder="${S("konto.ph_epost","E-post")}" type="email" autocomplete="email"
         value="${(SYNK.epost||"").replace(/"/g,"&quot;")}">
-      <input id="synkLosen" placeholder="Lösenord${ny?" (minst 6 tecken)":""}"
+      <input id="synkLosen" placeholder="${ny?S("konto.ph_losen_ny","Lösenord (minst 6 tecken)"):S("konto.ph_losen","Lösenord")}"
         type="password" autocomplete="${ny?"new-password":"current-password"}">
     </div>
-    ${SYNK.info?`<div class="synkBesked ${SYNK.status==="fel"?"bad":""}">${SYNK.info}</div>`:""}
+    ${SYNK.info?`<div class="synkBesked ${SYNK.status==="fel"?"bad":""}">${synkInfoText()}</div>`:""}
     <div class="btnrow" style="margin-top:8px">
       <button class="btn" id="${ny?"bSynkNy":"bSynkIn"}" style="padding:7px 16px;font-size:13px"
-        ${SYNK.status==="jobbar"?"disabled":""}>${ny?"Skapa konto":"Logga in"}</button>
+        ${SYNK.status==="jobbar"?"disabled":""}>${ny?S("konto.skapa","Skapa konto"):S("konto.logga_in","Logga in")}</button>
       <button class="btn ghost" id="bSynkVaxla" style="padding:6px 12px;font-size:12px">
-        ${ny?"Jag har redan ett konto":"Skapa ett nytt konto i stället"}</button>
+        ${ny?S("konto.har_konto","Jag har redan ett konto"):S("konto.nytt_i_stallet","Skapa ett nytt konto i stället")}</button>
     </div></div>`;
 }
 
@@ -263,12 +277,12 @@ function synkPanelHTML(){
    se innan anropet ska sägas innan anropet — annars ser det ut som att
    nätet strulade när det egentligen var ett tomt fält. */
 function synkGranska(ny,namn,epost,losen){
-  if(ny&&!namn)                       return "Skriv ditt namn först.";
-  if(!epost)                          return "Skriv din e-postadress.";
+  if(ny&&!namn)                       return synkBesked("konto.g_namn","Skriv ditt namn först.");
+  if(!epost)                          return synkBesked("konto.g_epost","Skriv din e-postadress.");
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(epost))
-                                      return "Det där ser inte ut som en e-postadress.";
-  if(!losen)                          return "Skriv ett lösenord.";
-  if(ny&&losen.length<6)              return "Lösenordet behöver vara minst sex tecken.";
+                                      return synkBesked("konto.g_epost_form","Det där ser inte ut som en e-postadress.");
+  if(!losen)                          return synkBesked("konto.g_losen","Skriv ett lösenord.");
+  if(ny&&losen.length<6)              return synkBesked("konto.g_losen_kort","Lösenordet behöver vara minst sex tecken.");
   return "";
 }
 function kopplaSynkPanel(){

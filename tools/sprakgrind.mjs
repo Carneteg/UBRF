@@ -864,5 +864,74 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "ingen text i tävlingsvalet står kvar utanför nyckeln");
 }
 
+/* 28. Kontopanelen i menyn (#410). Svenskan är panelens gamla text,
+       engelskan egen, och synk.js läser nycklarna. */
+{
+  const kKod = fs.readFileSync(path.join(ROT, "src/synk.js"), "utf8");
+  const kSv = {
+    "konto.pa_rubrik": [[], "Molnet är på."],
+    "konto.pa_text": [["a@b.se"], "Inloggad som a@b.se. Framstegen följer med till mobilen och tillbaka."],
+    "konto.hamta": [[], "Hämta senaste"],
+    "konto.logga_ut": [[], "Logga ut"],
+    "konto.skapa_rubrik": [[], "Skapa ett konto"],
+    "konto.logga_in": [[], "Logga in"],
+    "konto.frivilligt": [[], "— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut."],
+    "konto.ph_namn": [[], "Ditt namn"],
+    "konto.ph_epost": [[], "E-post"],
+    "konto.ph_losen_ny": [[], "Lösenord (minst 6 tecken)"],
+    "konto.ph_losen": [[], "Lösenord"],
+    "konto.skapa": [[], "Skapa konto"],
+    "konto.har_konto": [[], "Jag har redan ett konto"],
+    "konto.nytt_i_stallet": [[], "Skapa ett nytt konto i stället"],
+    "konto.g_namn": [[], "Skriv ditt namn först."],
+    "konto.g_epost": [[], "Skriv din e-postadress."],
+    "konto.g_epost_form": [[], "Det där ser inte ut som en e-postadress."],
+    "konto.g_losen": [[], "Skriv ett lösenord."],
+    "konto.g_losen_kort": [[], "Lösenordet behöver vara minst sex tecken."],
+    "konto.skapar": [[], "Skapar ryttaren…"],
+    "konto.kunde_inte": [[], "Kunde inte skapa kontot."],
+    "konto.bekrafta": [[], "Kontot är skapat. Bekräfta e-posten och logga sedan in."],
+    "konto.inloggad_som": [["a@b.se"], "Inloggad som a@b.se."],
+    "konto.loggar_in": [[], "Loggar in…"],
+    "konto.fel_inlogg": [[], "Fel e-post eller lösenord."],
+    "konto.ingen_kontakt": [[], "Ingen kontakt med servern."],
+    "konto.utloggad": [[], "Utloggad. Framstegen ligger kvar i den här webbläsaren."],
+    "konto.sparat": [[], "Sparat i molnet."],
+    "konto.kunde_inte_spara": [[], "Kunde inte spara — framstegen ligger kvar lokalt."],
+    "konto.enhet_nyast": [[], "Den här enheten var nyast — molnet uppdaterat."],
+    "konto.hamtat": [[], "Hämtat från molnet."],
+    "konto.ingen_kontakt_lokalt": [[], "Ingen kontakt — spelar vidare lokalt."],
+  };
+  for (const [n, [a, sv]] of Object.entries(kSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
+      && kKod.includes(`"${n}"`),
+      `${n}: svenskan är kontopanelens gamla text, engelskan egen, och panelen läser nyckeln`);
+  const pKod = kKod.slice(kKod.indexOf("function synkPanelHTML"), kKod.indexOf("function kopplaSynkPanel"));
+  saga(!/>\s*(Skapa konto|Logga in|Logga ut|Hämta senaste|Jag har redan ett konto)\s*</.test(pKod)
+    && !/placeholder="[A-ZÅÄÖ]/.test(pKod),
+    "ingen knapptext eller platshållare i kontopanelen står kvar utanför nyckeln");
+  /* Statusraden följer språket den ritas på, inte det den skrevs på
+     (Codex #411): utloggad på engelska, byt till svenska, rita om. */
+  {
+    let spr = "en";
+    const ns = new Function("tSpr", "localStorage", "document",
+      kKod + "; return {SYNK, synkLoggaUt, synkPanelHTML, synkGranska, synkInfoText};")(
+      (n, ...a) => W.sprakText(n, spr, ...a),
+      { getItem: () => null, setItem() {}, removeItem() {} }, {});
+    ns.synkLoggaUt();
+    const en = ns.synkInfoText();
+    spr = "sv";
+    const html = ns.synkPanelHTML();
+    saga(en === W.sprakText("konto.utloggad", "en")
+      && html.includes(W.sprakText("konto.utloggad", "sv")) && !html.includes(en),
+      "statusraden översätts när panelen ritas, så ett språkbyte slår igenom",
+      `${en} → ${ns.synkInfoText()}`);
+    ns.SYNK.info = "Server says no";
+    saga(ns.synkInfoText() === "Server says no", "fel från servern visas som de kom");
+  }
+  saga(!/SYNK\.info\s*=\s*"[^"]/.test(kKod),
+    "ingen statusrad i kontopanelen skrivs direkt på svenska");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
