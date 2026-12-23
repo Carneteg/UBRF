@@ -1182,6 +1182,8 @@ function hudLage(lage){
 /* Växlarens etiketter på spelarens språk — skrivs om vid språkbyte. */
 function sprakEtiketter(){
   if(typeof document==="undefined")return;
+  /* Mätarna i hörnen (#428) följer med vid språkbyte. */
+  if(typeof matareEtiketter==="function")matareEtiketter();
   const vt=document.getElementById("viewToggle");
   if(!vt)return;
   const gang=G.hudLage!=="ritt";
