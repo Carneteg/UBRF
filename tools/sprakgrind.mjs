@@ -990,5 +990,54 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "ingen text i sekretariatet eller fel-plats-raden står kvar utanför nyckeln");
 }
 
+/* 31. Tävlingsritten (#416). Svenskan är momentens och startbeskedets
+       gamla text, engelskan egen, och programmet och beskedet läser
+       nycklarna. Hoppbanans moment heter klassen via klassNamn. */
+{
+  const tvKod = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8");
+  const pKod = tvKod.slice(tvKod.indexOf("function byggTavlingsprogram"), tvKod.indexOf("/* ── Resultatet"));
+  const slKod = gameKod.slice(gameKod.indexOf("function startaLektion"), gameKod.indexOf("\nfunction ", gameKod.indexOf("function startaLektion") + 10));
+  const vmKod = gameKod.slice(gameKod.indexOf("function visaMoment"), gameKod.indexOf("\nfunction ", gameKod.indexOf("function visaMoment") + 10));
+  const pSv = {
+    "tavprog.skritt_namn": [[], "Framridning i skritt"],
+    "tavprog.skritt_text": [[], "Skritta fram hästen på framridningen. Andas — det är samma ridning som hemma."],
+    "tavprog.framridning_namn": [[], "Framridning i trav och galopp"],
+    "tavprog.framridning_text": [[], "Trav och galopp på storvolt. Känn av dagsformen innan klockan ringer."],
+    "tavprog.bana_text": [[75], "Din tur. Sex hinder på 75 cm — rid vägen, inte hindret. Publiken sköter sig själv."],
+    "tavprog.halsning_namn": [[], "Halt och hälsning på medellinjen"],
+    "tavprog.halsning_text": [[], "In vid A i skritt, halt vid X. Hälsa på domaren — ta god tid på dig."],
+    "tavprog.storvolt_namn": [[], "Trav, stora volten"],
+    "tavprog.storvolt_text": [[], "Arbetstrav på stora volten. Rund volt, jämn takt — det är det domaren tittar på."],
+    "tavprog.serpentin_namn": [[], "Serpentin genom banan"],
+    "tavprog.serpentin_text": [[], "Serpentin, tre bågar. Byt böjning över medellinjen och behåll takten."],
+    "tavprog.friskritt_namn": [[], "Fri skritt på lång tygel"],
+    "tavprog.friskritt_text": [[], "Fri skritt över diagonalen. Ge tygeln — sträcker hästen sig framåt-nedåt är poängen din."],
+    "tavprog.galoppfattning_namn": [[], "Galoppfattning och storvolt"],
+    "tavprog.galoppfattning_text": [[], "Fatta galopp i hörnet och rid storvolt. Ren fattning väger tyngst."],
+    "tavprog.halsning2_namn": [[], "Avslutande halt och hälsning"],
+    "tavprog.halsning2_text": [[], "Åter på medellinjen, halt och hälsning. Programmet är slut — klappa om hästen."],
+  };
+  for (const [n, [a, sv]] of Object.entries(pSv))
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv && pKod.includes(`"${n}"`),
+      `${n}: svenskan är momentets gamla text, engelskan egen, och programmet läser nyckeln`);
+  /* Fri skritt sade «sträcker han sig» om vilken häst som helst; raden
+     säger nu «hästen», enligt ordvalsregeln i kontroll 7. */
+  saga(!pKod.includes("sträcker han sig"), "fri skritt gissar inte hästens kön");
+  for (const [n, a, sv] of [["tavprog.start_hopp", ["Klass 2 · 0,75 m"], "Framridning. Sedan är det din tur i Klass 2 · 0,75 m — publiken sitter på läktaren."],
+                            ["tavprog.start_dressyr", [], "Domaren sitter i kuren vid C. In på medellinjen när klockan ringer."]])
+    saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv && slKod.includes(`"${n}"`),
+      `${n}: svenskan är startbeskedets gamla text, engelskan egen, och lektionsstarten läser nyckeln`);
+  saga(W.sprakText("momentrad.traningsbok", "sv") === " · T öppnar övningen i träningsboken."
+    && W.sprakText("momentrad.traningsbok", "en") !== W.sprakText("momentrad.traningsbok", "sv")
+    && vmKod.includes(`"momentrad.traningsbok"`) && !/\?" · T öppnar/.test(vmKod),
+    "momentrad.traningsbok: svenskan är den gamla hänvisningen och momentraden läser nyckeln");
+  saga(pKod.includes("namn:klassNamn(t.klass)") && !pKod.includes("t.klass.namn")
+    && slKod.includes("klassNamn(G.tavling.klass)") && !slKod.includes("G.tavling.klass.namn"),
+    "tävlingsritten visar klassen via klassNamn");
+  saga(!/(namn|text):"/.test(pKod) && !/(namn|text):`/.test(pKod)
+    && !/\?`Framridning\. Sedan/.test(slKod) && !/:"Domaren sitter/.test(slKod),
+    "ingen moment- eller beskedstext i tävlingsritten står kvar utanför nyckeln");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

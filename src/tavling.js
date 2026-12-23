@@ -175,31 +175,34 @@ function visaSekretariat(vidare){
 
 /* ── Tävlingsprogrammen ───────────────────────────────────────── */
 function byggTavlingsprogram(t){
+  /* Momenten på spelarens språk (#416). Svenskan står kvar som reserv;
+     id och övning är oförändrade, så mätning och protokoll följer id. */
+  const S=sprKlubb;
   if(t.typ==="hoppning"){
     BANA.hojd=t.klass.hojd;
     const hcm=Math.round(t.klass.hojd*100);
     return [
-      {id:"skritt", namn:"Framridning i skritt", tid:18, bedoms:false, ovning:"langtygel",
-       text:"Skritta fram hästen på framridningen. Andas — det är samma ridning som hemma."},
-      {id:"framridning", namn:"Framridning i trav och galopp", tid:30, bedoms:false, ovning:"storvolt",
-       text:"Trav och galopp på storvolt. Känn av dagsformen innan klockan ringer."},
-      {id:"bana", namn:t.klass.namn, tid:0, bedoms:true, ovning:"ridvagar",
-       text:`Din tur. Sex hinder på ${hcm} cm — rid vägen, inte hindret. Publiken sköter sig själv.`},
+      {id:"skritt", namn:S("tavprog.skritt_namn","Framridning i skritt"), tid:18, bedoms:false, ovning:"langtygel",
+       text:S("tavprog.skritt_text","Skritta fram hästen på framridningen. Andas — det är samma ridning som hemma.")},
+      {id:"framridning", namn:S("tavprog.framridning_namn","Framridning i trav och galopp"), tid:30, bedoms:false, ovning:"storvolt",
+       text:S("tavprog.framridning_text","Trav och galopp på storvolt. Känn av dagsformen innan klockan ringer.")},
+      {id:"bana", namn:klassNamn(t.klass), tid:0, bedoms:true, ovning:"ridvagar",
+       text:S("tavprog.bana_text",`Din tur. Sex hinder på ${hcm} cm — rid vägen, inte hindret. Publiken sköter sig själv.`,hcm)},
     ];
   }
   return [
-    {id:"halsning", namn:"Halt och hälsning på medellinjen", tid:14, bedoms:true, ovning:"halsning",
-     text:"In vid A i skritt, halt vid X. Hälsa på domaren — ta god tid på dig."},
-    {id:"storvolt", namn:"Trav, stora volten", tid:32, bedoms:true, ovning:"storvolt",
-     text:"Arbetstrav på stora volten. Rund volt, jämn takt — det är det domaren tittar på."},
-    {id:"serpentin", namn:"Serpentin genom banan", tid:32, bedoms:true, ovning:"serpentin",
-     text:"Serpentin, tre bågar. Byt böjning över medellinjen och behåll takten."},
-    {id:"friskritt", namn:"Fri skritt på lång tygel", tid:24, bedoms:true, ovning:"friskritt",
-     text:"Fri skritt över diagonalen. Ge tygeln — sträcker han sig framåt-nedåt är poängen din."},
-    {id:"galoppfattning", namn:"Galoppfattning och storvolt", tid:30, bedoms:true, ovning:"galoppfattning",
-     text:"Fatta galopp i hörnet och rid storvolt. Ren fattning väger tyngst."},
-    {id:"halsning2", namn:"Avslutande halt och hälsning", tid:12, bedoms:true, ovning:"halsning2",
-     text:"Åter på medellinjen, halt och hälsning. Programmet är slut — klappa om hästen."},
+    {id:"halsning", namn:S("tavprog.halsning_namn","Halt och hälsning på medellinjen"), tid:14, bedoms:true, ovning:"halsning",
+     text:S("tavprog.halsning_text","In vid A i skritt, halt vid X. Hälsa på domaren — ta god tid på dig.")},
+    {id:"storvolt", namn:S("tavprog.storvolt_namn","Trav, stora volten"), tid:32, bedoms:true, ovning:"storvolt",
+     text:S("tavprog.storvolt_text","Arbetstrav på stora volten. Rund volt, jämn takt — det är det domaren tittar på.")},
+    {id:"serpentin", namn:S("tavprog.serpentin_namn","Serpentin genom banan"), tid:32, bedoms:true, ovning:"serpentin",
+     text:S("tavprog.serpentin_text","Serpentin, tre bågar. Byt böjning över medellinjen och behåll takten.")},
+    {id:"friskritt", namn:S("tavprog.friskritt_namn","Fri skritt på lång tygel"), tid:24, bedoms:true, ovning:"friskritt",
+     text:S("tavprog.friskritt_text","Fri skritt över diagonalen. Ge tygeln — sträcker hästen sig framåt-nedåt är poängen din.")},
+    {id:"galoppfattning", namn:S("tavprog.galoppfattning_namn","Galoppfattning och storvolt"), tid:30, bedoms:true, ovning:"galoppfattning",
+     text:S("tavprog.galoppfattning_text","Fatta galopp i hörnet och rid storvolt. Ren fattning väger tyngst.")},
+    {id:"halsning2", namn:S("tavprog.halsning2_namn","Avslutande halt och hälsning"), tid:12, bedoms:true, ovning:"halsning2",
+     text:S("tavprog.halsning2_text","Åter på medellinjen, halt och hälsning. Programmet är slut — klappa om hästen.")},
   ];
 }
 

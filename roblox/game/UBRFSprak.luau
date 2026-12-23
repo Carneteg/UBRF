@@ -4845,6 +4845,82 @@ Sprak.text = {
 		sv = "Tävlingsdag — dressyren rids i ridhuset. Gå dit och sitt upp på %s.",
 		en = "Competition day — the dressage test is ridden in the indoor arena. Go there and mount %s.",
 	},
+	["tavprog.skritt_namn"] = {
+		sv = "Framridning i skritt",
+		en = "Warm-up in walk",
+	},
+	["tavprog.skritt_text"] = {
+		sv = "Skritta fram hästen på framridningen. Andas — det är samma ridning som hemma.",
+		en = "Walk your horse on in the warm-up arena. Breathe — it's the same riding as at home.",
+	},
+	["tavprog.framridning_namn"] = {
+		sv = "Framridning i trav och galopp",
+		en = "Warm-up in trot and canter",
+	},
+	["tavprog.framridning_text"] = {
+		sv = "Trav och galopp på storvolt. Känn av dagsformen innan klockan ringer.",
+		en = "Trot and canter on a large circle. Get a feel for today's form before the bell rings.",
+	},
+	["tavprog.bana_text"] = {
+		sv = "Din tur. Sex hinder på %d cm — rid vägen, inte hindret. Publiken sköter sig själv.",
+		en = "Your turn. Six fences at %d cm — ride the line, not the fence. The audience will look after itself.",
+	},
+	["tavprog.halsning_namn"] = {
+		sv = "Halt och hälsning på medellinjen",
+		en = "Halt and salute on the centre line",
+	},
+	["tavprog.halsning_text"] = {
+		sv = "In vid A i skritt, halt vid X. Hälsa på domaren — ta god tid på dig.",
+		en = "Enter at A in walk, halt at X. Salute the judge — take your time.",
+	},
+	["tavprog.storvolt_namn"] = {
+		sv = "Trav, stora volten",
+		en = "Trot, large circle",
+	},
+	["tavprog.storvolt_text"] = {
+		sv = "Arbetstrav på stora volten. Rund volt, jämn takt — det är det domaren tittar på.",
+		en = "Working trot on the large circle. A round circle and an even rhythm — that's what the judge is watching.",
+	},
+	["tavprog.serpentin_namn"] = {
+		sv = "Serpentin genom banan",
+		en = "Serpentine through the arena",
+	},
+	["tavprog.serpentin_text"] = {
+		sv = "Serpentin, tre bågar. Byt böjning över medellinjen och behåll takten.",
+		en = "Serpentine, three loops. Change the bend over the centre line and keep the rhythm.",
+	},
+	["tavprog.friskritt_namn"] = {
+		sv = "Fri skritt på lång tygel",
+		en = "Free walk on a long rein",
+	},
+	["tavprog.friskritt_text"] = {
+		sv = "Fri skritt över diagonalen. Ge tygeln — sträcker hästen sig framåt-nedåt är poängen din.",
+		en = "Free walk across the diagonal. Give the rein — if your horse stretches forward and down, the marks are yours.",
+	},
+	["tavprog.galoppfattning_namn"] = {
+		sv = "Galoppfattning och storvolt",
+		en = "Canter transition and large circle",
+	},
+	["tavprog.galoppfattning_text"] = {
+		sv = "Fatta galopp i hörnet och rid storvolt. Ren fattning väger tyngst.",
+		en = "Pick up canter in the corner and ride a large circle. A clean transition counts the most.",
+	},
+	["tavprog.halsning2_namn"] = {
+		sv = "Avslutande halt och hälsning",
+		en = "Final halt and salute",
+	},
+	["tavprog.halsning2_text"] = {
+		sv = "Åter på medellinjen, halt och hälsning. Programmet är slut — klappa om hästen.",
+		en = "Back on the centre line, halt and salute. The test is over — give your horse a pat.",
+	},
+	["tavprog.start_hopp"] = {
+		sv = "Framridning. Sedan är det din tur i %s — publiken sitter på läktaren.",
+		en = "Warm-up. Then it's your turn in %s — the audience is in the stands.",
+	},
+	["tavprog.start_dressyr"] = {
+		sv = "Domaren sitter i kuren vid C. In på medellinjen när klockan ringer.",
+		en = "The judge sits in the box at C. Come in on the centre line when the bell rings.",
+	},
 	["konto.pa_rubrik"] = {
 		sv = "Molnet är på.",
 		en = "Cloud saving is on.",
@@ -5040,6 +5116,10 @@ Sprak.text = {
 	["momentrad.tema"] = {
 		sv = " · tema: %s",
 		en = " · theme: %s",
+	},
+	["momentrad.traningsbok"] = {
+		sv = " · T öppnar övningen i träningsboken.",
+		en = " · T opens the exercise in the training book.",
 	},
 	["skapare.valkommen"] = {
 		sv = "Välkommen till UBRF",
@@ -5409,10 +5489,10 @@ Sprak.backlog = {
 		skal = "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift",
 	},
 	{
-		kalla = "src/tavling.js — framridningen och tävlingsmomenten",
+		kalla = "src/framsteg.js — momentMalText",
 		firstPlayable = false,
-		vad = "framridningens rad och tävlingsmomentens namn och text under ritten; klassnamnet står där på svenska tills momenten översätts (#412). Sekretariatet är översatt (#414)",
-		skal = "webbyta utan Roblox-motsvarighet; samma steg som webbens övriga textmassa",
+		vad = "målraden under momentet («Håll inverkan över … i … s»), i alla lektioner och i tävlingsritten; tävlingsritten i övrigt är översatt (#416)",
+		skal = "webbyta utan Roblox-motsvarighet; raden bygger tal med decimalkomma och tas med webbens övriga textmassa",
 	},
 }
 
