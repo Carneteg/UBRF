@@ -1160,5 +1160,46 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "lekmoment: momentraden, resultatlistan och försöksvalet läser inte m.namn/m.text direkt");
 }
 
+/* 35. Rittens mätare (#428). Svenskan är Skala.LABEL, gångarternas namn
+       och HUD:ens gamla text ordagrant, engelskan är egen, och ingen
+       svensk etikett står kvar utanför nyckel i HUD-koden. */
+{
+  const mKod = fs.readFileSync(path.join(ROT, "src/model.js"), "utf8");
+  const lab = mKod.slice(mKod.indexOf("LABEL:{") + 6, mKod.indexOf("}", mKod.indexOf("LABEL:{")) + 1);
+  const LABEL = new Function(`return ${lab};`)();
+  for (const [k, sv] of Object.entries(LABEL)) {
+    const p = W.SPRAK["skala." + k];
+    saga(p && p.sv === sv && p.en && p.en !== sv, `skala.${k}: svenskan är Skala.LABEL ordagrant, engelskan egen`);
+  }
+  const GAMLA = {
+    "matare.utbildningsskalan": "Utbildningsskalan", "matare.inverkan": "Inverkan",
+    "matare.hjalper": "Hjälper", "matare.skankel": "Skänkel", "matare.tygel": "Tygel",
+    "matare.sits": "Sits", "matare.styr": "Styr", "matare.gangart": "Gångart",
+    "matare.lattridning": " · lättridning", "matare.nedsittning": " · nedsittning",
+    "matare.spand": "SPÄND", "matare.fel_diagonal": "FEL DIAGONAL (Q)", "matare.spanning": "SPÄNNING",
+    "matare.hast_slappnar": "Hästen slappnar av", "matare.du_mjukare": "Du blir mjukare",
+  };
+  for (const [n, sv] of Object.entries(GAMLA)) {
+    const p = W.SPRAK[n];
+    saga(p && p.sv === sv && p.en && p.en !== sv && !/[åäöÅÄÖ]/.test(p.en),
+      `${n}: svenskan är den gamla texten, engelskan egen`);
+  }
+  const html = fs.readFileSync(path.join(ROT, "index.html"), "utf8");
+  for (const sv of ["Utbildningsskalan", "Inverkan", "Hjälper", "Gångart", "Hästen slappnar av", "Du blir mjukare"])
+    saga(html.includes(`>${sv}<`), `mätare: «${sv}» står kvar i index.html som reserv innan skriptet kört`);
+  const gKod = fs.readFileSync(path.join(ROT, "src/game.js"), "utf8");
+  const hud = gKod.slice(gKod.indexOf("/* ── HUD ── */"), gKod.indexOf("if(G.aids)for(const k in IN.kan)"));
+  saga(!hud.includes("Skala.LABEL[k]}") && !/txt="(SPÄND|FEL DIAGONAL|SPÄNNING)/.test(hud)
+    && !hud.includes('?" · lättridning":') && !hud.includes("textContent=g.namn")
+    && !/\.toFixed\(\d\)\.replace\("\.",","\)/.test(hud),
+    "mätare: ingen svensk etikett eller fast decimalkomma utanför nyckel i HUD-koden");
+  const oKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+  saga(oKod.includes('sprBok("skala."+k,Skala.LABEL[k])') && !oKod.includes("<span>${Skala.LABEL[k]}"),
+    "mätare: träningsbokens övningssida läser utbildningsskalans namn genom nyckeln");
+  const wKod = fs.readFileSync(path.join(ROT, "src/world.js"), "utf8");
+  const se = wKod.slice(wKod.indexOf("function sprakEtiketter"), wKod.indexOf("function ridVyEtikett"));
+  saga(se.includes("matareEtiketter()"), "mätare: språkbytet skriver om mätarnas etiketter");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
