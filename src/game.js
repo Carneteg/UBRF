@@ -1385,11 +1385,13 @@ function visaMoment(){
     T("momentrad.moment",`Moment ${G.momentIx+1} av ${G.lektion.length} · ${gruppNamn(G.grupp)}`,
       G.momentIx+1,G.lektion.length,gruppNamn(G.grupp))+platsTxt
     +(tema?T("momentrad.tema",` · tema: ${tema}`,tema):"");
-  document.getElementById("momentNamn").textContent=m.namn;
+  /* Namn och text på spelarens språk (#426); lektionen bär svenskan. */
+  const mv=typeof momentVisning==="function"?momentVisning(m):m;
+  document.getElementById("momentNamn").textContent=mv.namn;
   document.getElementById("momentText").textContent=
-    m.text+((m.ovning||MOMENT_OVNING[m.id])?T("momentrad.traningsbok"," · T öppnar övningen i träningsboken."):"");
+    mv.text+((m.ovning||MOMENT_OVNING[m.id])?T("momentrad.traningsbok"," · T öppnar övningen i träningsboken."):"");
   document.getElementById("momentMal").textContent=momentMalText(m,G.grupp);
-  saga(m.text,4);
+  saga(mv.text,4);
 }
 /* ── DE TVÅ VÄGARNA UT UR ETT AVSLUTAT FÖRSÖK ────────────────────────
    Låg förut inbakade i stegaLektion. De är utbrutna för att panelen ska
