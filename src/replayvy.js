@@ -320,21 +320,26 @@ function ritaForsokVal(){
   const finns = (typeof replayFinns === "function") && replayFinns(VAL.ovningId, VAL.forsokNr);
   const punkter = (fb && fb.punkter && fb.punkter.length) ? fb.punkter : [];
   const slut = VAL.slut;
+  /* Panelen visas på spelarens språk (#424). Titeln och knapparna delar
+     nycklar med Roblox panel; svenskan i reserven är den gamla texten. */
+  const T = (n, sv, ...a) => (typeof tSpr === "function" ? tSpr(n, ...a) : sv);
+  const namn = m.namn || T("forsokval.momentet", "momentet");
   overlay(true, `
-  <span class="lbl">Ugneta · ridinstruktör</span>
-  <h1 style="margin-top:8px">${(fb && fb.rubrik) || (slut ? "Momentet är klart" : "Försöket är klart")}</h1>
+  <span class="lbl">${T("ugneta.titel", "Ugneta · Ridinstruktör")}</span>
+  <h1 style="margin-top:8px">${(fb && fb.rubrik) || (slut ? T("forsokval.moment_klart", "Momentet är klart") : T("forsokval.forsok_klart", "Försöket är klart"))}</h1>
   ${punkter.length
     ? `<ul style="font-size:15px;margin-top:8px;padding-left:18px">${
         punkter.map(r => `<li>${r}</li>`).join("")}</ul>`
-    : `<p style="font-size:15px;margin-top:4px">Du har ridit ${
-        slut ? "klart" : "ett försök på"} ${m.namn || "momentet"}.</p>`}
+    : `<p style="font-size:15px;margin-top:4px">${slut
+        ? T("forsokval.ridit_klart", `Du har ridit klart ${namn}.`, namn)
+        : T("forsokval.ridit_forsok", `Du har ridit ett försök på ${namn}.`, namn)}</p>`}
   <div class="btnrow" style="margin-top:16px;flex-wrap:wrap;gap:8px">
-    ${slut ? "" : `<button class="btn" id="valIgen">Prova igen</button>`}
-    ${finns ? `<button class="btn${slut ? "" : " ghost"}" id="valSe">Se ritten${
-      slut && VAL.forsokNr > 1 ? " och jämför" : ""}</button>` : ""}
-    <button class="btn ghost" id="valVidare">Gå vidare</button>
+    ${slut ? "" : `<button class="btn" id="valIgen">${T("ugneta.prova_igen", "Prova igen")}</button>`}
+    ${finns ? `<button class="btn${slut ? "" : " ghost"}" id="valSe">${
+      slut && VAL.forsokNr > 1 ? T("forsokval.se_och_jamfor", "Se ritten och jämför") : T("ugneta.se_ritten", "Se ritten")}</button>` : ""}
+    <button class="btn ghost" id="valVidare">${T("ugneta.ga_vidare", "Gå vidare")}</button>
   </div>
-  ${finns ? "" : `<p class="dim" style="font-size:12px;margin-top:8px">Den här ritten spelades inte in, så det finns inget att se om.</p>`}`);
+  ${finns ? "" : `<p class="dim" style="font-size:12px;margin-top:8px">${T("forsokval.ej_inspelad", "Den här ritten spelades inte in, så det finns inget att se om.")}</p>`}`);
   const kn = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
   kn("valIgen", () => { const mm = VAL.moment; valStang(); momentProvaIgen(mm); });
   /* Betyget är redan satt när panelen visas efter sista försöket. Då går

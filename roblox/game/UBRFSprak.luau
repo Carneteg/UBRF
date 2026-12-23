@@ -3593,6 +3593,34 @@ Sprak.text = {
 		sv = "Gå vidare",
 		en = "Move on",
 	},
+	["forsokval.moment_klart"] = {
+		sv = "Momentet är klart",
+		en = "The exercise is done",
+	},
+	["forsokval.forsok_klart"] = {
+		sv = "Försöket är klart",
+		en = "The attempt is done",
+	},
+	["forsokval.ridit_klart"] = {
+		sv = "Du har ridit klart %s.",
+		en = "You have finished riding %s.",
+	},
+	["forsokval.ridit_forsok"] = {
+		sv = "Du har ridit ett försök på %s.",
+		en = "You have ridden an attempt at %s.",
+	},
+	["forsokval.momentet"] = {
+		sv = "momentet",
+		en = "the exercise",
+	},
+	["forsokval.se_och_jamfor"] = {
+		sv = "Se ritten och jämför",
+		en = "Watch the ride and compare",
+	},
+	["forsokval.ej_inspelad"] = {
+		sv = "Den här ritten spelades inte in, så det finns inget att se om.",
+		en = "This ride was not recorded, so there is nothing to watch again.",
+	},
 	["ugneta.precis_sa"] = {
 		sv = "Precis så",
 		en = "Just like that",
