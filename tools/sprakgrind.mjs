@@ -848,7 +848,7 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   const tSv = {
     "tavval.lbl": [[], "Klubbtävling · anmälan i sekretariatet"],
     "tavval.rubrik": [[], "Tävlingsdag på UBRF"],
-    "tavval.intro": [[], "Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten."],
+    "tavval.intro": [[], "Du rider den häst ridläraren ger dig. Stallet gör hästen redo åt dig, precis som en vanlig dag. Domarna bedömer ritten."],
     "tavval.hopp_rubrik": [[], "Påskhoppet — bedömning A, i ridhuset"],
     "tavval.hopp_last": [["Grupp 2"], "Rids av hoppgruppen. Du rider i Grupp 2 — vägen dit går genom lektionerna."],
     "tavval.dress_rubrik": [[], "Dressyr LC — i ridhuset"],
