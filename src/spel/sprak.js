@@ -1712,6 +1712,11 @@ const SPRAK = {
   "momentrad.tema": { sv: " · tema: %s", en: " · theme: %s" },
   /* Hänvisningen efter momentets text, i lektioner och tävlingsritt (#416). */
   "momentrad.traningsbok": { sv: " · T öppnar övningen i träningsboken.", en: " · T opens the exercise in the training book." },
+  /* Målraden under momentets stapel, i lektioner och tävlingsritt
+     (src/framsteg.js momentMalText, #418). Talen kommer färdiga med
+     språkets decimaltecken; tempodelen sätts in i raden eller utelämnas. */
+  "momentmal.rad": { sv: "Håll inverkan över %s%s i %d s", en: "Keep your influence above %s%s for %d s" },
+  "momentmal.tempo": { sv: " och tempot mellan %s och %s m/s", en: " and the tempo between %s and %s m/s" },
 
   /* ── Skaparrutan: ryttaren du skapar (#393). Svenskan är den gamla texten;
        valens namn är JAGVAL i jag.js ordagrant, per rad och plats. ──── */
@@ -1831,9 +1836,6 @@ const SPRAK_BACKLOG = [
   { kalla: "src/spel/hastar.js — foderschemats notis", firstPlayable: false,
     vad: "foderradens notis på webbens sysslo-vy",
     skal: "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift" },
-  { kalla: "src/framsteg.js — momentMalText", firstPlayable: false,
-    vad: "målraden under momentet («Håll inverkan över … i … s»), i alla lektioner och i tävlingsritten; tävlingsritten i övrigt är översatt (#416)",
-    skal: "webbyta utan Roblox-motsvarighet; raden bygger tal med decimalkomma och tas med webbens övriga textmassa" },
 ];
 
 /* Språkvalet: svenska för svenska spelare, engelska annars. Regeln står
