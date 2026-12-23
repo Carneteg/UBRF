@@ -1599,7 +1599,7 @@ const SPRAK = {
      namn står under tavklass.* nedan. */
   "tavval.lbl": { sv: "Klubbtävling · anmälan i sekretariatet", en: "Club show · entries at the show office" },
   "tavval.rubrik": { sv: "Tävlingsdag på UBRF", en: "Competition day at UBRF" },
-  "tavval.intro": { sv: "Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten.", en: "You ride the horse the instructor gives you, and the whole stable day works as usual: fetch, muck out, feed, groom. The judges see everything — even what happened before the ride." },
+  "tavval.intro": { sv: "Du rider den häst ridläraren ger dig. Stallet gör hästen redo åt dig, precis som en vanlig dag. Domarna bedömer ritten.", en: "You ride the horse the instructor gives you. The stable gets it ready for you, just like on a normal day. The judges score the ride." },
   "tavval.hopp_rubrik": { sv: "Påskhoppet — bedömning A, i ridhuset", en: "The Easter jumping show — judging A, in the indoor arena" },
   "tavval.hopp_last": { sv: "Rids av hoppgruppen. Du rider i %s — vägen dit går genom lektionerna.", en: "Ridden by the jumping group. You ride in %s — the way there is through the lessons." },
   "tavval.dress_rubrik": { sv: "Dressyr LC — i ridhuset", en: "Dressage LC — in the indoor arena" },
