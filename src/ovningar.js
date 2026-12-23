@@ -288,10 +288,10 @@ function byggLektion(grupp,seed,plats){
      iTempoBand var verkningslös just för att momenten aldrig bar sin
      gångart hit. */
   const moment=(o,tid,bedoms)=>o&&{id:o.id, namn:o.namn, tid, bedoms,
-    gangart:o.gangart, ovning:o.id, text:o.utforande[0]};
+    gangart:o.gangart, ovning:o.id, text:o.utforande[0], sprak:"lekmoment."+o.id};
   const lek=[];
   const skrittrunda={id:"skrittrunda", namn:"Skritta av på lång tygel", tid:20,
-    bedoms:false, gangart:"skritt", ovning:"langtygel",
+    bedoms:false, gangart:"skritt", ovning:"langtygel", sprak:"lekmoment.skrittrunda",
     text:"Ge tygeln och låt hästen sträcka sig framåt-nedåt. Lektionen slutar alltid i skritt."};
   /* Uteritt på skogsstigen: lydighetsövningar behöver ingen bana —
      övergångar, halvhalter och fattningar rids på grusvägen. */
@@ -300,7 +300,7 @@ function byggLektion(grupp,seed,plats){
     const lyd=lydIds.map(id=>OVNINGAR.find(o=>o.id===id))
       .filter(o=>o&&(NIVAIDX[o.niva]??0)<=Math.max(gIdx,0));
     lek.push({id:"skritt", namn:"Skritt ut på stigen", tid:26, bedoms:false,
-      gangart:"skritt", ovning:"langtygel",
+      gangart:"skritt", ovning:"langtygel", sprak:"lekmoment.skritt_stig",
       text:"Skritta ut på skogsstigen på lång tygel. Låt hästen titta — här ute finns mer att titta på."});
     for(let k=0;k<3&&lyd.length;k++){
       const o=lyd[(seed+k*2)%lyd.length];
@@ -310,7 +310,7 @@ function byggLektion(grupp,seed,plats){
     return lek;
   }
   lek.push({id:"skritt", namn:"Skritt på lång tygel", tid:26, bedoms:false,
-    gangart:"skritt", ovning:"langtygel",
+    gangart:"skritt", ovning:"langtygel", sprak:"lekmoment.skritt",
     text:"Skritta ett varv på fyrkanten och låt hästen titta sig omkring."});
   const sk=moment(valj(av("skritt").concat(av("halt")),1),38,true);
   if(sk)lek.push(sk);
@@ -321,11 +321,23 @@ function byggLektion(grupp,seed,plats){
   const g1=moment(valj(av("galopp"),4),40,true);
   if(g1)lek.push(g1);
   if(grupp==="hoppgrupp")
-    lek.push({id:"bana", namn:"Banan", tid:0, bedoms:true, ovning:"ridvagar",
+    lek.push({id:"bana", namn:"Banan", tid:0, bedoms:true, ovning:"ridvagar", sprak:"lekmoment.bana",
       text:"Nu hela banan — sex hinder, 60 cm. Rid vägen, inte hindret."});
   else
     lek.push(skrittrunda);   // efter banan går ekipagen direkt till protokollet
   return lek;
+}
+
+/* Momentets namn och text på spelarens språk (#426). Lektionen bär
+   svenskan, för larare.js matchar övningar på namnet; nyckeln följer med i
+   `sprak` och översättningen sker först här, vid visning. Moment utan
+   nyckel — tävlingens, som översätts när programmet byggs (#416) — och en
+   nyckel som saknas i katalogen visas som de är. */
+function momentVisning(m){
+  if(!m)return {namn:"",text:""};
+  const W=typeof window!=="undefined"?window:{};
+  const k=m.sprak, har=d=>!!(k&&typeof tSpr==="function"&&W.SPRAK&&W.SPRAK[k+"."+d]);
+  return {namn:har("namn")?tSpr(k+".namn"):m.namn, text:har("text")?tSpr(k+".text"):m.text};
 }
 
 /* Banguider: geometri per övning, ritas i banskissen (20×60). */

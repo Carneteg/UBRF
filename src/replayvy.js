@@ -323,7 +323,8 @@ function ritaForsokVal(){
   /* Panelen visas på spelarens språk (#424). Titeln och knapparna delar
      nycklar med Roblox panel; svenskan i reserven är den gamla texten. */
   const T = (n, sv, ...a) => (typeof tSpr === "function" ? tSpr(n, ...a) : sv);
-  const namn = m.namn || T("forsokval.momentet", "momentet");
+  const mvNamn = typeof momentVisning === "function" ? momentVisning(m).namn : m.namn;
+  const namn = mvNamn || T("forsokval.momentet", "momentet");
   overlay(true, `
   <span class="lbl">${T("ugneta.titel", "Ugneta · Ridinstruktör")}</span>
   <h1 style="margin-top:8px">${(fb && fb.rubrik) || (slut ? T("forsokval.moment_klart", "Momentet är klart") : T("forsokval.forsok_klart", "Försöket är klart"))}</h1>
