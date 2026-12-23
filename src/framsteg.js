@@ -260,15 +260,22 @@ function iTempoBand(ride,grupp,moment){
   return ride.tempo>=b.min&&ride.tempo<=b.max;
 }
 
-/* Texten som står under stapeln, så att spelaren vet vad som mäts. */
+/* Texten som står under stapeln, så att spelaren vet vad som mäts.
+   På spelarens språk (#418): orden ur språkkanonen och decimaltecknet
+   efter språket, komma på svenska och punkt på engelska. Svenskan står
+   kvar som reserv om kanonen saknas. */
 function momentMalText(m,grupp){
   const mal=momentMal(m,grupp);
   if(!mal)return "";
+  const eng=typeof window!=="undefined"&&window.SPRAKET==="en";
+  const tal=(x,d)=>{const t=x.toFixed(d);return eng?t:t.replace(".",",");};
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   const b=G.ride&&tempoBand(G.ride.gangart,grupp);
-  const tempoDel=b?` och tempot mellan ${b.min.toFixed(1).replace(".",",")}`
-    +` och ${b.max.toFixed(1).replace(".",",")} m/s`:"";
-  return `Håll inverkan över ${mal.krav.toFixed(2).replace(".",",")}${tempoDel}`
-    +` i ${Math.round(mal.hall)} s`;
+  const tempoDel=b?S("momentmal.tempo",` och tempot mellan ${tal(b.min,1)} och ${tal(b.max,1)} m/s`,
+    tal(b.min,1),tal(b.max,1)):"";
+  const sek=Math.round(mal.hall);
+  return S("momentmal.rad",`Håll inverkan över ${tal(mal.krav,2)}${tempoDel} i ${sek} s`,
+    tal(mal.krav,2),tempoDel,sek);
 }
 
 /* ── Det som syns ─────────────────────────────────────────────────
