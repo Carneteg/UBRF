@@ -1069,5 +1069,44 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "målraden står inte längre i SPRAK_BACKLOG");
 }
 
+/* 33. Valet efter ett försök (#424). Panelen körs med stubbar för
+       overlay och återkopplingen, på båda språken och i alla lägen, så
+       att både orden och nycklarna prövas på riktigt. */
+{
+  const rvKod = fs.readFileSync(path.join(ROT, "src/replayvy.js"), "utf8");
+  const start = rvKod.indexOf("function ritaForsokVal");
+  const fKod = rvKod.slice(start, rvKod.indexOf("\n}\n", start) + 2);
+  const kor = (sprak, { slut = false, finns = true, nr = 1, namn = "Uppvärmning" } = {}) => {
+    let html = "";
+    const doc = { getElementById: () => ({ focus() {} }) };
+    new Function("VAL", "LARARE", "replayFinns", "overlay", "tSpr", "document",
+      "momentProvaIgen", "momentGaVidare", "momentNasta", "visaReplay", "valStang",
+      fKod + "; return ritaForsokVal();")(
+      { moment: { namn }, forsokNr: nr, ovningId: "x", slut }, { sistaFeedback: null },
+      () => finns, (_, h) => { html = h; }, (n, ...a) => W.sprakText(n, sprak, ...a), doc,
+      () => {}, () => {}, () => {}, () => {}, () => {});
+    return html.replace(/<[^>]+>/g, "|").split("|").map(x => x.trim()).filter(Boolean);
+  };
+  const sv1 = kor("sv"), sv2 = kor("sv", { slut: true, nr: 2, finns: false });
+  saga(JSON.stringify(sv1) === JSON.stringify(["Ugneta · Ridinstruktör", "Försöket är klart",
+    "Du har ridit ett försök på Uppvärmning.", "Prova igen", "Se ritten", "Gå vidare"]),
+    "försöksvalet: svenskan efter ett försök är panelens gamla text", JSON.stringify(sv1));
+  saga(JSON.stringify(sv2) === JSON.stringify(["Ugneta · Ridinstruktör", "Momentet är klart",
+    "Du har ridit klart Uppvärmning.", "Gå vidare",
+    "Den här ritten spelades inte in, så det finns inget att se om."]),
+    "försöksvalet: svenskan efter sista försöket är panelens gamla text", JSON.stringify(sv2));
+  saga(kor("sv", { slut: true, nr: 2 }).includes("Se ritten och jämför")
+    && kor("sv", { namn: "" }).includes("Du har ridit ett försök på momentet."),
+    "försöksvalet: jämförknappen och reservnamnet är kvar på svenska");
+  const en = [...kor("en"), ...kor("en", { slut: true, nr: 2 }), ...kor("en", { finns: false, namn: "" })];
+  saga(en.includes("Try again") && en.includes("Watch the ride") && en.includes("Move on")
+    && en.includes("Watch the ride and compare") && en.includes("The attempt is done")
+    && en.includes("The exercise is done") && en.includes("You have ridden an attempt at the exercise.")
+    && !en.some(t => /[åäöÅÄÖ]/.test(t) && !t.includes("Uppvärmning")),
+    "försöksvalet: engelskan är egen och ingen svensk rad är kvar", JSON.stringify(en));
+  saga(!/>(Prova igen|Gå vidare|Se ritten)</.test(fKod) && !fKod.includes("Ugneta · ridinstruktör"),
+    "försöksvalet: ingen knapptext står kvar utanför nyckel");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
