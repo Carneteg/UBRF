@@ -1039,5 +1039,35 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "ingen moment- eller beskedstext i tävlingsritten står kvar utanför nyckeln");
 }
 
+/* 32. Målraden under momentet (#418). Svenskan är radens gamla text
+       ordagrant, engelskan egen med decimalpunkt, och funktionen läser
+       nycklarna. Funktionen körs här med stubbar för mätningen, så att
+       både orden och decimaltecknet prövas på riktigt. */
+{
+  const fsKod = fs.readFileSync(path.join(ROT, "src/framsteg.js"), "utf8");
+  const start = fsKod.indexOf("function momentMalText");
+  const mKod = fsKod.slice(start, fsKod.indexOf("\n}\n", start) + 2);
+  const kor = (sprak, band) => {
+    const win = { SPRAKET: sprak };
+    const f = new Function("window", "tSpr", "momentMal", "tempoBand", "G",
+      mKod + "; return momentMalText;")(
+      win, (n, ...a) => W.sprakText(n, sprak, ...a),
+      () => ({ krav: 0.22, hall: 6.4 }), () => band, { ride: { gangart: "skritt" } });
+    return f({}, "g");
+  };
+  const band = { min: 1.2, max: 1.8 };
+  saga(kor("sv", band) === "Håll inverkan över 0,22 och tempot mellan 1,2 och 1,8 m/s i 6 s",
+    "momentmal: svenskan med tempodel är radens gamla text", kor("sv", band));
+  saga(kor("sv", null) === "Håll inverkan över 0,22 i 6 s",
+    "momentmal: svenskan utan tempodel är radens gamla text", kor("sv", null));
+  saga(kor("en", band) === "Keep your influence above 0.22 and the tempo between 1.2 and 1.8 m/s for 6 s"
+    && kor("en", null) === "Keep your influence above 0.22 for 6 s",
+    "momentmal: engelskan är egen och har decimalpunkt", kor("en", band));
+  saga(mKod.includes(`"momentmal.rad"`) && mKod.includes(`"momentmal.tempo"`),
+    "momentMalText läser nycklarna momentmal.rad och momentmal.tempo");
+  saga(!W.SPRAK_BACKLOG.some(p => p.kalla.includes("momentMalText")),
+    "målraden står inte längre i SPRAK_BACKLOG");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
