@@ -1214,9 +1214,11 @@ function startaLektion(){
     G.lektion=byggTavlingsprogram(G.tavling);
     G.hadeBana=G.lektion.some(m=>m.id==="bana");
     G.moment=G.lektion[0];visaMoment();
+    /* Startbeskedet på spelarens språk (#416); klassen via klassNamn. */
+    const kn=klassNamn(G.tavling.klass);
     saga(G.tavling.typ==="hoppning"
-      ?`Framridning. Sedan är det din tur i ${G.tavling.klass.namn} — publiken sitter på läktaren.`
-      :"Domaren sitter i kuren vid C. In på medellinjen när klockan ringer.",4.5);
+      ?sprKlubb("tavprog.start_hopp",`Framridning. Sedan är det din tur i ${kn} — publiken sitter på läktaren.`,kn)
+      :sprKlubb("tavprog.start_dressyr","Domaren sitter i kuren vid C. In på medellinjen när klockan ringer."),4.5);
     ljudKlocka();
     overlay(false);document.getElementById("viewToggle").hidden=false;
     return;
@@ -1385,7 +1387,7 @@ function visaMoment(){
     +(tema?T("momentrad.tema",` · tema: ${tema}`,tema):"");
   document.getElementById("momentNamn").textContent=m.namn;
   document.getElementById("momentText").textContent=
-    m.text+((m.ovning||MOMENT_OVNING[m.id])?" · T öppnar övningen i träningsboken.":"");
+    m.text+((m.ovning||MOMENT_OVNING[m.id])?T("momentrad.traningsbok"," · T öppnar övningen i träningsboken."):"");
   document.getElementById("momentMal").textContent=momentMalText(m,G.grupp);
   saga(m.text,4);
 }
