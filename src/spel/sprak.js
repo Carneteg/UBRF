@@ -1770,6 +1770,31 @@ const SPRAK = {
   "lekmoment.halvhalter.text": { sv: "Tre steg före hörnet: sitt upp, slut hästen ett ögonblick, ge efter.", en: "Three strides before the corner: sit tall, close the horse for a moment, then give." },
   "lekmoment.ridvagar.namn": { sv: "Rid vägen — banan utan hinder", en: "Ride the line — the course without fences" },
   "lekmoment.ridvagar.text": { sv: "Gå banan till fots först. Bestäm varje vändpunkt.", en: "Walk the course on foot first. Decide every turning point." },
+  /* Rittens mätare (#428): rutorna i hörnen under tävlingsritten och
+     stegpassen, och utbildningsskalans namn. Svenskan är Skala.LABEL,
+     index.html och game.js ordagrant. Gångartens namn läses ur
+     «gangart.*» ovan. */
+  "skala.takt": { sv: "Takt", en: "Rhythm" },
+  "skala.losgjordhet": { sv: "Lösgjordhet", en: "Suppleness" },
+  "skala.kontakt": { sv: "Kontakt", en: "Contact" },
+  "skala.schvung": { sv: "Schvung", en: "Impulsion" },
+  "skala.rakriktning": { sv: "Rakriktning", en: "Straightness" },
+  "skala.samling": { sv: "Samling", en: "Collection" },
+  "matare.utbildningsskalan": { sv: "Utbildningsskalan", en: "Training scale" },
+  "matare.inverkan": { sv: "Inverkan", en: "Influence" },
+  "matare.hjalper": { sv: "Hjälper", en: "Aids" },
+  "matare.skankel": { sv: "Skänkel", en: "Leg" },
+  "matare.tygel": { sv: "Tygel", en: "Rein" },
+  "matare.sits": { sv: "Sits", en: "Seat" },
+  "matare.styr": { sv: "Styr", en: "Steer" },
+  "matare.gangart": { sv: "Gångart", en: "Gait" },
+  "matare.lattridning": { sv: " · lättridning", en: " · rising trot" },
+  "matare.nedsittning": { sv: " · nedsittning", en: " · sitting trot" },
+  "matare.spand": { sv: "SPÄND", en: "TENSE" },
+  "matare.fel_diagonal": { sv: "FEL DIAGONAL (Q)", en: "WRONG DIAGONAL (Q)" },
+  "matare.spanning": { sv: "SPÄNNING", en: "TENSION" },
+  "matare.hast_slappnar": { sv: "Hästen slappnar av", en: "The horse relaxes" },
+  "matare.du_mjukare": { sv: "Du blir mjukare", en: "You get softer" },
 
   /* ── Skaparrutan: ryttaren du skapar (#393). Svenskan är den gamla texten;
        valens namn är JAGVAL i jag.js ordagrant, per rad och plats. ──── */
