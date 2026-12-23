@@ -686,11 +686,11 @@ function visaResultat(dom){
   const P=G.passRes||{forv:Skala.FORVANTAN[G.grupp]??0.55,godkand:false,uppflyttad:false,
     gruppNamn:gruppNamn(G.grupp),poang:0};
   const forv=P.forv;
-  const radNamn=k=>{const m=(G.lektion||[]).find(x=>x.id===k);return m?m.namn:k;};
+  const mvNamn=m=>typeof momentVisning==="function"?momentVisning(m).namn:m.namn;
+  const radNamn=k=>{const m=(G.lektion||[]).find(x=>x.id===k);return m?mvNamn(m):k;};
   /* Skärmens text på spelarens språk (#368). Svenskan står kvar som
      reserv och är den text som stod här före ändringen; decimalkomma bara
-     på svenska. Momentens och gruppernas namn står kvar på svenska, som
-     på tävlingens resultatskärm. */
+     på svenska. Momentens namn visas genom momentVisning (#426). */
   const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   const dec=(v,d)=>{const t=v.toFixed(d);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
   let momRows="";
@@ -731,7 +731,7 @@ function visaResultat(dom){
       </tbody></table>`
       :`<div class="lbl" style="margin-bottom:6px">${S("lekres.dagens","Dagens lektion — "+gruppNamn(P.riddenGrupp||G.grupp),gruppNamn(P.riddenGrupp||G.grupp))}${
         {utebana:S("lekres.plats_utebana"," · uteridbanan"),stig:S("lekres.plats_stig"," · uteritt på skogsstigen")}[G.plats]||""}</div>
-      <ul style="font-size:13px;line-height:1.8">${(G.lektion||[]).map(m=>`<li>${m.namn}</li>`).join("")}</ul>
+      <ul style="font-size:13px;line-height:1.8">${(G.lektion||[]).map(m=>`<li>${mvNamn(m)}</li>`).join("")}</ul>
       <p class="dim" style="font-size:12.5px">${S("lekres.hopp_forst","Hoppning kommer först i hoppgruppen — vägen dit går genom utbildningsskalan.")}</p>`}
     </div>
     <div>

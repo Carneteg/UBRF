@@ -1108,5 +1108,57 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "försöksvalet: ingen knapptext står kvar utanför nyckel");
 }
 
+/* 34. Lektionens moment (#426). Svenskan är OVNINGAR:s namn och första
+       utförandepunkt ordagrant och de fasta momentens gamla text; varje
+       moment en lektion kan bygga bär en nyckel, och visningen går genom
+       momentVisning(). Lektionerna byggs här på riktigt, för alla grupper,
+       platser och frön, så att inget moment slinker förbi. */
+{
+  const ovKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+  const ut = (namn) => { const a = ovKod.indexOf(namn); return ovKod.slice(a, ovKod.indexOf("\n}\n", a) + 2); };
+  const blk = (start, slut) => ovKod.slice(ovKod.indexOf(start), ovKod.indexOf(slut, ovKod.indexOf(start)) + slut.length);
+  const ovningar = blk("const OVNINGAR=[", "\n];");
+  const nivaidx = ovKod.slice(ovKod.indexOf("const NIVAIDX="), ovKod.indexOf("\n", ovKod.indexOf("const NIVAIDX=")));
+  const GRUPPSTEGE = ["ledlektion","knatte","minior","grupp1","grupp2","grupp3","grupp4","grupp5","hoppgrupp"];
+  const bygg = (sprak) => new Function("GRUPPSTEGE", "tSpr", "window",
+    `${ovningar}\n${nivaidx}\n${ut("function byggLektion")}\n${ut("function momentVisning")}\n` +
+    "return {OVNINGAR, byggLektion, momentVisning};")(
+    GRUPPSTEGE, (n, ...a) => W.sprakText(n, sprak, ...a), { SPRAK: W.SPRAK });
+  const SV = bygg("sv"), EN = bygg("en");
+  saga(SV.OVNINGAR.length >= 16, "lekmoment: OVNINGAR lästa ur ovningar.js", `${SV.OVNINGAR.length} övningar`);
+  for (const o of SV.OVNINGAR) {
+    const k = `lekmoment.${o.id}`;
+    saga(W.sprakText(k + ".namn", "sv") === o.namn && W.sprakText(k + ".text", "sv") === o.utforande[0]
+      && W.SPRAK[k + ".namn"] && W.SPRAK[k + ".namn"].en !== o.namn
+      && W.SPRAK[k + ".text"] && W.SPRAK[k + ".text"].en !== o.utforande[0],
+      `${k}: svenskan är OVNINGAR ordagrant, engelskan egen`);
+  }
+  const moment = [];
+  for (const g of GRUPPSTEGE) for (const plats of ["ridhus", "stor", "utebana", "stig"])
+    for (let seed = 0; seed < 40; seed++) moment.push(...SV.byggLektion(g, seed, plats));
+  const utan = moment.filter(m => !m.sprak || !W.SPRAK[m.sprak + ".namn"] || !W.SPRAK[m.sprak + ".text"]);
+  saga(moment.length > 0 && utan.length === 0, "lekmoment: varje byggt moment har nyckel i katalogen",
+    [...new Set(utan.map(m => m.id))].join(", "));
+  const avvik = moment.filter(m => {
+    const sv = SV.momentVisning(m);
+    return sv.namn !== m.namn || sv.text !== m.text;
+  });
+  saga(avvik.length === 0, "lekmoment: svenskan i visningen är momentets gamla text ordagrant",
+    [...new Set(avvik.map(m => m.id))].join(", "));
+  const enSv = moment.filter(m => { const e = EN.momentVisning(m); return e.namn === m.namn || e.text === m.text; });
+  saga(enSv.length === 0, "lekmoment: engelskan i visningen är egen för varje moment",
+    [...new Set(enSv.map(m => m.id))].join(", "));
+  const tav = { id: "halsning", namn: "Halt and salute", text: "In at A", tid: 14 };
+  saga(EN.momentVisning(tav).namn === tav.namn && SV.momentVisning(null).namn === "",
+    "lekmoment: moment utan nyckel (tävlingens) visas som de är");
+  const gKod = fs.readFileSync(path.join(ROT, "src/game.js"), "utf8");
+  const sKod = fs.readFileSync(path.join(ROT, "src/scenes.js"), "utf8");
+  const rKod = fs.readFileSync(path.join(ROT, "src/replayvy.js"), "utf8");
+  saga(!/textContent=m\.(namn|text)\b/.test(gKod) && !/saga\(m\.text/.test(gKod)
+    && !sKod.includes("<li>${m.namn}</li>") && !/return m\?m\.namn:k/.test(sKod)
+    && !/const namn = m\.namn \|\|/.test(rKod),
+    "lekmoment: momentraden, resultatlistan och försöksvalet läser inte m.namn/m.text direkt");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
