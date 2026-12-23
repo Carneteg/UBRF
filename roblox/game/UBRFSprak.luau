@@ -5121,6 +5121,14 @@ Sprak.text = {
 		sv = " · T öppnar övningen i träningsboken.",
 		en = " · T opens the exercise in the training book.",
 	},
+	["momentmal.rad"] = {
+		sv = "Håll inverkan över %s%s i %d s",
+		en = "Keep your influence above %s%s for %d s",
+	},
+	["momentmal.tempo"] = {
+		sv = " och tempot mellan %s och %s m/s",
+		en = " and the tempo between %s and %s m/s",
+	},
 	["skapare.valkommen"] = {
 		sv = "Välkommen till UBRF",
 		en = "Welcome to UBRF",
@@ -5487,12 +5495,6 @@ Sprak.backlog = {
 		firstPlayable = false,
 		vad = "foderradens notis på webbens sysslo-vy",
 		skal = "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift",
-	},
-	{
-		kalla = "src/framsteg.js — momentMalText",
-		firstPlayable = false,
-		vad = "målraden under momentet («Håll inverkan över … i … s»), i alla lektioner och i tävlingsritten; tävlingsritten i övrigt är översatt (#416)",
-		skal = "webbyta utan Roblox-motsvarighet; raden bygger tal med decimalkomma och tas med webbens övriga textmassa",
 	},
 }
 
