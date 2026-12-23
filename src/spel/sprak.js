@@ -1828,14 +1828,14 @@ const SPRAK = {
    den vägen. */
 const SPRAK_BACKLOG = [
   { kalla: "src/*.js (webbens egna vyer)", firstPlayable: false,
-    vad: "webbens menyer, lektionstext, sysslo-vyer och hästkortets etiketter",
+    vad: "webbens menyer, lektionstext och hästkortets etiketter",
     skal: "webbens textmassa ligger i vyerna själva och är ännu inte flyttad till katalogen; den vägen är inte First Playable och tas som ett eget steg" },
   { kalla: "src/spel/hastar.js — fältet ras", firstPlayable: false,
     vad: "rasnamn (\"Svenskt varmblod\", \"Irländsk Sporthäst\")",
     skal: "visas ingenstans för spelaren i First Playable — bara i utvecklarutskrift — och är källdata ur ubrf.se; översätts när en yta faktiskt visar det" },
   { kalla: "src/spel/hastar.js — foderschemats notis", firstPlayable: false,
-    vad: "foderradens notis på webbens sysslo-vy",
-    skal: "webbyta, samma steg som webbens övriga textmassa; i Roblox går den bara till utvecklarutskrift" },
+    vad: "foderradens notis (\"Övningsvärde i spelet — …\")",
+    skal: "visas ingenstans för spelaren: webbens sysslo-vy togs bort med produktbeslutet 2026-10-04, och i Roblox går notisen bara till utvecklarutskrift; översätts när en yta faktiskt visar den" },
 ];
 
 /* Språkvalet: svenska för svenska spelare, engelska annars. Regeln står
