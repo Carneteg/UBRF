@@ -254,7 +254,7 @@ function visaOvning(id,fran){
   const steg=o.utforande.map(s=>`<li>${s}</li>`).join("");
   const fel=o.fel.map(s=>`<li>${s}</li>`).join("");
   const vikt=Object.entries(o.skala).map(([k,v])=>
-    `<span>${Skala.LABEL[k]} <b>${Math.round(v*100)} %</b></span>`).join(" · ");
+    `<span>${sprBok("skala."+k,Skala.LABEL[k])} <b>${Math.round(v*100)} %</b></span>`).join(" · ");
   const S=sprBok;
   overlay(true,`
   <span class="lbl">${S("bok.lbl_ovning","Träningsboken · övning · "+o.gangart+" · från "+o.niva,o.gangart,o.niva)}</span>

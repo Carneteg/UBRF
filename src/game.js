@@ -1609,23 +1609,49 @@ function raknaPass(dom){
 
 /* ── HUD ── */
 const PCOL={takt:"#4A737E",losgjordhet:"#56888A",kontakt:"#5F9C85",schvung:"#86AE79",rakriktning:"#C0B063",samling:"#D6AE3C"};
+/* Mätarnas text på spelarens språk (#428). Svenskan står kvar som reserv
+   och är den gamla texten; decimalkomma bara på svenska. Etiketterna
+   skrivs om av matareEtiketter() vid språkbyte (sprakEtiketter i world.js). */
+const MT=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+const mDec=(v,d)=>{const t=v.toFixed(d);return typeof window!=="undefined"&&window.SPRAKET==="en"?t:t.replace(".",",");};
+const skalaNamn=k=>MT("skala."+k,Skala.LABEL[k]);
+const GANG_NYCKEL={halt:"gangart.halt",skritt:"gangart.walk",trav:"gangart.trot",galopp:"gangart.canter"};
+const gangNamn=id=>{const g=Gait.G[id];return GANG_NYCKEL[id]?MT(GANG_NYCKEL[id],g.namn):g.namn;};
+const HJALPRADER=[["skankel","matare.skankel","Skänkel","W/S"],["tygel","matare.tygel","Tygel","Space"],
+  ["sits","matare.sits","Sits","⇧/Ctrl"],["styrning","matare.styr","Styr","A/D"]];
 (function initHUD(){
   const pr=document.getElementById("pyrRows");
   for(const k of [...Skala.ORDER].reverse()){
     const d=document.createElement("div");d.className="prow";d.dataset.k=k;
-    d.innerHTML=`<span class="pname">${Skala.LABEL[k]}</span>
+    d.innerHTML=`<span class="pname">${skalaNamn(k)}</span>
       <span class="ptrack"><i class="pfill" style="background:${PCOL[k]}"></i><i class="pcap"></i></span>`;
     pr.appendChild(d);}
   const ar=document.getElementById("aidRows");
-  const rows=[["skankel","Skänkel","W/S"],["tygel","Tygel","Space"],["sits","Sits","⇧/Ctrl"],["styrning","Styr","A/D"]];
-  for(const[k,n,key]of rows){
+  for(const[k,nyckel,n,key]of HJALPRADER){
     const d=document.createElement("div");d.className="arow";d.dataset.k=k;
     let band="";
     if(k==="tygel")band=`<i class="band" style="left:22%;width:36%"></i>`;
     if(k==="skankel")band=`<i class="band" style="left:28%;width:45%"></i>`;
-    d.innerHTML=`<span class="aname">${n}</span><span class="atrack">${band}<i class="v"></i></span><span class="akey">${key}</span>`;
+    d.innerHTML=`<span class="aname">${MT(nyckel,n)}</span><span class="atrack">${band}<i class="v"></i></span><span class="akey">${key}</span>`;
     ar.appendChild(d);}
+  matareEtiketter();
 })();
+function matareEtiketter(){
+  if(typeof document==="undefined")return;
+  const satt=(sel,txt)=>{const el=document.querySelector(sel);if(el)el.textContent=txt;};
+  for(const k of Skala.ORDER)satt(`.prow[data-k="${k}"] .pname`,skalaNamn(k));
+  for(const[k,nyckel,n]of HJALPRADER)satt(`.arow[data-k="${k}"] .aname`,MT(nyckel,n));
+  satt("#pyr .lbl",MT("matare.utbildningsskalan","Utbildningsskalan"));
+  satt("#inverkan span",MT("matare.inverkan","Inverkan"));
+  satt("#aids .lbl",MT("matare.hjalper","Hjälper"));
+  const gb=document.getElementById("gait");
+  const gl=gb&&gb.previousElementSibling;
+  if(gl&&gl.classList.contains("lbl"))gl.textContent=MT("matare.gangart","Gångart");
+  if(gb&&!G.ride)gb.textContent=gangNamn("halt");
+  const vr=document.querySelectorAll("#vaxer .vaxrad span");
+  if(vr[0])vr[0].textContent=MT("matare.hast_slappnar","Hästen slappnar av");
+  if(vr[1])vr[1].textContent=MT("matare.du_mjukare","Du blir mjukare");
+}
 function ritaHUD(){
   if(!G.ride)return;
   for(const k of Skala.ORDER){
@@ -1640,19 +1666,19 @@ function ritaHUD(){
     if(kapad)cap.style.width=((golv+Skala.TOL)*100).toFixed(1)+"%";
   }
   document.querySelector("#inverkan b").textContent=
-    Skala.inverkan(G.ride.skala,G.grupp).toFixed(2).replace(".",",");
-  const g=Gait.G[G.ride.gangart];
-  document.getElementById("gait").textContent=g.namn+(G.ride.gangart==="trav"?(IN.latt?" · lättridning":" · nedsittning"):"");
-  document.getElementById("tempo").textContent=G.ride.tempo.toFixed(1).replace(".",",")+" m/s";
+    mDec(Skala.inverkan(G.ride.skala,G.grupp),2);
+  document.getElementById("gait").textContent=gangNamn(G.ride.gangart)+(G.ride.gangart==="trav"
+    ?(IN.latt?MT("matare.lattridning"," · lättridning"):MT("matare.nedsittning"," · nedsittning")):"");
+  document.getElementById("tempo").textContent=mDec(G.ride.tempo,1)+" m/s";
   /* Känsla är information, inte kraft: har du den ser du spänningen
      hela tiden, inte bara när den redan är för hög. */
   {const w=document.getElementById("gaitWarn"), sp=G.ride.spanning;
    const diag=G.ride.gangart==="trav"&&IN.latt&&IN.diagonal===0;
    const kanner=(typeof jagHar==="function")&&jagHar("kansla");
    let txt, ton="";
-   if(sp>0.6){ txt="SPÄND"+(kanner?" "+sp.toFixed(2).replace(".",","):""); ton="hog"; }
-   else if(diag) txt="FEL DIAGONAL (Q)";
-   else if(kanner){ txt="SPÄNNING "+sp.toFixed(2).replace(".",",");
+   if(sp>0.6){ txt=MT("matare.spand","SPÄND")+(kanner?" "+mDec(sp,2):""); ton="hog"; }
+   else if(diag) txt=MT("matare.fel_diagonal","FEL DIAGONAL (Q)");
+   else if(kanner){ txt=MT("matare.spanning","SPÄNNING")+" "+mDec(sp,2);
      ton=sp>0.40?"mitt":"lag"; }
    else txt="";
    w.textContent=txt;
