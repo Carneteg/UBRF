@@ -72,7 +72,7 @@ function visaTavlingsval(){
   overlay(true,`
   <span class="lbl">${S("tavval.lbl","Klubbtävling · anmälan i sekretariatet")}</span>
   <h1 style="margin-top:8px">${S("tavval.rubrik","Tävlingsdag på UBRF")}</h1>
-  <p class="dim" style="font-size:13.5px">${S("tavval.intro","Du rider den häst ridläraren ger dig, och hela stalldagen gäller som vanligt: hämta, mocka, fodra, sköta. Domarna ser allt — även det som hände före ritten.")}</p>
+  <p class="dim" style="font-size:13.5px">${S("tavval.intro","Du rider den häst ridläraren ger dig. Stallet gör hästen redo åt dig, precis som en vanlig dag. Domarna bedömer ritten.")}</p>
   <div style="margin-top:14px">
     <div class="lbl" style="margin-bottom:6px">${S("tavval.hopp_rubrik","Påskhoppet — bedömning A, i ridhuset")}</div>
     ${hopp?`<div style="display:flex;gap:8px;flex-wrap:wrap">
