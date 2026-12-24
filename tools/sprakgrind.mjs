@@ -1352,5 +1352,35 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(en.every((r, i) => r && r !== sv[i] && !/[åäöÅÄÖ%]/.test(r)), "vägvisaren: varje rubrik har egen engelska", en.join(" | "));
 }
 
+/* 42. Profilrutan i menyn (#447). Rutan ritas på riktigt på båda språken för
+       en ny ryttare, en ritt med och utan snitt och en uteslutning. */
+{
+  const rKod = fs.readFileSync(path.join(ROT, "src/ryttare.js"), "utf8");
+  const kod = rKod.slice(rKod.indexOf("function profilHTML"), rKod.indexOf("laddaRyttare();", rKod.indexOf("function profilHTML")));
+  const rita = (sprak, historik) => {
+    const knapp = { dataset: {}, classList: { add() {} } };
+    const html = new Function("tSpr", "SPRAKET", "SPAR", "HORSES", "UPPFLYTT_KRAV", "gruppNamn", "document",
+      `${kod}; kopplaProfil(); return profilHTML();`)((n, ...a) => W.sprakText(n, sprak, ...a), sprak,
+      { historik, fortroende: { jack: { pass: 3 }, troy: { pass: 0 } }, grupp: "g", pass: 3, poang: 1 },
+      { jack: { namn: "Jack" } }, 2, () => "GRUPP", { getElementById: () => knapp });
+    knapp.onclick();
+    return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + " | " + knapp.textContent;
+  };
+  const lagen = [
+    [[], "Första passet väntar."],
+    [[{ hast: "jack", fel: 4, snitt: 0.75 }], "Senast: Jack — 4 fel, snitt 0,75"],
+    [[{ hast: "jack", fel: 0, snitt: null }], "Senast: Jack — 0 fel"],
+    [[{ hast: "jack", fel: 9, snitt: 0.5, utesluten: true }], "Senast: Jack — uteslutning, snitt 0,5"],
+  ];
+  for (const [h, rad] of lagen) {
+    const sv = rita("sv", h), en = rita("en", h);
+    saga(sv === `GRUPP · 3 pass · uppflyttning 1/2 · 1 hästar du känner ${rad} Nollställ ryttaren | Säker? Allt raderas`,
+      `profilrutan: svenskan är den gamla texten (${rad})`, sv);
+    saga(!/[åäöÅÄÖ%]|\b(pass|uppflyttning|Senast|fel|snitt|uteslutning)\b|\d,\d/.test(en)
+      && /sessions: 3 · moving up 1\/2 · horses you know: 1/.test(en) && /Reset rider \| Sure\?/.test(en),
+      "profilrutan: engelskan är egen, utan svenska ord eller decimalkomma", en);
+  }
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
