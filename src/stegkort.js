@@ -293,6 +293,9 @@ function stegkortInstallera() {
     background:rgba(24,27,33,.88);color:#EDEAE3;border-radius:8px;padding:12px 12px 10px;
     font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
   #stegkort[hidden]{display:none!important}
+  /* Pekskärm: kortet står ovanför styrspaken, samma mått som #ridpanel.
+     Annars täcker spaken texten och tar trycken på knapparnas vänstra del. */
+  .pek #stegkort{bottom:calc(172px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 190px);overflow:auto}
   #stegkort .skU{margin:-4px -4px 10px;padding:6px 8px 8px;border-radius:6px;background:rgba(255,255,255,.06);
     border-left:3px solid rgb(236,196,92)}
   #stegkort .skUh{display:flex;align-items:center;gap:8px;min-height:32px}
