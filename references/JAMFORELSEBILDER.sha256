@@ -1,0 +1,14 @@
+# sha256 for de tio jamforelsebilder som innehaller foton fran UBRF (flyttplanen steg 4b).
+# De ligger bara i det privata repot Carneteg/ubrf-referenser. Sokvagarna ar relativa
+# det repots rot:  cd <klon> && sha256sum -c <den har filen>
+# tools/kolla-referenser.py kraver att de finns dar och att ingen kopia finns har.
+ac94c65052047dd6d162e75cf51109df135353a13036804236eb0fa59b54e344  audits/bilder/fas1-stallgangen-av-pa-foto.jpg
+073378f7278bd329ee74ecfb0468533a7fdfe1f31f3b647a155d5bef6c016a27  audits/bilder/fas2-ridhuset-av-pa-foto.jpg
+af30f4505064e5980f5670885b4ffa9727ee463c19953fd18b0040603cd5e7e0  audits/bilder/inredning-tripo-2.jpg
+433f1c1e1b365dcec82f369de34dfad82dd39975b9d2063f726915265e2d4b6e  audits/bilder/inredning-tripo-3.jpg
+da541b783f22c4e94058f1a7e0f045c6703fd24a1c3c3b4212b2d0a33f082d86  audits/bilder/ridhus-jf-01.png
+f1c98f7b812a98148928fb78e06cef992c8ccde3243436c3f7554b52c1581bfd  audits/bilder/ridhus-jf-02.png
+fbd75e8d299d02c00b1c8fb59b1140bb420bea08958e4e06de4795a386d3c14a  audits/bilder/ridhus-jf-03.png
+6bea36ce10a10c9707f090f2823d1d3303d7c13e6aae0e393e4df457a133f16f  audits/bilder/stall-service-mot-kalla.png
+3c83bf5b57b64f43b0f37d7ab0551ce84e4ba9f51521711689c97f8f9452f0c2  audits/bilder/stalltak-1.6-av-pa-foto.jpg
+22cb0aeccd1dd4a22a6f98b622cf71f2b43a7b9f8d869846f966fea3fb3a903e  docs/visual-gate/packs/0848366976de118f35ba1c4200948aafa2462e5e/sources/drive/IMG_0268-contact.jpg

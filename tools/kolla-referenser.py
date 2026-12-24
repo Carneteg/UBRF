@@ -22,6 +22,9 @@ Kontrollerar:
   4. Det publika repot bär ingen referensmedia (flyttplanen steg 4): ingen
      mediafil under references/ och ingen exakt kopia av en listad bild
      någon annanstans i repot.
+  5. De jämförelsebilder som innehåller foton (steg 4b,
+     references/JAMFORELSEBILDER.sha256) finns i det privata repot med rätt
+     kontrollsumma, och ingen kopia av dem finns i det publika repot.
 
 Fotona och filmerna ligger i det privata repot Carneteg/ubrf-referenser.
 Peka ut en klon med UBRF_REFERENSER=<klon>/references. Utan variabeln faller
@@ -30,8 +33,8 @@ grinden: kontrollsummorna kan inte prövas mot den publika kopian, den finns int
 Kör:  python3 tools/kolla-referenser.py
       python3 tools/kolla-referenser.py --skriv     (skriv om CHECKSUMS.sha256)
 
-`--manifest FIL` och `--checksums FIL` pekar ut andra filer att läsa; de finns
-för att grinden ska gå att falsifiera mot en manipulerad kopia utan att röra
+`--manifest FIL`, `--checksums FIL` och `--jamforelser FIL` pekar ut andra
+filer att läsa; de finns för att grinden ska gå att falsifiera mot en manipulerad kopia utan att röra
 de riktiga filerna.
 """
 import hashlib
@@ -67,6 +70,36 @@ def mediafiler():
 
 
 BILD = MEDIA | {".webp", ".gif", ".heic", ".tif", ".tiff"}
+
+
+def las_summor(fil):
+    """Raderna i en sha256sum-lista: {sökväg: summa}."""
+    ut = {}
+    for rad in fil.read_text(encoding="utf-8").splitlines():
+        if not rad.strip() or rad.startswith("#"):
+            continue
+        summa, _, namn = rad.partition("  ")
+        ut[namn.strip()] = summa.strip()
+    return ut
+
+
+def jamforelsebilder(fil, privat_rot):
+    """Flyttplanen steg 4b: varje listad jämförelsebild finns i det privata
+    repot med rätt summa. Saknad eller tom lista fälls, den hoppas inte över."""
+    if not fil.is_file():
+        return {}, ["listan över flyttade jämförelsebilder saknas: %s" % fil]
+    listad = las_summor(fil)
+    if not listad:
+        return {}, ["listan över flyttade jämförelsebilder är tom: %s" % fil]
+    fel = []
+    for namn, summa in sorted(listad.items()):
+        p = privat_rot / namn
+        if not p.is_file():
+            fel.append("jämförelsebilden finns inte i det privata repot: %s" % namn)
+        elif sha(p) != summa:
+            fel.append("fel kontrollsumma i det privata repot: %s" % namn)
+    print("  jämförelsebilder: %d rader, %d fel" % (len(listad), len(fel)))
+    return listad, fel
 
 
 def publik_referensmedia(listad, rot=ROT):
@@ -123,12 +156,7 @@ def main():
                    "repot; sätt UBRF_REFERENSER=<klon av ubrf-referenser>/references")
 
     # ── 1. CHECKSUMS.sha256 ────────────────────────────────────────
-    listad = {}
-    for rad in checks.read_text(encoding="utf-8").splitlines():
-        if not rad.strip() or rad.startswith("#"):
-            continue
-        summa, _, fil = rad.partition("  ")
-        listad[fil.strip()] = summa.strip()
+    listad = las_summor(checks)
     finns = set(mediafiler())
     for f in sorted(finns - set(listad)):
         fel.append("CHECKSUMS saknar rad för %s" % f)
@@ -184,7 +212,13 @@ def main():
               % (manifest.name, len(foto), len(film), nya))
 
     # ── 4. Det publika repot bär ingen referensmedia (flyttplanen steg 4) ──
-    fel.extend(publik_referensmedia(listad))
+    # ── 5. Jämförelsebilderna med foton (steg 4b) ligger i det privata repot ──
+    jamf = {}
+    if not utan_rot:
+        jamf, jamf_fel = jamforelsebilder(
+            arg("--jamforelser", REF / "JAMFORELSEBILDER.sha256"), MEDIAROT.parent)
+        fel.extend(jamf_fel)
+    fel.extend(publik_referensmedia({**listad, **jamf}))
 
     for f in fel:
         print("  FEL  " + f)

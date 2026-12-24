@@ -72,7 +72,8 @@ läktarsidan; inga literaler kvar. En spegling flyttar även väggdekoren.
 
 Reviewn kräver en jämförelse från närmast praktiska referenskamera för var
 och en av de tre huvudvyerna, med varje synligt drag klassat. Bilderna ligger
-i `audits/bilder/ridhus-jf-01..03.png`.
+i `audits/bilder/ridhus-jf-01..03.png`, sedan flyttplanens steg 4b
+i det privata repot `Carneteg/ubrf-referenser`.
 
 ## Vy 1 — `-01` glasrummen, från läktaren mot C-kortändan
 
