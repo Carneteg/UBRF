@@ -1413,22 +1413,6 @@ Sprak.text = {
 		sv = "Ridhandboken del 17–18",
 		en = "Ridhandboken part 17–18",
 	},
-	["bok.gang.halt"] = {
-		sv = "halt",
-		en = "halt",
-	},
-	["bok.gang.skritt"] = {
-		sv = "skritt",
-		en = "walk",
-	},
-	["bok.gang.trav"] = {
-		sv = "trav",
-		en = "trot",
-	},
-	["bok.gang.galopp"] = {
-		sv = "galopp",
-		en = "canter",
-	},
 	["bok.niva.alla"] = {
 		sv = "alla",
 		en = "all groups",

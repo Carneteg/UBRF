@@ -231,9 +231,11 @@ function visaTraningsbok(fran){
 function OVNIN_ANTAL(){return OVNINGAR.length;}
 const kapText=(K,falt)=>sprBok("bok.k."+K.id+"."+falt,K[falt]);
 /* Övningens namn, gångart, grupp och syfte på spelarens språk (#435).
-   Namnet är lektionens nyckel, så boken och lektionen säger samma sak. */
+   Namnet är lektionens nyckel och gångarten spelets, så boken, lektionen
+   och ridningen säger samma sak. */
 const ovnNamn=o=>sprBok("lekmoment."+o.id+".namn",o.namn);
-const ovnGang=o=>sprBok("bok.gang."+o.gangart,o.gangart);
+const OVN_GANGART={halt:"halt",skritt:"walk",trav:"trot",galopp:"canter"};
+const ovnGang=o=>sprBok("gangart."+OVN_GANGART[o.gangart],o.gangart).toLowerCase();
 const ovnNiva=o=>sprBok("bok.niva."+o.niva,o.niva);
 const ovnSyfte=o=>sprBok("bok.o."+o.id+".syfte",o.syfte);
 /* Träningsbokens ram på spelarens språk (#362). Svenskan står kvar i
