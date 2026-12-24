@@ -1259,11 +1259,12 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   const a = oKod.indexOf("const OVNINGAR=[");
   const OVN = new Function(`${oKod.slice(a, oKod.indexOf("\n];", a) + 3)} return OVNINGAR;`)();
   saga(OVN.length === 16 && new Set(OVN.map(o => o.id)).size === 16, "träningsboken: sexton övningar med unika id");
+  const GANG = new Function(`return ${/const OVN_GANGART=(\{[^}]*\})/.exec(oKod)[1]};`)();
   const egen = k => W.SPRAK[k] && W.SPRAK[k].en && W.SPRAK[k].en !== W.SPRAK[k].sv;
   for (const o of OVN) {
     const s = W.SPRAK[`bok.o.${o.id}.syfte`];
     saga(s && s.sv === o.syfte && egen(`bok.o.${o.id}.syfte`) && egen(`lekmoment.${o.id}.namn`)
-      && W.SPRAK[`bok.gang.${o.gangart}`] && egen(`bok.niva.${o.niva}`),
+      && GANG[o.gangart] && W.sprakText(`gangart.${GANG[o.gangart]}`, "sv").toLowerCase() === o.gangart && egen(`bok.niva.${o.niva}`),
       `bok.o.${o.id}: syftet ordagrant på svenska, egen engelska, namn, gångart och grupp har nyckel`);
   }
   const lista = oKod.slice(oKod.indexOf("function visaTraningsbok"), oKod.indexOf("function OVNIN_ANTAL"));

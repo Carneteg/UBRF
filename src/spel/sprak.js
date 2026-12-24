@@ -449,13 +449,9 @@ const SPRAK = {
   "bok.k.markarbete.titel": { sv: "Longering och arbete för hand", en: "Lungeing and work in hand" },
   "bok.k.markarbete.text": { sv: "Longera med syfte — inte för att trötta ut hästen och inte för att tvinga fram en 'form'. Arbete för hand lär hästen böjning i stillastående, flyttningar och så småningom de långsamma rörelserna; mycket av det svåra kan och bör grundläggas från marken.", en: "Lunge with a purpose — not to tire the horse out and not to force a 'frame'. Work in hand teaches the horse bending at a standstill, yielding and eventually the slow movements; much of the difficult work can and should be laid down from the ground." },
   "bok.k.markarbete.kalla": { sv: "Ridhandboken del 17–18", en: "Ridhandboken part 17–18" },
-  /* Träningsbokens övningar (#435): syftet, gångarten och gruppen. Syftets
+  /* Träningsbokens övningar (#435): syftet och gruppen. Syftets
      svenska är ordagrant OVNINGAR i src/ovningar.js. Namnet är lektionens
-     eget, lekmoment.<id>.namn, så boken och lektionen säger samma sak. */
-  "bok.gang.halt": { sv: "halt", en: "halt" },
-  "bok.gang.skritt": { sv: "skritt", en: "walk" },
-  "bok.gang.trav": { sv: "trav", en: "trot" },
-  "bok.gang.galopp": { sv: "galopp", en: "canter" },
+     eget, lekmoment.<id>.namn, och gångarten spelets egen, gangart.*. */
   "bok.niva.alla": { sv: "alla", en: "all groups" },
   "bok.niva.grupp2": { sv: "grupp 2", en: "group 2" },
   "bok.niva.grupp3": { sv: "grupp 3", en: "group 3" },
