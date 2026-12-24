@@ -296,7 +296,7 @@ const klick = (page, borjar) => page.evaluate(t => {
 /* ── H2: stegkortet till fots på pekskärm ──────────────────────────────
    #445. Samma hörn och samma spak som ridpanelen. Trycket prövas där fingret
    hamnar: på knappens vänstra del, som låg under spaken. */
-for (const vp of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }]) {
+for (const vp of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }, { width: 744, height: 1133 }]) {
   const namn = `stegkortet pek ${vp.width}×${vp.height}`;
   const page = await sittUppNy(vp, { pek: true });
   await page.evaluate(() => {
