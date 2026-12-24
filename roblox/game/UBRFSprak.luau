@@ -1219,7 +1219,7 @@ Sprak.text = {
 	},
 	["bok.inledning"] = {
 		sv = "Kunskapen och övningarna nedan följer ridhandbokens uppbyggnad — fem grundkommandon, formen, övergångarna, skolorna. Texterna är spelets egna. Lektionens moment hämtas härifrån.",
-		en = "The knowledge and exercises below follow the riding handbook's structure — five basic commands, the frame, the transitions, the lateral work. The texts are the game's own; the exercises are still in Swedish for now. The lesson's movements come from here.",
+		en = "The knowledge and exercises below follow the riding handbook's structure — five basic commands, the frame, the transitions, the lateral work. The texts are the game's own; the exercises' steps and common mistakes are still in Swedish for now. The lesson's movements come from here.",
 	},
 	["bok.kunskap"] = {
 		sv = "Hästkunskap",
@@ -1412,6 +1412,94 @@ Sprak.text = {
 	["bok.k.markarbete.kalla"] = {
 		sv = "Ridhandboken del 17–18",
 		en = "Ridhandboken part 17–18",
+	},
+	["bok.niva.alla"] = {
+		sv = "alla",
+		en = "all groups",
+	},
+	["bok.niva.grupp2"] = {
+		sv = "grupp 2",
+		en = "group 2",
+	},
+	["bok.niva.grupp3"] = {
+		sv = "grupp 3",
+		en = "group 3",
+	},
+	["bok.niva.grupp4"] = {
+		sv = "grupp 4",
+		en = "group 4",
+	},
+	["bok.niva.grupp5"] = {
+		sv = "grupp 5",
+		en = "group 5",
+	},
+	["bok.niva.hoppgrupp"] = {
+		sv = "hoppgrupp",
+		en = "jumping group",
+	},
+	["bok.o.langtygel.syfte"] = {
+		sv = "Lösgörande start och avslut. Hästen får sträcka halsen framåt–nedåt och titta sig omkring; du kontrollerar att kontrollformen finns där.",
+		en = "A loosening start and finish. The horse gets to stretch its neck forward and down and look around; you check that the control frame is there.",
+	},
+	["bok.o.halt_skritt.syfte"] = {
+		sv = "Ren lydnad. De lägsta dressyrprogrammen är lydnadsövningar — och de behöver ingen bana: en grusväg duger.",
+		en = "Pure obedience. The lowest dressage tests are obedience exercises — and they need no arena: a gravel road will do.",
+	},
+	["bok.o.trav_skritt.syfte"] = {
+		sv = "Byt, byt och byt igen. Övergångarna gymnastiserar mer än momenten mellan dem och håller hästen på hjälperna.",
+		en = "Change, change and change again. The transitions gymnasticise more than the movements between them and keep the horse on the aids.",
+	},
+	["bok.o.storvolt.syfte"] = {
+		sv = "Böjning och takt. Volten är rund bara om hästen är böjd runt innerskänkeln — annars är den en potatis.",
+		en = "Bend and rhythm. The circle is only round if the horse is bent around the inside leg — otherwise it is a potato.",
+	},
+	["bok.o.serpentin.syfte"] = {
+		sv = "Ridvägar och omböjning. Varje båge är en ny volt med ny böjning — och ett nytt tillfälle att fråga om hästen faktiskt lyssnar.",
+		en = "Riding accurate lines and changing the bend. Every loop is a new circle with a new bend — and a new chance to ask whether the horse is really listening.",
+	},
+	["bok.o.framdelsvandning.syfte"] = {
+		sv = "DEN grundläggande övningen för att lära bakdelen flytta i sidled — det finns ingen lika bra för något annat.",
+		en = "THE basic exercise for teaching the hindquarters to move sideways — nothing else does it as well.",
+	},
+	["bok.o.skankelvikning.syfte"] = {
+		sv = "Första sidvärtsrörelsen: hästen rak, lätt ställd från rörelseriktningen, går undan för skänkeln.",
+		en = "The first lateral movement: the horse straight, slightly flexed away from the direction of travel, yielding to the leg.",
+	},
+	["bok.o.stromsholm.syfte"] = {
+		sv = "Kedjan skänkelvikning → framdelsvändning → skänkelvikning tillbaka, allt för samma skänkel. En hel lektion i en övning.",
+		en = "The chain leg-yield → turn on the forehand → leg-yield back, all for the same leg. A whole lesson in one exercise.",
+	},
+	["bok.o.oppna.syfte"] = {
+		sv = "Första skolan: den böjda hästen rids ut från innerskänkeln. Bogarna in från spåret, bakbenen kvar — hästen tittar bort från vägen den går.",
+		en = "The first of the schools: the bent horse is ridden out from the inside leg. Shoulders in from the track, hind legs still on it — the horse looks away from the way it is going.",
+	},
+	["bok.o.kontrabojning.syfte"] = {
+		sv = "Rid med böjning åt fel håll — det tränar din hjälpgivning, hästens hjälpförståelse, och lägger grunden för kontragalopp och ombyten.",
+		en = "Ride with the bend the wrong way — it trains your aids and the horse's understanding of them, and lays the foundation for counter-canter and flying changes.",
+	},
+	["bok.o.galoppfattning.syfte"] = {
+		sv = "Hörnet böjer hästen åt rätt håll och gör fattningen nästan självklar. Målet på sikt: kunna fatta ur varje gångart, i varje tempo.",
+		en = "The corner bends the horse the right way and makes the strike-off almost a matter of course. The long-term goal: being able to strike off from any gait, at any tempo.",
+	},
+	["bok.o.voltfattning.syfte"] = {
+		sv = "Volten på långsidan ger tre fattningspunkter — i början, mitten och slutet. Precisionen är själva övningen.",
+		en = "The circle on the long side gives three strike-off points — at the start, in the middle and at the end. The precision is the exercise itself.",
+	},
+	["bok.o.galoppserpentin.syfte"] = {
+		sv = "Varannan båge i galopp, varannan i trav. Övergångarna mitt i vägbytet gör hästen kvick på hjälperna utan att bli het.",
+		en = "Every other loop in canter, every other in trot. The transitions in the middle of the change of direction make the horse quick to the aids without getting hot.",
+	},
+	["bok.o.kontragalopp.syfte"] = {
+		sv = "Galopp på 'fel' ben med behållen böjning — grunden för galoppombytet och det bästa balansprovet som finns.",
+		en = "Canter on the 'wrong' lead with the bend kept — the foundation for the flying change and the best test of balance there is.",
+	},
+	["bok.o.halvhalter.syfte"] = {
+		sv = "Kärt barn har många namn — kalla det halvhalt eller omtag: gör hästen uppmärksam, balansera om, släpp fram. Före varje hörn, tills det sker av sig självt.",
+		en = "It goes by many names — call it a half-halt or a rebalancing: make the horse attentive, rebalance, let it go forward. Before every corner, until it happens by itself.",
+	},
+	["bok.o.ridvagar.syfte"] = {
+		sv = "Hoppningens hemlighet: rid vägen, inte hindret. Hela banan i galopp med exakta vändpunkter — bommarna är oväsentliga, linjen är allt.",
+		en = "The secret of jumping: ride the line, not the fence. The whole course in canter with exact turning points — the poles do not matter, the line is everything.",
 	},
 	["teori.lbl_fraga"] = {
 		sv = "Teorisalen · fråga %d av %d",
