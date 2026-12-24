@@ -5,7 +5,7 @@ Status 2026-12-14: Tobias har sagt ja till steg 2–4 (#316). Steg 2 är klart:
 gröna. Steg 3 är mergat (#335). Steg 4 levereras i två PR:er: 4a (grenen
 `claude/flytt-steg4-media`) tar bort de 432 mediafilerna under `references/` och de
 81 exakta kopiorna i `docs/visual-gate/` och lägger spärren i `tools/kolla-referenser.py`;
-4b: genomgången är gjord (se sist); flytten av tio jämförelsebilder återstår. Steg 5 är inte gjort.
+4b (grenen `claude/flytt-steg4b-jamforelsebilder`) flyttar de tio jämförelsebilderna (se sist). Steg 5 är inte gjort.
 Underlag: ägarbeslut 2026-12-13 i #316 («källbilderna ska förvaras privat,
 speldistributionen hålls separat och publik, ingen radering, vänta med att
 ändra synlighet eller historik tills planen är granskad»). Ersätter
@@ -185,7 +185,12 @@ fbd75e8d299d02c00b1c8fb59b1140bb420bea08958e4e06de4795a386d3c14a  audits/bilder/
 22cb0aeccd1dd4a22a6f98b622cf71f2b43a7b9f8d869846f966fea3fb3a903e  docs/visual-gate/packs/0848366976de118f35ba1c4200948aafa2462e5e/sources/drive/IMG_0268-contact.jpg  # kontaktark med fyra foton från stallet
 ```
 
-Flytten är **inte gjord** i den här PR:en. Den schemalagda körningen har ingen
+**Flyttade 2026-12-24.** Alla tio ligger på det privata repots main (`19fa449`) med
+samma sha256 och samma byte som kopiorna här, och är borttagna ur det publika
+repots main. Listan finns som `references/JAMFORELSEBILDER.sha256` och prövas av
+`tools/kolla-referenser.py`. Historiken är orörd. Stycket nedan är läget 2026-12-16.
+
+Flytten var då inte gjord. Den schemalagda körningen hade ingen
 åtkomst till `Carneteg/ubrf-referenser`, och en fil tas inte bort ur main förrän
 kopian finns i det privata repot (mål 4: ingen radering, allt återskapbart).
 Flytten görs i en egen PR av en körning som har åtkomst: kopiera filerna byte för
@@ -209,5 +214,5 @@ De två JPEG-filerna innehåller nu en stående fux och en svart häst i rörels
 Motiven är skapade för spelet utan fotoförlaga. De föreställer inga specifika
 individer. De kvadratiska texturerna visas på de befintliga tavlorna i 4:3.
 Fotogeneratorn hanterar inte längre planscherna. Av de 17 granskade
-fototexturerna återstår därför 15. De tio jämförelsebilderna ovan hanteras
-fortfarande separat.
+fototexturerna återstår därför 15. De tio jämförelsebilderna ovan är
+flyttade för sig (2026-12-24).

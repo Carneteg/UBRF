@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-24 · Flyttplanen steg 4b (#336)
+
+Tio jämförelsebilder med foton från UBRF är borta ur main och ligger i det privata repot `Carneteg/ubrf-referenser` med samma sökvägar och samma sha256. `tools/kolla-referenser.py` fäller en kopia i det publika repot och en saknad eller ändrad fil i det privata. Historiken och synligheten är orörda. Status: **READY_FOR_REVIEW**. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-21 · Stallkartans hästnamn (#401)
 
 [#401](https://github.com/Carneteg/UBRF/issues/401) kommer från Tobias provspel på PC: hästnamnen på stallets 2D-karta låg ovanpå varandra och var svårlästa. Claude bygger på `claude/ridspel-stall-omnejd-zo2zce`, med bas `main` på `024d6e9`. Status: **READY_FOR_REVIEW**.
@@ -687,7 +691,8 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
   - `tools/bildmataretest.mjs` krävde att ingen fil läste brytaren. Det
     kravet är nu en uttrycklig lista med `src/varld3d.js`, och filen får
     läsa den på en enda rad.
-  - **Bild:** `audits/bilder/stalltak-1.6-av-pa-foto.jpg` — av, på och
+  - **Bild:** `audits/bilder/stalltak-1.6-av-pa-foto.jpg`
+    (i det privata repot `Carneteg/ubrf-referenser`) — av, på och
     `stall-inne-05` sida vid sida från kamera STALL-GANG-A:s läge.
   - **Tre tal är `[antagande]`:** sparrarnas delning (en per boxmodul),
     deras tvärsnitt (0,14 × 0,42 m) och lanterninens mått (1,6 m bred,
@@ -896,7 +901,8 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
     `--muter-lacka` 2 FEL, `--muter-lampa` 1 FEL.
     `tools/stalltaktest.mjs` har kvar fingeravtrycket `fb5652bdf25b3fac`.
   - **Underlaget till Batch 1.10:**
-    `audits/bilder/fas1-stallgangen-av-pa-foto.jpg` — i dag, provet och
+    `audits/bilder/fas1-stallgangen-av-pa-foto.jpg`
+    (i det privata repot `Carneteg/ubrf-referenser`) — i dag, provet och
     fotot sida vid sida från `STALL-GANG-A`. Bildrutetakt på den här
     maskinen (mjukvarurendering, säger inget om en telefon): 6,3 bilder/s
     utan brytaren, 5,7 med.
@@ -1177,7 +1183,8 @@ deras beslutsspärrar är auktoritativa för det här arbetet.
   - **Känt och inte rättat:** ridscenen är fortfarande den egna hallen
     30×72 m med läktaren på fel sida (Batch 2.2, kräver Tobias beslut).
     Fotorutorna gör den bara mer lik i ytan.
-  - Jämförelsebild: `audits/bilder/fas2-ridhuset-av-pa-foto.jpg`.
+  - Jämförelsebild: `audits/bilder/fas2-ridhuset-av-pa-foto.jpg`
+    (i det privata repot `Carneteg/ubrf-referenser`).
   - `JEV_DECISION: JEV_NOT_NEEDED`.
 - **Jack som riggad modell i sin box, bakom `?realism=1` (2026-12-06,
   READY_FOR_REVIEW).** Tobias: «kör riggningen men använd jack istället
