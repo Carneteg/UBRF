@@ -280,7 +280,8 @@ Product Owners egen beskrivning av den underkända bilden.
 Bevis: `audits/bilder/stall-entre-fore-efter.png` och
 `stall-service-fore-efter.png` — samma kamera i före och efter (spelarens
 ingång genom södra gaveln, lokalt 5,6 / 1,6, och mitt i servicedelen).
-`stall-service-mot-kalla.png` ställer efterbilden mot `stall-inne-09`.
+`stall-service-mot-kalla.png` (i det privata repot `Carneteg/ubrf-referenser`)
+ställer efterbilden mot `stall-inne-09`.
 
 | Underkännandets punkt | Utfall | Vad som gjordes |
 |---|---|---|

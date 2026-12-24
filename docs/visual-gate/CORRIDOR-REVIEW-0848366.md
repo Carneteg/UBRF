@@ -47,7 +47,9 @@ befintligt valvfönster, bänk/kläder och enkel korridorbelysning men användes
 inte för nya objekt eller nya mått. Originalets SHA-256 är
 `751a4bfa81246a0f1b3c6d31405f29ba0ec96298bb1119e99a564ab83c97f69b`.
 En härledd kontaktbild finns i
-[`sources/drive/IMG_0268-contact.jpg`](packs/0848366976de118f35ba1c4200948aafa2462e5e/sources/drive/IMG_0268-contact.jpg).
+`packs/0848366976de118f35ba1c4200948aafa2462e5e/sources/drive/IMG_0268-contact.jpg`,
+sedan flyttplanens steg 4b under `docs/visual-gate/` i det privata repot
+`Carneteg/ubrf-referenser`.
 
 Supabase REST returnerade 82 `reference_assets`, men 0 exakta namnträffar för
 `ridhus-klubb-16/-18/-20/-21` och `IMG_0268`; de raderna användes därför inte
