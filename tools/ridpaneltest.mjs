@@ -17,7 +17,8 @@
         fots är E fortfarande «använd»,
      G. fri träning: kortet besvaras av en hjälp, inte av en tygel,
      H. layout: 1366×768, iPad liggande 1180×820 och pek — panelen ryms och
-        ligger aldrig under spaken.
+        ligger aldrig under spaken,
+     H2. stegkortet till fots på pekskärm: samma krav, och trycket når knappen.
 
    Kör: python3 tools/build.py && node tools/ridpaneltest.mjs */
 import fs from "node:fs";
@@ -290,6 +291,44 @@ const klick = (page, borjar) => page.evaluate(t => {
     }
     await page.context().close();
   }
+}
+
+/* ── H2: stegkortet till fots på pekskärm ──────────────────────────────
+   #445. Samma hörn och samma spak som ridpanelen. Trycket prövas där fingret
+   hamnar: på knappens vänstra del, som låg under spaken. */
+for (const vp of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }]) {
+  const namn = `stegkortet pek ${vp.width}×${vp.height}`;
+  const page = await sittUppNy(vp, { pek: true });
+  await page.evaluate(() => {
+    const id = valbaraHastar()[0];
+    let p = 1; while (Forb.fyndFor(id, p + 1)) p++;
+    SPAR.pass = p; startaVandring(); sattAktivHast(id);
+    const b = hittaBox(id);
+    gaTill("stallinne", { x: b.dorr[0], y: b.dorr[1], rikt: 0 });
+  });
+  await page.waitForFunction(() => document.querySelector('#stegkort:not([hidden]) button[data-id="start:rida_nu"]'),
+    null, { timeout: 20000 }).catch(() => {});
+  const m = await page.evaluate(() => {
+    const el = document.getElementById("stegkort"), b = el.querySelector('button[data-id="start:rida_nu"]');
+    if (!b) return null;
+    const k = el.getBoundingClientRect(), j = document.getElementById("joy").getBoundingClientRect(), r = b.getBoundingClientRect();
+    const t = document.elementFromPoint(r.left + 12, r.top + r.height / 2);
+    return { topp: k.top, botten: k.bottom, hoger: k.right, spakTopp: j.top, spakHoger: j.right, vb: innerWidth,
+      x: r.left + 12, y: r.top + r.height / 2, traff: t === b || b.contains(t), tar: t && (t.id || t.className) };
+  });
+  prova(`${namn}: inne på skärmen och aldrig under spaken`,
+    !!m && m.topp >= 0 && m.hoger <= m.vb && (m.botten <= m.spakTopp), JSON.stringify(m));
+  prova(`${namn}: knappens vänstra del tar trycket`, !!m && m.traff, m ? String(m.tar) : "kortet saknas");
+  const o = await page.evaluate(() => {
+    const k = document.getElementById("stegkort").getBoundingClientRect(), r = document.querySelector(".hudh.bc").getBoundingClientRect();
+    return { kort: k.right, replik: r.left, hoger: r.right, bredd: r.width, vb: innerWidth };
+  });
+  prova(`${namn}: ridlärarens replik börjar till höger om kortet och ryms`, o.bredd > 0 && o.replik >= o.kort && o.hoger <= o.vb, JSON.stringify(o));
+  if (m) await page.touchscreen.tap(m.x, m.y);
+  await vanta(page, 700);
+  const scen = await page.evaluate(() => G.scen);
+  prova(`${namn}: trycket ger «Rida nu»`, scen === "ridhusinne", scen);
+  await page.context().close();
 }
 
 /* ── Engelska: panelen på spelarens språk ─────────────────────────── */
