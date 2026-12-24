@@ -1283,7 +1283,7 @@ Sprak.text = {
 	},
 	["teori.lbl_fraga"] = {
 		sv = "Teorisalen · fråga %d av %d",
-		en = "The classroom · question %d of %d · the questions are in Swedish for now",
+		en = "The classroom · question %d of %d",
 	},
 	["teori.avbryt"] = {
 		sv = "Avbryt",
@@ -1324,6 +1324,198 @@ Sprak.text = {
 	["teori.oppna_bok"] = {
 		sv = "Öppna träningsboken",
 		en = "Open the training book",
+	},
+	["teori.q.kontrollform"] = {
+		sv = "Vilken form är ”kontrollformen” som alltid ska finnas ett tygeltag bort?",
+		en = "Which frame is the “control frame” that should always be just one take of the rein away?",
+	},
+	["teori.q.kontrollform.alt0"] = {
+		sv = "Framåt–nedåt",
+		en = "Forward and down",
+	},
+	["teori.q.kontrollform.alt1"] = {
+		sv = "Samlad form",
+		en = "Collected frame",
+	},
+	["teori.q.kontrollform.alt2"] = {
+		sv = "Bakom handen",
+		en = "Behind the bit",
+	},
+	["teori.q.eftergift"] = {
+		sv = "Vad prövar eftergiften?",
+		en = "What does giving with the rein test?",
+	},
+	["teori.q.eftergift.alt0"] = {
+		sv = "Att hästen söker bettet och bär sig själv",
+		en = "That the horse seeks the bit and carries itself",
+	},
+	["teori.q.eftergift.alt1"] = {
+		sv = "Hästens topptempo",
+		en = "The horse's top speed",
+	},
+	["teori.q.eftergift.alt2"] = {
+		sv = "Sadelns läge",
+		en = "The position of the saddle",
+	},
+	["teori.q.skolorna"] = {
+		sv = "Vad kallas öppna, sluta och förvänd sluta tillsammans?",
+		en = "What are shoulder-in, travers and renvers called together?",
+	},
+	["teori.q.skolorna.alt0"] = {
+		sv = "Skolorna",
+		en = "The schools",
+	},
+	["teori.q.skolorna.alt1"] = {
+		sv = "Vändningarna",
+		en = "The turns",
+	},
+	["teori.q.skolorna.alt2"] = {
+		sv = "Programmen",
+		en = "The tests",
+	},
+	["teori.q.diagonalsluta"] = {
+		sv = "Vad heter half-pass i ridhandbokens språk?",
+		en = "What is half-pass called in the handbook's Swedish terms?",
+	},
+	["teori.q.diagonalsluta.alt0"] = {
+		sv = "Diagonalsluta",
+		en = "Diagonalsluta (diagonal travers)",
+	},
+	["teori.q.diagonalsluta.alt1"] = {
+		sv = "Skänkelvikning",
+		en = "Skänkelvikning (leg-yield)",
+	},
+	["teori.q.diagonalsluta.alt2"] = {
+		sv = "Förvänd piruett",
+		en = "Förvänd piruett (reverse pirouette)",
+	},
+	["teori.q.framdelsvandning"] = {
+		sv = "Vilken övning lär bakdelen att flytta i sidled?",
+		en = "Which exercise teaches the hindquarters to move sideways?",
+	},
+	["teori.q.framdelsvandning.alt0"] = {
+		sv = "Framdelsvändning",
+		en = "Turn on the forehand",
+	},
+	["teori.q.framdelsvandning.alt1"] = {
+		sv = "Ryggning",
+		en = "Rein-back",
+	},
+	["teori.q.framdelsvandning.alt2"] = {
+		sv = "Stora volten",
+		en = "The large circle",
+	},
+	["teori.q.samling"] = {
+		sv = "Vad är det enda som bygger samling?",
+		en = "What is the only thing that builds collection?",
+	},
+	["teori.q.samling.alt0"] = {
+		sv = "Halvhalter — omtag",
+		en = "Half-halts — rebalancing",
+	},
+	["teori.q.samling.alt1"] = {
+		sv = "Mer skänkel hela tiden",
+		en = "More leg all the time",
+	},
+	["teori.q.samling.alt2"] = {
+		sv = "Kortare tyglar",
+		en = "Shorter reins",
+	},
+	["teori.q.longering"] = {
+		sv = "När är det rätt att longera enligt handboken?",
+		en = "When is it right to lunge, according to the handbook?",
+	},
+	["teori.q.longering.alt0"] = {
+		sv = "Med syfte — aldrig bara för att trötta ut hästen",
+		en = "With a purpose — never just to tire the horse out",
+	},
+	["teori.q.longering.alt1"] = {
+		sv = "För att få bort överskottsenergi",
+		en = "To get rid of excess energy",
+	},
+	["teori.q.longering.alt2"] = {
+		sv = "För att forma halsen",
+		en = "To shape the neck",
+	},
+	["teori.q.overgang"] = {
+		sv = "Vad gör en övergång?",
+		en = "What does a transition do?",
+	},
+	["teori.q.overgang.alt0"] = {
+		sv = "Byter gångart, tempo eller form",
+		en = "Changes gait, tempo or frame",
+	},
+	["teori.q.overgang.alt1"] = {
+		sv = "Byter varv",
+		en = "Changes rein",
+	},
+	["teori.q.overgang.alt2"] = {
+		sv = "Byter diagonal",
+		en = "Changes diagonal",
+	},
+	["teori.q.kontrabojning"] = {
+		sv = "Varför rids kontraböjning?",
+		en = "Why is counter-flexion ridden?",
+	},
+	["teori.q.kontrabojning.alt0"] = {
+		sv = "Den tränar hjälperna och förbereder galoppombyten",
+		en = "It trains the aids and prepares for canter changes",
+	},
+	["teori.q.kontrabojning.alt1"] = {
+		sv = "Den vilar hästens rygg",
+		en = "It rests the horse's back",
+	},
+	["teori.q.kontrabojning.alt2"] = {
+		sv = "Den ser snygg ut för domaren",
+		en = "It looks good to the judge",
+	},
+	["teori.q.crokino"] = {
+		sv = "Vad gäller för spöet på Crokino?",
+		en = "What applies to the whip on Crokino?",
+	},
+	["teori.q.crokino.alt0"] = {
+		sv = "Låt bli det helt — det står på hästlistan",
+		en = "Leave it out entirely — it says so on the horse list",
+	},
+	["teori.q.crokino.alt1"] = {
+		sv = "Bara lätta klappar",
+		en = "Only light taps",
+	},
+	["teori.q.crokino.alt2"] = {
+		sv = "Bara i galopp",
+		en = "Only in canter",
+	},
+	["teori.q.utbildad"] = {
+		sv = "Vad skiljer den utbildade hästen från den ogymnastiserade?",
+		en = "What sets the trained horse apart from the ungymnasticised one?",
+	},
+	["teori.q.utbildad.alt0"] = {
+		sv = "Övergångarna den klarar",
+		en = "The transitions it can manage",
+	},
+	["teori.q.utbildad.alt1"] = {
+		sv = "Hur hög den hoppar",
+		en = "How high it jumps",
+	},
+	["teori.q.utbildad.alt2"] = {
+		sv = "Färgen på täcket",
+		en = "The colour of its rug",
+	},
+	["teori.q.tjugo_minuter"] = {
+		sv = "Varför finns de tjugo minuterna i stallet före lektionen?",
+		en = "Why are there twenty minutes in the stable before the lesson?",
+	},
+	["teori.q.tjugo_minuter.alt0"] = {
+		sv = "Dagsformen och sadelläget avgör hela ritten",
+		en = "The horse's form on the day and the saddle fit decide the whole ride",
+	},
+	["teori.q.tjugo_minuter.alt1"] = {
+		sv = "Ridläraren behöver rast",
+		en = "The instructor needs a break",
+	},
+	["teori.q.tjugo_minuter.alt2"] = {
+		sv = "Hästen ska hinna äta klart",
+		en = "The horse needs to finish eating",
 	},
 	["falt.rid"] = {
 		sv = "Galoppera rakt längs långsidan. Driv en gång till för fyrsprång. Vi saktar av före hörnet.",
