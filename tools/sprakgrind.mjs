@@ -1301,5 +1301,40 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   }
 }
 
+/* 40. Hoppningens besked (#439). Modellen körs på riktigt över avstånd,
+       steg, höjder och utfall; varje rad den ger ska ha en nyckel vars svenska
+       är raden ordagrant, och engelskan ska vara egen. */
+{
+  const mKod = fs.readFileSync(path.join(ROT, "src/model.js"), "utf8");
+  const blk = mKod.slice(mKod.indexOf("const Approach={"), mKod.indexOf("\n};", mKod.indexOf("const Approach={")) + 3);
+  const A = new Function("clamp", `${blk} return Approach;`)((x, a, b) => Math.min(b, Math.max(a, x)));
+  const sedda = new Set(), daliga = new Set();
+  const prova = (text, nyckel, args) => {
+    sedda.add(nyckel);
+    const en = W.sprakText(nyckel, "en", ...args);
+    if (!W.SPRAK[nyckel] || W.sprakText(nyckel, "sv", ...args) !== text || en === text || /[åäöÅÄÖ%]/.test(en)
+      || /\b1 strides\b/.test(en)) daliga.add(`${nyckel}: ${text}`);
+  };
+  for (let steg = 0; steg <= 4; steg += 0.2) for (let avst = 0; avst <= 26; avst += 0.05) {
+    const l = A.los(avst, steg, 0.6); prova(l.rad, l.nyckel, l.args || ["saknas"]);
+  }
+  for (const kval of [0.1, 0.5, 0.9]) for (const hojd of [0.4, 1.3]) for (const kap of [0, 0.7])
+    for (let r = 0; r < 1; r += 0.01) {
+      const u = A.utfall(kval, hojd, kap, 0.6, 1, 0, () => r); prova(u.kommentar, u.nyckel, []);
+    }
+  const modell = Object.keys(W.SPRAK).filter(k => new RegExp(`"${k.replace(/_ett$/, "")}"`).test(blk));
+  saga(daliga.size === 0, "hoppningen: varje rad modellen ger har nyckel, svenskan ordagrant, engelskan egen", [...daliga].slice(0, 4).join(" | "));
+  saga(modell.length === 17 && modell.every(k => sedda.has(k)), "hoppningen: provet når alla modellens rader",
+    `${sedda.size} av ${modell.length}, missade: ${modell.filter(k => !sedda.has(k)).join(", ")}`);
+  const bana = gameKod.slice(gameKod.indexOf("function stegaBana"), gameKod.indexOf("function flash("))
+    + gameKod.slice(gameKod.indexOf("function avslutaBana"), gameKod.indexOf("passSlut();", gameKod.indexOf("function avslutaBana")));
+  saga(!/textContent=los\.rad|saga\(utfall\.kommentar|flash\("|<span>[A-ZÅÄÖ]|saga\(dom\.utesluten\?`/.test(bana),
+    "hoppningen: ingen rad visas utanför nyckeln");
+  for (const m of bana.matchAll(/sprBesked\("([\w.]+)",(?:"([^"]*)"|`([^`]*)`)/g)) {
+    const p = W.SPRAK[m[1]], sv = (m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, "%s");
+    saga(p && p.sv === sv && p.en && p.en !== p.sv, `${m[1]}: svenskan är den gamla texten, engelskan egen`);
+  }
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
