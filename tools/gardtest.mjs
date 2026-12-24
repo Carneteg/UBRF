@@ -540,6 +540,26 @@ function prova(namn, ok, detalj) {
     `LJUD.pa ${l.pa}`);
 }
 
+/* ══ 5. DAGEN BÖRJAR MED FRI SIKT (#443) ══════════════════════════
+   Startplatsen låg så att 3D-kameran hamnade inne i torvbalarna och
+   figuren doldes. Mätt på kamerans verkliga läge, inte på en kopia. */
+{
+  await page.evaluate(() => { SPAR.pass = 1; G.tavling = null; startaVandring(); G.vy = "3d"; });
+  await page.waitForTimeout(1500);
+  const s = await page.evaluate(() => {
+    const k = V3D.kam, a = [k.x, k.z], b = [VD.px, VD.py];
+    const till = q => { const dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = Math.min(1, Math.max(0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+    const n = ANL.props.map(p => ({ typ: p.typ, m: till(p.pos) })).sort((x, y) => x.m - y.m)[0];
+    return { ...n, bak: Math.hypot(a[0] - b[0], a[1] - b[1]), scen: G.scen };
+  });
+  prova("kameran står bakom spelaren på startplatsen (mätningen är giltig)",
+    s.scen === "gard" && s.bak > 1 && s.bak < 8, `${s.bak.toFixed(1)} m bakom`);
+  prova("och inget föremål står mellan kameran och spelaren när dagen börjar",
+    s.m >= 2.5, `närmast ${s.typ} på ${s.m.toFixed(1)} m från siktlinjen`);
+}
+
 await browser.close(); srv.close();
 const fel = resultat.filter(r => !r.ok).length;
 console.log(fel ? `\n${fel} FEL` : `\nALLA OK (${resultat.length} mätningar)`);
