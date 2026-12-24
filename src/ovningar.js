@@ -8,6 +8,11 @@
    ══════════════════════════════════════════════════════════════════ */
 "use strict";
 
+/* Kapitlens rubrik, text och källa på spelarens språk (#432; #162: den som
+   inte läser svenska läser engelska). Svenskan står kvar här som källa och
+   reserv; nycklarna `bok.k.<id>.titel|text|kalla` i språkkanonen bär båda
+   språken. Ridhandbokens svenska termer behåller sitt namn med förklaring
+   där texten gäller själva ordet. */
 const KUNSKAP=[
   {id:"sakerhet", titel:"Säkerhet och hästhantering",
    text:"Rätt hantering av hästen är den viktigaste olycksförebyggande åtgärden som finns. Gå aldrig rakt bakom en häst, led i grimskaft med handen nära grimman, och låt hästen veta var du är. Stallregler finns för hästens skull, inte för ordningens.",
@@ -186,7 +191,7 @@ const MOMENT_OVNING={
 /* ── Träningsboken som overlay ────────────────────────────────── */
 function visaTraningsbok(fran){
   const tillbaka=fran||"meny";
-  const kap=KUNSKAP.map(K=>`<button class="tb-rad" data-k="${K.id}">${K.titel}</button>`).join("");
+  const kap=KUNSKAP.map(K=>`<button class="tb-rad" data-k="${K.id}">${kapText(K,"titel")}</button>`).join("");
   const ovn=OVNINGAR.map(o=>`<button class="tb-rad" data-o="${o.id}">
     ${o.namn} <span class="dim">· ${o.gangart} · ${o.niva}</span></button>`).join("");
   const S=sprBok;
@@ -224,9 +229,10 @@ function visaTraningsbok(fran){
     if(tillbaka==="meny")visaMeny(); else overlay(false);};
 }
 function OVNIN_ANTAL(){return OVNINGAR.length;}
+const kapText=(K,falt)=>sprBok("bok.k."+K.id+"."+falt,K[falt]);
 /* Träningsbokens ram på spelarens språk (#362). Svenskan står kvar i
    anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten.
-   Kapitlens och övningarnas innehåll är undervisande text och översätts inte här. */
+   Kapitlen läses genom kapText (#432); övningarnas innehåll översätts inte här ännu. */
 function sprBok(nyckel,sv,...args){
   return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
 }
@@ -243,9 +249,9 @@ function stylaTraningsbok(){
 function visaKunskap(id,fran){
   const K=KUNSKAP.find(x=>x.id===id); if(!K)return visaTraningsbok(fran);
   overlay(true,`
-  <span class="lbl">${sprBok("bok.lbl_kunskap","Träningsboken · hästkunskap · "+K.kalla,K.kalla)}</span>
-  <h1 style="margin-top:8px">${K.titel}</h1>
-  <p style="font-size:16px;margin-top:10px">${K.text}</p>
+  <span class="lbl">${sprBok("bok.lbl_kunskap","Träningsboken · hästkunskap · "+K.kalla,kapText(K,"kalla"))}</span>
+  <h1 style="margin-top:8px">${kapText(K,"titel")}</h1>
+  <p style="font-size:16px;margin-top:10px">${kapText(K,"text")}</p>
   <div class="btnrow"><button class="btn" id="tbT">${sprBok("bok.till","Till träningsboken")}</button></div>`);
   document.getElementById("tbT").onclick=()=>visaTraningsbok(fran);
 }

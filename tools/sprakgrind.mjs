@@ -1226,5 +1226,31 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     "teorisalen: den engelska rubriken säger inte längre att frågorna är på svenska");
 }
 
+/* 37. Träningsbokens kunskapskapitel (#432). Svenskan är KUNSKAP ordagrant,
+       engelskan egen, och rubrik, text och källa visas genom nyckeln. */
+{
+  const oKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+  const blk = oKod.slice(oKod.indexOf("const KUNSKAP=["), oKod.indexOf("];", oKod.indexOf("const KUNSKAP=[")) + 1);
+  const KUNSKAP = new Function(`return ${blk.slice(blk.indexOf("["))};`)();
+  saga(KUNSKAP.length === 11 && new Set(KUNSKAP.map(k => k.id)).size === KUNSKAP.length,
+    "träningsboken: elva kunskapskapitel med unika id");
+  for (const k of KUNSKAP) {
+    const ok = ["titel", "text", "kalla"].every(f => {
+      const p = W.SPRAK[`bok.k.${k.id}.${f}`];
+      return p && p.sv === k[f] && p.en && p.en !== k[f];
+    });
+    saga(ok, `bok.k.${k.id}: rubrik, text och källa, svenskan ordagrant, engelskan egen`);
+  }
+  const lista = oKod.slice(oKod.indexOf("function visaTraningsbok"), oKod.indexOf("function visaTraningsbok") + 600);
+  const sida = oKod.slice(oKod.indexOf("function visaKunskap"), oKod.indexOf("function visaOvning"));
+  saga(lista.includes('${kapText(K,"titel")}') && !lista.includes("${K.titel}")
+    && sida.includes('${kapText(K,"titel")}') && sida.includes('${kapText(K,"text")}') && sida.includes('kapText(K,"kalla")')
+    && !sida.includes("${K.titel}") && !sida.includes("${K.text}"),
+    "träningsboken: kapitlens rubrik, text och källa visas genom nyckeln");
+  saga(/exercises are still in Swedish/.test(W.sprakText("bok.inledning", "en"))
+    && !/texts are the game's own and are in Swedish/.test(W.sprakText("bok.inledning", "en")),
+    "träningsboken: den engelska inledningen säger att bara övningarna är kvar på svenska");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
