@@ -1336,5 +1336,21 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   }
 }
 
+/* 41. Vägvisarens etikett (#441). Utan utdelad häst visar den uppdragets
+       rubrik, och på tävlingsdagen stod den på svenska för alla. Kedjan körs
+       på riktigt på båda språken i varje läge spelaren kan nå till fots;
+       hagen och ledningen till boxen nås inte och är inte med. */
+{
+  const uKod = fs.readFileSync(path.join(ROT, "src/uppdrag.js"), "utf8");
+  const rubriker = sprak => new Function("tSpr", `const window=undefined, HORSES={jack:{namn:"Jack"}};
+    let G={}; ${uKod}
+    return [{tavling:{typ:"dressyr"}},{hastId:"jack",hastPlats:"box"},{hastId:"jack",hastPlats:"box",skotselRes:{}}]
+      .map(g=>{G={scen:"gard",...g};uppdragHastPunkt=uppdragUppsittning=()=>null;return uppdragMal().rubrik;});`)(
+    (n, ...a) => W.sprakText(n, sprak, ...a));
+  const sv = rubriker("sv"), en = rubriker("en");
+  saga(sv.join("|") === "Prata med ridläraren|Gå till Jack|Sitt upp på Jack", "vägvisaren: svenskan är den gamla texten", sv.join(" | "));
+  saga(en.every((r, i) => r && r !== sv[i] && !/[åäöÅÄÖ%]/.test(r)), "vägvisaren: varje rubrik har egen engelska", en.join(" | "));
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);
