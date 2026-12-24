@@ -238,10 +238,14 @@ const OVN_GANGART={halt:"halt",skritt:"walk",trav:"trot",galopp:"canter"};
 const ovnGang=o=>sprBok("gangart."+OVN_GANGART[o.gangart],o.gangart).toLowerCase();
 const ovnNiva=o=>sprBok("bok.niva."+o.niva,o.niva);
 const ovnSyfte=o=>sprBok("bok.o."+o.id+".syfte",o.syfte);
+/* Stegen och de vanliga felen (#437). Första steget är samma rad som
+   lektionen visar, så det läses ur lektionens nyckel. */
+const ovnSteg=(o,i)=>sprBok(i===0?"lekmoment."+o.id+".text":"bok.o."+o.id+".steg"+(i+1),o.utforande[i]);
+const ovnFel=(o,i)=>sprBok("bok.o."+o.id+".fel"+(i+1),o.fel[i]);
 /* Träningsbokens ram på spelarens språk (#362). Svenskan står kvar i
    anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten.
-   Kapitlen läses genom kapText (#432) och övningarnas namn, gångart, grupp
-   och syfte genom ovn* (#435); utförande och vanliga fel är kvar på svenska. */
+   Kapitlen läses genom kapText (#432) och övningarna genom ovn*
+   (#435, #437). */
 function sprBok(nyckel,sv,...args){
   return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
 }
@@ -266,8 +270,8 @@ function visaKunskap(id,fran){
 }
 function visaOvning(id,fran){
   const o=OVNINGAR.find(x=>x.id===id); if(!o)return visaTraningsbok(fran);
-  const steg=o.utforande.map(s=>`<li>${s}</li>`).join("");
-  const fel=o.fel.map(s=>`<li>${s}</li>`).join("");
+  const steg=o.utforande.map((_,i)=>`<li>${ovnSteg(o,i)}</li>`).join("");
+  const fel=o.fel.map((_,i)=>`<li>${ovnFel(o,i)}</li>`).join("");
   const vikt=Object.entries(o.skala).map(([k,v])=>
     `<span>${sprBok("skala."+k,Skala.LABEL[k])} <b>${Math.round(v*100)} %</b></span>`).join(" · ");
   const S=sprBok;

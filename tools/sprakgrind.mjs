@@ -1247,9 +1247,8 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     && sida.includes('${kapText(K,"titel")}') && sida.includes('${kapText(K,"text")}') && sida.includes('kapText(K,"kalla")')
     && !sida.includes("${K.titel}") && !sida.includes("${K.text}"),
     "träningsboken: kapitlens rubrik, text och källa visas genom nyckeln");
-  saga(/steps and common mistakes are still in Swedish/.test(W.sprakText("bok.inledning", "en"))
-    && !/texts are the game's own and are in Swedish/.test(W.sprakText("bok.inledning", "en")),
-    "träningsboken: den engelska inledningen säger att bara övningarnas steg och fel är kvar på svenska");
+  saga(!/in Swedish/i.test(W.sprakText("bok.inledning", "en")),
+    "träningsboken: den engelska inledningen säger inte längre att något är kvar på svenska");
 }
 
 /* 38. Träningsbokens övningar (#435): namn, gångart, grupp och syfte visas
@@ -1273,6 +1272,33 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     && sida.includes("${ovnNamn(o)}") && sida.includes("${ovnSyfte(o)}") && sida.includes("ovnGang(o),ovnNiva(o))")
     && ![lista, sida].some(k => /\$\{o\.(namn|gangart|niva|syfte)\}/.test(k)),
     "träningsboken: övningarnas namn, gångart, grupp och syfte visas genom nyckeln");
+}
+
+/* 39. Övningarnas steg och vanliga fel (#437). Svenskan är OVNINGAR ordagrant,
+       engelskan egen, och första steget är lektionens rad. Sidan ritas på
+       riktigt på båda språken, så en rad som visas utanför nyckeln syns. */
+{
+  const oKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+  const rita = (sprak, id) => {
+    let html = "";
+    new Function("overlay", "tSpr", "Skala", "document", `${oKod}\nvisaOvning(${JSON.stringify(id)},"meny");`)(
+      (_, h) => { html = h; }, (n, ...a) => W.sprakText(n, sprak, ...a),
+      { LABEL: {} }, { getElementById: () => ({}), querySelectorAll: () => [] });
+    return [...html.matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]);
+  };
+  const a = oKod.indexOf("const OVNINGAR=[");
+  const OVN = new Function(`${oKod.slice(a, oKod.indexOf("\n];", a) + 3)} return OVNINGAR;`)();
+  for (const o of OVN) {
+    const nycklar = [`lekmoment.${o.id}.text`,
+      ...o.utforande.slice(1).map((_, i) => `bok.o.${o.id}.steg${i + 2}`),
+      ...o.fel.map((_, i) => `bok.o.${o.id}.fel${i + 1}`)];
+    const svenska = [...o.utforande, ...o.fel];
+    const finns = nycklar.every((k, i) => W.SPRAK[k] && W.SPRAK[k].sv === svenska[i]
+      && W.SPRAK[k].en && W.SPRAK[k].en !== svenska[i] && !/[åäöÅÄÖ]/.test(W.SPRAK[k].en));
+    saga(finns && rita("sv", o.id).join("|") === svenska.join("|")
+      && rita("en", o.id).join("|") === nycklar.map(k => W.SPRAK[k]?.en).join("|"),
+      `bok.o.${o.id}: stegen och felen ordagrant på svenska, egen engelska, och sidan visar dem genom nyckeln`);
+  }
 }
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
