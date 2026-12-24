@@ -1201,5 +1201,30 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(se.includes("matareEtiketter()"), "mätare: språkbytet skriver om mätarnas etiketter");
 }
 
+/* 36. Teorisalens frågor och svar (#430). Svenskan är FRAGOR ordagrant,
+       engelskan egen, och frågan och alternativen visas genom nyckeln. */
+{
+  const oKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+  const blk = oKod.slice(oKod.indexOf("const FRAGOR=["), oKod.indexOf("];", oKod.indexOf("const FRAGOR=[")) + 1);
+  const FRAGOR = new Function(`return ${blk.slice(blk.indexOf("["))};`)();
+  saga(FRAGOR.length === 12 && new Set(FRAGOR.map(q => q.id)).size === FRAGOR.length,
+    "teorisalen: tolv frågor med unika id");
+  for (const q of FRAGOR) {
+    const p = W.SPRAK["teori.q." + q.id];
+    let ok = p && p.sv === q.f && p.en && p.en !== q.f;
+    q.alt.forEach((a, i) => {
+      const pa = W.SPRAK[`teori.q.${q.id}.alt${i}`];
+      ok = ok && pa && pa.sv === a && pa.en;
+    });
+    saga(ok, `teori.q.${q.id}: frågan och alla tre svaren, svenskan ordagrant, engelskan finns`);
+  }
+  const fr = oKod.slice(oKod.indexOf("function visaFraga"), oKod.indexOf("function visaFraga") + 4000);
+  saga(fr.includes("${fragaText(q)}") && fr.includes("${altText(q,i)}") && fr.includes("altText(q,q.ratt)")
+    && !fr.includes("${q.f}") && !fr.includes("${q.alt[i]}") && !fr.includes("q.alt[q.ratt]"),
+    "teorisalen: frågan, alternativen och rätta svaret visas genom nyckeln");
+  saga(!/swedish/i.test(W.sprakText("teori.lbl_fraga", "en", 1, 3)),
+    "teorisalen: den engelska rubriken säger inte längre att frågorna är på svenska");
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
 process.exit(fel ? 1 : 0);

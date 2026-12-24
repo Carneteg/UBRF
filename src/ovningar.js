@@ -360,32 +360,39 @@ const OVNINGSGUIDE={
 };
 
 /* ── Teorisalen — tre frågor ur kunskapskapitlen ─────────────── */
+/* Frågan och svaren på spelarens språk (#162: den som inte läser svenska
+   läser engelska). Svenskan står kvar här som källa och reserv; nycklarna
+   `teori.q.<id>` och `teori.q.<id>.altN` i språkkanonen bär båda språken.
+   Ridhandbokens egna svenska termer behåller sitt namn i engelskan, med
+   förklaring i parentes, när frågan gäller själva ordet. */
 const FRAGOR=[
-  {f:"Vilken form är ”kontrollformen” som alltid ska finnas ett tygeltag bort?",
+  {id:"kontrollform", f:"Vilken form är ”kontrollformen” som alltid ska finnas ett tygeltag bort?",
    alt:["Framåt–nedåt","Samlad form","Bakom handen"], ratt:0},
-  {f:"Vad prövar eftergiften?",
+  {id:"eftergift", f:"Vad prövar eftergiften?",
    alt:["Att hästen söker bettet och bär sig själv","Hästens topptempo","Sadelns läge"], ratt:0},
-  {f:"Vad kallas öppna, sluta och förvänd sluta tillsammans?",
+  {id:"skolorna", f:"Vad kallas öppna, sluta och förvänd sluta tillsammans?",
    alt:["Skolorna","Vändningarna","Programmen"], ratt:0},
-  {f:"Vad heter half-pass i ridhandbokens språk?",
+  {id:"diagonalsluta", f:"Vad heter half-pass i ridhandbokens språk?",
    alt:["Diagonalsluta","Skänkelvikning","Förvänd piruett"], ratt:0},
-  {f:"Vilken övning lär bakdelen att flytta i sidled?",
+  {id:"framdelsvandning", f:"Vilken övning lär bakdelen att flytta i sidled?",
    alt:["Framdelsvändning","Ryggning","Stora volten"], ratt:0},
-  {f:"Vad är det enda som bygger samling?",
+  {id:"samling", f:"Vad är det enda som bygger samling?",
    alt:["Halvhalter — omtag","Mer skänkel hela tiden","Kortare tyglar"], ratt:0},
-  {f:"När är det rätt att longera enligt handboken?",
+  {id:"longering", f:"När är det rätt att longera enligt handboken?",
    alt:["Med syfte — aldrig bara för att trötta ut hästen","För att få bort överskottsenergi","För att forma halsen"], ratt:0},
-  {f:"Vad gör en övergång?",
+  {id:"overgang", f:"Vad gör en övergång?",
    alt:["Byter gångart, tempo eller form","Byter varv","Byter diagonal"], ratt:0},
-  {f:"Varför rids kontraböjning?",
+  {id:"kontrabojning", f:"Varför rids kontraböjning?",
    alt:["Den tränar hjälperna och förbereder galoppombyten","Den vilar hästens rygg","Den ser snygg ut för domaren"], ratt:0},
-  {f:"Vad gäller för spöet på Crokino?",
+  {id:"crokino", f:"Vad gäller för spöet på Crokino?",
    alt:["Låt bli det helt — det står på hästlistan","Bara lätta klappar","Bara i galopp"], ratt:0},
-  {f:"Vad skiljer den utbildade hästen från den ogymnastiserade?",
+  {id:"utbildad", f:"Vad skiljer den utbildade hästen från den ogymnastiserade?",
    alt:["Övergångarna den klarar","Hur hög den hoppar","Färgen på täcket"], ratt:0},
-  {f:"Varför finns de tjugo minuterna i stallet före lektionen?",
+  {id:"tjugo_minuter", f:"Varför finns de tjugo minuterna i stallet före lektionen?",
    alt:["Dagsformen och sadelläget avgör hela ritten","Ridläraren behöver rast","Hästen ska hinna äta klart"], ratt:0},
 ];
+const fragaText=q=>sprBok("teori.q."+q.id,q.f);
+const altText=(q,i)=>sprBok("teori.q."+q.id+".alt"+i,q.alt[i]);
 const TE={fragor:[],i:0,ratt:0};
 function visaTeori(){
   // tre roterande frågor med blandad alternativordning
@@ -414,18 +421,17 @@ function visaFraga(){
   const ordning=[0,1,2].sort((a,b)=>((a*7+TE.i*5+G.seed)%3)-((b*7+TE.i*5+G.seed)%3));
   overlay(true,`
   <span class="lbl">${sprBok("teori.lbl_fraga","Teorisalen · fråga "+(TE.i+1)+" av "+TE.fragor.length,TE.i+1,TE.fragor.length)}</span>
-  <h1 style="margin-top:8px;font-size:clamp(22px,3vw,30px)">${q.f}</h1>
+  <h1 style="margin-top:8px;font-size:clamp(22px,3vw,30px)">${fragaText(q)}</h1>
   <div style="display:grid;gap:10px;margin-top:16px">
     ${ordning.map(i=>`<button class="btn ghost te-alt" data-i="${i}"
-      style="width:100%;text-align:left;justify-content:flex-start">${q.alt[i]}</button>`).join("")}
+      style="width:100%;text-align:left;justify-content:flex-start">${altText(q,i)}</button>`).join("")}
   </div>
   <div class="btnrow"><button class="btn ghost" id="bTeoriAvbryt">${sprBok("teori.avbryt","Avbryt")}</button></div>`);
   for(const b of document.querySelectorAll(".te-alt"))
     b.onclick=()=>{
       const ratt=+b.dataset.i===q.ratt;
       if(ratt)TE.ratt++;
-      // Teorisalens ram (#364): svaret självt är kunskapstext och står på svenska.
-      const svar=q.alt[q.ratt].toLowerCase();
+      const svar=altText(q,q.ratt).toLowerCase();
       saga(ratt?sprBok("teori.ratt","Rätt."):sprBok("teori.fel","Inte riktigt — "+svar+".",svar),2.5);
       TE.i++; visaFraga();
     };
