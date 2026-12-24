@@ -35,7 +35,7 @@ const PEKSKARM = matchMedia("(pointer:coarse)").matches || "ontouchstart" in win
   .pek .hudh.bc{bottom:200px; width:min(360px,84vw); font-size:13px}
   /* Stående surfplatta: repliken hålls till höger om Ugnetas kort
      (300 px brett från vänsterkanten), annars täcker kortet dess början. */
-  @media(max-width:988px) and (min-height:561px){
+  @media(min-width:600px) and (max-width:988px) and (min-height:561px){
     .pek .hudh.bc{left:auto; right:14px; transform:none; width:min(360px,calc(100vw - 342px))}
   }
   .pek #viewToggle{bottom:auto; top:8px; left:auto; right:14px; transform:none}

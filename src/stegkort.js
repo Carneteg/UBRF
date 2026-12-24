@@ -329,7 +329,10 @@ function stegkortInstallera() {
   #stegkort .skKun{margin:6px 0 0;padding-left:18px;color:#BFB8A8;font-size:12.5px;display:grid;gap:4px}
   #stegkort .skA{margin-top:8px;color:rgb(236,196,92);min-height:0}
   #stegkort .skA:empty{display:none}
-  @media (max-width:760px){#stegkort{max-width:calc(100vw - 28px);width:auto;right:14px}}`;
+  @media (max-width:760px){#stegkort{max-width:calc(100vw - 28px);width:auto;right:14px}}
+  /* Liten stående surfplatta (iPad mini, 744 px): smalt kort, så att
+     ridlärarens replik får plats bredvid (src/mobil.js). */
+  @media (min-width:600px) and (max-width:760px){.pek #stegkort{width:300px;max-width:min(34vw,300px);right:auto}}`;
   document.head.appendChild(stil);
   const el = document.createElement("div");
   el.id = "stegkort"; el.hidden = true;
