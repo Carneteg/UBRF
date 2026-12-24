@@ -673,8 +673,10 @@ const ANL = {
      infonyckel:"gard.cafe_info"},
   ],
   /* Man kommer med bil till grusplanen vid norra gavlarna — precis som
-     i verkligheten. Härifrån: ridhuset till höger, stallet till vänster. */
-  spawn: {x:146, y:136, rikt:-Math.PI/2},
+     i verkligheten. Härifrån: ridhuset till höger, stallet till vänster.
+     x 143, inte 146: kameran står bakom spelaren, och på 146 stod den inne
+     i torvbalarna vid utebanan, som då dolde hela figuren (#443). */
+  spawn: {x:143, y:136, rikt:-Math.PI/2},
   /* Hagen där dagens häst hämtas: grinden på västra sidan av hage Ö1. */
   hamtHage: {grind:[178,79], falt:[186,77]},
   skylt: {pos:[120,150.5], text:"HUSBYVÄGEN 1A · UPPLANDS-BRO RYTTARFÖRENING"},
