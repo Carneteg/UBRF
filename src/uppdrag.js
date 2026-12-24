@@ -191,7 +191,7 @@ function uppdragMal(){
        ridläraren. */
     if(!G.tavling)return null;
     const p=(typeof STALLINNE!=="undefined")&&STALLINNE.ridlarare;
-    return {id:"ridlarare", rubrik:"Prata med ridläraren",
+    return {id:"ridlarare", rubrik:tSpr("hastbyte.prata"),
       punkter:["Stallgången, rakt in genom entrén"],
       mal:p?{scen:"stallinne", pos:p.pos, var:"Stallgången"}:null};
   }
