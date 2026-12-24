@@ -5553,6 +5553,34 @@ Sprak.text = {
 		sv = " · ridläraren har sadlat åt dig idag",
 		en = " · the instructor has saddled up for you today",
 	},
+	["profil.rad"] = {
+		sv = " · %d pass · uppflyttning %d/%d · %d hästar du känner",
+		en = " · sessions: %d · moving up %d/%d · horses you know: %d",
+	},
+	["profil.forsta"] = {
+		sv = "Första passet väntar.",
+		en = "Your first session awaits.",
+	},
+	["profil.senast_fel"] = {
+		sv = "Senast: %s — %s fel",
+		en = "Last ride: %s — faults: %s",
+	},
+	["profil.senast_utesluten"] = {
+		sv = "Senast: %s — uteslutning",
+		en = "Last ride: %s — eliminated",
+	},
+	["profil.snitt"] = {
+		sv = ", snitt %s",
+		en = ", average %s",
+	},
+	["profil.nollstall"] = {
+		sv = "Nollställ ryttaren",
+		en = "Reset rider",
+	},
+	["profil.saker"] = {
+		sv = "Säker? Allt raderas",
+		en = "Sure? Everything is erased",
+	},
 	["tavval.lbl"] = {
 		sv = "Klubbtävling · anmälan i sekretariatet",
 		en = "Club show · entries at the show office",
