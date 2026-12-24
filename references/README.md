@@ -5,6 +5,8 @@
 mp4 bara i det privata repot `Carneteg/ubrf-referenser`, med samma sökvägar som
 under den här katalogen. Här finns textdelen: byggnadskort, `SITEPLAN.md`,
 manifest, licenser och `CHECKSUMS.sha256`, som är facit för varje mediafil.
+`JAMFORELSEBILDER.sha256` listar tio jämförelsebilder med foton som av samma
+skäl bara ligger i det privata repot, under `audits/` och `docs/`.
 
 Så läser du bilderna lokalt: klona det privata repot och sätt
 `UBRF_REFERENSER=<klon>/references`. CI hämtar det med en läsnyckel.
