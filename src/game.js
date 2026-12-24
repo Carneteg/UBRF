@@ -1117,7 +1117,7 @@ function stegaBana(dt){
   const riktMot=Math.abs(angDiff(G.rikt,h.rot))<1.1;
   if(avst>0&&avst<26&&Math.abs(angDiff(G.rikt,h.rot))<1.1&&Math.abs(rel.sida)<4&&G.ride.tempo>1.2){
     const los=Approach.los(avst,Math.max(G.ride.steglangd,0.6),hojd);
-    ap.textContent=los.rad;
+    ap.textContent=sprBesked(los.nyckel,los.rad,...los.args);
     G._losning=los;
   } else ap.textContent="";
   // passage av avsprångszonen?
@@ -1131,20 +1131,20 @@ function stegaBana(dt){
     if(utfall.resultat==="vagran"){
       G.handelser.push({typ:"olydnad",hinder:h.nr});
       G.ride.tempo=0;G.vagranStopp=1.4;
-      flash("VÄGRAN");saga(utfall.kommentar,3.2);
+      flash(sprBesked("hopp.vagran","VÄGRAN"));saga(sprBesked(utfall.nyckel,utfall.kommentar),3.2);
       const dom=domaRitt(G.handelser,G.t-G.banStart,true);
       if(dom.utesluten){avslutaBana(dom);return;}
     }else{
       ridHoppBegar(h.x,h.y,Math.cos(h.rot),Math.sin(h.rot),hojd); // språngets bild
       if(utfall.resultat==="rivning"){G.rivna.add(h.nr);G.handelser.push({typ:"nedslag",hinder:h.nr});
-        flash("4 FEL");saga(utfall.kommentar,2.6);
+        flash(sprBesked("hopp.fyra_fel","4 FEL"));saga(sprBesked(utfall.nyckel,utfall.kommentar),2.6);
         /* Vägran prövade uteslutning direkt, nedslag gjorde det inte —
            man kunde riva sig långt förbi gränsen och hoppa färdigt hela
            banan, och fick beskedet retroaktivt på resultatskärmen.
            Uteslutning ska komma när den inträffar. */
         const domR=domaRitt(G.handelser,G.t-G.banStart,true);
         if(domR.utesluten){avslutaBana(domR);return;}}
-      else if(q>0.8)saga(utfall.kommentar,2.2);
+      else if(q>0.8)saga(sprBesked(utfall.nyckel,utfall.kommentar),2.2);
       G.nastaHinder++;
       if(G.nastaHinder>bana.hinder.length){
         avslutaBana(domaRitt(G.handelser,G.t-G.banStart,true));return;}
@@ -1159,12 +1159,12 @@ function uppdateraProt(){
   /* Höjden ur banan, inte hårdkodad — Klass 2 och 3 rids på 0,75 och
      0,85 m och protokollet påstod 0,60 hela ritten. */
   const bana=aktivBana(), n=bana.hinder.length;
-  const hojd=((bana&&bana.hojd)||0.60).toFixed(2).replace(".",",");
-  let rows=`<div class="lbl" style="margin-bottom:6px">Protokoll · ${G.egenBana?"egen bana":hojd+" m"}</div>`;
-  rows+=`<div class="r"><span>Hinder</span><b>${Math.min(G.nastaHinder,n)} / ${n}</b></div>`;
-  rows+=`<div class="r ${dom.hinderfel?"bad":""}"><span>Fel</span><b>${dom.hinderfel}</b></div>`;
-  rows+=`<div class="r"><span>Olydnader</span><b>${dom.olydnader}</b></div>`;
-  rows+=`<div class="r"><span>Tid</span><b>${(G.t-G.banStart).toFixed(0)} s</b></div>`;
+  const hojd=mDec((bana&&bana.hojd)||0.60,2);
+  let rows=`<div class="lbl" style="margin-bottom:6px">${G.egenBana?sprBesked("hopp.prot_egen","Protokoll · egen bana"):sprBesked("hopp.prot",`Protokoll · ${hojd} m`,hojd)}</div>`;
+  rows+=`<div class="r"><span>${sprBesked("hopp.hinder","Hinder")}</span><b>${Math.min(G.nastaHinder,n)} / ${n}</b></div>`;
+  rows+=`<div class="r ${dom.hinderfel?"bad":""}"><span>${sprBesked("hopp.fel","Fel")}</span><b>${dom.hinderfel}</b></div>`;
+  rows+=`<div class="r"><span>${sprBesked("hopp.olydnader","Olydnader")}</span><b>${dom.olydnader}</b></div>`;
+  rows+=`<div class="r"><span>${sprBesked("lekres.tid","Tid")}</span><b>${(G.t-G.banStart).toFixed(0)} s</b></div>`;
   el.innerHTML=rows;
 }
 function flash(txt){const f=document.getElementById("faults");
@@ -1564,8 +1564,8 @@ function avslutaBana(dom){
      från hinder 1 — man rider den så många gånger man vill. */
   if(G.egenBana){
     const tid=Math.round(G.t-G.banStart);
-    saga(dom.utesluten?`Utesluten — ${dom.olydnader} olydnader. Banan börjar om från hinder 1.`
-      :`Klar! ${dom.hinderfel} fel, ${dom.olydnader} olydnader, ${tid} s. Banan börjar om från hinder 1.`,5);
+    saga(dom.utesluten?sprBesked("hopp.egen_utesluten",`Utesluten — ${dom.olydnader} olydnader. Banan börjar om från hinder 1.`,dom.olydnader)
+      :sprBesked("hopp.egen_klar",`Klar! ${dom.hinderfel} fel, ${dom.olydnader} olydnader, ${tid} s. Banan börjar om från hinder 1.`,dom.hinderfel,dom.olydnader,tid),5);
     G.egenResultat={fel:dom.hinderfel, olydnader:dom.olydnader, tid, utesluten:!!dom.utesluten};
     startaBana();
     return;

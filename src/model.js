@@ -777,22 +777,26 @@ function stepRide(s,a,h,ctx,dt){
    lektion. Skala.svagaste finns kvar; den är en modellfråga och inte
    en pedagogisk. */
 
-/* ── ApproachSolver ── */
+/* ── ApproachSolver ──
+   Raderna bär sin nyckel i språkkanonen (#439): `rad`/`kommentar` är
+   svenskan, `nyckel` och `args` är vad skärmen översätter. */
 const Approach={
   zon(steg,hojd){return clamp(0.50*steg+0.35*hojd,0.90,2.60);},
   los(avstand,steg,hojd){
-    if(steg<=0)return{sprang:0,fel:0,kvalitet:0,mojlig:false,rad:"Du står still framför hindret."};
+    if(steg<=0)return{sprang:0,fel:0,kvalitet:0,mojlig:false,rad:"Du står still framför hindret.",nyckel:"hopp.still",args:[]};
     const zon=this.zon(steg,hojd),eff=avstand-zon;
-    if(eff<0)return{sprang:0,fel:-0.5,kvalitet:0,mojlig:false,rad:"För nära! Du red rakt in i hindret."};
+    if(eff<0)return{sprang:0,fel:-0.5,kvalitet:0,mojlig:false,rad:"För nära! Du red rakt in i hindret.",nyckel:"hopp.rakt_in",args:[]};
     const n=Math.max(1,Math.round(eff/steg)),rest=eff-n*steg,fel=rest/steg;
     const kval=clamp(1-Math.abs(fel)/0.42,0,1),just=rest/n,mojlig=Math.abs(just)<=steg*0.22;
-    let rad;
-    if(Math.abs(fel)<0.08)rad=`Perfekt. ${n} språng och du är där.`;
-    else if(rest>0)rad=mojlig?`Sträck ut — ${n} språng, ${Math.round(just*100)} cm mer per språng.`
-      :`Du kommer långt. Rid på ordentligt.`;
-    else rad=mojlig?`Vänta — ${n} språng, ta bort ${Math.round(-just*100)} cm per språng.`
-      :`Du kommer för nära. Sitt still och låt henne lösa det.`;
-    return{sprang:n,fel,kvalitet:kval,mojlig,rad};
+    let rad,nyckel,args=[];
+    const ett=n===1?"_ett":"", cm=Math.round(Math.abs(just)*100);
+    if(Math.abs(fel)<0.08){rad=`Perfekt. ${n} språng och du är där.`;nyckel="hopp.perfekt"+ett;args=[n];}
+    else if(rest>0){
+      if(mojlig){rad=`Sträck ut — ${n} språng, ${cm} cm mer per språng.`;nyckel="hopp.strack_ut"+ett;args=[n,cm];}
+      else{rad="Du kommer långt. Rid på ordentligt.";nyckel="hopp.langt";}
+    }else if(mojlig){rad=`Vänta — ${n} språng, ta bort ${cm} cm per språng.`;nyckel="hopp.vanta"+ett;args=[n,cm];}
+    else{rad="Du kommer för nära. Sitt still och låt hästen lösa det.";nyckel="hopp.nara";}
+    return{sprang:n,fel,kvalitet:kval,mojlig,rad,nyckel,args};
   },
   kvalitet(losning,skala,spanning,dagsform){
     let q=0.46*losning.kvalitet+0.20*(skala.takt||0)+0.14*(skala.rakriktning||0)
@@ -801,17 +805,22 @@ const Approach={
     return clamp(q,0,1);
   },
   utfall(kval,hojd,hoppk,hoppl,maxh,rang,rng){
-    if(hoppk<=0.001)return{resultat:"vagran",kommentar:"Den här hästen hoppar inte."};
+    if(hoppk<=0.001)return{resultat:"vagran",kommentar:"Den här hästen hoppar inte.",nyckel:"hopp.hoppar_inte"};
     const bel=hojd/Math.max(maxh,0.20),over=Math.max(0,bel-1),dalig=1-kval;
     let pV=0.40*dalig*dalig*(1.45-hoppl)+0.55*(1-Math.exp(-2.2*over))-rang*0.10;
     pV=clamp(pV,0,0.85);
     let pR=(0.30*Math.pow(dalig,1.5)+0.95*(1-Math.exp(-3.2*over))+0.14*(1-hoppk))*(1-pV);
     pR=clamp(pR,0,0.95);
     const r=rng();
-    if(r<pV)return{resultat:"vagran",kommentar:over>0?"Hindret var för högt för hästen."
-      :"Hon läste inte hindret — inridningen gav inget att hoppa på."};
-    if(r<pV+pR)return{resultat:"rivning",kommentar:kval<0.4?"Fel avstånd. Bommen följde med.":"Snuddade bara."};
-    return{resultat:"felfritt",kommentar:kval>0.8?"Precis där du ville ha hästen.":"Igenom."};
+    if(r<pV)return over>0
+      ?{resultat:"vagran",kommentar:"Hindret var för högt för hästen.",nyckel:"hopp.for_hogt"}
+      :{resultat:"vagran",kommentar:"Hästen läste inte hindret — inridningen gav inget att hoppa på.",nyckel:"hopp.laste_inte"};
+    if(r<pV+pR)return kval<0.4
+      ?{resultat:"rivning",kommentar:"Fel avstånd. Bommen följde med.",nyckel:"hopp.fel_avstand"}
+      :{resultat:"rivning",kommentar:"Snuddade bara.",nyckel:"hopp.snuddade"};
+    return kval>0.8
+      ?{resultat:"felfritt",kommentar:"Precis där du ville ha hästen.",nyckel:"hopp.precis"}
+      :{resultat:"felfritt",kommentar:"Igenom.",nyckel:"hopp.igenom"};
   },
   rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;
     return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};},
