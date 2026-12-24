@@ -1811,6 +1811,15 @@ const SPRAK = {
   "meny.bok": { sv: "Träningsboken", en: "The training book" },
   "meny.dagens": { sv: "Dagens lektion: %s", en: "Today's lesson: %s" },
   "meny.sadlat": { sv: " · ridläraren har sadlat åt dig idag", en: " · the instructor has saddled up for you today" },
+  /* Profilrutan i menyn (src/ryttare.js profilHTML). Svenskan är rutans
+     gamla text ordagrant; engelskan skriver talen så att 1 också blir rätt. */
+  "profil.rad": { sv: " · %d pass · uppflyttning %d/%d · %d hästar du känner", en: " · sessions: %d · moving up %d/%d · horses you know: %d" },
+  "profil.forsta": { sv: "Första passet väntar.", en: "Your first session awaits." },
+  "profil.senast_fel": { sv: "Senast: %s — %s fel", en: "Last ride: %s — faults: %s" },
+  "profil.senast_utesluten": { sv: "Senast: %s — uteslutning", en: "Last ride: %s — eliminated" },
+  "profil.snitt": { sv: ", snitt %s", en: ", average %s" },
+  "profil.nollstall": { sv: "Nollställ ryttaren", en: "Reset rider" },
+  "profil.saker": { sv: "Säker? Allt raderas", en: "Sure? Everything is erased" },
   /* Tävlingsvalet från menyn (src/tavling.js visaTavlingsval). Klassernas
      namn står under tavklass.* nedan. */
   "tavval.lbl": { sv: "Klubbtävling · anmälan i sekretariatet", en: "Club show · entries at the show office" },

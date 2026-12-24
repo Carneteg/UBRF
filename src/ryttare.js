@@ -339,16 +339,19 @@ function registreraValfardsstopp(s){
 /* Profilrutan i menyn. */
 function profilHTML(){
   const m=SPAR.historik[0];
-  const senast=m?`Senast: ${HORSES[m.hast]?HORSES[m.hast].namn:m.hast} — ${
-    m.utesluten?"uteslutning":m.fel+" fel"}${m.snitt==null?"":", snitt "+String(m.snitt).replace(".",",")}`
-    :"Första passet väntar.";
+  const en=SPRAKET==="en";
+  let senast=tSpr("profil.forsta");
+  if(m){
+    const namn=HORSES[m.hast]?HORSES[m.hast].namn:m.hast;
+    senast=m.utesluten?tSpr("profil.senast_utesluten",namn):tSpr("profil.senast_fel",namn,m.fel);
+    if(m.snitt!=null)senast+=tSpr("profil.snitt",en?String(m.snitt):String(m.snitt).replace(".",","));
+  }
   const kanda=Object.entries(SPAR.fortroende).filter(([,v])=>v.pass>0).length;
   return `<div class="note" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline">
     <span><b class="gold">${gruppNamn(SPAR.grupp)}</b>
-      <span class="dim"> · ${SPAR.pass} pass · uppflyttning ${SPAR.poang}/${UPPFLYTT_KRAV}
-      · ${kanda} hästar du känner</span><br>
+      <span class="dim">${tSpr("profil.rad",SPAR.pass,SPAR.poang,UPPFLYTT_KRAV,kanda)}</span><br>
       <span class="dim" style="font-size:12.5px">${senast}</span></span>
-    <button class="btn ghost" id="bNollstall" style="padding:6px 12px;font-size:12px">Nollställ ryttaren</button>
+    <button class="btn ghost" id="bNollstall" style="padding:6px 12px;font-size:12px">${tSpr("profil.nollstall")}</button>
   </div>`;
 }
 function kopplaProfil(){
@@ -356,7 +359,7 @@ function kopplaProfil(){
   if(!b)return;
   b.onclick=()=>{
     if(b.dataset.arm){nollstallRyttare();visaMeny();}
-    else{b.dataset.arm="1";b.textContent="Säker? Allt raderas";b.classList.add("bad");}
+    else{b.dataset.arm="1";b.textContent=tSpr("profil.saker");b.classList.add("bad");}
   };
 }
 
