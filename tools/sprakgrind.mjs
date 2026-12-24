@@ -1247,9 +1247,32 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     && sida.includes('${kapText(K,"titel")}') && sida.includes('${kapText(K,"text")}') && sida.includes('kapText(K,"kalla")')
     && !sida.includes("${K.titel}") && !sida.includes("${K.text}"),
     "träningsboken: kapitlens rubrik, text och källa visas genom nyckeln");
-  saga(/exercises are still in Swedish/.test(W.sprakText("bok.inledning", "en"))
+  saga(/steps and common mistakes are still in Swedish/.test(W.sprakText("bok.inledning", "en"))
     && !/texts are the game's own and are in Swedish/.test(W.sprakText("bok.inledning", "en")),
-    "träningsboken: den engelska inledningen säger att bara övningarna är kvar på svenska");
+    "träningsboken: den engelska inledningen säger att bara övningarnas steg och fel är kvar på svenska");
+}
+
+/* 38. Träningsbokens övningar (#435): namn, gångart, grupp och syfte visas
+       genom nyckeln. Syftets svenska är OVNINGAR ordagrant, engelskan egen. */
+{
+  const oKod = fs.readFileSync(path.join(ROT, "src/ovningar.js"), "utf8");
+  const a = oKod.indexOf("const OVNINGAR=[");
+  const OVN = new Function(`${oKod.slice(a, oKod.indexOf("\n];", a) + 3)} return OVNINGAR;`)();
+  saga(OVN.length === 16 && new Set(OVN.map(o => o.id)).size === 16, "träningsboken: sexton övningar med unika id");
+  const GANG = new Function(`return ${/const OVN_GANGART=(\{[^}]*\})/.exec(oKod)[1]};`)();
+  const egen = k => W.SPRAK[k] && W.SPRAK[k].en && W.SPRAK[k].en !== W.SPRAK[k].sv;
+  for (const o of OVN) {
+    const s = W.SPRAK[`bok.o.${o.id}.syfte`];
+    saga(s && s.sv === o.syfte && egen(`bok.o.${o.id}.syfte`) && egen(`lekmoment.${o.id}.namn`)
+      && GANG[o.gangart] && W.sprakText(`gangart.${GANG[o.gangart]}`, "sv").toLowerCase() === o.gangart && egen(`bok.niva.${o.niva}`),
+      `bok.o.${o.id}: syftet ordagrant på svenska, egen engelska, namn, gångart och grupp har nyckel`);
+  }
+  const lista = oKod.slice(oKod.indexOf("function visaTraningsbok"), oKod.indexOf("function OVNIN_ANTAL"));
+  const sida = oKod.slice(oKod.indexOf("function visaOvning"), oKod.indexOf("const NIVAIDX"));
+  saga(["ovnNamn(o)", "ovnGang(o)", "ovnNiva(o)"].every(x => lista.includes("${" + x + "}"))
+    && sida.includes("${ovnNamn(o)}") && sida.includes("${ovnSyfte(o)}") && sida.includes("ovnGang(o),ovnNiva(o))")
+    && ![lista, sida].some(k => /\$\{o\.(namn|gangart|niva|syfte)\}/.test(k)),
+    "träningsboken: övningarnas namn, gångart, grupp och syfte visas genom nyckeln");
 }
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");

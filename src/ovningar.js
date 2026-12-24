@@ -193,7 +193,7 @@ function visaTraningsbok(fran){
   const tillbaka=fran||"meny";
   const kap=KUNSKAP.map(K=>`<button class="tb-rad" data-k="${K.id}">${kapText(K,"titel")}</button>`).join("");
   const ovn=OVNINGAR.map(o=>`<button class="tb-rad" data-o="${o.id}">
-    ${o.namn} <span class="dim">· ${o.gangart} · ${o.niva}</span></button>`).join("");
+    ${ovnNamn(o)} <span class="dim">· ${ovnGang(o)} · ${ovnNiva(o)}</span></button>`).join("");
   const S=sprBok;
   overlay(true,`
   <span class="lbl">${S("bok.lbl","Träningsboken · efter Markus Ridhandbok (markusholst.com)")}</span>
@@ -230,9 +230,18 @@ function visaTraningsbok(fran){
 }
 function OVNIN_ANTAL(){return OVNINGAR.length;}
 const kapText=(K,falt)=>sprBok("bok.k."+K.id+"."+falt,K[falt]);
+/* Övningens namn, gångart, grupp och syfte på spelarens språk (#435).
+   Namnet är lektionens nyckel och gångarten spelets, så boken, lektionen
+   och ridningen säger samma sak. */
+const ovnNamn=o=>sprBok("lekmoment."+o.id+".namn",o.namn);
+const OVN_GANGART={halt:"halt",skritt:"walk",trav:"trot",galopp:"canter"};
+const ovnGang=o=>sprBok("gangart."+OVN_GANGART[o.gangart],o.gangart).toLowerCase();
+const ovnNiva=o=>sprBok("bok.niva."+o.niva,o.niva);
+const ovnSyfte=o=>sprBok("bok.o."+o.id+".syfte",o.syfte);
 /* Träningsbokens ram på spelarens språk (#362). Svenskan står kvar i
    anropet som reserv om språkkanonen saknas; nyckeln avgör annars texten.
-   Kapitlen läses genom kapText (#432); övningarnas innehåll översätts inte här ännu. */
+   Kapitlen läses genom kapText (#432) och övningarnas namn, gångart, grupp
+   och syfte genom ovn* (#435); utförande och vanliga fel är kvar på svenska. */
 function sprBok(nyckel,sv,...args){
   return typeof tSpr==="function"?tSpr(nyckel,...args):sv;
 }
@@ -263,9 +272,9 @@ function visaOvning(id,fran){
     `<span>${sprBok("skala."+k,Skala.LABEL[k])} <b>${Math.round(v*100)} %</b></span>`).join(" · ");
   const S=sprBok;
   overlay(true,`
-  <span class="lbl">${S("bok.lbl_ovning","Träningsboken · övning · "+o.gangart+" · från "+o.niva,o.gangart,o.niva)}</span>
-  <h1 style="margin-top:8px">${o.namn}</h1>
-  <p style="font-size:15px;margin-top:8px">${o.syfte}</p>
+  <span class="lbl">${S("bok.lbl_ovning","Träningsboken · övning · "+o.gangart+" · från "+o.niva,ovnGang(o),ovnNiva(o))}</span>
+  <h1 style="margin-top:8px">${ovnNamn(o)}</h1>
+  <p style="font-size:15px;margin-top:8px">${ovnSyfte(o)}</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px">
     <div><div class="lbl" style="margin-bottom:6px">${S("bok.utforande","Utförande")}</div>
       <ol style="font-size:13.5px;line-height:1.6;padding-left:18px">${steg}</ol></div>
