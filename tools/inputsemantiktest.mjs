@@ -197,6 +197,65 @@ for (const vy of vyer) {
     efterPanel.tygel === 0 && efterPanel.synlig === false && efterPanel.ned === 0,
     `tygel ${efterPanel.tygel} · ${efterPanel.ned} tangenter nere`);
 
+  /* ── REGLAGETS NAMN (#450) ─────────────────────────────────────────
+     Texten ska nämna det spelaren har i handen: ANVÄND på pekskärm, E på
+     tangentbord. Reglaget som nämns ska också utföra handlingen. */
+  for (const [sprak, anvand] of [["sv", "ANVÄND"], ["en", "USE"]]) {
+    await page.evaluate(s => { overlay(false); window.SPRAKET = s; SPAR.pass = 3; startaVandring(); gaTill("gard"); }, sprak);
+    await page.waitForTimeout(400);
+    await ev(() => { const d = interaktioner()[0]; VD.px = d.pos[0]; VD.py = d.pos[1]; });
+    const las = () => ev(() => document.getElementById("approach").textContent);
+    await page.waitForFunction(() => !!document.getElementById("approach").textContent, null, { timeout: 10000 }).catch(() => {});
+    const dorr = await las(), vantat = vy.hasTouch ? anvand : "E";
+    prova(`${vy.namn} ${sprak}: dörrens uppmaning nämner ${vantat}`,
+      dorr.startsWith(`${sprak === "sv" ? "Tryck" : "Press"} ${vantat} — `), dorr);
+    if (vy.hasTouch) {
+      /* Knappens etikett skrivs om var 250:e ms: vänta på den, tryck sedan. */
+      await page.waitForFunction(t => document.querySelector("#pekGang .stor").textContent === t, anvand, { timeout: 5000 }).catch(() => {});
+      await page.tap("#pekGang .stor");
+    } else await page.keyboard.press("KeyE");
+    await page.waitForFunction(() => G.scen !== "gard", null, { timeout: 10000 }).catch(() => {});
+    prova(`${vy.namn} ${sprak}: ${vantat} öppnar dörren`, await ev(() => G.scen === "ridhusinne"), await ev(() => G.scen));
+
+    /* Hästens hållprompt och stallkortets rad. */
+    await ev(() => { const id = valbaraHastar()[0]; sattAktivHast(id); const b = hittaBox(id);
+      gaTill("stallinne", { x: b.dorr[0], y: b.dorr[1], rikt: 0 }); });
+    await page.waitForFunction(() => VD.prompt && VD.prompt.hall > 0 && /—/.test(document.getElementById("approach").textContent),
+      null, { timeout: 10000 }).catch(() => {});
+    const hall = await las(), hv = vy.hasTouch ? anvand : "R";
+    prova(`${vy.namn} ${sprak}: hästens uppmaning nämner ${hv}`,
+      hall.startsWith(`${sprak === "sv" ? "Håll inne" : "Hold"} ${hv} — `), hall);
+
+    /* Träningsboken: bara reglage som finns på spelarens inmatning. */
+    await ev(() => visaTraningsbok("spel"));
+    const bok = await ev(() => ({ kbd: [...document.querySelectorAll("#sheet .keys kbd")].map(k => k.textContent),
+      rader: [...document.querySelectorAll("#sheet .keys > div")].map(d => d.textContent.replace(/\s+/g, " ").trim()),
+      klippt: [...document.querySelectorAll("#sheet .keys kbd")].filter(k => k.scrollWidth > k.clientWidth + 1).map(k => k.textContent),
+      hojd: Math.min(...[...document.querySelectorAll("#sheet .tb-rad")].map(b => b.getBoundingClientRect().height)) }));
+    if (vy.hasTouch) {
+      const pa = await ev(() => [...document.querySelectorAll("#pekGang button, #pekRitt button:not(#pekKamera)")].map(b => b.textContent));
+      prova(`${vy.namn} ${sprak}: boken visar varje pekknapp`, pa.length === 8 && pa.every(t => bok.kbd.includes(t)),
+        `${pa.join(",")} · ${bok.kbd.join(",")}`);
+      prova(`${vy.namn} ${sprak}: boken visar ingen tangent`, !bok.kbd.some(t => /^([A-Z]|Space|Shift|Ctrl)$/.test(t)), bok.kbd.join(","));
+      prova(`${vy.namn} ${sprak}: inget knappnamn i boken klipps`, !bok.klippt.length, bok.klippt.join(","));
+      prova(`${vy.namn} ${sprak}: bokens rader är minst 44 px`, bok.hojd >= 44, `${bok.hojd} px`);
+    } else {
+      const [hh, spo] = await ev(() => [tSpr("intro.tangent.e"), tSpr("intro.tangent.f")]);
+      prova(`${vy.namn} ${sprak}: boken säger F för halvhalt och G för spö, som spelet`,
+        bok.rader.some(r => r.startsWith("F " + hh)) && bok.rader.some(r => r.startsWith("G " + spo)), bok.rader.join(" | "));
+    }
+    await ev(() => document.getElementById("tbTillbaka").click());
+    if (vy.hasTouch) {
+      await page.waitForFunction(() => { const b = document.querySelector("#pekGang .stor"); return b.getBoundingClientRect().width > 0; },
+        null, { timeout: 5000 }).catch(() => {});
+      const r = await ev(() => document.querySelector("#pekGang .stor").getBoundingClientRect().toJSON());
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down();
+      await page.waitForFunction(() => G.scen !== "stallinne", null, { timeout: 5000 }).catch(() => {});
+      await page.mouse.up();
+      prova(`${vy.namn} ${sprak}: ${vantat} hållen ger «Rida nu»`, await ev(() => G.scen === "ridhusinne"), await ev(() => G.scen));
+    }
+  }
+
   await page.close();
 }
 

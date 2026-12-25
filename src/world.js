@@ -2632,9 +2632,11 @@ function ritaVandring(){
   if(typeof stegkortRita==="function"){ stegkortRita(); }
   const ap=document.getElementById("approach");
   const pr=VD.prompt&&!overlayUppe()?VD.prompt:null;
+  /* På pekskärm finns ingen E-tangent: där säger prompten ANVÄND (#450). */
+  const reglage=pr?kontrollPromptReglage(pr.tangent):"";
   ap.textContent=!pr?"":pr.hall>0
-    ?`${tSpr("interaktion.hall_inne")} ${String(pr.tangent||"KeyE").replace(/^Key/,"")} — ${pr.text}`
-    :tSpr("interaktion.tryck_tangent",String(pr.tangent||"KeyE").replace(/^Key/,""),pr.text);
+    ?`${tSpr("interaktion.hall_inne")} ${reglage} — ${pr.text}`
+    :tSpr("interaktion.tryck_tangent",reglage,pr.text);
   /* Fyllningen medan prompten hålls — samma återkoppling som Roblox ring. */
   ap.style.backgroundImage=pr&&VD.hallAndel>0
     ?`linear-gradient(90deg,rgba(236,196,92,.45) ${(VD.hallAndel*100).toFixed(0)}%,transparent ${(VD.hallAndel*100).toFixed(0)}%)`:"";
