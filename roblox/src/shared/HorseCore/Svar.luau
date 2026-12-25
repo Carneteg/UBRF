@@ -70,6 +70,7 @@ Svar.SAKNAS = {}
      webbens, och skillnaden är siffran. ]]
 Svar.KONTEXT_HAR = {
 	"a.bromsTryck",   -- S / ButtonL1 / BROMS: `intent.gaitDown` (#461)
+	"a.drivTryck",    -- W / DRIV: `intent.gaitUp`
 	"a.parad",        -- F / ButtonB / HALVHALT
 	"a.sits",         -- Z/C / ButtonL2 / DJUP SITS
 	"a.skankel",      -- framåtaxeln kring SKANKEL_NEUTRAL
