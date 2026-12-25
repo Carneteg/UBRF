@@ -10,8 +10,9 @@ const ov=document.getElementById("ov"),sheet=document.getElementById("sheet");
    är det samma ruta som ritas om (ett färgval), och då ligger rullningen kvar. */
 function overlay(on,html,behall){if(on){InputImpulse.clear("KeyE");
   if(typeof ridKameraNollstall==="function")ridKameraNollstall("overlay");}
+  /* Läses före visningen: en stängd ruta har rullningen 0 och börjar om. */
+  const y=behall&&sheet.querySelector(behall)?sheet.scrollTop:0;
   ov.classList.toggle("hide",!on);if(html!==undefined){
-    const y=behall&&sheet.querySelector(behall)?sheet.scrollTop:0;
     sheet.innerHTML=html; sheet.scrollTop=y;}}
 
 /* ── Meny ── */

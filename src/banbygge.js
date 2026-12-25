@@ -155,6 +155,9 @@ function banbyggeOppna(plats,uppsutten=false){
   banbyggeVisa();
 }
 function banbyggeVisa(){
+  /* Ritas rutan om (spara, byt bana) ligger rullningen kvar. Den sätts sist,
+     när duken fått sin höjd: innan dess är rutan för låg för läget. */
+  const rullat=document.getElementById("bbPlan")?sheet.scrollTop:0;
   const M=banMatt(BB.plats), lista=(SPAR.banor&&SPAR.banor[BB.plats])||[];
   const ute=BB.plats==="utebana";
   const kanRida=!G.tavling&&(BB.ritt?BB.ritt===G.ride&&bbKanBygga():G.leder&&G.skotselRes&&G.hastId);
@@ -198,7 +201,7 @@ function banbyggeVisa(){
     <button class="btn" id="bbRid" ${kanRida?"":"disabled"}>${t.start}</button>
     <button class="btn ghost" id="bbStang">${t.stang}</button>
   </div>
-  <p class="dim" id="bbStatus" role="status">${kanRida?"":en?"Mount first to ride your course.":"Sitt upp först för att rida din bana."}</p>`,"#bbPlan");
+  <p class="dim" id="bbStatus" role="status">${kanRida?"":en?"Mount first to ride your course.":"Sitt upp först för att rida din bana."}</p>`);
   if(!ute){
     for(const k of ["sits","fattning"])document.getElementById("bb-"+k).onchange=e=>BB.bana[k]=e.target.value;
     const o=BB.bana.ordning;
@@ -244,6 +247,7 @@ function banbyggeVisa(){
   document.getElementById("bbRid").onclick=()=>{ if(!kanRida)return; banbyggeSpara(); banbyggeRid(); };
   document.getElementById("bbStang").onclick=banbyggeStang;
   banbyggeRita();
+  sheet.scrollTop=rullat;
 }
 // Bevara koordinater i äldre sparningar. Ge nya och flyttade hinder plats
 // även när spelaren vrider en oxer nära sargen.
