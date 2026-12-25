@@ -168,7 +168,7 @@ function ridpanelInstallera() {
   #ridpanel .skU,#ridpanel .rpS{background:rgba(24,27,33,.88);border-radius:8px;padding:10px 12px;
     box-shadow:0 6px 24px rgba(0,0,0,.35)}
   #ridpanel[hidden]{display:none!important}
-  .pek #ridpanel{bottom:calc(172px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 190px)}
+  .pek #ridpanel{bottom:calc(172px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 180px)}
   #ridpanel .skU{border:1px solid rgba(236,196,92,.45);border-left:3px solid rgb(236,196,92)}
   #ridpanel .skUh{display:flex;align-items:center;gap:6px;min-height:32px}
   #ridpanel .skUt{flex:1;font-weight:650;font-size:13px;color:rgb(236,196,92);letter-spacing:.01em}
@@ -204,7 +204,18 @@ function ridpanelInstallera() {
   #ridpanel .rpM i s{position:absolute;left:0;top:0;bottom:0;background:rgb(214,174,60)}
   #ridpanel .bbRad{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#FFE09C;margin:6px 0}
   #ridpanel .bbRad button.pa{background:#FFDA86;color:#142C29}
-  body.pek #ridpanel .bbRad button.skSmal{min-width:44px;min-height:44px}
+  /* Fingret behöver 44 px, som på Roblox (Naromrade KNAPP_H). Bara på
+     pekskärm. Kortens luft krymper lika mycket som går, så att valen
+     fortfarande ryms utan rullning på en liggande iPad mini. */
+  .pek #ridpanel button.skSmal,.pek #ridpanel button.rpQ,.pek #ridpanel .skV button,
+  .pek #ridpanel .rpInstG button,.pek #ridpanel .rpKlar{min-height:44px;min-width:44px}
+  .pek #ridpanel button.skSmal{justify-content:center}
+  .pek #ridpanel button.rpQ{line-height:44px}
+  .pek #ridpanel .rpInstG button{padding:8px 4px;text-align:center}
+  .pek #ridpanel .skU,.pek #ridpanel .rpS{padding-top:4px;padding-bottom:8px}
+  .pek #ridpanel .rpH{margin-bottom:0}
+  .pek #ridpanel .rpK{margin-bottom:4px}
+  .pek #ridpanel .bbRad{margin:0 0 6px}
   /* Samma övre hörn används för kameraval, hoppresultat och kartan. */
   body.pek.ridpanelUppe:has(#ridpanel [data-bb="karta"].pa) #viewToggle{right:158px}
   body.ridpanelUppe:has(#ridpanel [data-bb="karta"].pa) #protWrap{top:314px!important}
@@ -219,6 +230,10 @@ function ridpanelInstallera() {
   #ridpanel .rpInstG button.vald{background:rgb(236,196,92);color:#17140A;font-weight:700}
   #ridpanel .rpKlar{text-align:center;background:rgb(60,72,68)}
   @media (max-width:760px){#ridpanel{max-width:calc(100vw - 28px);width:auto;right:14px}}
+  /* Liten stående surfplatta (iPad mini, 744 px): samma smala panel som på
+     större iPad. I full bredd låg SADELVY och SITT AV ovanpå panelens
+     nedersta val, så ett tryck där satt av (#449). */
+  @media (min-width:600px) and (max-width:760px){.pek #ridpanel{width:300px;max-width:min(34vw,300px);right:auto}}
   /* Reglagelistan (H) står till vänster på mitten, som Roblox KontrollHjalp.
      Med ridpanelen uppe skulle den täcka panelens knappar — då läggs den
      till höger om panelen, och på smal skärm överst. Bara placeringen. */
