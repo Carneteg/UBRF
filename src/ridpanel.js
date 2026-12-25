@@ -211,7 +211,7 @@ function ridpanelInstallera() {
   .pek #ridpanel .rpInstG button,.pek #ridpanel .rpKlar{min-height:44px;min-width:44px}
   .pek #ridpanel button.skSmal{justify-content:center}
   .pek #ridpanel button.rpQ{line-height:44px}
-  .pek #ridpanel .rpInstG button{padding:8px 4px}
+  .pek #ridpanel .rpInstG button{padding:8px 4px;text-align:center}
   .pek #ridpanel .skU,.pek #ridpanel .rpS{padding-top:4px;padding-bottom:8px}
   .pek #ridpanel .rpH{margin-bottom:0}
   .pek #ridpanel .rpK{margin-bottom:4px}
