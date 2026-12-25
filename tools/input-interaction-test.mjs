@@ -40,7 +40,7 @@ function mount(hall){
   vm.runInContext(between(world,'function interagera(){','/* Boxarnas'),c);
   vm.runInContext(between(world,'function gaTill(scen,spawn){','function startaVandring(){'),c);
   vm.runInContext(between(world,'function startaVandring(){','function hudLage('),c);
-  vm.runInContext(between(scenes,'function overlay(on,html){','/* ── Meny'),c);
+  vm.runInContext(between(scenes,'function overlay(on,html,behall){','/* ── Meny'),c);
   vm.runInContext('this.IN=IN;this.RIDIN=RIDIN;this.VD=VD;this.interact=interagera;this.go=gaTill;this.start=startaVandring;this.show=overlay;this.rideStep=stegaInput;',c);
   c.key=(type,code='KeyE',repeat=false,target=null)=>{for(const f of events[type]||[])f({code,repeat,target,preventDefault(){}});};
   c.sample=()=>c.interact();

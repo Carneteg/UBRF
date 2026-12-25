@@ -127,6 +127,65 @@ for (const vy of vyer) {
   await page.close();
 }
 
+/* VÄGEN VIDARE SYNS (#455). På liggande iPad låg rutans knappar nedanför
+   kanten, och iPad visar ingen rullningslist. 1133×670 är iPad mini i
+   Safari. Provet rullar aldrig före mätningen: det som mäts är vad en ny
+   spelare ser. Trycket mäts med elementFromPoint i fem punkter. */
+for (const [width, height] of [[1133, 670], [1180, 820], [744, 1133]]) {
+  const namn = `${width}×${height}`;
+  console.log(`\n── vägen vidare ${namn} ──`);
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true });
+  page.on("pageerror", e => { console.error("PAGEERROR", e.message); fel++; });
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const framme = ids => page.evaluate(ids => ids.filter(id => {
+    const e = document.getElementById(id); if (!e) return true;
+    const r = e.getBoundingClientRect();
+    return ![[.5, .5], [.1, .5], [.9, .5], [.5, .1], [.5, .9]].every(([a, b]) => {
+      const x = r.x + r.width * a, y = r.y + r.height * b;
+      const q = document.elementFromPoint(x, y);
+      return x >= 0 && y >= 0 && x < innerWidth && y < innerHeight && !!q && (q === e || e.contains(q));
+    });
+  }), ids);
+  const topp = () => page.evaluate(() => document.getElementById("sheet").scrollTop);
+  const botten = () => page.evaluate(() => { const s = document.getElementById("sheet"); s.scrollTop = 1e6; return s.scrollTop; });
+  /* Sista raden innehåll före knapparna ska gå att rulla fram ovanför dem. */
+  const sistaFri = sel => page.evaluate(sel => {
+    const s = document.getElementById("sheet"); s.scrollTop = 1e6;
+    const alla = document.querySelectorAll(sel), e = alla[alla.length - 1];
+    const rad = [...s.children].filter(c => c.className === "btnrow").pop();
+    return !!e && !!rad && e.getBoundingClientRect().bottom <= rad.getBoundingClientRect().top + 16;
+  }, sel);
+
+  let dolda = await framme(["bSkapKlar", "bSkapHoppa"]);
+  prova(`${namn}: första rutans knappar syns och tar trycket`, dolda.length === 0, dolda.join(", "));
+  prova(`${namn}: sista utseendevalet går att rulla fram`, await sistaFri("#skapKropp .skapChip"));
+
+  /* Ett val ritar om samma ruta: rullningen ligger kvar, och namnfältet tar
+     inte fokus (det fäller upp skärmtangentbordet på iPad). */
+  const fore = await botten();
+  await page.evaluate(() => { document.activeElement.blur(); document.querySelector('.skapChip[data-f="hjalm"][data-i="2"]').click(); });
+  const efter = await topp();
+  prova(`${namn}: ett färgval flyttar inte rullningen`, Math.abs(efter - fore) <= 1, `${fore} → ${efter}`);
+  prova(`${namn}: ett färgval ger inte namnfältet fokus`,
+    await page.evaluate(() => document.activeElement.id !== "skapNamnFalt"));
+
+  await botten();
+  await page.locator("#bSkapHoppa").tap();
+  prova(`${namn}: menyn börjar överst`, await topp() === 0, `${await topp()}`);
+  await botten();
+  await page.locator("#bBok").tap();
+  prova(`${namn}: träningsboken börjar överst`, await topp() === 0, `${await topp()}`);
+  dolda = await framme(["tbTillbaka"]);
+  prova(`${namn}: träningsbokens Tillbaka syns och tar trycket`, dolda.length === 0, dolda.join(", "));
+
+  await page.evaluate(() => { document.getElementById("sheet").scrollTop = 0; banbyggeOppna("ridhus"); });
+  prova(`${namn}: banbyggaren är öppen`, await page.evaluate(() => !!document.getElementById("bbRid")));
+  dolda = await framme(["bbStang"]);
+  prova(`${namn}: banbyggarens Stäng syns och tar trycket`, dolda.length === 0, dolda.join(", "));
+  await page.close();
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nALLA SKAPARKONTROLLER OK");
 await browser.close(); srv.close();
 process.exit(fel ? 1 : 0);
