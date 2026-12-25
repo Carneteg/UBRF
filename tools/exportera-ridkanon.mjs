@@ -948,6 +948,11 @@ for (const o of UGNETA_OVNINGAR) {
   rader.push(`\t\t${o.id} = {`);
   rader.push(`\t\t\trubrik = ${str(o.rubrik)},`);
   rader.push("\t\t\tpunkter = { " + o.punkter.map(str).join(", ") + " },");
+  if (o.hogst) {
+    const gang = { halt: "halt", skritt: "walk", trav: "trot", galopp: "canter" }[o.hogst];
+    if (!gang) throw new Error(`okänd gångart i UGNETA_OVNINGAR.${o.id}.hogst: ${o.hogst}`);
+    rader.push(`\t\t\thogst = ${str(gang)},`);
+  }
   rader.push("\t\t},");
 }
 rader.push("\t},");

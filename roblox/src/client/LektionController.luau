@@ -472,6 +472,8 @@ function LektionController.steg(dt: number, tm: { [string]: any }?,
 	if lage ~= "rider" then return end
 
 	if not tm or tm.uppsutten ~= true then return end
+	--[[ Övningens råd tiger medan hästen går fortare än övningen gäller. ]]
+	UgnetaController.ovningGaller(Lektion.ovningGaller(p, tm.gangart))
 
 	--[[ Inspelningen ligger FÖRE mätningen och läser samma bildruta som
 	     den. Att spela in efter `Lektion.matning` hade gett en post som

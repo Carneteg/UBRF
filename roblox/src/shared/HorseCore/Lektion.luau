@@ -215,6 +215,17 @@ function Lektion.ovning(pass: Pass): { rubrik: string, punkter: { string } }?
 	return Lektion.OVNINGAR[id]
 end
 
+--[[ Gäller övningens råd i den här gångarten? «Be om skritt» är fel råd i
+	trav. `hogst` kommer ur kanonen (src/larare.js); utan gräns, eller i en
+	okänd gångart, gäller rådet. Samma regel som webbens ugnetaOvningGaller. ]]
+local GANGORDNING: { [string]: number } = { halt = 0, walk = 1, trot = 2, canter = 3, gallop = 4 }
+function Lektion.ovningGaller(pass: Pass, gangart: any): boolean
+	local o: any = Lektion.ovning(pass)
+	local tak = if o and o.hogst then GANGORDNING[o.hogst] else nil
+	local nu = if type(gangart) == "string" then GANGORDNING[gangart] else nil
+	return tak == nil or nu == nil or nu <= tak
+end
+
 --[[ Ett prov per bildruta. Bara mätta dimensioner räknas — `matt`
 	håller reda på hur många prov varje dimension faktiskt fått, så en
 	dimension som var omätt halva försöket inte får ett medelvärde
