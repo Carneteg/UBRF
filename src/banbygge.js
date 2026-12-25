@@ -163,12 +163,13 @@ function banbyggeVisa(){
   const kanRida=!G.tavling&&(BB.ritt?BB.ritt===G.ride&&bbKanBygga():G.leder&&G.skotselRes&&G.hastId);
   const t=bbOrd(), en=bbEng(), skyltar=ute?[]:egenTraning(RIDHUSINNE).skyltar;
   const val=k=>`<label style="flex:1">${t[k]}
-    <select id="bb-${k}" style="display:block;width:100%;min-height:38px;border-radius:6px;padding:4px;background:#374849;color:#fff;font:inherit">
+    <select id="bb-${k}" style="display:block;width:100%;border-radius:6px;padding:4px;background:#374849;color:#fff;font:inherit">
     ${EGEN_TRANING[k+"Val"].map(v=>`<option value="${v}" ${BB.bana[k]===v?"selected":""}>${t[v]}</option>`).join("")}</select></label>`;
   overlay(true,`
   <style>
     #bbPlan{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
     #bbPlan .btn{padding:8px 11px;min-height:40px;font-size:14px}
+    #bbPlan select{min-height:38px}
     #bbPlan .bbGrupp{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
     #bbPlan .bbOrdning{display:grid;grid-template-columns:repeat(6,1fr)}
     #bbPlan .bb-bokstav{min-width:0;font-variant-numeric:tabular-nums}

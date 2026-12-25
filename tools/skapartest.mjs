@@ -102,6 +102,21 @@ for (const vy of vyer) {
     m.knappar.length === 0 || forSma(m.knappar).length === 0,
     `${m.knappar.length} knappar${forSma(m.knappar).length ? ", " + visa(forSma(m.knappar)) : ""}`);
 
+  /* Textfälten på första rutan, i menyn (kontot) och banbyggarens knappar
+     och listor (#457). */
+  const laga = sel => page.evaluate(([sel, g]) => {
+    const e = [...document.querySelectorAll(sel)].filter(x => x.offsetParent !== null);
+    return { n: e.length, sma: e.filter(x => { const r = x.getBoundingClientRect(); return r.height < g - .5 || r.width < g - .5; })
+      .map(x => `${x.id || x.textContent} ${Math.round(x.getBoundingClientRect().height)}`) };
+  }, [sel, GOLV]);
+  const provaMatt = async (vad, sel) => { const r = await laga(sel);
+    prova(`${vy.namn}: ${vad} når golvet`, r.n > 0 && r.sma.length === 0, `${r.n} st ${r.sma.join(" · ")}`); };
+  await provaMatt("namnfältet", "#skapNamnFalt");
+  await page.evaluate(() => document.getElementById("bSkapHoppa").click());
+  await provaMatt("menyns kontofält", "#synkRuta input");
+  await page.evaluate(() => banbyggeOppna("ridhus"));
+  await provaMatt("banbyggarens knappar och listor", "#bbPlan .btn, #bbPlan select");
+
   await page.close();
 }
 
@@ -124,6 +139,10 @@ for (const vy of vyer) {
   prova("chipsen är kvar kompakta på skrivbord — golvet gäller fingret, inte alla",
     d.hojder.length > 0 && Math.max(...d.hojder) < GOLV,
     d.hojder.length ? `högsta ${Math.max(...d.hojder)} px, golv ${GOLV}` : "inga chips");
+  const bb = await page.evaluate(() => { banbyggeOppna("ridhus");
+    return [...document.querySelectorAll("#bbPlan .btn, #bbPlan select")].map(e => Math.round(e.getBoundingClientRect().height)); });
+  prova("banbyggaren är oförändrad på skrivbord (38 och 40 px)",
+    bb.length > 0 && Math.min(...bb) === 38 && Math.max(...bb) === 40, `${Math.min(...bb)}–${Math.max(...bb)}`);
   await page.close();
 }
 
