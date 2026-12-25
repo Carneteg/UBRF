@@ -33,7 +33,9 @@
 
 /* ── Tangenterna, i tur och ordning ───────────────────────────────
    `fran` är index i GRUPPSTEGE: raden visas från och med den gruppen.
-   Ordningen inom varje steg är den man lär sig dem i. */
+   Ordningen inom varje steg är den man lär sig dem i.
+   Bokstäverna är de som är bundna i src/game.js: F halvhalt, G spö och E
+   sitt av (#450). Språknycklarna behåller sina gamla namn. */
 const TANGENTSTEG=[
   {fran:0, k:"W",     txt:"skänkel på — be om framåt", n:"intro.tangent.w"},
   {fran:0, k:"S",     txt:"skänkel av", n:"intro.tangent.s"},
@@ -41,7 +43,7 @@ const TANGENTSTEG=[
   {fran:0, k:"A D",   txt:"styrning", n:"intro.tangent.ad"},
   {fran:2, k:"R",     txt:"lättridning", n:"intro.tangent.r"},
   {fran:2, k:"Q",     txt:"byt diagonal", n:"intro.tangent.q"},
-  {fran:3, k:"E",     txt:"halvhalt — det enda som samlar", n:"intro.tangent.e"},
+  {fran:3, k:"F",     txt:"halvhalt — det enda som samlar", n:"intro.tangent.e"},
   {fran:5, k:"Shift", txt:"lätt sits", n:"intro.tangent.shift"},
   {fran:5, k:"Ctrl",  txt:"djup nedsittning", n:"intro.tangent.ctrl"},
 ];
@@ -50,7 +52,7 @@ const TANGENTSTEG=[
 const TANGENTOVRIGA=[
   {k:"T", txt:"träningsboken", n:"intro.tangent.t"}, {k:"V", txt:"växla vy", n:"intro.tangent.v"},
   {k:"M", txt:"ljud av/på", n:"intro.tangent.m"},    {k:"P", txt:"ridläraren visar", n:"intro.tangent.p"},
-  {k:"F", txt:"spö — läs hästlistan först", n:"intro.tangent.f"},
+  {k:"G", txt:"spö — läs hästlistan först", n:"intro.tangent.f"},
 ];
 
 /* Text på spelarens språk (#360): posten bär nyckeln `n`, och svenskan

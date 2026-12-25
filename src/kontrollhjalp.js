@@ -95,6 +95,14 @@ function kontrollReglageFor(nyckel, sort){
   return r ? r.reglage : null;
 }
 
+/* Reglagets namn i en prompt till fots (#450). På pek utför ANVÄND den
+   närmaste prompten, vilken tangent den än har (src/world.js, stegaVandring),
+   så där är det knappens namn. Annars tangentens bokstav. */
+function kontrollPromptReglage(kod, sort){
+  if ((sort || kontrollInmatning()) === "touch") return khT("touch.webb.anvand");
+  return String(kod || "KeyE").replace(/^Key/, "");
+}
+
 /* Listan som den RITAS: kärnan och det vardagliga först, sedan rubriken
    «Avancerat» och hjälperna under den. Rubriken finns bara när det finns
    något att sätta under den — på pek gör det inte det. */
