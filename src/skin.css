@@ -20,7 +20,7 @@ h1,h2,h3{font-family:inherit; font-weight:900; letter-spacing:.4px}
   background:linear-gradient(180deg,var(--panel-top),var(--panel-bottom));
   border:4px solid var(--panel-border); border-radius:22px;
   box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 3px 6px rgba(255,255,255,.28);
-  color:#fff; padding:clamp(20px,3vw,30px);
+  color:#fff; --ruta-pad:clamp(20px,3vw,30px); padding:var(--ruta-pad);
 }
 .sheet h1{
   font-size:clamp(28px,5vw,46px); line-height:1.05; letter-spacing:1px;
@@ -61,6 +61,14 @@ b{color:#fff}
 /* små knappar tål inte den indragna outlinen */
 .btn[style*="12px"], .btn[style*="6px 12px"]{outline-offset:-4px}
 .btnrow{gap:14px; margin-top:24px}
+/* Rutans avslutande knappar står alltid framme, också när innehållet är
+   högre än skärmen. På liggande iPad låg första rutans enda väg vidare
+   helt nedanför kanten, och iPad visar ingen rullningslist. Raden fäster i
+   rutans underkant och släpper när man rullat ner till dess egen plats. */
+.sheet>.btnrow:last-of-type{position:sticky; bottom:calc(-1*var(--ruta-pad)); z-index:2;
+  margin:12px calc(-1*var(--ruta-pad)) 0; padding:16px var(--ruta-pad) 14px;
+  background:linear-gradient(180deg,transparent,var(--panel-bottom) 14px)}
+.sheet>.btnrow:last-child{margin-bottom:calc(-1*var(--ruta-pad))}
 
 /* ── Noter och kort ───────────────────────────────────────────── */
 .note{
@@ -215,7 +223,7 @@ body.pek #joyKnopp{background:linear-gradient(180deg,var(--btn-gold-top),var(--b
   #inverkan{font-size:10.5px}
   #saga:not(:empty){font-size:14px; padding:8px 16px}
   #viewToggle button{font-size:11px; padding:7px 12px}
-  .sheet{padding:16px 15px; border-radius:18px; border-width:3px}
+  .sheet{--ruta-pad:15px; padding:16px 15px; border-radius:18px; border-width:3px}
   .sheet h1{font-size:clamp(22px,7vw,32px)}
   .btn{font-size:15px; padding:11px 20px; border-radius:15px}
 }
