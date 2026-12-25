@@ -67,6 +67,15 @@ const PEKSKARM = matchMedia("(pointer:coarse)").matches || "ontouchstart" in win
      baslinje lägger etiketten på fel höjd. Centrera i stället — det är
      en följd av golvet, inte en egen designändring. */
   .pek .skapRad{align-items:center}
+  /* Samma golv för det i rutorna som inte är knappar (#457): textfält,
+     reglaget i replayen, banbyggarens knappar och listor, och de utfällbara
+     raderna. Radens luft ligger på summary i stället för på noten, så att
+     hela raden tar trycket; summary förblir list-item och behåller pilen. */
+  .pek #sheet input{min-height:44px}
+  .pek #bbPlan .btn, .pek #bbPlan select{min-height:44px; min-width:44px}
+  .pek details.note>summary{margin:-12px -15px; padding:12px 15px; min-height:44px;
+    box-sizing:border-box; line-height:20px; cursor:pointer}
+  .pek details.note[open]>summary{margin-bottom:0}
   @supports(padding:max(0px)){        /* hakens och hemknappens säkra zon */
     .pek #viewToggle{top:max(8px,env(safe-area-inset-top))}
     .pek #pekUI{padding-bottom:env(safe-area-inset-bottom)}
