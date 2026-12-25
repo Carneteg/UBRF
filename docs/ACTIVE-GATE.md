@@ -2,9 +2,13 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-25 · Varje tryck på DRIV räknas på webben (#465)
+
+Tre tryck på DRIV från halt, 0,6 s isär, gav trav på webben och galopp i Roblox. Nu är varje tryck på DRIV, W eller ↑ ett steg upp på båda, när det gått 0,6 s sedan förra hjälpen (`K.TRYCK_SPARR`, delad med BROMS, samma tal som `Config.RIDINPUT.ImpulsSparr`). Hästen går genom varje gångart. Ett tryck räknas även när skänkeln redan ligger på. Hållen skänkel är fortfarande ett steg, och DRIV tar inget steg upp medan stallet stannar hästen vid SITT AV. Roblox ridning är oförändrad; `driv-broms.spec` har fått samma prov. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-25 · Varje tryck på BROMS räknas på webben (#461)
 
-Tre tryck på BROMS från galopp, med en sekund emellan, gav två steg ned på webben och tre i Roblox. Nu är varje tryck ett steg på båda, när det gått 0,6 s sedan förra hjälpen (`K.BROMS_SPARR`, samma tal som `Config.RIDINPUT.ImpulsSparr`). Hästen går genom varje gångart på vägen ned. Tätare hamrande, F, hållen tygel och stallets nedtagning vid SITT AV är oförändrade. DRIV på webben har kvar 0,9 s mellan stegen. Roblox ridning är oförändrad; `driv-broms.spec` har fått samma prov. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+Tre tryck på BROMS från galopp, med en sekund emellan, gav två steg ned på webben och tre i Roblox. Nu är varje tryck ett steg på båda, när det gått 0,6 s sedan förra hjälpen (`K.TRYCK_SPARR`, samma tal som `Config.RIDINPUT.ImpulsSparr`). Hästen går genom varje gångart på vägen ned. Tätare hamrande, F, hållen tygel och stallets nedtagning vid SITT AV är oförändrade. DRIV följer i #465. Roblox ridning är oförändrad; `driv-broms.spec` har fått samma prov. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
 
 ## 2026-12-25 · Ridlärarens råd följer gångarten (#459)
 
