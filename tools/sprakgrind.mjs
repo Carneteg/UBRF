@@ -230,7 +230,7 @@ const bokRam = bokKod.slice(bokKod.indexOf("function visaTraningsbok"), bokKod.i
 const bokSv = {
   "bok.lbl": "Träningsboken · efter Markus Ridhandbok (markusholst.com)",
   "bok.titel": "Allt du behöver veta",
-  "bok.kunskap": "Hästkunskap", "bok.tangenter": "Tangenter",
+  "bok.kunskap": "Hästkunskap", "bok.tangenter": "Tangenter", "bok.knappar": "Knappar",
   "bok.ga": "gå — till fots", "bok.interagera": "interagera (dörrar, ridlärare, box)",
   "bok.jogga": "jogga — till fots", "bok.tillbaka": "Tillbaka",
   "bok.till": "Till träningsboken", "bok.utforande": "Utförande", "bok.vanliga_fel": "Vanliga fel",

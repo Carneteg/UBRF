@@ -195,6 +195,7 @@ function visaTraningsbok(fran){
   const ovn=OVNINGAR.map(o=>`<button class="tb-rad" data-o="${o.id}">
     ${ovnNamn(o)} <span class="dim">· ${ovnGang(o)} · ${ovnNiva(o)}</span></button>`).join("");
   const S=sprBok;
+  const pek=typeof kontrollInmatning==="function"&&kontrollInmatning()==="touch";
   overlay(true,`
   <span class="lbl">${S("bok.lbl","Träningsboken · efter Markus Ridhandbok (markusholst.com)")}</span>
   <h1 style="margin-top:8px">${S("bok.titel","Allt du behöver veta")}</h1>
@@ -204,7 +205,7 @@ function visaTraningsbok(fran){
     <div><div class="lbl" style="margin-bottom:6px">${S("bok.ovningsbanken","Övningsbanken · "+OVNIN_ANTAL()+" övningar",OVNIN_ANTAL())}</div>
       <div style="max-height:46vh;overflow:auto">${ovn}</div></div>
   </div>
-  <div class="lbl" style="margin-top:22px;margin-bottom:6px">${S("bok.tangenter","Tangenter")}</div>
+  ${pek?bokKnappar():`<div class="lbl" style="margin-top:22px;margin-bottom:6px">${S("bok.tangenter","Tangenter")}</div>
   <div class="keys">${
     (typeof TANGENTSTEG!=="undefined"?TANGENTSTEG:[]).map(t=>{
       const av=(typeof introNiva==="function")&&t.fran>introNiva();
@@ -218,7 +219,7 @@ function visaTraningsbok(fran){
   }<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${S("bok.ga","gå — till fots")}</div>
    <div><kbd>E</kbd> ${S("bok.interagera","interagera (dörrar, ridlärare, box)")}</div>
    <div><kbd>Shift</kbd> ${S("bok.jogga","jogga — till fots")}</div></div>
-  <p class="dim" style="font-size:12.5px">${S("bok.fot","Raderna som är nedtonade kommer när du flyttas upp. I ridningen visas bara de du har, de tre första passen.")}</p>
+  <p class="dim" style="font-size:12.5px">${S("bok.fot","Raderna som är nedtonade kommer när du flyttas upp. I ridningen visas bara de du har, de tre första passen.")}</p>`}
   <div class="btnrow"><button class="btn ghost" id="tbTillbaka">${S("bok.tillbaka","Tillbaka")}</button></div>`);
   stylaTraningsbok();
   for(const el of document.querySelectorAll("[data-k]"))
@@ -227,6 +228,20 @@ function visaTraningsbok(fran){
     el.onclick=()=>visaOvning(el.dataset.o,tillbaka);
   document.getElementById("tbTillbaka").onclick=()=>{
     if(tillbaka==="meny")visaMeny(); else overlay(false);};
+}
+/* Bokens reglage på pekskärm (#450): knapparna som finns på skärmen, inte
+   tangenter. Ridraderna är samma tabell som ridpanelen och hjälpen läser
+   (KONTROLL_RADER); raderna till fots är knapparna i src/mobil.js. */
+function bokKnappar(){
+  const rad=(knapp,vad)=>`<div><kbd>${knapp}</kbd> ${vad}</div>`;
+  const S=sprBok;
+  return `<div class="lbl" style="margin-top:22px;margin-bottom:6px">${S("bok.knappar","Knappar")}</div>
+  <div class="keys" id="tbKnappar">${kontrollRader("touch").map(r=>rad(r.reglage,r.vad)).join("")}${
+    rad(tSpr("hjalp.spaken"),S("bok.ga","gå — till fots"))
+    }${rad(tSpr("touch.webb.anvand"),S("bok.interagera","interagera (dörrar, ridlärare, box)"))
+    }${rad(tSpr("touch.webb.jogga"),S("bok.jogga","jogga — till fots"))
+    }${rad(tSpr("touch.webb.bok"),tSpr("intro.tangent.t"))
+    }${rad(tSpr("touch.webb.ljud"),tSpr("intro.tangent.m"))}</div>`;
 }
 function OVNIN_ANTAL(){return OVNINGAR.length;}
 const kapText=(K,falt)=>sprBok("bok.k."+K.id+"."+falt,K[falt]);
@@ -256,6 +271,10 @@ function stylaTraningsbok(){
     border:1px solid var(--rule);color:var(--ink);padding:7px 10px;margin-bottom:5px;
     border-radius:3px;font-size:13.5px;cursor:pointer}
     .tb-rad:hover{border-color:var(--gold);}
+    .pek .tb-rad{min-height:44px}
+    /* Knappnamnen är längre än tangenterna: de får sin fulla bredd. */
+    #tbKnappar{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+    #tbKnappar kbd{flex:none; white-space:nowrap}
     .tb-rad .dim{color:var(--muted);font-size:11.5px}`;
   document.head.appendChild(s);
 }

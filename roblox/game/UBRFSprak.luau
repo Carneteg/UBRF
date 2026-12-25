@@ -1337,6 +1337,10 @@ Sprak.text = {
 		sv = "Tangenter",
 		en = "Keys",
 	},
+	["bok.knappar"] = {
+		sv = "Knappar",
+		en = "Buttons",
+	},
 	["bok.fran"] = {
 		sv = "(från %s)",
 		en = "(from %s)",
