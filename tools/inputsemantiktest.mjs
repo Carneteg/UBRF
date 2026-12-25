@@ -205,10 +205,15 @@ for (const vy of vyer) {
     await page.waitForTimeout(400);
     await ev(() => { const d = interaktioner()[0]; VD.px = d.pos[0]; VD.py = d.pos[1]; });
     const las = () => ev(() => document.getElementById("approach").textContent);
-    await page.waitForFunction(() => !!document.getElementById("approach").textContent, null, { timeout: 10000 }).catch(() => {});
-    const dorr = await las(), vantat = vy.hasTouch ? anvand : "E";
-    prova(`${vy.namn} ${sprak}: dörrens uppmaning nämner ${vantat}`,
-      dorr.startsWith(`${sprak === "sv" ? "Tryck" : "Press"} ${vantat} — `), dorr);
+    /* Vänta på RÄTT uppmaning, inte på vilken text som helst: förra scenens
+       rad kan stå kvar en stund på en långsam maskin. Kommer den rätta
+       aldrig läses det som står, och mätningen faller som förut. */
+    const vantaText = start => page.waitForFunction(t => document.getElementById("approach").textContent.startsWith(t),
+      start, { timeout: 10000 }).catch(() => {});
+    const vantat = vy.hasTouch ? anvand : "E", dorrStart = `${sprak === "sv" ? "Tryck" : "Press"} ${vantat} — `;
+    await vantaText(dorrStart);
+    const dorr = await las();
+    prova(`${vy.namn} ${sprak}: dörrens uppmaning nämner ${vantat}`, dorr.startsWith(dorrStart), dorr);
     if (vy.hasTouch) {
       /* Knappens etikett skrivs om var 250:e ms: vänta på den, tryck sedan. */
       await page.waitForFunction(t => document.querySelector("#pekGang .stor").textContent === t, anvand, { timeout: 5000 }).catch(() => {});
@@ -220,11 +225,10 @@ for (const vy of vyer) {
     /* Hästens hållprompt och stallkortets rad. */
     await ev(() => { const id = valbaraHastar()[0]; sattAktivHast(id); const b = hittaBox(id);
       gaTill("stallinne", { x: b.dorr[0], y: b.dorr[1], rikt: 0 }); });
-    await page.waitForFunction(() => VD.prompt && VD.prompt.hall > 0 && /—/.test(document.getElementById("approach").textContent),
-      null, { timeout: 10000 }).catch(() => {});
-    const hall = await las(), hv = vy.hasTouch ? anvand : "R";
-    prova(`${vy.namn} ${sprak}: hästens uppmaning nämner ${hv}`,
-      hall.startsWith(`${sprak === "sv" ? "Håll inne" : "Hold"} ${hv} — `), hall);
+    const hv = vy.hasTouch ? anvand : "R", hallStart = `${sprak === "sv" ? "Håll inne" : "Hold"} ${hv} — `;
+    await vantaText(hallStart);
+    const hall = await las();
+    prova(`${vy.namn} ${sprak}: hästens uppmaning nämner ${hv}`, hall.startsWith(hallStart), hall);
 
     /* Träningsboken: bara reglage som finns på spelarens inmatning. */
     await ev(() => visaTraningsbok("spel"));
