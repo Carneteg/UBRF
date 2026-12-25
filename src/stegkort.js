@@ -258,8 +258,11 @@ function stegkortKort(antaNara) {
 
 /* Tangentens namn i raden och prompten: "R", "L", "F", "E". */
 const skTangent = kod => String(kod || "KeyE").replace(/^Key/, "");
-/* "[Håll inne R]" för en hållprompt, "[E]" för en omedelbar. */
+/* "[Håll inne R]" för en hållprompt, "[E]" för en omedelbar. På pekskärm
+   är raden själv knappen (#450): "[Håll inne]", och ingenting för ett tryck. */
 function skTangentText(r) {
+  if (typeof kontrollInmatning === "function" && kontrollInmatning() === "touch")
+    return r.hall > 0 ? tSpr("interaktion.hall_inne") : "";
   return r.hall > 0 ? `${tSpr("interaktion.hall_inne")} ${skTangent(r.tangent)}` : skTangent(r.tangent);
 }
 
@@ -374,7 +377,7 @@ function stegkortRita(tvinga) {
     + (val.length ? `<div class="skV">${val.map((v, i) =>
         `<button data-i="${i}" data-id="${esc(v.id)}" class="${v.primar ? "primar" : ""}">${esc(v.text)}</button>`).join("")}</div>` : "")
     + (rader.length ? `<div class="skRader">${rader.map((r, i) =>
-        `<button data-r="${i}" data-id="${esc(r.id)}" class="rad"><span class="skFyll"></span><span class="skRt">${esc(r.text)}</span><span class="skK">[${esc(skTangentText(r))}]</span></button>`).join("")}</div>` : "")
+        `<button data-r="${i}" data-id="${esc(r.id)}" class="rad"><span class="skFyll"></span><span class="skRt">${esc(r.text)}</span><span class="skK">${esc(skTangentText(r) && `[${skTangentText(r)}]`)}</span></button>`).join("")}</div>` : "")
     + (fler.length ? `<div class="skF"><button data-fler="1">+  ${esc(tSpr("panel.fler"))}</button>${
         STEGKORT.fler ? `<div class="skV" style="margin-top:6px">${fler.map((v, i) =>
           `<button data-f="${i}" data-id="${esc(v.id)}">${esc(v.text)}</button>`).join("")}</div>` : ""}</div>` : "")

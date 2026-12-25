@@ -430,6 +430,7 @@ const SPRAK = {
   "bok.kunskap": { sv: "Hästkunskap", en: "Horse knowledge" },
   "bok.ovningsbanken": { sv: "Övningsbanken · %d övningar", en: "Exercise bank · %d exercises" },
   "bok.tangenter": { sv: "Tangenter", en: "Keys" },
+  "bok.knappar": { sv: "Knappar", en: "Buttons" },
   "bok.fran": { sv: "(från %s)", en: "(from %s)" },
   "bok.ga": { sv: "gå — till fots", en: "walk — on foot" },
   "bok.interagera": { sv: "interagera (dörrar, ridlärare, box)", en: "interact (doors, instructor, stall)" },
