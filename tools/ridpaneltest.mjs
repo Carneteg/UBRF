@@ -181,6 +181,32 @@ const klick = (page, borjar) => page.evaluate(t => {
   prova("en hjälp (W) besvarar kortet OCH verkar — rundan börjar och hästen går", efterDriv.lage === "rider"
     && efterDriv.bedd === "skritt", JSON.stringify(efterDriv));
 
+  /* Rådet «Halt → skritt» gäller inte i trav: raden tiger tills hästen är
+     tillbaka i skritt. Raden läses ur samma kedja som panelen, och samma
+     gräns gäller i Roblox (klient-ugnetalive.spec). */
+  await page.waitForFunction(() => G.ride.gangart === "skritt", null, { timeout: 20000 }).catch(() => {});
+  const radNu = () => page.evaluate(() => ({ gang: G.ride.gangart, rad: FriPass.ovningsRad() }));
+  const iSkritt = await radNu();
+  prova("i skritt står övningens råd", iSkritt.gang === "skritt" && /^Halt → skritt/.test(iSkritt.rad || ""), JSON.stringify(iSkritt));
+  /* Hästen tar emot nästa hjälp först när spärren släppt, i spelets egen tid.
+     En fast väntan räckte inte i CI: trycket föll inom spärren och hon travade aldrig. */
+  const redoForHjalp = () => page.waitForFunction(() => !(G.ride._cueSparr > 0) && G.ride.malGangart === G.ride.gangart
+    && G.ride._tid - (G.ride._senastePar || 0) > K.HH_COOLDOWN, null, { timeout: 20000 }).catch(() => {});
+  await redoForHjalp();
+  await page.keyboard.down("KeyW"); await vanta(page, 350); await page.keyboard.up("KeyW");
+  await page.waitForFunction(() => G.ride.gangart === "trav", null, { timeout: 20000 }).catch(() => {});
+  await vanta(page, 200);
+  const iTrav = { ...(await radNu()), medd: (await panel(page)).medd };
+  prova("i trav tiger rådet om skritt", iTrav.gang === "trav" && iTrav.rad === null && !iTrav.medd.includes("Halt → skritt"), JSON.stringify(iTrav));
+  await redoForHjalp();
+  await page.keyboard.down("KeyS"); await vanta(page, 350); await page.keyboard.up("KeyS");
+  await page.waitForFunction(() => G.ride.gangart === "skritt", null, { timeout: 20000 }).catch(() => {});
+  const ater = await radNu();
+  prova("tillbaka i skritt står rådet igen", ater.gang === "skritt" && /^Halt → skritt/.test(ater.rad || ""), JSON.stringify(ater));
+  const granser = await page.evaluate(() => UGNETA_OVNINGAR.map(o => o.id + ":" + ["halt", "skritt", "trav", "galopp"]
+    .filter(g => ugnetaOvningGaller(o.id, g)).length).join(" "));
+  prova("gränsen per övning är samma som i Roblox", granser === "halt_skritt:2 skritt_trav:3 storvolt:4 horn:4 trav_skritt:3 galoppfattning:4", granser);
+
   /* ── D: menyn ──────────────────────────────────────────────────── */
   console.log("D  menyn");
   const topp = await panel(page);

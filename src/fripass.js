@@ -241,6 +241,8 @@ const FriPass = (() => {
   const chip = () => (P.chip ? t(P.chip.nyckel) : null);
   function ovningsRad() {
     if (P.lage !== "rider" || !P.ovning) return null;
+    /* «Be om skritt» i trav är fel råd: raden tiger tills gångarten passar igen. */
+    if (typeof ugnetaOvningGaller === "function" && !ugnetaOvningGaller(ovningId(), G.ride && G.ride.gangart)) return null;
     const k = P.ovning();
     const d = k.punkter.filter(Boolean).join(" ");
     return d ? k.rubrik + " — " + d : k.rubrik;
