@@ -34,8 +34,18 @@ try {
     await page.waitForFunction(()=>G.ride.gangart==="halt"&&G.ride.tempo<0.05);
     await rid("#pekSittAv","KeyE");
     if(pek){
+      /* De utfällbara raderna når 44 px och tar trycket i underkanten (#457). */
+      const rad=async()=>{
+        const s=page.locator("#sheet details.note>summary").first(),r=await s.boundingBox();
+        assert.ok(r.height>=43.5,`utfällbar rad ${r.height} px`);
+        await page.touchscreen.tap(r.x+r.width-20,r.y+r.height-3);
+        assert.equal(await page.evaluate(()=>document.querySelector("#sheet details.note").open),true);
+      };
       await val("#bEfterSjalv");
+      await rad();
       for(let i=0;i<3;i++)await val("#bEfterHandling");
+      await page.locator("#nastaPass").waitFor();
+      await rad();
     } else await val("#bEfterStallet");
     await page.locator("#nastaPass").waitFor();
     assert.match(await page.locator("#nastaPass").innerText(),/Träna start och halt/);
