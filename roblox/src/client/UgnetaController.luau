@@ -223,6 +223,12 @@ local lektionSteg = -math.huge
      (som ridraden) och går FÖRE allt annat Ugneta säger. ]]
 local sakerNyckel: string? = nil
 local sakerTid = -math.huge
+--[[ När övningens råd senast INTE gällde hästens gångart. Matas varje
+     bildruta av rundan; slutar matningen gäller texten igen. ]]
+local ovningTystTid = -math.huge
+local function ovningTyst(): boolean
+	return os.clock() - ovningTystTid < RAD_FARSK
+end
 
 local LARARE_BREDD = 280
 local LARARE_TOPP = 8
@@ -1093,6 +1099,7 @@ local function visaBesked(rubrik: string, punkter: { string }, knapp: boolean,
 
 	--[[ TEXTEN UPP, VALEN NER. Bannern får rubriken rå — ingen ledtext,
 	     ingen tangentbokstav; se noten vid `medLedtext`. ]]
+	ovningTystTid = -math.huge -- ett nytt besked är aldrig tystat
 	CoachBanner.Show(rubrik, enRad(punkter))
 
 	--[[ ── RADEN VIKER FÖR REGLAGEN ───────────────────────────────────
@@ -1325,7 +1332,7 @@ local function lararMeddelande(): string?
 	     gällde då; ett språkbyte släcker den (`sprakBytt`), så den står
 	     aldrig kvar på ett språk som inte gäller. ]]
 	if c and c.Visible and c.Text ~= "" then return c.Text end
-	if CoachBanner.synlig() then
+	if CoachBanner.synlig() and not ovningTyst() then
 		local m, d = CoachBanner.text()
 		if m ~= "" or d ~= "" then
 			return if d ~= "" and m ~= "" then (m .. " — " .. d) else (m .. d)
@@ -1335,7 +1342,7 @@ local function lararMeddelande(): string?
 	     (`steg`); det är svaret på «pågår en lektion», utan ett beroende
 	     tillbaka till LektionController. ]]
 	local pagar = os.clock() - lektionSteg < RAD_FARSK
-	if pagar then
+	if pagar and not ovningTyst() then
 		local m, d = CoachBanner.text()
 		if m ~= "" or d ~= "" then
 			return if d ~= "" and m ~= "" then (m .. " — " .. d) else (m .. d)
@@ -1522,6 +1529,11 @@ end
 function UgnetaController.sakerhetsrad(nyckel: string?)
 	sakerNyckel = nyckel
 	sakerTid = if nyckel then os.clock() else -math.huge
+end
+
+--[[ Rundans övning gäller (sant) eller inte (falskt) i hästens gångart. ]]
+function UgnetaController.ovningGaller(galler: boolean)
+	ovningTystTid = if galler then -math.huge else os.clock()
 end
 
 --[[ Ridraden utanför lektionen, som NYCKEL och argument. Matas varje

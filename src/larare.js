@@ -165,18 +165,29 @@ function ugnetaNarvarande(){
 /* Övningarnas ORDNING OCH TEXT på ett ställe. Låg tidigare inbakad i
    if-kedjan nedan, och en Roblox-modul som skulle undervisa samma sex
    övningar hade då fått skriva av dem. Nu exporteras listan till
-   RidKanon.UGNETA.OVNINGAR och båda ytorna läser samma rader. */
+   RidKanon.UGNETA.OVNINGAR och båda ytorna läser samma rader.
+   `hogst` är övningens högsta gångart. Rider spelaren fortare än så gäller
+   övningens råd inte längre, och raden tiger tills hästen är tillbaka (#459).
+   Volten, hörnet och galoppfattningen saknar gräns. */
 const UGNETA_OVNINGAR=[
-  {id:"halt_skritt",rubrik:"Halt → skritt",punkter:["Titta dit du ska.","En tydlig skänkel — vänta på svaret."]},
-  {id:"skritt_trav",rubrik:"Skritt → trav",punkter:["Behåll lugn kontakt.","Driv en gång tydligt fram i trav."]},
+  {id:"halt_skritt",rubrik:"Halt → skritt",punkter:["Titta dit du ska.","En tydlig skänkel — vänta på svaret."],hogst:"skritt"},
+  {id:"skritt_trav",rubrik:"Skritt → trav",punkter:["Behåll lugn kontakt.","Driv en gång tydligt fram i trav."],hogst:"trav"},
   {id:"storvolt",rubrik:"20 m volt",punkter:["Titta runt volten.","Inre skänkel — yttre tygel håller storleken."]},
   {id:"horn",rubrik:"Rid genom hörnet",punkter:["Behåll samma rytm.","Balansera före hörnet — inte mitt i."]},
-  {id:"trav_skritt",rubrik:"Trav → skritt",punkter:["Sitt ner och förbered.","Behåll skänkeln genom övergången."]},
+  {id:"trav_skritt",rubrik:"Trav → skritt",punkter:["Sitt ner och förbered.","Behåll skänkeln genom övergången."],hogst:"trav"},
   {id:"galoppfattning",rubrik:"Galoppfattning",punkter:["Balansera först.","Be tydligt — och låt hästen svara."]},
 ];
 function ugnetaOvningMed(id){
   const o=UGNETA_OVNINGAR.find(x=>x.id===id);
   return o?{id:o.id,rubrik:o.rubrik,punkter:o.punkter.slice()}:null;
+}
+/* Gäller övningens råd i den här gångarten? Samma regel som Roblox
+   Lektion.ovningGaller. Okänd övning eller gångart: rådet gäller. */
+const UGNETA_GANGORDNING={halt:0,skritt:1,trav:2,galopp:3};
+function ugnetaOvningGaller(id,gangart){
+  const o=UGNETA_OVNINGAR.find(x=>x.id===id);
+  const tak=o&&UGNETA_GANGORDNING[o.hogst], nu=UGNETA_GANGORDNING[gangart];
+  return tak===undefined||nu===undefined||nu<=tak;
 }
 function ugnetaOvning(){return ugnetaOvningFor(G&&G.moment?G.moment:null);}
 function ugnetaOvningFor(mIn){

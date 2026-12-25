@@ -123,6 +123,52 @@ do
 	LC.avbryt()
 end
 
+print("\n── Övningens råd följer hästens gångart ──")
+do
+	Sprak.satLocale("sv-se")
+	--[[ Bra ritt med samma värden hela tiden: ingen live-text ska blanda sig
+	     i, så ytan bär bara övningen. Temats rad väntas ut i `yta`. ]]
+	local function yta(gangart)
+		local t
+		for _ = 1, 60 * 4 do
+			LC.steg(1 / 60, { uppsutten = true, gangart = gangart, fart = 1, onskadFart = 1,
+				svangradie = math.huge }, nil)
+			t = UC._larare().text
+		end
+		return t
+	end
+	LC.start(nil, nil)
+	LC.steg(1 / 60, { uppsutten = true, gangart = "halt" }, nil)
+	local rad = Sprak.t("ugneta.ovning.halt_skritt.p1")
+	local function harRad(t) return string.find(t, rad, 1, true) ~= nil end
+	prova("kortet visar övningen", harRad(UC._larare().text), UC._larare().text)
+	UC.fortsatt()
+	prova("halt → skritt: rådet står i skritt", harRad(yta("walk")), UC._larare().text)
+	prova("i trav tiger rådet om skritt", yta("trot") == "", ("%q"):format(UC._larare().text))
+	prova("i galopp också", yta("canter") == "", ("%q"):format(UC._larare().text))
+	prova("tillbaka i skritt: rådet är tillbaka", harRad(yta("walk")), UC._larare().text)
+	--[[ Rundan tar slut i trav: beskedet efter rundan får aldrig tystas. ]]
+	for _ = 1, 60 * 30 do
+		if UC.vantar() then break end
+		LC.steg(1 / 60, { uppsutten = true, gangart = "trot" }, nil)
+	end
+	prova("rundan slutar i trav: beskedet syns direkt", UC.vantar() and UC._larare().text ~= "", UC._larare().text)
+	LC.avbryt()
+
+	local pass = Lektion.nyttPass()
+	local vantat = { halt_skritt = "walk", skritt_trav = "trot", trav_skritt = "trot" }
+	local ok, ORD = true, { "halt", "walk", "trot", "canter", "gallop" }
+	for ix, id in ipairs(Lektion.ORDNING) do
+		pass.ix = ix
+		local galler = true
+		for _, g in ipairs(ORD) do
+			if Lektion.ovningGaller(pass, g) ~= galler then ok = false end
+			if g == vantat[id] then galler = false end
+		end
+	end
+	prova("gränsen per övning: skritt, trav, trav; volt, hörn och galopp utan gräns", ok)
+end
+
 if fel > 0 then
 	print(("\n%d mätning(ar) föll."):format(fel))
 	error("klient-ugnetalive.spec: " .. fel .. " fel")
