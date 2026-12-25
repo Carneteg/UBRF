@@ -36,7 +36,9 @@ const PEKSKARM = matchMedia("(pointer:coarse)").matches || "ontouchstart" in win
   /* Stående surfplatta: repliken hålls till höger om Ugnetas kort
      (300 px brett från vänsterkanten), annars täcker kortet dess början. */
   @media(min-width:600px) and (max-width:988px) and (min-height:561px){
-    .pek .hudh.bc{left:auto; right:14px; transform:none; width:min(360px,calc(100vw - 342px))}
+    .pek .hudh.bc{left:auto; right:14px; transform:none; width:min(360px,calc(100vw - 342px));
+      /* Över ridknapparna, som når 212 px från nederkanten (#449). */
+      bottom:220px}
   }
   .pek #viewToggle{bottom:auto; top:8px; left:auto; right:14px; transform:none}
   /* Touchmål: fingret behöver 44 px, inte 26. Knapparna växer på

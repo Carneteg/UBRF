@@ -219,6 +219,10 @@ function ridpanelInstallera() {
   #ridpanel .rpInstG button.vald{background:rgb(236,196,92);color:#17140A;font-weight:700}
   #ridpanel .rpKlar{text-align:center;background:rgb(60,72,68)}
   @media (max-width:760px){#ridpanel{max-width:calc(100vw - 28px);width:auto;right:14px}}
+  /* Liten stående surfplatta (iPad mini, 744 px): samma smala panel som på
+     större iPad. I full bredd låg SADELVY och SITT AV ovanpå panelens
+     nedersta val, så ett tryck där satt av (#449). */
+  @media (min-width:600px) and (max-width:760px){.pek #ridpanel{width:300px;max-width:min(34vw,300px);right:auto}}
   /* Reglagelistan (H) står till vänster på mitten, som Roblox KontrollHjalp.
      Med ridpanelen uppe skulle den täcka panelens knappar — då läggs den
      till höger om panelen, och på smal skärm överst. Bara placeringen. */
