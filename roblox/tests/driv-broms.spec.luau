@@ -382,6 +382,37 @@ do
 	UIS.TouchEnabled = false
 end
 
+--[[ ══ 1c. VARJE TRYCK RÄKNAS (#461) ════════════════════════════════
+
+     Tre BROMS från galopp, 0,61 s isär: tre steg ned, inte två, och hon
+     går genom trav och skritt på vägen. Webbens halva mäts i
+     `tools/ridtest.mjs`. ]]
+print("\n── 1c. Tre BROMS i följd från galopp ──")
+do
+	local mc = nyttEkipage()
+	for _ = 1, 3 do driv(mc, 3.0) end
+	check("hon galopperar inför provet", mc.loco.gait == "canter", mc.loco.gait)
+	local sedda = { mc.loco.gait }
+	local function ga(intent)
+		mc:step(intent, 1 / 60)
+		if sedda[#sedda] ~= mc.loco.gait then table.insert(sedda, mc.loco.gait) end
+	end
+	local fn = CAS._bound[Input.BROMS]
+	for _ = 1, 3 do
+		efterSparren()
+		fn(Input.BROMS, Enum.UserInputState.Begin, { KeyCode = Enum.KeyCode.Unknown })
+		ga(Input.consume())
+		for _ = 1, 36 do ga(avsikt()) end
+	end
+	check("tre tryck är tre steg — hon har bett om halt", mc.loco.beddGangart == "halt"
+		and not mc.ryggar, tostring(mc.loco.beddGangart))
+	for _ = 1, 240 do ga(avsikt()) end
+	check("och hon står", mc.loco.gait == "halt" and math.abs(mc.loco.speed) < 0.1,
+		("%s %.2f"):format(mc.loco.gait, mc.loco.speed))
+	check("genom varje gångart på vägen, ingen hoppas över",
+		table.concat(sedda, " → ") == "canter → trot → walk → halt", table.concat(sedda, " → "))
+end
+
 --[[ ══ 2. TRAPPAN ═══════════════════════════════════════════════════ ]]
 print("\n── 2. Rygga ↔ Halt ↔ Skritt ↔ Trav ↔ Galopp ──")
 do

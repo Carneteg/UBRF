@@ -102,6 +102,9 @@ const K={
      be om galopp. Spärren hindrar att en enda rörelse räknas två gånger
      och ger övergången tid att bli klar innan nästa kan begäras. */
   CUE_UPP:0.16, CUE_NER:0.13, CUE_SPARR:0.9, SITS_PARAD:0.78,
+  /* #461: kortaste tid mellan en hjälp och nästa tryck på BROMS. Samma tal
+     som Roblox Config.RIDINPUT.ImpulsSparr; ridtest jämför dem. */
+  BROMS_SPARR:0.6,
   /* ── IMPULSEN MÄTS ÖVER ETT FÖNSTER, INTE PER BILDRUTA (P4) ──
      Det här är rättelsen av ett fel som P2 införde och som inga tester
      såg, därför att varje test körde stepRide direkt med hjälper som
@@ -351,10 +354,14 @@ function stepRide(s,a,h,ctx,dt){
      hhKval < 0 — en påbörjad parad som rann ut i sanden — lämnas orörd.
      Det är ett straff mönsterläsningen delar ut, och den uttryckliga
      kanalen kan varken orsaka eller lösa upp det. */
-  let paradKval=0;
+  let paradKval=0, bromsNu=false;
   {const pIn=clamp(a.parad||0,0,1);
    const pFore=s._prev?clamp(s._prev.parad||0,0,1):0;
    const TR=(typeof HJALP_KANON!=="undefined")?HJALP_KANON.PARAD_TROSKEL:0.05;
+   /* #461: ett tryck på BROMS är ett steg ned även när det kommer innan
+      halvhalten kan ges igen. Halvhaltens verkan på fokus och samling har
+      kvar sin egen spärr nedan; det är bara steget som räknas. */
+   bromsNu=!!a.bromsTryck&&pIn>TR&&pFore<=TR;
    if(pIn>TR&&pFore<=TR&&(s._tid-s._senastePar)>K.HH_COOLDOWN){
      paradKval=(typeof paradKvalitet==="function")?paradKvalitet(a):0.75;
      s._senastePar=s._tid;
@@ -397,9 +404,16 @@ function stepRide(s,a,h,ctx,dt){
      if(CF[i].k<botK)botK=CF[i].k;
      if(CF[i].ty<botT)botT=CF[i].ty;
      if(CF[i].si<botS)botS=CF[i].si;}
-   if(p&&s._cueSparr<=0){
+   /* Bildrutan är marginalen: ett tryck efter exakt 0,6 s ska räknas. */
+   const fri=s._cueSparr<=0;
+   const broms=bromsNu&&s._cueSparr<=K.CUE_SPARR-K.BROMS_SPARR+Math.min(dt,1/30);
+   if(p&&(fri||broms)){
      const dK=a.skankel-botK, dT=a.tygel-botT, dS=a.sits-botS;
-     let i=GANGORDNING.indexOf(s.malGangart||s.gangart); if(i<0)i=0;
+     /* Ett tryck på BROMS räknas från den gångart spelaren SENAST BAD OM,
+        som Roblox `_targetGait`: två tryck är två steg även om hästen inte
+        hunnit svara på det första. Andra hjälper kommer tidigast efter
+        CUE_SPARR, och då har stegen redan börjat. */
+     let i=GANGORDNING.indexOf((broms?s.beddGangart:s.malGangart)||s.gangart); if(i<0)i=0;
      let cue=null;
      /* ASYMMETRIN ÄR AVSIKTLIG, och den är ridmässig.
 
@@ -414,10 +428,10 @@ function stepRide(s,a,h,ctx,dt){
         separata ryck. En lätt halvhalt ger däremot ett steg och sedan
         inget mer — den är en impuls till sin natur. */
      const hallerAn=a.tygel>=K.TYGEL_BAND_MAX||a.sits>=K.SITS_PARAD;
-     if(dK>=K.CUE_UPP&&a.tygel<=K.TYGEL_BAND_MAX&&i<GANGORDNING.length-1){
+     if(fri&&dK>=K.CUE_UPP&&a.tygel<=K.TYGEL_BAND_MAX&&i<GANGORDNING.length-1){
        i++; cue="framåt";
-     }else if((parad>0||dT>=K.CUE_NER||dS>=K.CUE_NER||hallerAn)&&i>0){
-       i--; cue=parad>0?"halvhalt":(hallerAn&&dT<K.CUE_NER&&dS<K.CUE_NER?"parad":(dT>=K.CUE_NER?"tygel":"sits"));
+     }else if((broms||parad>0||dT>=K.CUE_NER||dS>=K.CUE_NER||hallerAn)&&i>0){
+       i--; cue=broms||parad>0?"halvhalt":(hallerAn&&dT<K.CUE_NER&&dS<K.CUE_NER?"parad":(dT>=K.CUE_NER?"tygel":"sits"));
      }
      if(cue){
        const fran=s.gangart, till=GANGORDNING[i];
@@ -490,7 +504,7 @@ function stepRide(s,a,h,ctx,dt){
           först när hästen svarar. Att flytta beräkningen till svaret
           hade betytt att en parad mätte den tygel ryttaren råkar ha en
           halv sekund senare i stället för den hon parerade med. */
-       s._vantar={fran,till,upp,
+       s._vantar={fran,till,upp,bad:s._tid,stegvis:broms,
          kvar:(typeof svarSvarstid==="function")
            ? svarSvarstid(h,s.fokus,s.energi,klarhet) : 0,
          langd:bas*(1+0.393*(h.tyngd-0.40))*(D0.tröghet||1)};
@@ -564,16 +578,25 @@ function stepRide(s,a,h,ctx,dt){
    const v=s._vantar;
    if(v){
      v.kvar-=dt;
-     if(v.kvar<=0){
-       s.malGangart=v.till;
-       s.overgang={fran:v.fran,till:v.till,klar:false};
+     /* #461: flera tryck på BROMS tas en gångart i taget. Nästa steg börjar
+        när hon går i grannen till det, så ingen gångart hoppas över. */
+     let nasta=v.till, redo=true;
+     if(v.stegvis){
+       const iM=GANGORDNING.indexOf(s.malGangart), iT=GANGORDNING.indexOf(v.till);
+       if(iM>iT)nasta=GANGORDNING[iM-1];
+       redo=GANGORDNING.indexOf(s.gangart)-GANGORDNING.indexOf(nasta)<=1;
+     }
+     if(v.kvar<=0&&redo){
+       s.malGangart=nasta;
+       /* Etableringen mäts på den gångart hon bad om, inte på en mellan. */
+       s.overgang={fran:v.fran,till:nasta,klar:false,bad:v.bad,mellan:nasta!==v.till};
        s._overgangStart=s._tid;
        s.svarTid=s._tid;
        /* Förloppets klocka startar HÄR, med rörelsen. Etableringens
           klocka startade redan när ryttaren bad (cueTid). */
        s._ovStart=s._tid;
        s._ov={fran:s.tempo,t:0,langd:v.langd};
-       s._vantar=null;
+       if(nasta===v.till)s._vantar=null; else v.fran=nasta;
      }
    }
   }
@@ -683,7 +706,7 @@ function stepRide(s,a,h,ctx,dt){
      /* ETABLERINGEN: från att ryttaren BAD till att hon faktiskt går i
         gångarten. Mäts från cueTid och inte från svaret, så att
         fördröjningen ingår — det är den tid en ryttare upplever. */
-     s.etableringstid=s._tid-s.cueTid;
+     if(!s.overgang.mellan)s.etableringstid=s._tid-(s.overgang.bad??s.cueTid);
    }
    s._hist.push(s.tempo); if(s._hist.length>12)s._hist.shift();
   }
