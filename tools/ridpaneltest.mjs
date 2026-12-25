@@ -20,6 +20,7 @@
         ligger aldrig under spaken,
      H1. samma krav i sadeln på iPad i båda lägen och på iPad mini: panelen,
         spaken, ridknapparna och repliken går fria, och valen tar trycket,
+     H1b. varje knapp i panelen är minst 44×44 px på pekskärm,
      H2. stegkortet till fots på pekskärm: samma krav, och trycket når knappen.
 
    Kör: python3 tools/build.py && node tools/ridpaneltest.mjs */
@@ -334,6 +335,40 @@ for (const vp of [{ width: 744, height: 1133 }, { width: 820, height: 1180 }, { 
   await page.context().close();
 }
 
+/* ── H1b: fingret behöver 44 px ─────────────────────────────────────────
+   Roblox har det golvet (Naromrade KNAPP_H). Varje knapp i panelen mäts i
+   grundläget, med Text öppen och i lektionsmenyn. 1133×670 är en liggande
+   iPad mini med webbläsarens adressrad [antagande]: där ska menyns fyra val
+   rymmas utan rullning. Datorn behåller sina kompakta mått. */
+for (const [vp, pek] of [[{ width: 744, height: 1133 }, true], [{ width: 1180, height: 820 }, true],
+  [{ width: 1133, height: 670 }, true], [{ width: 1366, height: 768 }, false]]) {
+  const namn = `knappmått ${pek ? "pek" : "dator"} ${vp.width}×${vp.height}`;
+  const page = await sittUppNy(vp, { pek });
+  const mat = () => page.evaluate(() => {
+    const el = document.getElementById("ridpanel");
+    return { rullar: el.scrollHeight - el.clientHeight, knappar: [...el.querySelectorAll("button")].map(b => {
+      const r = b.getBoundingClientRect();
+      return { t: b.textContent.trim(), b: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 };
+    }) };
+  });
+  const lagen = { grund: await mat() };
+  await page.click("#ridpanel button[data-text]"); await vanta(page);
+  lagen.text = await mat();
+  await page.click("#ridpanel button[data-text]"); await vanta(page);
+  await klick(page, "Välj övning"); await vanta(page);
+  lagen.meny = await mat();
+  prova(`${namn}: Text och menyn öppnades`, lagen.text.knappar.length === lagen.grund.knappar.length + 6
+    && lagen.meny.knappar.some(k => k.t === "Tillbaka"), Object.values(lagen).map(l => l.knappar.length).join(" · "));
+  if (pek) {
+    for (const [lage, l] of Object.entries(lagen)) {
+      const sma = l.knappar.filter(k => k.b < 44 || k.h < 44);
+      prova(`${namn}, ${lage}: varje knapp är minst 44×44 px`, l.knappar.length > 0 && !sma.length, JSON.stringify(sma));
+    }
+    prova(`${namn}: menyns val ryms utan rullning`, lagen.meny.rullar <= 0, `${lagen.meny.rullar} px`);
+  } else prova(`${namn}: de kompakta måtten står kvar`, lagen.grund.knappar.some(k => k.t === "?" && k.h === 32), JSON.stringify(lagen.grund.knappar));
+  await page.context().close();
+}
+
 /* ── H2: stegkortet till fots på pekskärm ──────────────────────────────
    #445. Samma hörn och samma spak som ridpanelen. Trycket prövas där fingret
    hamnar: på knappens vänstra del, som låg under spaken. */
@@ -354,11 +389,13 @@ for (const vp of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }, { 
     if (!b) return null;
     const k = el.getBoundingClientRect(), j = document.getElementById("joy").getBoundingClientRect(), r = b.getBoundingClientRect();
     const t = document.elementFromPoint(r.left + 12, r.top + r.height / 2);
-    return { topp: k.top, botten: k.bottom, hoger: k.right, spakTopp: j.top, spakHoger: j.right, vb: innerWidth,
+    const sma = [...el.querySelectorAll("button")].map(x => x.getBoundingClientRect()).filter(q => q.width < 44 || q.height < 44).length;
+    return { sma, topp: k.top, botten: k.bottom, hoger: k.right, spakTopp: j.top, spakHoger: j.right, vb: innerWidth,
       x: r.left + 12, y: r.top + r.height / 2, traff: t === b || b.contains(t), tar: t && (t.id || t.className) };
   });
   prova(`${namn}: inne på skärmen och aldrig under spaken`,
     !!m && m.topp >= 0 && m.hoger <= m.vb && (m.botten <= m.spakTopp), JSON.stringify(m));
+  prova(`${namn}: varje knapp är minst 44×44 px`, !!m && m.sma === 0, m ? `${m.sma} för små` : "kortet saknas");
   prova(`${namn}: knappens vänstra del tar trycket`, !!m && m.traff, m ? String(m.tar) : "kortet saknas");
   const o = await page.evaluate(() => {
     const k = document.getElementById("stegkort").getBoundingClientRect(), r = document.querySelector(".hudh.bc").getBoundingClientRect();

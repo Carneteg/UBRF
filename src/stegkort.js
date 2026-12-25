@@ -302,6 +302,7 @@ function stegkortInstallera() {
   #stegkort .skUt{flex:1;font-weight:650;font-size:13px;color:rgb(236,196,92);letter-spacing:.01em}
   #stegkort button.skSprak{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;cursor:pointer;
     min-height:32px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.07);font-size:12.5px;color:#EDEAE3;width:auto}
+  .pek #stegkort button.skSprak{min-height:44px;min-width:44px;justify-content:center}
   #stegkort button.skSprak:hover,#stegkort button.skSprak:focus-visible{background:rgba(255,255,255,.14)}
   #stegkort .skFl{display:inline-block;width:20px;height:13px;border-radius:2px;flex:none}
   #stegkort .skFl.sv{background:linear-gradient(90deg,transparent 6px,#FECC02 6px,#FECC02 9px,transparent 9px),
