@@ -668,10 +668,12 @@ RidKanon.UGNETA = {
 		halt_skritt = {
 			rubrik = "Halt → skritt",
 			punkter = { "Titta dit du ska.", "En tydlig skänkel — vänta på svaret." },
+			hogst = "walk",
 		},
 		skritt_trav = {
 			rubrik = "Skritt → trav",
 			punkter = { "Behåll lugn kontakt.", "Driv en gång tydligt fram i trav." },
+			hogst = "trot",
 		},
 		storvolt = {
 			rubrik = "20 m volt",
@@ -684,6 +686,7 @@ RidKanon.UGNETA = {
 		trav_skritt = {
 			rubrik = "Trav → skritt",
 			punkter = { "Sitt ner och förbered.", "Behåll skänkeln genom övergången." },
+			hogst = "trot",
 		},
 		galoppfattning = {
 			rubrik = "Galoppfattning",

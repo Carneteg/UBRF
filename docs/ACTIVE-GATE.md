@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-25 · Ridlärarens råd följer gångarten (#459)
+
+I fri träning stod övningens råd «Halt → skritt» kvar när hästen travade eller galopperade. Nu tiger raden medan hästen går fortare än övningens högsta gångart och kommer tillbaka när gångarten passar. Gränsen står i `UGNETA_OVNINGAR` (`src/larare.js`) och exporteras till `RidKanon.luau`; webben och Roblox har samma regel. Volt, hörn och galoppfattning har ingen gräns. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-24 · Flyttplanen steg 4b (#336)
 
 Tio jämförelsebilder med foton från UBRF är borta ur main och ligger i det privata repot `Carneteg/ubrf-referenser` med samma sökvägar och samma sha256. `tools/kolla-referenser.py` fäller en kopia i det publika repot och en saknad eller ändrad fil i det privata. Historiken och synligheten är orörda. Status: **READY_FOR_REVIEW**. `JEV_DECISION: JEV_NOT_NEEDED`.
