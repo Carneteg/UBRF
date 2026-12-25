@@ -413,6 +413,31 @@ do
 		table.concat(sedda, " → ") == "canter → trot → walk → halt", table.concat(sedda, " → "))
 end
 
+--[[ ══ 1d. OCH UPPÅT ═══════════════════════════════════════════════
+     Tre DRIV från halt, 0,61 s isär: tre steg upp genom skritt och trav.
+     Webbens halva: `tools/ridtest.mjs`. ]]
+print("\n── 1d. Tre DRIV i följd från halt ──")
+do
+	local mc = nyttEkipage()
+	local sedda = { mc.loco.gait }
+	local function ga(intent)
+		mc:step(intent, 1 / 60)
+		if sedda[#sedda] ~= mc.loco.gait then table.insert(sedda, mc.loco.gait) end
+	end
+	local fn = CAS._bound[Input.DRIV]
+	for _ = 1, 3 do
+		efterSparren()
+		fn(Input.DRIV, Enum.UserInputState.Begin, { KeyCode = Enum.KeyCode.Unknown })
+		ga(Input.consume())
+		for _ = 1, 36 do ga(avsikt()) end
+	end
+	check("tre tryck är tre steg — hon har bett om galopp", mc.loco.beddGangart == "canter",
+		tostring(mc.loco.beddGangart))
+	for _ = 1, 360 do ga(avsikt()) end
+	check("genom varje gångart på vägen upp, ingen hoppas över",
+		table.concat(sedda, " → ") == "halt → walk → trot → canter", table.concat(sedda, " → "))
+end
+
 --[[ ══ 2. TRAPPAN ═══════════════════════════════════════════════════ ]]
 print("\n── 2. Rygga ↔ Halt ↔ Skritt ↔ Trav ↔ Galopp ──")
 do

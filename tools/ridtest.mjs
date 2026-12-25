@@ -2346,9 +2346,9 @@ const slice = await page.evaluate(() => {
     `styrutslag ${slice.voltSt} gav ${slice.voltDiam.toFixed(1)} m diameter`);
 }
 
-/* ══ #461: VARJE TRYCK PÅ BROMS ÄR ETT STEG NED ══════════════════════
+/* ══ #461: VARJE TRYCK PÅ BROMS ÄR ETT STEG NED, PÅ DRIV ETT STEG UPP ═
    Genom spelets egen väg: ridBroms → stegaInput → stepRide. Roblox halva
-   mäts i roblox/tests/driv-broms.spec.luau (avsnitt 1c). */
+   mäts i roblox/tests/driv-broms.spec.luau (avsnitt 1c och 1d). */
 const tryck = await page.evaluate(() => {
   const dt = 1 / 60, scenFore = G.scen;
   const ny = (id) => { G.hastId = id; G.scen = "lektion"; G.npcs = []; G.plats = "ridhus";
@@ -2384,8 +2384,56 @@ const tryck = await page.evaluate(() => {
   ny(id); upp(3);
   ridBroms(); kor(0.6); ridBroms(); kor(0.95); RIDIN.skankel = 1; kor(1.0); RIDIN.skankel = 0; kor(4);
   const angrat = G.ride.gangart;
+  /* DRIV: samma regel uppåt. */
+  const upp3 = {}, uppGalna = [];
+  for (const id of Object.keys(HORSES)) for (const mellan of [0.6, 0.65, 1.0, 1.3]) {
+    ny(id); kor(1);
+    const sedda = [G.ride.gangart];
+    for (let i = 0; i < 3; i++) { ridDriv(); kor(mellan, sedda); }
+    kor(6, sedda);
+    const vag = sedda.join(" → ");
+    upp3[vag] = (upp3[vag] || 0) + 1;
+    if (vag !== "halt → skritt → trav → galopp") uppGalna.push(`${id} ${mellan}: ${vag}`);
+  }
+  /* DRIV medan stegen ned väntar räknas från det hon bad om, inte från
+     den gångart hästen hunnit till. */
+  const vantat = [];
+  for (const id of Object.keys(HORSES)) {
+    ny(id); upp(3);
+    for (let i = 0; i < 3; i++) { ridBroms(); kor(0.6); }
+    const fore = G.ride.beddGangart; ridDriv(); kor(0.1);
+    if (fore !== "halt" || G.ride.beddGangart !== "skritt") vantat.push(`${id}: ${fore} → ${G.ride.beddGangart}`);
+  }
+  ny(id); kor(1);
+  for (let i = 0; i < 12; i++) { ridDriv(); kor(0.1); }
+  const drivHamrat = G.ride.beddGangart;
+  ny(id); kor(1); ridDriv(); kor(6);
+  const drivEtt = G.ride.gangart;
+  /* W hålls: ett steg. Ett tryck medan skänkeln redan ligger på: ett till. */
+  ny(id); kor(1); RIDIN.skankel = 1; ridDriv(); kor(4);
+  const drivHall = G.ride.beddGangart;
+  ridDriv(); kor(1);
+  const drivOvan = G.ride.beddGangart;
+  /* Ångrar hon sig räknas BROMS från det hon bad om. */
+  ny(id); kor(1); ridDriv(); kor(0.6); ridDriv(); kor(0.65); ridBroms(); kor(5);
+  const drivAngrat = G.ride.gangart;
+  /* Under stallets nedtagning tar ett tryck på DRIV inget steg upp. */
+  ny(id); upp(2);
+  const avFore = G.avsitt, p3Fore = G.p3; G.p3 = G.p3 || {}; G.avsitt = Avsittning.ny();
+  Avsittning.begar(G.avsitt, G.ride.gangart, G.ride.tempo);
+  let avUpp = 0, avTryck = 0, avForra = GANGORDNING.indexOf(G.ride.beddGangart);
+  for (let i = 0; i < 90 && ridAvsittVantar(); i++) {
+    if (i % 20 === 5) { ridDriv(); avTryck++; }
+    ridAvsittSteg(dt); stegaRitt(dt);
+    const nu = GANGORDNING.indexOf(G.ride.beddGangart);
+    if (nu > avForra) avUpp++;
+    avForra = nu; }
+  const avBedd = G.ride.beddGangart;
+  G.p3 = p3Fore;
+  G.avsitt = avFore;
   G.scen = scenFore; ridNollstallHjalp();
-  return { rad, galna, hamrat, medF, stallet, angrat, sparr: K.BROMS_SPARR };
+  return { rad, galna, hamrat, medF, stallet, angrat, sparr: K.TRYCK_SPARR,
+    upp3, uppGalna, vantat, drivHamrat, drivEtt, drivHall, drivOvan, drivAngrat, avUpp, avTryck, avBedd };
 });
 prova("BROMS: tre tryck från galopp slutar i halt, genom trav och skritt (alla hästar, 0,6–1,3 s isär)",
   tryck.galna.length === 0, tryck.galna.slice(0, 4).join(" | ") || JSON.stringify(tryck.rad));
@@ -2393,10 +2441,22 @@ prova("BROMS: tolv tryck på 1,1 s ger två steg, inte fler", tryck.hamrat === "
 prova("BROMS: F har kvar sin egen spärr — två F 0,7 s isär är ett steg", tryck.medF === "trav", tryck.medF);
 prova("BROMS: stallets nedtagning tar inte det snabba steget", tryck.stallet === "trav", tryck.stallet);
 prova("BROMS: DRIV efter två tryck räknas från skritt, inte från galopp", tryck.angrat === "trav", tryck.angrat);
+prova("DRIV: tre tryck från halt slutar i galopp, genom skritt och trav (alla hästar, 0,6–1,3 s isär)",
+  tryck.uppGalna.length === 0, tryck.uppGalna.slice(0, 4).join(" | ") || JSON.stringify(tryck.upp3));
+prova("DRIV: direkt efter tre BROMS räknas från halt (alla hästar)",
+  tryck.vantat.length === 0, tryck.vantat.slice(0, 4).join(" | ") || "alla hästar: halt → skritt");
+prova("DRIV: tolv tryck på 1,1 s ger två steg, inte fler", tryck.drivHamrat === "trav", tryck.drivHamrat);
+prova("DRIV: ett tryck är ett steg", tryck.drivEtt === "skritt", tryck.drivEtt);
+prova("DRIV: hållen W är ett steg, inte en gaspedal", tryck.drivHall === "skritt", tryck.drivHall);
+prova("DRIV: ett nytt tryck räknas även när skänkeln redan ligger på", tryck.drivOvan === "trav", tryck.drivOvan);
+prova("DRIV: BROMS efter två tryck räknas från trav", tryck.drivAngrat === "skritt", tryck.drivAngrat);
+prova("DRIV: tar inget steg upp medan stallet stannar henne för avsittning",
+  tryck.avUpp === 0 && tryck.avTryck >= 3 && tryck.avBedd !== "trav",
+  `${tryck.avTryck} tryck, ${tryck.avUpp} steg upp, bad om ${tryck.avBedd}`);
 {
   const luau = fs.readFileSync(path.join(ROT, "roblox/src/shared/HorseCore/Config.luau"), "utf8");
   const rbx = Number((luau.match(/ImpulsSparr\s*=\s*([\d.]+)/) || [])[1]);
-  prova("BROMS: samma spärr på webben och i Roblox", rbx > 0 && rbx === tryck.sparr, `Roblox ${rbx} s, webben ${tryck.sparr} s`);
+  prova("DRIV och BROMS: samma spärr på webben och i Roblox", rbx > 0 && rbx === tryck.sparr, `Roblox ${rbx} s, webben ${tryck.sparr} s`);
 }
 
 await browser.close(); srv.close();

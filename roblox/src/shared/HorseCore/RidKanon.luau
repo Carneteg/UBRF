@@ -435,7 +435,7 @@ RidKanon.START = {
      tills den fått ett hem — en lucka kan inte uppstå tyst, och
      `inga svarsluckor` kan inte längre gälla en yta som i själva
      verket kör nio ingångar på sina neutrala element. ]]
-RidKanon.KONTEXT_KALLOR = { "a.bromsTryck", "a.parad", "a.sits", "a.skankel", "a.spo", "a.styrning", "a.tygel", "ctx.avdrift", "ctx.fard.hhAmplitud", "ctx.fard.lugn", "ctx.fard.skygghet", "ctx.fard.spanningFall", "ctx.fard.tygelband", "ctx.stallro", "ctx.svangradie", "ctx.underlag", "ctx.utomhus", "s.dagsform", "s.rang", "s.sadellage" }
+RidKanon.KONTEXT_KALLOR = { "a.bromsTryck", "a.drivTryck", "a.parad", "a.sits", "a.skankel", "a.spo", "a.styrning", "a.tygel", "ctx.avdrift", "ctx.fard.hhAmplitud", "ctx.fard.lugn", "ctx.fard.skygghet", "ctx.fard.spanningFall", "ctx.fard.tygelband", "ctx.stallro", "ctx.svangradie", "ctx.underlag", "ctx.utomhus", "s.dagsform", "s.rang", "s.sadellage" }
 
 --[[ CROSS-PLATFORM-SCENARIOT (senior re-review av #87, blocker 2).
 
