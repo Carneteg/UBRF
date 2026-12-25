@@ -226,6 +226,9 @@ function visaSkaparen(retur){
   SKAP.utkast=SKAP.utkast||{...jag()};
   const u=SKAP.utkast;
   const forsta=!jag().skapad;
+  /* Ritas samma ruta om (ett färgval) ska namnfältet inte ta fokus igen:
+     på iPad fäller varje sådant fokus upp skärmtangentbordet. */
+  const ny=!document.getElementById("skapDelar");
   /* Rutans egna ord går genom språkkanonen (skapare.*, #393); svenskan
      är den gamla texten och står kvar som reserv. Valens namn läses per
      rad och plats (skapval.<rad><i>) — JAGVAL ändras inte, sparfilen
@@ -296,12 +299,12 @@ function visaSkaparen(retur){
     <span class="dim" style="font-size:13px" id="skapVarning"></span>
   </div>
   ${forsta?`<p class="dim" style="font-size:12.5px;margin-top:10px">
-    ${T("skapare.konto","Inget konto behövs för att spela — allt sparas i den här webbläsaren. Utseende och egenskaper går att ändra när som helst från menyn.")}</p>`:""}`);
+    ${T("skapare.konto","Inget konto behövs för att spela — allt sparas i den här webbläsaren. Utseende och egenskaper går att ändra när som helst från menyn.")}</p>`:""}`,"#skapDelar");
 
-  kopplaSkaparen(forsta);
+  kopplaSkaparen(forsta,ny);
 }
 
-function kopplaSkaparen(forsta){
+function kopplaSkaparen(forsta,ny){
   const rita=()=>ritaSkapDuk();
   const T=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   for(const b of document.querySelectorAll(".skapChip"))
@@ -369,7 +372,7 @@ function kopplaSkaparen(forsta){
       duk.getContext("2d").setTransform(DPR,0,0,DPR,0,0); rita(); };
     passa(); new ResizeObserver(passa).observe(duk);
   }
-  if(forsta&&namn)namn.focus();
+  if(forsta&&ny&&namn)namn.focus();
 }
 
 /* ── Förhandsbilden ───────────────────────────────────────────────

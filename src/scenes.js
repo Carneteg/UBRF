@@ -6,9 +6,13 @@ const ov=document.getElementById("ov"),sheet=document.getElementById("sheet");
    ark är en vy spelaren varken ser eller kan avbryta — och som ligger kvar
    när arket stängs. Den släpps därför här, i samma andetag som den
    väntande E-impulsen (G02-E del 1, #150). */
-function overlay(on,html){if(on){InputImpulse.clear("KeyE");
+/* En ny ruta börjar överst. `behall` är en väljare: fanns det elementet redan
+   är det samma ruta som ritas om (ett färgval), och då ligger rullningen kvar. */
+function overlay(on,html,behall){if(on){InputImpulse.clear("KeyE");
   if(typeof ridKameraNollstall==="function")ridKameraNollstall("overlay");}
-  ov.classList.toggle("hide",!on);if(html!==undefined)sheet.innerHTML=html;}
+  ov.classList.toggle("hide",!on);if(html!==undefined){
+    const y=behall&&sheet.querySelector(behall)?sheet.scrollTop:0;
+    sheet.innerHTML=html; sheet.scrollTop=y;}}
 
 /* ── Meny ── */
 function visaMeny(){

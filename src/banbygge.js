@@ -198,7 +198,7 @@ function banbyggeVisa(){
     <button class="btn" id="bbRid" ${kanRida?"":"disabled"}>${t.start}</button>
     <button class="btn ghost" id="bbStang">${t.stang}</button>
   </div>
-  <p class="dim" id="bbStatus" role="status">${kanRida?"":en?"Mount first to ride your course.":"Sitt upp först för att rida din bana."}</p>`);
+  <p class="dim" id="bbStatus" role="status">${kanRida?"":en?"Mount first to ride your course.":"Sitt upp först för att rida din bana."}</p>`,"#bbPlan");
   if(!ute){
     for(const k of ["sits","fattning"])document.getElementById("bb-"+k).onchange=e=>BB.bana[k]=e.target.value;
     const o=BB.bana.ordning;
