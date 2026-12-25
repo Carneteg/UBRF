@@ -183,6 +183,14 @@ for (const [width, height] of [[1133, 670], [1180, 820], [744, 1133]]) {
   prova(`${namn}: banbyggaren är öppen`, await page.evaluate(() => !!document.getElementById("bbRid")));
   dolda = await framme(["bbStang"]);
   prova(`${namn}: banbyggarens Stäng syns och tar trycket`, dolda.length === 0, dolda.join(", "));
+  /* Utebanan: där är duken högst i rutan, och den får sin höjd efter resten. */
+  const bana = await page.evaluate(() => { banbyggeOppna("utebana"); const s = document.getElementById("sheet");
+    s.scrollTop = 1e6; const fore = s.scrollTop; document.getElementById("bbSpara").click(); return [fore, s.scrollTop]; });
+  prova(`${namn}: att spara en bana flyttar inte rullningen`, Math.abs(bana[0] - bana[1]) <= 1, bana.join(" → "));
+  const om = await page.evaluate(() => { const s = document.getElementById("sheet");
+    const oppna = () => { visaSkaparen("spel"); return s.scrollTop; };
+    overlay(false); oppna(); s.scrollTop = 1e6; overlay(false); return oppna(); });
+  prova(`${namn}: en stängd ruta börjar överst när den öppnas igen`, om === 0, `${om}`);
   await page.close();
 }
 
