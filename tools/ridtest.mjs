@@ -2346,6 +2346,59 @@ const slice = await page.evaluate(() => {
     `styrutslag ${slice.voltSt} gav ${slice.voltDiam.toFixed(1)} m diameter`);
 }
 
+/* ══ #461: VARJE TRYCK PÅ BROMS ÄR ETT STEG NED ══════════════════════
+   Genom spelets egen väg: ridBroms → stegaInput → stepRide. Roblox halva
+   mäts i roblox/tests/driv-broms.spec.luau (avsnitt 1c). */
+const tryck = await page.evaluate(() => {
+  const dt = 1 / 60, scenFore = G.scen;
+  const ny = (id) => { G.hastId = id; G.scen = "lektion"; G.npcs = []; G.plats = "ridhus";
+    G.ride = nyState(G.dagsform, 0.5, G.sadellage);
+    G.px = 10; G.py = 30; G.rikt = 0; G.kappa = 0; G._fastDt = 0; ridNollstallHjalp(); };
+  const kor = (sek, sedda) => { for (let i = 0; i < Math.round(sek * 60); i++) { stegaRitt(dt);
+    if (sedda && sedda[sedda.length - 1] !== G.ride.gangart) sedda.push(G.ride.gangart); } };
+  const upp = (n) => { for (let i = 0; i < n; i++) { RIDIN.skankel = 1; kor(1.5); RIDIN.skankel = 0; kor(1.5); } };
+  const rad = {}, galna = [];
+  for (const id of Object.keys(HORSES)) for (const mellan of [0.6, 0.65, 1.0, 1.3]) {
+    ny(id); upp(3);
+    const sedda = [G.ride.gangart];
+    for (let i = 0; i < 3; i++) { ridBroms(); kor(mellan, sedda); }
+    kor(6, sedda);
+    const vag = sedda.join(" → ");
+    rad[vag] = (rad[vag] || 0) + 1;
+    if (vag !== "galopp → trav → skritt → halt" || G.ride.tempo > 0.05) galna.push(`${id} ${mellan}: ${vag}`);
+  }
+  const id = Object.keys(HORSES)[0];
+  /* Hamrande: ett tryck var 0,1 s i 1,1 s ryms bara två hjälper i. */
+  ny(id); upp(3);
+  for (let i = 0; i < 12; i++) { ridBroms(); kor(0.1); }
+  const hamrat = G.ride.beddGangart;
+  /* F har kvar sin egen spärr: två F 0,7 s isär är ett steg. */
+  ny(id); upp(3);
+  for (let i = 0; i < 2; i++) { RIDIN.parad = 1; kor(0.2); RIDIN.parad = 0; kor(0.5); }
+  const medF = G.ride.beddGangart;
+  /* Stallets nedtagning sätter IN.broms själv och räknas inte som tryck. */
+  ny(id); upp(3);
+  for (let i = 0; i < 66; i++) { IN.broms = true; stegaRitt(dt); }
+  const stallet = G.ride.beddGangart;
+  /* Ångrar hon sig medan stegen väntar räknas DRIV från det hon bad om. */
+  ny(id); upp(3);
+  ridBroms(); kor(0.6); ridBroms(); kor(0.95); RIDIN.skankel = 1; kor(1.0); RIDIN.skankel = 0; kor(4);
+  const angrat = G.ride.gangart;
+  G.scen = scenFore; ridNollstallHjalp();
+  return { rad, galna, hamrat, medF, stallet, angrat, sparr: K.BROMS_SPARR };
+});
+prova("BROMS: tre tryck från galopp slutar i halt, genom trav och skritt (alla hästar, 0,6–1,3 s isär)",
+  tryck.galna.length === 0, tryck.galna.slice(0, 4).join(" | ") || JSON.stringify(tryck.rad));
+prova("BROMS: tolv tryck på 1,1 s ger två steg, inte fler", tryck.hamrat === "skritt", tryck.hamrat);
+prova("BROMS: F har kvar sin egen spärr — två F 0,7 s isär är ett steg", tryck.medF === "trav", tryck.medF);
+prova("BROMS: stallets nedtagning tar inte det snabba steget", tryck.stallet === "trav", tryck.stallet);
+prova("BROMS: DRIV efter två tryck räknas från skritt, inte från galopp", tryck.angrat === "trav", tryck.angrat);
+{
+  const luau = fs.readFileSync(path.join(ROT, "roblox/src/shared/HorseCore/Config.luau"), "utf8");
+  const rbx = Number((luau.match(/ImpulsSparr\s*=\s*([\d.]+)/) || [])[1]);
+  prova("BROMS: samma spärr på webben och i Roblox", rbx > 0 && rbx === tryck.sparr, `Roblox ${rbx} s, webben ${tryck.sparr} s`);
+}
+
 await browser.close(); srv.close();
 const fel = resultat.filter(r => !r.ok).length;
 console.log(fel ? `${fel} FEL` : "ALLA OK");

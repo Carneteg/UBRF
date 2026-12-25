@@ -54,6 +54,9 @@ const IN={
      pekknappen DRIV — en impuls, inte en gaspedal. Räknarna läses av
      lektionens «en hjälp besvarar kortet» (stegaP3). */
   broms:false,driv:0,bromsN:0,drivN:0,
+  /* #461: `bromsTryck` skiljer spelarens eget tryck på BROMS från stallets
+     nedtagning (ridAvsittSteg), och `hhTryck` bär det genom förloppet. */
+  bromsTryck:false,hhTryck:false,
   /* När varje tangent trycktes ned, och hur länge ett släppt håll varade —
      hållprompterna (world.js interagera) mäter på HÄNDELSERNA, inte på
      bildrutorna, så att ett håll räknas även när bildtakten är låg. */
@@ -78,7 +81,7 @@ function ridNollstallHjalp(){
   RIDIN.skankel=0; RIDIN.tygel=0; RIDIN.sits=0; RIDIN.styr=0; RIDIN.parad=0; RIDIN.pek=false;
   IN.styrDigital=null; IN.styrKansla.v=0;
   IN.styrHallt=0; IN._styrForra=null;
-  IN.broms=false; IN.driv=0;
+  IN.broms=false; IN.bromsTryck=false; IN.hhTryck=false; IN.driv=0;
   ridAvsiktTillHjalp();
   for(const n in IN.kan)IN.kan[n].v=IN.kan[n].mal;
   IN.hh=-1; IN.paradFore=0;
@@ -92,15 +95,15 @@ function ridNollstallHjalp(){
    trav, S i 0,6 s, släpp → galopp.
 
    BROMS går genom den befintliga halvhaltskanalen i inputlagret. Ingen
-   ridfysik ändras: det är samma förlopp som F, och modellens egen spärr
-   (K.HH_COOLDOWN, K.CUE_SPARR) gör att den som hamrar inte hoppar över en
-   gångart. DRIV ger också en minsta skänkel
+   ridfysik ändras: det är samma förlopp som F. Varje tryck är ett steg ned
+   när det gått K.BROMS_SPARR sedan förra hjälpen (#461, samma tid som
+   Roblox); tätare hamrande ger inget extra steg. DRIV ger också en minsta skänkel
    för W/↑ i huvudritten. Annars försvinner ett tryck mellan två bildrutor.
    Hålls tangenten längre tar den vanliga skänkeln vid utan nytt tillslag. */
 const DRIV_PULS=0.24;      // sekunder skänkeln ligger på efter ett tryck
 function ridBroms(){
   if(!iSadeln())return false;
-  IN.broms=true; IN.bromsN++;
+  IN.broms=true; IN.bromsTryck=true; IN.bromsN++;
   return true;
 }
 function ridDriv(){
@@ -290,19 +293,21 @@ function stegaInput(dt){
      den som rider paraden med riktiga hjälper; båda vägarna mynnar i
      samma signal. */
   const paradNu=clamp(RIDIN.parad||0,0,1);
-  if(paradNu>0.05&&IN.paradFore<=0.05&&IN.hh<0)IN.hh=0;
+  if(paradNu>0.05&&IN.paradFore<=0.05&&IN.hh<0){IN.hh=0;IN.hhTryck=false;}
   IN.paradFore=paradNu;
   /* #273 S1: BROMS begär samma förlopp. En begäran som kommer medan ett
      förlopp redan pågår förbrukas utan att starta ett till — ett tryck
      är en hjälp, inte två. */
-  if(IN.broms){IN.broms=false;if(IN.hh<0)IN.hh=0;}
+  if(IN.broms){
+    if(IN.hh<0){IN.hh=0;IN.hhTryck=IN.bromsTryck;}
+    IN.broms=false;IN.bromsTryck=false;}
   if(IN.driv>0)IN.driv=Math.max(0,IN.driv-dt);
   let par=0;
   if(IN.hh>=0){IN.hh+=dt;const t=IN.hh;
     if(t<0.14)par=t/0.14;else if(t<0.24)par=1;else if(t<0.42)par=1-(t-0.24)/0.18;else IN.hh=-1;}
   return{skankel:clamp(IN.kan.skankel.v,0,1),tygel:clamp(IN.kan.tygel.v,0,1),
     sits:clamp(IN.kan.sits.v,-1,1),styrning:clamp(IN.kan.styrning.v,-1,1),
-    parad:clamp(par,0,1),
+    parad:clamp(par,0,1),bromsTryck:IN.hhTryck&&IN.hh>=0,
     lattridning:IN.latt,diagonal:IN.diagonal,spo:IN.spo};
 }
 

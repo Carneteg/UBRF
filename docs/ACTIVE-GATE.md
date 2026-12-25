@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-25 · Varje tryck på BROMS räknas på webben (#461)
+
+Tre tryck på BROMS från galopp, med en sekund emellan, gav två steg ned på webben och tre i Roblox. Nu är varje tryck ett steg på båda, när det gått 0,6 s sedan förra hjälpen (`K.BROMS_SPARR`, samma tal som `Config.RIDINPUT.ImpulsSparr`). Hästen går genom varje gångart på vägen ned. Tätare hamrande, F, hållen tygel och stallets nedtagning vid SITT AV är oförändrade. DRIV på webben har kvar 0,9 s mellan stegen. Roblox ridning är oförändrad; `driv-broms.spec` har fått samma prov. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-25 · Ridlärarens råd följer gångarten (#459)
 
 I fri träning stod övningens råd «Halt → skritt» kvar när hästen travade eller galopperade. Nu tiger raden medan hästen går fortare än övningens högsta gångart och kommer tillbaka när gångarten passar. Gränsen står i `UGNETA_OVNINGAR` (`src/larare.js`) och exporteras till `RidKanon.luau`; webben och Roblox har samma regel. Volt, hörn och galoppfattning har ingen gräns. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
