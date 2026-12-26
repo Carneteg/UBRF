@@ -6,8 +6,8 @@
      B. PARITET: roblox/tests/forberedelse-webb.spec.luau körs genom
         test-banken och varje rad (moment, fynd per häst och pass,
         andelar) jämförs mot webbens svar på samma fråga. Glider
-        plattformarna isär blir det rött. Saknas luau i miljön redovisas
-        B som NOT_TESTED — aldrig som grönt.
+        plattformarna isär blir det rött. Saknas luau på en egen dator redovisas
+        B som NOT_TESTED, aldrig som grönt. I CI är det rött.
 
    Körs: node tools/forberedelsetest.mjs */
 import fs from "node:fs";
@@ -157,7 +157,11 @@ try {
   execFileSync("python", ["roblox/tests/build.py", "tests/forberedelse-webb.spec.luau"], { cwd: ROT, stdio: "pipe" });
   luau = execFileSync("luau", ["roblox/tests/.build/forberedelse-webb.spec.luau"], { cwd: ROT, encoding: "utf8" });
 } catch (e) {
-  console.log("  NOT_TESTED paritet mot Luau — " + String(e.message).split("\n")[0]);
+  /* Bara en dator utan luau får hoppa över halvan. I CI, eller när luau
+     finns men provet inte går att köra, är det rött. */
+  const rad = String(e.message).split("\n")[0];
+  if (e.code === "ENOENT" && !process.env.CI) console.log("  NOT_TESTED paritet mot Luau — " + rad);
+  else prova("pariteten mot Luau gick att köra", false, rad);
 }
 if (luau) {
   const rader = luau.split(/\r?\n/).filter(Boolean);

@@ -105,6 +105,13 @@ INVENTARIE = [
     ('grindar', 'tools/kolla-sprak.py', ['python3 tools/kolla-sprak.py']),
     ('grindar', 'tools/kolla-generisk-hast.py', ['python3 tools/kolla-generisk-hast.py']),
     ('grindar', 'tools/testa-kolla-generisk-hast.py', ['python3 tools/testa-kolla-generisk-hast.py']),
+    ('grindar', 'tools/forberedelsetest.mjs', ['node tools/forberedelsetest.mjs']),
+    ('grindar', 'tools/inspelningstest.mjs', ['node tools/inspelningstest.mjs']),
+    ('grindar', 'tools/interiortest.mjs', ['node tools/interiortest.mjs']),
+    ('grindar', 'tools/jack-overforing-test.mjs', ['node tools/jack-overforing-test.mjs']),
+    ('grindar', 'tools/jack-sits-test.mjs', ['node tools/jack-sits-test.mjs']),
+    ('grindar', 'tools/jack-sulor-test.mjs', ['node tools/jack-sulor-test.mjs']),
+    ('grindar', 'tools/jack-trans-test.mjs', ['node tools/jack-trans-test.mjs']),
     ('grindar', 'tools/sokvagstest.mjs', ['node tools/sokvagstest.mjs']),
     ('grindar', 'tools/testa-grindar-workflow.py', ['python3 -m pip install --quiet pyyaml', 'python3 tools/testa-grindar-workflow.py']),
     ('ridning', 'tools/ridtest.mjs', ['npm install --no-save --no-package-lock playwright@1.49.1', 'npx playwright install --with-deps chromium']),
@@ -150,6 +157,10 @@ INVENTARIE = [
     ('ridning', 'tools/skapartest.mjs', ['node tools/skapartest.mjs']),
     ('ridning', 'tools/rostgrind.mjs', ['node tools/rostgrind.mjs']),
     ('ridning', 'tools/laktartest.mjs', ['node tools/laktartest.mjs']),
+    ('ridning', 'tools/stegkorttest.mjs', ['node tools/stegkorttest.mjs']),
+    ('ridning', 'tools/ryttarvytest.mjs', ['node tools/ryttarvytest.mjs']),
+    ('ridning', 'tools/lastlagetest.mjs', ['node tools/lastlagetest.mjs']),
+    ('ridning', 'tools/gangtest.mjs', ['node tools/gangtest.mjs']),
 ]
 
 fel = []

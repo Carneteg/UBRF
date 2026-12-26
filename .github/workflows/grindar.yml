@@ -369,6 +369,51 @@ jobs:
           test -f tools/testa-kolla-generisk-hast.py || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/testa-kolla-generisk-hast.py (steget 'Grindprovet för generisk häststack')" >&2; exit 1; }
           python3 tools/testa-kolla-generisk-hast.py
 
+      # #469: proven nedan fanns färdiga men kördes aldrig här. De är snabba
+      # och behöver ingen webbläsare. Förberedelsens paritetshalva och Jacks
+      # överföring kör Luau, så de ligger efter hämtningen av luau.
+      - name: Förberedelsen — webben svarar som Roblox
+        run: |
+          set -euo pipefail
+          test -f tools/forberedelsetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/forberedelsetest.mjs (steget 'Förberedelsen — webben svarar som Roblox')" >&2; exit 1; }
+          node tools/forberedelsetest.mjs
+
+      - name: Inspelningen — hål i mätningen blir aldrig nollor
+        run: |
+          set -euo pipefail
+          test -f tools/inspelningstest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/inspelningstest.mjs (steget 'Inspelningen — hål i mätningen blir aldrig nollor')" >&2; exit 1; }
+          node tools/inspelningstest.mjs
+
+      - name: Interiören — ytor och inredning ur källan
+        run: |
+          set -euo pipefail
+          test -f tools/interiortest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/interiortest.mjs (steget 'Interiören — ytor och inredning ur källan')" >&2; exit 1; }
+          node tools/interiortest.mjs
+
+      - name: Jack — rörelsen i Roblox är webbens
+        run: |
+          set -euo pipefail
+          test -f tools/jack-overforing-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/jack-overforing-test.mjs (steget 'Jack — rörelsen i Roblox är webbens')" >&2; exit 1; }
+          node tools/jack-overforing-test.mjs
+
+      - name: Jack — ryttarens fötter och sadeln
+        run: |
+          set -euo pipefail
+          test -f tools/jack-sits-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/jack-sits-test.mjs (steget 'Jack — ryttarens fötter och sadeln')" >&2; exit 1; }
+          node tools/jack-sits-test.mjs
+
+      - name: Jack — hovarna mot marken
+        run: |
+          set -euo pipefail
+          test -f tools/jack-sulor-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/jack-sulor-test.mjs (steget 'Jack — hovarna mot marken')" >&2; exit 1; }
+          node tools/jack-sulor-test.mjs
+
+      - name: Jack — tränset ligger utanpå nosen
+        run: |
+          set -euo pipefail
+          test -f tools/jack-trans-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/jack-trans-test.mjs (steget 'Jack — tränset ligger utanpå nosen')" >&2; exit 1; }
+          node tools/jack-trans-test.mjs
+
       # Sökvägarna (#153 fix 2 / P3-5): verktygen läste repo-roten ur
       # `new URL(".", import.meta.url).pathname`, som ger PROCENTKODAD text.
       # En katalog som heter "UBRF häst" blev "UBRF%20h%C3%A4st" och varje
@@ -765,3 +810,30 @@ jobs:
           set -euo pipefail
           test -f tools/laktartest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/laktartest.mjs (steget 'Läktaren — kroppen följer golvet, ingen debuggeometri')" >&2; exit 1; }
           node tools/laktartest.mjs
+
+      # #469: fyra färdiga webbläsarprov av det spelaren ser och gör, som
+      # aldrig kördes här. Kortet med nästa steg, ryttarvyn, vad spelaren får
+      # veta när hon inte kan sitta upp, och gångvägarna genom ridhuset.
+      - name: Stegkortet — stallflödet som i Roblox
+        run: |
+          set -euo pipefail
+          test -f tools/stegkorttest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/stegkorttest.mjs (steget 'Stegkortet — stallflödet som i Roblox')" >&2; exit 1; }
+          node tools/stegkorttest.mjs
+
+      - name: Ryttarvyn — kameran som faktiskt ritas
+        run: |
+          set -euo pipefail
+          test -f tools/ryttarvytest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/ryttarvytest.mjs (steget 'Ryttarvyn — kameran som faktiskt ritas')" >&2; exit 1; }
+          node tools/ryttarvytest.mjs
+
+      - name: Låsta lägen — spelaren får alltid veta varför
+        run: |
+          set -euo pipefail
+          test -f tools/lastlagetest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/lastlagetest.mjs (steget 'Låsta lägen — spelaren får alltid veta varför')" >&2; exit 1; }
+          node tools/lastlagetest.mjs
+
+      - name: Gångvägarna — entrén, banan, läktaren och caféplanet
+        run: |
+          set -euo pipefail
+          test -f tools/gangtest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/gangtest.mjs (steget 'Gångvägarna — entrén, banan, läktaren och caféplanet')" >&2; exit 1; }
+          node tools/gangtest.mjs
