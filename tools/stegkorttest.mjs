@@ -47,11 +47,19 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
+/* Tiden OCH två ritade bildrutor. Texten på skärmen skrivs i spelloopen,
+   så en fast väntan läser förra bildens text när ritandet är långsamt
+   (#470: CI läste «Bygg egen bana» från platsen spelaren nyss lämnat). */
+const ritat = async (page, ms) => {
+  await page.waitForTimeout(ms);
+  await page.evaluate(() => new Promise(klar => requestAnimationFrame(() => requestAnimationFrame(() => klar()))));
+};
+
 async function oppna(vp = { width: 1600, height: 900 }) {
   const page = await browser.newPage({ viewport: vp });
   page.on("pageerror", e => { console.error("PAGEERROR", e.message); fel++; });
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
-  await page.waitForTimeout(600);
+  await ritat(page, 600);
   return page;
 }
 
@@ -78,7 +86,7 @@ async function vidBoxen(page, { pass = null, sprak = "sv" } = {}) {
       () => klar({ id, namn: HORSES[id].namn }))));
   }, { pass, sprak });
 }
-const vanta = page => page.waitForTimeout(250);
+const vanta = page => ritat(page, 250);
 const kort = page => page.evaluate(() => {
   const el = document.getElementById("stegkort");
   const knappar = [...el.querySelectorAll(".skV button")].map(b => ({
@@ -110,7 +118,7 @@ async function halla(page, id, ms = 500) {
     if (b) b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     return !!b;
   }, id);
-  await page.waitForTimeout(ms);
+  await ritat(page, ms);
   await page.evaluate(id => {
     const b = [...document.querySelectorAll("#stegkort .skRader button")].find(x => x.dataset.id === id);
     if (b) b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
@@ -119,8 +127,8 @@ async function halla(page, id, ms = 500) {
   return ok;
 }
 async function tangent(page, kod, ms) {
-  await page.keyboard.down(kod); await page.waitForTimeout(ms); await page.keyboard.up(kod);
-  await page.waitForTimeout(250);
+  await page.keyboard.down(kod); await (ms > 350 ? ritat(page, ms) : page.waitForTimeout(ms)); await page.keyboard.up(kod);
+  await ritat(page, 250);
 }
 /* ── A + B ───────────────────────────────────────────────────────── */
 console.log("\n── A. Startvalet vid hästen ──");
@@ -177,17 +185,17 @@ console.log("\n── C. «Rida nu» ──");
   let k = await kort(page);
   prova("R1: ett kort tryck på R är INTE «Rida nu» (hålltid 0,35 s)", k.id === "valj" && k.scen === "stallinne", `${k.id} · ${k.scen}`);
   await tangent(page, "KeyR", 550);
-  await page.waitForTimeout(300);
+  await ritat(page, 300);
   k = await kort(page);
   prova("R hållen: «Rida nu» — stallet ställer henne i ridhuset", k.scen === "ridhusinne" && k.plats === "leds", `${k.scen} · ${k.plats}`);
   const hast0 = await page.evaluate(() => [VD.hastX, VD.hastY]);
   await page.evaluate(() => { VD.px += 4; VD.py -= 3; VD.spår.push([VD.px, VD.py]); });
-  await page.waitForTimeout(400);
+  await ritat(page, 400);
   const hast1 = await page.evaluate(() => [VD.hastX, VD.hastY]);
   prova("hästen står kvar när spelaren går — hon följer inte efter (ingen ledning)",
     hast0[0] === hast1[0] && hast0[1] === hast1[1], `${hast0} → ${hast1}`);
   await page.evaluate(() => { VD.px -= 4; VD.py += 3; });
-  await page.waitForTimeout(300);
+  await ritat(page, 300);
   prova("hon är redo: «Sitt upp på …»", k.redo && k.id === "sittupp", k.id);
   prova("efter «Rida nu» säger kortet att hon väntar i ridhuset och pekar på «Sitt upp» (inget skötselsteg)",
     /väntar i ridhuset/.test(k.text) && /Sitt upp/.test(k.text) && !/rykta|hovar|sadeln|tränset|led /i.test(k.text),
@@ -199,7 +207,7 @@ console.log("\n── C. «Rida nu» ──");
   await tangent(page, "KeyE", 100);
   prova("R1: ett kort tryck på E sitter inte upp", (await page.evaluate(() => G.scen)) === "ridhusinne");
   await tangent(page, "KeyE", 550);
-  await page.waitForTimeout(300);
+  await ritat(page, 300);
   const scen = await page.evaluate(() => G.scen);
   prova("E hållen sitter upp och lektionen börjar", scen === "lektion", scen);
   await page.close();
@@ -271,7 +279,7 @@ console.log("\n── H. Touch: Rida nu och Sitt upp utan tangent (#297) ──"
   const page = await ctx.newPage();
   page.on("pageerror", e => { console.error("PAGEERROR", e.message); fel++; });
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
-  await page.waitForTimeout(600);
+  await ritat(page, 600);
   const h = await vidBoxen(page);
   await vanta(page);
   const FORBJUDET = /^(handling:|tack:|rad:sadla|rad:transa|leda$|start:sjalv)/;
@@ -290,7 +298,7 @@ console.log("\n── H. Touch: Rida nu och Sitt upp utan tangent (#297) ──"
     }, id);
     if (!ruta) return null;
     await page.touchscreen.tap(ruta.x, ruta.y);
-    await page.waitForTimeout(700);
+    await ritat(page, 700);
     return ruta;
   };
   const r1 = await tryck("start:rida_nu");
@@ -334,11 +342,11 @@ async function medProfil(profil, konto) {
   const page = await ctx.newPage();
   page.on("pageerror", e => { console.error("PAGEERROR", e.message); fel++; });
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
-  await page.waitForTimeout(600);
+  await ritat(page, 600);
   await page.evaluate(() => { const b = document.getElementById("bSkapHoppa"); if (b) b.click(); });
-  await page.waitForTimeout(400);
+  await ritat(page, 400);
   const knapp = await page.evaluate(() => { const b = document.getElementById("bStart"); const t = b && b.textContent.trim(); if (b) b.click(); return t; });
-  await page.waitForTimeout(900);
+  await ritat(page, 900);
   const l = await page.evaluate(() => ({
     scen: G.scen, hastId: G.hastId, dagsform: G.dagsform, betrodd: SPAR_BETRODD, pass: SPAR.pass, spelarId: SPAR.spelarId,
     forbOrord: G.forb ? Object.keys(G.forb.gjorda).length === 0 && Object.keys(G.forb.klara).length === 0 : null,
