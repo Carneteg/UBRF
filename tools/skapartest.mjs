@@ -243,6 +243,9 @@ for (const [sprak, reserv] of [["en", "The rider"], ["sv", "Ryttaren"]]) {
     ut.skickat = (kropp("signup") || { data: {} }).data.namn;
     ut.rad = ((kropp("/ryttare") || [])[0] || {}).namn;
     ut.besked = synkInfoText();
+    window.SPRAKET = sprak === "en" ? "sv" : "en";
+    ut.byte = synkInfoText();
+    window.SPRAKET = sprak;
     synkSparaSession(null); SYNK.status = "ute";
     visaSkaparen("meny");
     ut.andra = $("skapNamnFalt").value;
@@ -259,6 +262,8 @@ for (const [sprak, reserv] of [["en", "The rider"], ["sv", "Ryttaren"]]) {
   prova(`${sprak}: skaparens fält, figuren och kontot visar «${reserv}»`,
     r.andra === reserv && r.figur === reserv && r.konto === reserv, [r.andra, r.figur, r.konto].join(" · "));
   prova(`${sprak}: beskedet efter registreringen visar «${reserv}»`, r.besked.includes(reserv), r.besked);
+  prova(`${sprak}: beskedet följer med ett språkbyte`,
+    r.byte === (sprak === "en" ? "Inloggad som Ryttaren." : "Logged in as The rider."), r.byte);
   prova(`${sprak}: sparfilen och kontot bär «Ryttaren»`,
     [r.sparat, r.skickat, r.rad, r.igen].every(n => n === "Ryttaren"), [r.sparat, r.skickat, r.rad, r.igen].join(" · "));
   prova(`${sprak}: ett eget namn är oförändrat`, r.eget.every(n => n === "Vera"), r.eget.join(" · "));

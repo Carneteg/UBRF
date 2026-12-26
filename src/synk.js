@@ -86,7 +86,10 @@ function sprSynk(nyckel,sv,...args){
 function synkBesked(nyckel,sv,...args){ return {k:nyckel,sv,a:args}; }
 function synkInfoText(){
   const i=SYNK.info;
-  return i&&typeof i==="object"?sprSynk(i.k,i.sv,...i.a):(i||"");
+  /* Reservnamnet översätts också först här, så att det följer med ett
+     språkbyte (#475). */
+  const visa=a=>typeof jagFaltNamn==="function"?jagFaltNamn(a):a;
+  return i&&typeof i==="object"?sprSynk(i.k,i.sv,...i.a.map(visa)):(i||"");
 }
 
 /* ── Konto ────────────────────────────────────────────────────────
@@ -107,8 +110,7 @@ async function synkRegistrera(namn,epost,losen){
     }
     synkSparaSession(d); SYNK.status="inne";
     await synkTryck();                    // första raden fylls med det man redan har
-    const visa=typeof jagFaltNamn==="function"?jagFaltNamn(namn):namn;
-    SYNK.info=synkBesked("konto.inloggad_som","Inloggad som "+visa+".",visa);
+    SYNK.info=synkBesked("konto.inloggad_som","Inloggad som "+namn+".",namn);
     return true;
   }catch(e){ SYNK.status="fel"; SYNK.info=synkBesked("konto.ingen_kontakt","Ingen kontakt med servern."); return false; }
 }
