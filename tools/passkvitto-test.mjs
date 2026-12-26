@@ -33,6 +33,16 @@ try {
     assert.equal(await page.locator("#efterPass").isVisible(),false);
     await page.locator("#passDetaljer summary").click({timeout:5000});
     assert.equal(await page.locator("#efterPass").isVisible(),true);
+    /* Raden och innehållet står på spelarens språk (#473). */
+    assert.equal(await page.locator("#passDetaljer summary").innerText(),fel?"Ride details":"Mer om passet");
+    assert.equal(await page.locator("#passDetaljer>div").getAttribute("lang"),fel?"en":"sv");
+    assert.match(await page.locator("#efterPass").innerText(),fel?/ today/i:/ idag/i);
+    if(fel)assert.doesNotMatch(await page.locator("#efterPass").innerText(),/[åäö]/i);
+    const gang=await page.evaluate(()=>[0,1,2].map(n=>{PASS.hamtningar=n;const d=document.createElement("div");
+      d.innerHTML=efterPassHTML();return d.innerText||d.textContent;}));
+    const ental=fel?/bring the horse back once/:/En gång fick du hämta hem hästen/;
+    assert.deepEqual(gang.map(x=>ental.test(x)),[false,true,false]);
+    assert.match(gang[2],fel?/2 times you had to/:/2 gånger fick du/);
     assert.match(await page.locator("#nastaPass").innerText(),fel?/Practice start and halt/:/Träna start och halt/);
     const kvitto=await page.evaluate(()=>({
       pass:SPAR.pass, sparat:G.passRes.sparat,

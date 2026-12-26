@@ -38,7 +38,7 @@ Sprak.text = {
 		en = "Mount",
 	},
 	["interaktion.anvand"] = {
-		sv = "Anvand",
+		sv = "Använd",
 		en = "Use",
 	},
 	["interaktion.hall_inne"] = {
@@ -1004,6 +1004,10 @@ Sprak.text = {
 	["efter.hamtningar"] = {
 		sv = "%s gånger fick du hämta hem hästen",
 		en = "%s times you had to bring the horse back",
+	},
+	["efter.hamtning_en"] = {
+		sv = "En gång fick du hämta hem hästen",
+		en = "You had to bring the horse back once",
 	},
 	["efter.utanfor"] = {
 		sv = ", och %s sekunder red du utanför tempobandet",
@@ -2523,7 +2527,7 @@ Sprak.text = {
 	},
 	["hud.ritt_detaljer"] = {
 		sv = "Mer om passet",
-		en = "Ride details (in Swedish)",
+		en = "Ride details",
 	},
 	["eftervard.delad_klar"] = {
 		sv = "Du hjälpte till. Stallet tar hand om resten.",
