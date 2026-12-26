@@ -414,6 +414,33 @@ jobs:
           test -f tools/jack-trans-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/jack-trans-test.mjs (steget 'Jack — tränset ligger utanpå nosen')" >&2; exit 1; }
           node tools/jack-trans-test.mjs
 
+      # Fyra färdiga prov som bara kördes för hand. Webbpaketet får inte
+      # innehålla foton eller okända filer, Roblox-hästens modell ska komma
+      # fram hel i placen, och ridhusets A-gavel följer sin källa.
+      - name: Webbpaketet — bara spelsidan, bara kända filer
+        run: |
+          set -euo pipefail
+          test -f tools/testa-webbpaket.py || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/testa-webbpaket.py (steget 'Webbpaketet — bara spelsidan, bara kända filer')" >&2; exit 1; }
+          python3 tools/testa-webbpaket.py
+
+      - name: Modellimporten — en Roblox-modell bärs in hel
+        run: |
+          set -euo pipefail
+          test -f tools/testa-modellimport.py || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/testa-modellimport.py (steget 'Modellimporten — en Roblox-modell bärs in hel')" >&2; exit 1; }
+          python3 tools/testa-modellimport.py
+
+      - name: Hästmodellen — inkopplad och hel i placen
+        run: |
+          set -euo pipefail
+          test -f tools/kolla-hastmodell.py || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/kolla-hastmodell.py (steget 'Hästmodellen — inkopplad och hel i placen')" >&2; exit 1; }
+          python3 tools/kolla-hastmodell.py
+
+      - name: Ridhusets A-gavel — öppningar och speglar följer källan
+        run: |
+          set -euo pipefail
+          test -f tools/interior-a-gavel-guard.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/interior-a-gavel-guard.mjs (steget 'Ridhusets A-gavel — öppningar och speglar följer källan')" >&2; exit 1; }
+          node tools/interior-a-gavel-guard.mjs
+
       # Sökvägarna (#153 fix 2 / P3-5): verktygen läste repo-roten ur
       # `new URL(".", import.meta.url).pathname`, som ger PROCENTKODAD text.
       # En katalog som heter "UBRF häst" blev "UBRF%20h%C3%A4st" och varje

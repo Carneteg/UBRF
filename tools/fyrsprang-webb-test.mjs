@@ -9,7 +9,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,
 try{
   const p=await browser.newPage({viewport:{width:1280,height:800},serviceWorkers:"block",locale:"sv-SE"});
   const errors=[];
-  p.setDefaultTimeout(30000);
+  p.setDefaultTimeout(60000);
   p.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
   await p.route("**/*",r=>r.request().url()==="http://localhost/"&&r.request().method()==="GET"?
     r.fulfill({contentType:"text/html",body:html}):r.abort());

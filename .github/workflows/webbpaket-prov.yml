@@ -6,6 +6,9 @@ name: Webbpaket — passkvitto och spelresa
 #     webbläsaren vägrar spara (då ska varningen synas, inte "sparat").
 #   - tools/spelresa-webbpaket.mjs: sitt upp, skritt, halt och sitt av med
 #     tangentbord och pekskärm, genom gränssnittet.
+#   - tools/webb-ytor-test.mjs: de 14 ritade ytorna och teorisalens planscher.
+#   - tools/fyrsprang-webb-test.mjs: fyrsprång på stora banan, båda varven.
+#   - tools/egen-ridvag-test.mjs: rita och rid en egen väg, även med --pek.
 # Inget steg är villkorat: saknas ett prov eller paketet faller jobbet.
 # Referensmedia behövs inte (webbpaketet får inte innehålla foton) och
 # hämtas därför inte. Inga hemligheter, ingen publicering.
@@ -53,3 +56,23 @@ jobs:
           set -euo pipefail
           test -f tools/spelresa-webbpaket.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/spelresa-webbpaket.mjs" >&2; exit 1; }
           node tools/spelresa-webbpaket.mjs dist/webb/index.html
+      - name: Ritade ytor i webbpaketet
+        run: |
+          set -euo pipefail
+          test -f tools/webb-ytor-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/webb-ytor-test.mjs" >&2; exit 1; }
+          node tools/webb-ytor-test.mjs dist/webb/index.html
+      - name: Fyrsprång på stora banan i webbpaketet
+        run: |
+          set -euo pipefail
+          test -f tools/fyrsprang-webb-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/fyrsprang-webb-test.mjs" >&2; exit 1; }
+          node tools/fyrsprang-webb-test.mjs dist/webb/index.html
+      - name: Egen ridväg i webbpaketet — tangentbord och mus
+        run: |
+          set -euo pipefail
+          test -f tools/egen-ridvag-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/egen-ridvag-test.mjs" >&2; exit 1; }
+          node tools/egen-ridvag-test.mjs dist/webb/index.html
+      - name: Egen ridväg i webbpaketet — pekskärm i iPad-storlek
+        run: |
+          set -euo pipefail
+          test -f tools/egen-ridvag-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/egen-ridvag-test.mjs" >&2; exit 1; }
+          node tools/egen-ridvag-test.mjs dist/webb/index.html --pek
