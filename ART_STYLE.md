@@ -131,9 +131,18 @@ Spelarens egen figur omfattas inte.
 Grundläget är **dag** som i dag. Varmt inomhus och kallare utomhus är
 stilens signatur:
 
-- **Inomhus (stall, sadelkammare, ridhus):** varmt ljus från de lampor som finns
+- **Inomhus i stallet (även sadelkammaren):** varmt ljus från de lampor som finns
   på riktigt, med mjuka skuggor. Väggarnas lyktor och taklampor syns som
   ljuskällor och lyser upp sin närmaste omgivning.
+  **Tobias beslut 2026-12-26: varm stämning styr stallets ljus.** Lampornas färg
+  och styrka får vara varmare än i verkligheten. Det är ett medvetet undantag
+  från regeln att verkligheten är facit, och det går före anmärkningen om
+  «starkt varmt takljus» i `docs/PLAN-STRIDEWAY-KLASS.md`. Undantaget gäller bara
+  ljusets färg och styrka i stallet. Vilka lampor som finns, var de sitter och
+  hur de ser ut följer fortfarande referenserna. Ytornas egna färger ändras inte,
+  och hästar, skyltar och golv ska gå att urskilja tydligt.
+- **Ridhuset** följer referenserna: diffust ljus från fönstren, utan stallets
+  varma undantag.
 - **Utomhus:** svalt, klart ljus med lätt dis på avstånd. Träd och berg bleknar
   mot horisonten. Solens skuggor är tydliga men inte svarta.
 - **Kontrasten** mellan varmt inne och svalt ute ska synas i dörröppningar och
@@ -144,7 +153,7 @@ från UBRF:
 
 | Inställning | Startvärde | Varför |
 |---|---|---|
-| `Lighting.Technology` | `Future` | lampor kastar skuggor och lyser upp rummet |
+| Ljusläge | `Future` eller Studios nuvarande motsvarighet | lampor kastar skuggor och lyser upp rummet |
 | `Lighting.EnvironmentDiffuseScale` / `EnvironmentSpecularScale` | 1 / 1 | ytor tar färg och glans från himlen |
 | `Lighting.ShadowSoftness` | 0,2 | tydliga men mjuka kanter |
 | `Atmosphere.Density` / `Haze` | 0,30 / 1,0 | dis på avstånd, nära bild orörd |
@@ -153,6 +162,10 @@ från UBRF:
 | `BloomEffect.Intensity` / `Threshold` | 0,4 / 1,8 | lyktor glöder, himlen gör det inte |
 | `SunRaysEffect.Intensity` | 0,03 | knappt synligt, bara i motljus |
 | Lyktor (`PointLight`/`SpotLight`) | varmvit, `Shadows = true` på de som syns | varmt inomhusljus |
+
+Ljusläget kan inte sättas från ett skript under körning. Det ställs in i Studio
+och sparas i platsfilen. Vilken inställning som gäller i den Studio-version som
+används bekräftas när ljuset byggs.
 
 Webben har en egen WebGL-motor (`src/gl.js`) med sol, omgivningsljus, dimma och
 plana skuggor, men inga skuggande punktljus. Samma avsikt nås där med:
