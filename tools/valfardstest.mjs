@@ -108,6 +108,28 @@ console.log("\n── Schema viker sig, skadan gör det inte ──");
     d.skadadPool.length === 0, `pool [${d.skadadPool.join(", ")}]`);
 }
 
+/* ── 1b. BESKEDET «INGEN HÄST» PÅ SPELARENS SPRÅK ──────────────── */
+console.log("\n── Beskedet när ingen häst är i tjänst ──");
+for (const [sprak, ska, inte] of [
+  ["en", ["No horse for you today", "a scab in her left mouth corner", "sessions left: 2", "Back to the stable"], /[åäö]/i],
+  ["sv", ["Ingen häst för dig i dag", "sårskorpa i vänstra mungipan", "2 pass kvar", "Tillbaka till stallet"], /No horse|resting/]]) {
+  const t = await ev(sprak => {
+    const fore = window.SPRAKET; window.SPRAKET = sprak;
+    SPAR = nyProfil(); SPAR.grupp = "ledlektion"; SPAR.pass = 3; G.tavling = null; G.hastId = null; G.seed = 1;
+    const skada = { namn: "sårskorpa i vänstra mungipan", passKvar: 2, vad: "mun" };
+    SPAR.fortroende.toblerone = { rang: .5, pass: 4, skada: { ...skada } };
+    SPAR.fortroende.lydia = { rang: .5, pass: 4, skada: { ...skada } };
+    visaTilldelning();
+    const k = document.getElementById("bIngenHastOk");
+    const ut = { hast: G.hastId, text: k ? k.closest(".btnrow").parentElement.textContent : "" };
+    overlay(false); window.SPRAKET = fore; return ut;
+  }, sprak);
+  const utanNamn = t.text.replace(/Bränntomts/g, "");
+  prova(`${sprak}: hela beskedet står på spelarens språk, och ingen häst delas ut`,
+    t.hast === null && ska.every(x => t.text.includes(x)) && !inte.test(utanNamn),
+    ska.filter(x => !t.text.includes(x)).join(" | ") || (utanNamn.match(inte) || ["inget på fel språk"])[0]);
+}
+
 /* ── 2. TILLDELNINGEN SJÄLV ────────────────────────────────────── */
 console.log("\n── Ridläraren tilldelar inte en häst som vilar ──");
 {

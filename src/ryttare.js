@@ -121,7 +121,7 @@ function dagensHandelser(){
     if(!ut[id]) ut[id]={typ:"veterinar", text:"veterinärbesök — vaccination och tandkoll"}; }
   for(const id of alla){ const m=hastminne(id);
     if(m.skada&&m.skada.passKvar>0)
-      ut[id]={typ:"skada", skada:{namn:m.skada.namn, passKvar:m.skada.passKvar},
+      ut[id]={typ:"skada", skada:{namn:m.skada.namn, passKvar:m.skada.passKvar, vad:m.skada.vad},
         text:`vila — ${m.skada.namn} (${m.skada.passKvar} pass kvar)`}; }
   return ut;
 }

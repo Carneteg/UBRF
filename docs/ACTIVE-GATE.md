@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · «Ingen häst för dig i dag» på spelarens språk (#484)
+
+Beskedet från ridläraren när alla hästar på spelarens nivå vilar var bara på svenska, och det bad spelaren sköta om hästarna fast manuell skötsel är borttagen. Nu läser det språkkanonen, och listan delar text med schemat. Regeln är oförändrad: en vilande häst delas aldrig ut. Roblox har ingen sådan skärm. `sprakgrind` prövar texten och `valfardstest` regeln. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · Reservnamnet på spelarens språk i namnfälten (#475)
 
 En engelsk spelare utan eget namn såg «Ryttaren» när hon ändrade sin ryttare och när hon skapade konto. Nu visar skaparens fält, namnet under figuren, kontorutans fält och beskedet efter registreringen «The rider». Sparfilen och kontot bär fortfarande «Ryttaren», och ett eget namn är oförändrat. Bara webben: Roblox har varken namnfält eller kontoruta. `skapartest` och `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och en riktig registrering mot servern. `JEV_DECISION: JEV_NOT_NEEDED`.
