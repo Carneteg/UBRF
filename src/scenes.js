@@ -66,21 +66,20 @@ function visaMeny(){
    Skälen hämtas ur `dagensHandelser()` — samma källa som schemat i
    `sysslor.js` — så att inget hittas på här. */
 function visaIngenHastIdag(){
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   const hand=(typeof dagensHandelser==="function")?dagensHandelser():{};
   const rader=Object.entries(hand)
-    .map(([id,e])=>`<li><b style="color:var(--ink)">${HORSES[id]?HORSES[id].namn:id}</b> — ${e.text}</li>`);
+    .map(([id,e])=>`<li><b style="color:var(--ink)">${HORSES[id]?HORSES[id].namn:id}</b> — ${handelseText(e)}</li>`);
   overlay(true,`
-  <span class="lbl">Ridläraren fördelar hästarna</span>
-  <h1 style="margin-top:8px">Ingen häst för dig i dag</h1>
-  <p style="font-size:15px;margin-top:4px">”Jag har ingen häst på din nivå som är i tjänst i dag.
-  Vi rider inte en häst som vilar — då blir vilan längre. Kom tillbaka nästa dag, så ser vi.”</p>
+  <span class="lbl">${S("tilldel.lbl","Ridläraren fördelar hästarna")}</span>
+  <h1 style="margin-top:8px">${S("tilldel.ingen_rubrik","Ingen häst för dig i dag")}</h1>
+  <p style="font-size:15px;margin-top:4px">”${S("tilldel.ingen_text","Jag har ingen häst på din nivå som är i tjänst i dag. Vi rider inte en häst som vilar — då blir vilan längre. Kom tillbaka nästa dag, så ser vi.")}”</p>
   ${rader.length?`<div class="note" style="font-size:13px">
-    <b class="lbl" style="display:block;margin-bottom:4px;color:var(--gold-2)">Går ej i dag</b>
+    <b class="lbl" style="display:block;margin-bottom:4px;color:var(--gold-2)">${S("schema.gar_ej","Går ej i dag")}</b>
     <ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">${rader.join("")}</ul></div>`:""}
-  <p class="dim" style="font-size:13px">Skador läker på vila, ett pass i taget. Du kan fortfarande
-  gå ut i stallet och sköta om hästarna — det räknas.</p>
+  <p class="dim" style="font-size:13px">${S("tilldel.ingen_fot","Skador läker på vila, ett pass i taget. Du kan fortfarande gå runt i stallet och titta till hästarna.")}</p>
   <div class="btnrow">
-    <button class="btn" id="bIngenHastOk">Tillbaka till stallet</button>
+    <button class="btn" id="bIngenHastOk">${S("schema.tillbaka","Tillbaka till stallet")}</button>
   </div>`);
   const k=document.getElementById("bIngenHastOk");
   if(k)k.onclick=()=>overlay(false);

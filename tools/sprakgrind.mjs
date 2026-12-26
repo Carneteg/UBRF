@@ -677,7 +677,7 @@ for (const [n, [a, sv, kodDel]] of Object.entries(hbSv))
 
 /* 23. Whiteboarden: dagens schema (#385). Svenskan är den gamla texten;
        vyn läser nyckeln och ingen svensk rad står kvar utanför den. */
-const schKod = sysKod.slice(sysKod.indexOf("function visaSchema"));
+const schKod = sysKod.slice(sysKod.indexOf("function handelseText"));
 const schSv = {
   "schema.lbl": [[], "Whiteboarden i servicedelen · dagens schema"],
   "schema.sol": [[], "Sol"], "schema.mulet": [[], "Mulet"], "schema.regn": [[], "Regn"],
@@ -858,6 +858,22 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   saga(!/>(Rid nu|Till stallet|Gå runt på UBRF|Tävlingsdag|Träningsboken)</.test(mKod),
     "ingen knapptext i menyn står kvar utanför nyckeln");
   saga(mKod.includes("<h1>Ridskolan</h1>"), "spelets namn «Ridskolan» står oöversatt i menyn");
+}
+
+/* 26b. «Ingen häst för dig i dag». Skärmen läser nycklarna, listan delar text
+        med schemat, och ingen text ber om skötsel som togs bort 2026-10-04. */
+{
+  const scKod = fs.readFileSync(path.join(ROT, "src/scenes.js"), "utf8");
+  const iKod = scKod.slice(scKod.indexOf("function visaIngenHastIdag"), scKod.indexOf("function visaTilldelning"));
+  for (const n of ["tilldel.lbl", "tilldel.ingen_rubrik", "tilldel.ingen_text", "tilldel.ingen_fot", "schema.gar_ej", "schema.tillbaka"])
+    saga(W.SPRAK[n] && W.sprakText(n, "en") !== W.sprakText(n, "sv") && iKod.includes(`"${n}"`),
+      `${n}: finns på båda språken och läses av «Ingen häst för dig i dag»`);
+  saga(iKod.includes("handelseText(e)") && !/\$\{e\.text\}/.test(iKod), "varför hästarna vilar står på spelarens språk");
+  saga(/VISITFYND_EN\[/.test(sysKod.slice(sysKod.indexOf("function handelseText"), sysKod.indexOf("function visaSchema"))),
+    "ett sparat fynd skrivs med katalogens engelska text för en engelsk spelare");
+  saga(!/>\s*[^<$\s]*[åäöÅÄÖ][^<$]*</.test(iKod.replace(/\$\{S\([^\n]*?\)\}/g, "")), "ingen svensk text står kvar utanför nycklarna");
+  saga(!/sköta/.test(W.sprakText("tilldel.ingen_fot", "sv")) && !/groom|care for/.test(W.sprakText("tilldel.ingen_fot", "en")),
+    "beskedet ber inte om manuell skötsel");
 }
 
 /* 27. Tävlingsvalet från menyn. Svenskan är skärmens gamla text, engelskan

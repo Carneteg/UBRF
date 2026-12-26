@@ -50,6 +50,22 @@ function visaHastbyte(){
 /* Texten går genom språkkanonen (schema.*, #385); svenskan är den gamla
    texten och står kvar som reserv. Skadans namn kommer ur hästminnet
    och visas som det sparades. */
+/* Varför en häst inte går i dag, på spelarens språk. Delas av schemat och
+   ridlärarens besked «Ingen häst för dig i dag» (scenes.js). */
+function handelseText(e){
+  const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
+  /* Skadans namn sparas på svenska. Fyndets id (`vad`) ger den engelska
+     texten; äldre sparade skador utan id visas som de sparades. */
+  const skada=k=>{
+    const en=typeof window!=="undefined"&&window.SPRAKET==="en"&&k.vad
+      &&typeof VISITFYND_EN!=="undefined"&&VISITFYND_EN[k.vad];
+    return en?en.replace(/\.$/,"").replace(/^./,c=>c.toLowerCase()):k.namn;
+  };
+  return e.typ==="hovslagare"?S("schema.hovslagare",e.text)
+    :e.typ==="veterinar"?S("schema.veterinar",e.text)
+    :e.typ==="skada"&&e.skada?S("schema.skada",e.text,skada(e.skada),e.skada.passKvar)
+    :e.text;
+}
 function visaSchema(){
   const S=(n,sv,...a)=>typeof tSpr==="function"?tSpr(n,...a):sv;
   const v=G.vader||{typ:"sol",temp:12,tacke:false};
@@ -60,10 +76,6 @@ function visaSchema(){
   const rad=(klar,txt)=>`<li style="display:flex;gap:10px;align-items:baseline">
     <span class="${klar?'grn':'dim'}" style="font-family:'IBM Plex Mono',monospace">${klar?"✓":"○"}</span>
     <span class="${klar?'':'dim'}">${txt}</span></li>`;
-  const handelse=e=>e.typ==="hovslagare"?S("schema.hovslagare",e.text)
-    :e.typ==="veterinar"?S("schema.veterinar",e.text)
-    :e.typ==="skada"&&e.skada?S("schema.skada",e.text,e.skada.namn,e.skada.passKvar)
-    :e.text;
   overlay(true,`
   <span class="lbl">${S("schema.lbl","Whiteboarden i servicedelen · dagens schema")}</span>
   <h1 style="margin-top:8px">${vtxt}</h1>
@@ -77,7 +89,7 @@ function visaSchema(){
   ${(()=>{
     const hand=(typeof dagensHandelser==="function")?dagensHandelser():{};
     const rader=Object.entries(hand)
-      .map(([id,e])=>`<li><b style="color:var(--ink)">${HORSES[id]?HORSES[id].namn:id}</b> — ${handelse(e)}</li>`);
+      .map(([id,e])=>`<li><b style="color:var(--ink)">${HORSES[id]?HORSES[id].namn:id}</b> — ${handelseText(e)}</li>`);
     return rader.length?`<div class="note" style="font-size:13px">
       <b class="lbl" style="display:block;margin-bottom:4px;color:var(--gold-2)">${S("schema.gar_ej","Går ej i dag")}</b>
       <ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">${rader.join("")}</ul></div>`:"";

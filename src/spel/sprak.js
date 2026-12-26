@@ -396,6 +396,10 @@ const SPRAK = {
   "tilldel.rehab": { sv: "%s är åter i tjänst efter sin skada. Första passet rids försiktigt — bara skritt och trav, säger ridläraren.", en: "%s is back in work after an injury. The first session is ridden carefully — only walk and trot, says the instructor." },
   "tilldel.trott": { sv: "%s gick lektion alldeles nyss och är inte utvilad — det kommer märkas på dagsformen.", en: "%s was in a lesson just now and isn't rested — it will show in today's form." },
   "tilldel.regel": { sv: "Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.", en: "You don't choose your horse at a riding school. The instructor assigns them — getting to ride a better horse is the reward. Next time you play you'll get a different one." },
+  /* Väntläget när alla hästar på spelarens nivå vilar. */
+  "tilldel.ingen_rubrik": { sv: "Ingen häst för dig i dag", en: "No horse for you today" },
+  "tilldel.ingen_text": { sv: "Jag har ingen häst på din nivå som är i tjänst i dag. Vi rider inte en häst som vilar — då blir vilan längre. Kom tillbaka nästa dag, så ser vi.", en: "I don't have a horse at your level that can work today. We don't ride a horse that's resting — that only makes the rest longer. Come back another day and we'll see." },
+  "tilldel.ingen_fot": { sv: "Skador läker på vila, ett pass i taget. Du kan fortfarande gå runt i stallet och titta till hästarna.", en: "Injuries heal with rest, one session at a time. You can still walk around the stable and look in on the horses." },
   "tilldel.annan": { sv: "Fråga om en annan häst", en: "Ask for a different horse" },
   "tilldel.nej": { sv: "Nej. Du rider den du fått. Så fungerar det här.", en: "No. You ride the one you've been given. That's how it works here." },
   "tavres.prot_dressyr": { sv: "Protokoll — betyg per moment (0–10)", en: "Score sheet — marks per movement (0–10)" },

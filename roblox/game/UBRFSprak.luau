@@ -1213,6 +1213,18 @@ Sprak.text = {
 		sv = "Du väljer inte häst på en ridskola. Ridläraren tilldelar — att få rida en bättre häst är belöningen. Nästa gång du spelar får du en annan.",
 		en = "You don't choose your horse at a riding school. The instructor assigns them — getting to ride a better horse is the reward. Next time you play you'll get a different one.",
 	},
+	["tilldel.ingen_rubrik"] = {
+		sv = "Ingen häst för dig i dag",
+		en = "No horse for you today",
+	},
+	["tilldel.ingen_text"] = {
+		sv = "Jag har ingen häst på din nivå som är i tjänst i dag. Vi rider inte en häst som vilar — då blir vilan längre. Kom tillbaka nästa dag, så ser vi.",
+		en = "I don't have a horse at your level that can work today. We don't ride a horse that's resting — that only makes the rest longer. Come back another day and we'll see.",
+	},
+	["tilldel.ingen_fot"] = {
+		sv = "Skador läker på vila, ett pass i taget. Du kan fortfarande gå runt i stallet och titta till hästarna.",
+		en = "Injuries heal with rest, one session at a time. You can still walk around the stable and look in on the horses.",
+	},
 	["tilldel.annan"] = {
 		sv = "Fråga om en annan häst",
 		en = "Ask for a different horse",
