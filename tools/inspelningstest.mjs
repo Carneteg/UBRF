@@ -339,7 +339,7 @@ console.log("\n── ANALYSEN I ORD ──");
      src/larare.js — den laddas senare i sidan och finns inte alls här. */
   const a = analysVolt(ridCirkel({ sek: 20, radie: 10, fart: 3.2 }).post, 10);
   const txt = voltIOrd(a);
-  prova("raden nämner den uppmätta radien", /10\.0 m/.test(txt), txt);
+  prova("raden nämner den uppmätta radien", /10,0 m/.test(txt) && !/\d\.\d/.test(txt), txt);
   prova("och att den ligger nära målet", /nära/.test(txt), txt);
   const liten = voltIOrd(analysVolt(ridCirkel({ sek: 20, radie: 6, fart: 3.2 }).post, 10));
   prova("en tydligt mindre volt beskrivs som mindre", /mindre/.test(liten), liten);

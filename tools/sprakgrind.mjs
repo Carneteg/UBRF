@@ -296,7 +296,15 @@ const domFall = [
   domaRitt([], 181, true),
   domaRitt([], 52.34, true),
 ];
-const tillSprak = (rad, sp) => W.sprakText(rad.k, sp, ...rad.a.map(x => x && typeof x === "object" ? W.sprakText(x.k, sp) : x));
+/* Raden läses genom spelets egen domRad (#467), inte en kopia av den:
+   det är där talets decimaltecken väljs. */
+const domRadCtx = { window: {} };
+vm.createContext(domRadCtx);
+{ const tk = fs.readFileSync(path.join(ROT, "src/tavling.js"), "utf8"), a = tk.indexOf("function sprKlubb"),
+    b = tk.indexOf("function domRad"), slut = tk.indexOf("\n}\n", b) + 3;
+  domRadCtx.tSpr = (k, ...x) => W.sprakText(k, domRadCtx.window.SPRAKET, ...x);
+  vm.runInContext(tk.slice(a, slut) + "\nwindow.domRad=domRad;", domRadCtx); }
+const tillSprak = (rad, sp) => { domRadCtx.window.SPRAKET = sp; return domRadCtx.window.domRad(rad); };
 let domRaderna = 0, domOk = true, domEngelska = true;
 for (const d of domFall) {
   if (d.rader.length !== d.protokoll.length) domOk = false;
@@ -311,6 +319,9 @@ saga(domEngelska, "varje protokollrad får egen engelsk text");
 saga(tillSprak(domFall[0].rader[1], "en") === "Fence 5: first disobedience, 4 faults"
   && tillSprak(domFall[1].rader[1], "en") === "ELIMINATED — second disobedience",
   "hindrets nummer och uteslutningens skäl räknas in på engelska");
+{ const felfri = domFall[domFall.length - 1].rader[0];
+  saga(tillSprak(felfri, "sv") === "Felfritt på 52,3 sekunder." && tillSprak(felfri, "en") === "Clear in 52.3 seconds.",
+    "tiden skrivs med decimalkomma på svenska och punkt på engelska", `${tillSprak(felfri, "sv")} / ${tillSprak(felfri, "en")}`); }
 for (const n of ["dom.ute_olydnad2", "dom.ute_olydnad3", "dom.ute_avfallning", "dom.ute_hinderfel", "dom.ute_tid"])
   saga(domFall.some(d => d.rader.some(r => r.a[0] && r.a[0].k === n)), `${n} prövas av ett fall`);
 saga(tavKod.includes("map(r2=>`<li>${domRad(r2)}</li>`)") && !tavKod.includes("dom.protokoll.map(r2=>`<li>${r2}"),
