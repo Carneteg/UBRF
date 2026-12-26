@@ -50,21 +50,33 @@ await page.waitForTimeout(300);
    teleporten till ridhuset hade nollställts till 3D. */
 const TANGENT = { N: "KeyW", S: "KeyS", O: "KeyD", V: "KeyA" };
 
+/* GRÄNSEN RÄKNAS I SPELTID (#470). Spelloopen tar högst 0,05 s per bildruta,
+   så på en långsam dator går speltiden saktare än klockan. Med klocktid hann
+   figuren inte fram fast vägen var fri. Står speltiden still är det ett fel
+   i körningen, aldrig ett godkänt «hon stoppades». */
+async function speltid() {
+  const start = await page.evaluate(() => G.t), t0 = Date.now();
+  return async maxMs => {
+    const gatt = (await page.evaluate(() => G.t) - start) * 1000;
+    if (gatt < maxMs && Date.now() - t0 > 60000 + maxMs * 8) throw new Error(`spelet går för långsamt: ${Math.round(gatt)} av ${maxMs} ms speltid`);
+    return gatt < maxMs;
+  };
+}
+
 /* Ett steg: teleportera till (x,y) på nivån `z`, håll tangenterna för
    `hall` (t.ex. "S" eller "SO") tills `klar(pos)` är sant eller `maxMs`
-   gått, läs slutläget. Tidsoberoende: headless SwiftShader ger få
-   bildrutor per sekund, så sträckan mäts, inte tiden. */
+   speltid gått, läs slutläget. */
 async function ga(scen, x, y, hall, klar, maxMs, z) {
   await page.evaluate(({ scen, x, y, z }) => { gaTill(scen, { x, y, rikt: 0, z }); if (G.vy !== "2d") vaxlaVy(); }, { scen, x, y, z: z || 0 });
   await page.waitForTimeout(300);
   const keys = [...hall].map(h => TANGENT[h]);
   for (const k of keys) await page.keyboard.down(k);
-  const t0 = Date.now();
+  const kvar = await speltid();
   let p;
   do {
     await page.waitForTimeout(200);
     p = await page.evaluate(() => ({ x: +VD.px.toFixed(2), y: +VD.py.toFixed(2), z: +(VD.pz || 0).toFixed(2) }));
-  } while (!klar(p) && Date.now() - t0 < maxMs);
+  } while (!klar(p) && await kvar(maxMs));
   for (const k of keys) await page.keyboard.up(k);
   await page.waitForTimeout(150);
   return p;
@@ -138,16 +150,21 @@ prova("SPELKRAV (inte fidelity): entréhallen → spelets bänkradssteg (SPELABS
    stiger 0,8 m i flyktens mitt) stoppar den strax efter. */
 q = await gaZ("ridhusinne", (niv.cv.x0 + niv.cv.x1) / 2, niv.K.y0 + 0.5, "N", r => r.z > niv.topp - 0.02 || r.y > niv.K.y1 - 0.5, 12000, niv.bank.z1);
 prova("bänkraderna går att gå upp för till översta raden", Math.abs(q.z - niv.topp) < 0.02, `till y ${q.y}, z ${q.z} (översta raden ${niv.topp.toFixed(2)})`);
+/* Väggen vid trappans topp stoppar hela steget. Med långa bildrutor blir hon
+   därför stående upp till ett steg före den, 3 cm under caféplanet (#470).
+   Toppen är nådd inom ETT_STEG, och 8b/9b går vidare därifrån hon FAKTISKT
+   står, inte från en teleport till rätt höjd: hon måste komma upp på planet. */
+const ETT_STEG = 0.05;
 /* 8a. vänstra C-trappan: från foten vid klockväggen västerut upp till caféplanet. */
 q = await gaZ("ridhusinne", niv.cv.x1 - 0.2, ym(niv.cv), "V", r => r.z >= niv.cafe - 0.02, 20000, niv.topp);
-prova("c_trappa_v: från foten vid klockan västerut upp till caféplanet", q.z >= niv.cafe - 0.02 && q.x < niv.cv.x0 + 0.5, `till (${q.x}, ${q.y}) z ${q.z} (café ${niv.cafe.toFixed(2)})`);
+prova("c_trappa_v: från foten vid klockan västerut upp till caféplanet", q.z >= niv.cafe - ETT_STEG && q.x < niv.cv.x0 + 0.5, `till (${q.x}, ${q.y}) z ${q.z} (café ${niv.cafe.toFixed(2)})`);
 /* 8b. ... och norrut in i övre gången. */
-q = await gaZ("ridhusinne", niv.cv.x0 + 0.3, ym(niv.cv), "N", r => r.y > niv.G.y0 + 0.8, 8000, niv.cafe);
+q = await gaZ("ridhusinne", q.x, q.y, "N", r => r.y > niv.G.y0 + 0.8, 8000, q.z);
 prova("c_trappa_v → övre gången", q.y > niv.G.y0 + 0.8 && Math.abs(q.z - niv.cafe) < 0.02, `till (${q.x}, ${q.y}) z ${q.z}`);
 /* 9a. högra C-trappan: från foten österut upp. */
 q = await gaZ("ridhusinne", niv.co.x0 + 0.2, ym(niv.co), "O", r => r.z >= niv.cafe - 0.02, 20000, niv.topp);
-prova("c_trappa_o: från foten vid klockan österut upp till caféplanet", q.z >= niv.cafe - 0.02 && q.x > niv.co.x1 - 0.5, `till (${q.x}, ${q.y}) z ${q.z}`);
-q = await gaZ("ridhusinne", niv.co.x1 - 0.3, ym(niv.co), "N", r => r.y > niv.G.y0 + 0.8, 8000, niv.cafe);
+prova("c_trappa_o: från foten vid klockan österut upp till caféplanet", q.z >= niv.cafe - ETT_STEG && q.x > niv.co.x1 - 0.5, `till (${q.x}, ${q.y}) z ${q.z}`);
+q = await gaZ("ridhusinne", q.x, q.y, "N", r => r.y > niv.G.y0 + 0.8, 8000, q.z);
 prova("c_trappa_o → övre gången", q.y > niv.G.y0 + 0.8 && Math.abs(q.z - niv.cafe) < 0.02, `till (${q.x}, ${q.y}) z ${q.z}`);
 /* 9c. LÄKTARTRAPPAN VID H (PO 2026-09-04 07:54, blocker 3): hallgolvet → spelets
    läktarsteg (SPELABSTRAKTION) → gångbrädan → raderna → översta raden →
@@ -186,9 +203,9 @@ async function tapp(fx, fy, fz, tx, ty, maxMs) {
   await page.evaluate(({ fx, fy, fz }) => { slutaGa(); gaTill("ridhusinne", { x: fx, y: fy, rikt: 0, z: fz }); }, { fx, fy, fz });
   await page.waitForTimeout(300);
   const vag = await page.evaluate(({ tx, ty }) => { satMal(tx, ty); return VD.vag; }, { tx, ty });
-  const t0 = Date.now(); let p;
+  const kvar = await speltid(); let p;
   do { await page.waitForTimeout(300); p = await page.evaluate(() => ({ x: +VD.px.toFixed(2), y: +VD.py.toFixed(2), z: +(VD.pz || 0).toFixed(2), mal: !!VD.mal })); }
-  while (p.mal && Date.now() - t0 < maxMs);
+  while (p.mal && await kvar(maxMs));
   return { ...p, vag };
 }
 const viaSteg = (vag) => !!(vag && vag.some(v => v[0] >= lak.steg.x0 - 0.3 && v[0] <= lak.steg.x1 + 0.3 && v[1] >= lak.steg.y0 - 0.3 && v[1] <= lak.steg.y1 + 0.9));
