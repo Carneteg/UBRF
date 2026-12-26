@@ -7,9 +7,10 @@ skrivs inte om, de importeras. Den här filen beskriver dem; vid konflikt vinner
 
 Filen har två delar med olika genre:
 
-- **Gränssnittet** (HUD, menyer, knappar, paneler) är *färgglad, målad
-  hästspelsestetik* för mobil, enligt kitet nedan. Se det öppna beslutet i
-  [Gränssnittet — öppet beslut](#gränssnittet--öppet-beslut).
+- **Gränssnittet** (HUD, menyer, knappar, paneler) ska bli *lugnt och
+  stallnära*: platta paneler i mörkt brunt och vit fet rundad text. Kitet nedan
+  gäller tills det är ombyggt. Se
+  [Gränssnittet — beslut B](#gränssnittet--beslut-b).
 - **3D-världen** (ljus, material, miljö, hästar) är *stämningsfull, texturerad
   semirealism*: varmt ljus i stallet, kallt dis utomhus, ytor med struktur och en
   plats som ser använd ut. Se [3D-världen](#3d-världen).
@@ -76,17 +77,32 @@ underkanten är en del av uttrycket.
 - All text är fet (800–900) och vit med `--text-outline`.
 - Ikoner är runda med vit kant och skugga under.
 
-## Gränssnittet — öppet beslut
+## Gränssnittet — beslut B
 
-Kitet ovan gäller tills Tobias bestämt annat. Två vägar finns:
+**Tobias beslut 2026-12-26: B, lugnare paneler.** Gränssnittet ska smälta in i
+stallmiljön i stället för att sticka ut från den.
 
-- **A. Behåll kitet:** lila paneler, guldram och glansiga knappar. Det sticker ut
-  mot en mörkare, texturerad 3D-värld, och det kan vara en fördel.
-- **B. Lugnare gränssnitt:** platta paneler i mörkt trä- eller lädertonat brunt,
-  vit fet rundad text och få effekter. Det smälter in i stallmiljön.
+- **Paneler:** platta, i mörkt trä- eller lädertonat brunt. Ingen guldram och
+  ingen gradient, bara en tunn mörkare kant.
+- **Text:** vit, fet och rundad, med samma typsnitt som idag. Ingen lila skugga.
+- **Knappar:** samma bruna ton, något ljusare än panelen. Vid tryck mörknar
+  knappen. Ingen glans, ingen puls och ingen hård skugga under.
+- **Effekter:** få. Mätare får behålla en enkel fyllnad. Glans och partiklar
+  tas bort.
+- **Formspråket behålls:** rundade hörn, fet text och stora träffytor för iPad.
 
-Oavsett val gäller formspråket: rundat, fet text och stora träffytor för iPad.
-Gränssnittet ändras inte förrän beslutet finns, och då i båda plattformarna samtidigt.
+Startvärden `[antagande]`, trimmas mot 3D-världen när ljuset är på plats:
+
+```css
+--ui-panel:#4A2E1E;      --ui-panel-kant:#2E1C12;
+--ui-knapp:#6B4430;      --ui-knapp-tryck:#55351F;
+--ui-text:#FFFFFF;       --ui-text-dampad:#E8DCCB;
+--ui-accent:#D9A441;     /* sparsamt: aktivt val, framsteg */
+```
+
+Kitet ovan (`ui-kit-demo.html`) gäller tills det är ombyggt. Ombyggnaden görs
+i ett eget steg, på webben och i Roblox samtidigt, med kitet som första
+leverans så att resten av spelet kan importera de nya variablerna.
 
 ## 3D-världen
 
@@ -208,7 +224,7 @@ Stilen måste fungera på iPad.
 3. Lyktorna, där de finns på riktigt.
 4. Detaljer och vegetation enligt referenserna.
 5. Hästarnas päls och ljus.
-6. Gränssnittet, när beslutet är fattat.
+6. Gränssnittet enligt beslut B, med kitet först.
 
 Varje steg levereras på båda plattformarna i samma leverans, med bilder från
 samma vinkel före och efter och jämförelse mot referensfoton.
