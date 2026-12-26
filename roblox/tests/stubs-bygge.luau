@@ -516,6 +516,8 @@ local __tjanster = {
 	     UBRF-backup i den granskade placen. Hyllan ska vara TOM här av
 	     samma skäl som de två ovan. ]]
 	ServerStorage = instance("ServerStorage"),
+	--[[ Belysningen skriver egenskaper och hänger effekter i `Lighting`. ]]
+	Lighting = instance("Lighting"),
 	CollectionService = {
 		--[[ #162: HastRigg taggar hästen; utan AddTag i stubben kan riggen
 		     inte byggas i bänken och då kan dess kontrakt inte mätas. ]]

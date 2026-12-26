@@ -59,6 +59,12 @@ FORSTAPLAYABLE = BYGGE + [
     ("DorrService", "src/server/DorrService.luau"),
 ]
 
+# Belysningen (3D-stilen, steg 1): den byggda varlden, dar armaturerna star,
+# plus modulen som tander dem.
+BELYSNING = BYGGE + [
+    ("Belysning", "src/server/Belysning.luau"),
+]
+
 # Speldatan: hästdata och skötseldata genereras var för sig. UBRFSpel är den
 # tunna runtime-fasaden som fogar ihop dem innan Stallet läser kontraktet.
 SPEL = GEOMETRI + [
@@ -1028,6 +1034,8 @@ def valjBunt(spec_rel: str):
     #   namnet. ]]
     elif "boxdorr" in spec_rel:
         moduler, stubbar = FORSTAPLAYABLE, "tests/stubs-bygge.luau"
+    elif "belysning" in spec_rel:
+        moduler, stubbar = BELYSNING, "tests/stubs-bygge.luau"
     elif "forstaplayable" in spec_rel:
         moduler, stubbar = FORSTAPLAYABLE, "tests/stubs-bygge.luau"
     elif "bygge" in spec_rel:

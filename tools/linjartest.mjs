@@ -18,7 +18,8 @@
       (dimman blandas olika), så provet skiljer dem åt.
 
    Falsifiering (ska ge RÖTT): --muter-lacka (provljuset väljs utan
-   brytare), --muter-kodning (resultatet kodas inte tillbaka).
+   brytare), --muter-kodning (resultatet kodas inte tillbaka),
+   --muter-kallt-stall (stallets lampor blir kallvita).
 
    Kör: python3 tools/build.py && node tools/linjartest.mjs */
 import { chromium } from "playwright";
@@ -46,7 +47,11 @@ console.log("1  de fyra gamla förinställningarna");
      — då har standardutseendet ändrats, och det ska vara ett eget beslut. */
   const FRYST = { dag: "e96231e07ab3719d", mulet: "74db28a7aa4eaaee", regn: "9d7f12b1e94d023a", ridhus: "a609fd6597f1e4d2" };
   const ctx = {}; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROT, "src/ljus.js"), "utf8") + ";this.LJUS=LJUS;this.ljusFor=ljusFor;", ctx);
+  let ljuskalla = fs.readFileSync(path.join(ROT, "src/ljus.js"), "utf8");
+  if (arg.has("--muter-kallt-stall")) { console.log("MUTATION: stallets lampor är kallvita");
+    if (!ljuskalla.includes('solFarg:"#FFDBB4"')) { console.error("FEL  mutationen hittar inte sin rad"); process.exit(2); }
+    ljuskalla = ljuskalla.replace('solFarg:"#FFDBB4"', 'solFarg:"#F0F4FF"'); }
+  vm.runInContext(ljuskalla + ";this.LJUS=LJUS;this.ljusFor=ljusFor;", ctx);
   const nu = Object.fromEntries(Object.keys(FRYST).map(n =>
     [n, crypto.createHash("sha256").update(JSON.stringify(ctx.LJUS[n])).digest("hex").slice(0, 16)]));
   prova("dag, mulet, regn och ridhus är byte för byte oförändrade", JSON.stringify(nu) === JSON.stringify(FRYST), JSON.stringify(nu));
@@ -56,12 +61,31 @@ console.log("1  de fyra gamla förinställningarna");
     ctx.ljusFor("ute", "mulet") === ctx.LJUS.mulet && ctx.ljusFor("ute", "regn") === ctx.LJUS.regn);
   const prov = ["realUte", "realStall", "realInne"];
   prova("de tre provförinställningarna räknar linjärt, utan höjd mättnad eller exponering",
-    prov.every(n => ctx.LJUS[n] && ctx.LJUS[n].linjar === true && ctx.LJUS[n].mattnad === 1 && ctx.LJUS[n].exponering === 1),
+    prov.every(n => ctx.LJUS[n] && ctx.LJUS[n].linjar === true && ctx.LJUS[n].mattnad <= 1 && ctx.LJUS[n].mattnad >= 0.9 && ctx.LJUS[n].exponering === 1),
     prov.map(n => `${n}: mättnad ${ctx.LJUS[n] && ctx.LJUS[n].mattnad}`).join(" · "));
-  const gra = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return Math.max(r, g, b) - Math.min(r, g, b); };
-  prova("och deras återsken underifrån är grått, inte grönt (kanalspridning ≤ 14)",
-    prov.every(n => gra(ctx.LJUS[n].mark) <= 14) && gra(ctx.LJUS.dag.mark) > 40,
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const gra = h => Math.max(...rgb(h)) - Math.min(...rgb(h));
+  prova("gårdens och ridhusets återsken underifrån är grått, inte grönt (kanalspridning ≤ 14)",
+    ["realUte", "realInne"].every(n => gra(ctx.LJUS[n].mark) <= 14) && gra(ctx.LJUS.dag.mark) > 40,
     prov.map(n => `${n} ${ctx.LJUS[n].mark}`).join(" · ") + ` · dag ${ctx.LJUS.dag.mark}`);
+
+  /* 3D-STILEN, STEG 1 (ART_STYLE.md, Tobias 2026-12-26): varmt i stallet,
+     svalt med dis ute, ridhuset orört. `varm` är rött minus blått. */
+  const varm = h => rgb(h)[0] - rgb(h)[2], S = ctx.LJUS.realStall, U = ctx.LJUS.realUte;
+  prova("stallets ljus är varmt: lampor, omgivning och återsken går från rött till blått utan grönstick",
+    ["solFarg", "himmel", "mark"].every(k => { const [r, g, b] = rgb(S[k]); return r > g && g > b && r - b >= 30; }),
+    `sol ${S.solFarg} · omgivning ${S.himmel} · återsken ${S.mark}`);
+  prova("gårdens ljus är svalt: himmel, dis och sol drar mot blått",
+    varm(U.himmel) <= -15 && varm(U.dimFarg) <= -15 && varm(U.solFarg) <= 0,
+    `himmel ${U.himmel} · dis ${U.dimFarg} · sol ${U.solFarg}`);
+  prova("diset är framme innan marken tar slut 200 m bort, men lämnar närbilden orörd",
+    U.dimNara >= 30 && U.dimFjarr <= 195, `${U.dimNara}–${U.dimFjarr} m`);
+  prova("ridhusets ljus är orört av steget",
+    crypto.createHash("sha256").update(JSON.stringify(ctx.LJUS.realInne)).digest("hex").slice(0, 16) === "f8acb8bb0f160dd3");
+  /* Samma lampfärg på båda plattformarna, läst ur Roblox-källan. */
+  const bel = fs.readFileSync(path.join(ROT, "roblox/src/server/Belysning.luau"), "utf8");
+  const lampa = (bel.match(/Stallarmatur = \{[^}]*?fromRGB\((\d+), (\d+), (\d+)\)/) || []).slice(1).map(Number);
+  prova("stallets lampor har samma färg i Roblox som på webben", String(lampa) === String(rgb(S.solFarg)), `Roblox ${lampa} · webb ${rgb(S.solFarg)}`);
 }
 
 /* ── Webbläsaren ─────────────────────────────────────────────────── */

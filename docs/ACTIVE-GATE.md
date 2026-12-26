@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · Varmt ljus i stallet, svalt dis ute (#481)
+
+Steg 1 i 3D-stilen som Tobias godkände (`ART_STYLE.md` § Ordning). Webben: `realStall` har varma lampor, och `realUte` är sval med kortare dis och något tydligare sol. `realInne` (ridhuset) är oförändrad. Roblox: stallets lampor har samma färg som på webben, och `Belysning.STIL` sätter dis, färgton, glöd och solstrålar med dokumentets startvärden. Diset och färgtonen gäller hela världen i Roblox, även ridhuset. `linjartest` och nya `belysning.spec` prövar det. Status: **READY_FOR_REVIEW**. Väntar på Tobias godkännande av utseendet. Inte provat: Roblox Studio, ljusläget `Future` och bildfrekvensen på iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · Reservnamnet på spelarens språk i namnfälten (#475)
 
 En engelsk spelare utan eget namn såg «Ryttaren» när hon ändrade sin ryttare och när hon skapade konto. Nu visar skaparens fält, namnet under figuren, kontorutans fält och beskedet efter registreringen «The rider». Sparfilen och kontot bär fortfarande «Ryttaren», och ett eget namn är oförändrat. Bara webben: Roblox har varken namnfält eller kontoruta. `skapartest` och `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och en riktig registrering mot servern. `JEV_DECISION: JEV_NOT_NEEDED`.

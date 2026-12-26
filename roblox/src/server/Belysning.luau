@@ -53,10 +53,12 @@ local ANLAGGNING = "Anläggning"
 	från ren vit. ]]
 local TYPER: { [string]: any } = {
 	--[[ Stallets taklampor: 30 stycken över gångarna. Kort räckvidd, för
-		de sitter lågt (y ≈ 9,6) och ska lysa gången — inte hela huset. ]]
+		de sitter lågt (y ≈ 9,6) och ska lysa gången — inte hela huset.
+		Färgen är varm med flit (Tobias 2026-12-26, ART_STYLE.md) och SAMMA
+		som `realStall.solFarg` i src/ljus.js; tools/linjartest.mjs jämför. ]]
 	Stallarmatur = {
 		klass = "SurfaceLight",
-		farg = Color3.fromRGB(255, 244, 224),
+		farg = Color3.fromRGB(255, 219, 180),
 		brightness = 2.8,
 		range = 18,
 		angle = 150,
@@ -108,6 +110,57 @@ local TYPER: { [string]: any } = {
 	Talet är framsökt, inte valt: 112 gav en gång där allt låg på samma
 	ljusstyrka. 74 lyfter svärtan utan att äta kontrasten. ]]
 Belysning.AMBIENT = Color3.fromRGB(74, 72, 68)
+
+--[[ ══ 3D-STILENS LJUS, STEG 1 (ART_STYLE.md, Tobias 2026-12-26) ════
+
+	Svalt dis ute, något dämpade färger och glöd bara från ljuskällor.
+	Talen är dokumentets startvärden [antagande] och trimmas i Studio.
+
+	Ljusläget (`Future`) står INTE här: det kan inte sättas från ett skript
+	utan ställs in i Studio och sparas i platsfilen. ]]
+Belysning.STIL = {
+	Lighting = {
+		EnvironmentDiffuseScale = 1,
+		EnvironmentSpecularScale = 1,
+		ShadowSoftness = 0.2,
+	},
+	Effekter = {
+		Atmosphere = {
+			Density = 0.30,
+			Haze = 1.0,
+			Color = Color3.fromRGB(200, 214, 227),
+			Decay = Color3.fromRGB(147, 169, 192),
+		},
+		ColorCorrectionEffect = { Saturation = -0.05, Contrast = 0.05 },
+		BloomEffect = { Intensity = 0.4, Threshold = 1.8 },
+		SunRaysEffect = { Intensity = 0.03 },
+	},
+} :: any
+
+--[[ Sätter stilen. En effekt som redan finns i `Lighting` ställs om i
+	stället för att dubbleras: två Bloom eller två färgkorrigeringar läggs
+	ovanpå varandra och bränner ut bilden. Därför går den också att köra om. ]]
+local function satStil(): string
+	for egenskap, varde in pairs(Belysning.STIL.Lighting) do
+		(Lighting :: any)[egenskap] = varde
+	end
+	local nya, omstallda = 0, 0
+	for klass, varden in pairs(Belysning.STIL.Effekter) do
+		local effekt = Lighting:FindFirstChildOfClass(klass) :: any
+		if effekt then
+			omstallda += 1
+		else
+			effekt = Instance.new(klass)
+			effekt.Name = "UBRF" .. klass
+			nya += 1
+		end
+		for egenskap, varde in pairs(varden) do
+			effekt[egenskap] = varde
+		end
+		if effekt.Parent ~= Lighting then effekt.Parent = Lighting end
+	end
+	return ("stilen satt: %d nya effekter, %d omställda"):format(nya, omstallda)
+end
 
 local function typFor(namn: string): any?
 	for nyckel, t in pairs(TYPER) do
@@ -178,12 +231,14 @@ function Belysning.start(): string
 	local fore = Lighting.Ambient
 	Lighting.Ambient = Belysning.AMBIENT
 
+	local stil = satStil()
+
 	local rader = {}
 	for namn, antal in pairs(rakna) do table.insert(rader, ("%s %d"):format(namn, antal)) end
 	table.sort(rader)
-	local sammanfattning = ("%s · %d gamla fyllnadsljus rivna · Ambient %s -> %s (OutdoorAmbient orörd %s)"):format(
+	local sammanfattning = ("%s · %d gamla fyllnadsljus rivna · Ambient %s -> %s (OutdoorAmbient orörd %s) · %s"):format(
 		table.concat(rader, ", "), n, tostring(fore), tostring(Lighting.Ambient),
-		tostring(Lighting.OutdoorAmbient))
+		tostring(Lighting.OutdoorAmbient), stil)
 	print("[Ljus] " .. sammanfattning)
 	return sammanfattning
 end
