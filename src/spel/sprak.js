@@ -1805,7 +1805,7 @@ const SPRAK = {
   "schema.gar_ej": { sv: "Går ej i dag", en: "Not working today" },
   "schema.hovslagare": { sv: "skos om — hovslagaren är här", en: "being reshod — the farrier is here" },
   "schema.veterinar": { sv: "veterinärbesök — vaccination och tandkoll", en: "vet visit — vaccination and dental check" },
-  "schema.skada": { sv: "vila — %s (%d pass kvar)", en: "resting — %s (%d sessions left)" },
+  "schema.skada": { sv: "vila — %s (%d pass kvar)", en: "resting — %s (sessions left: %d)" },
   "schema.tillbaka": { sv: "Tillbaka till stallet", en: "Back to the stable" },
 
   /* ── Huvudmenyn på webben. Svenskan är menyns gamla text ordagrant.
@@ -1821,7 +1821,7 @@ const SPRAK = {
   "meny.sadlat": { sv: " · ridläraren har sadlat åt dig idag", en: " · the instructor has saddled up for you today" },
   /* Profilrutan i menyn (src/ryttare.js profilHTML). Svenskan är rutans
      gamla text ordagrant; engelskan skriver talen så att 1 också blir rätt. */
-  "profil.rad": { sv: " · %d pass · uppflyttning %d/%d · %d hästar du känner", en: " · sessions: %d · moving up %d/%d · horses you know: %d" },
+  "profil.rad": { sv: " · %d pass · uppflyttning %d/%d · hästar du känner: %d", en: " · sessions: %d · moving up %d/%d · horses you know: %d" },
   "profil.forsta": { sv: "Första passet väntar.", en: "Your first session awaits." },
   "profil.senast_fel": { sv: "Senast: %s — %s fel", en: "Last ride: %s — faults: %s" },
   "profil.senast_utesluten": { sv: "Senast: %s — uteslutning", en: "Last ride: %s — eliminated" },
