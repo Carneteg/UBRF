@@ -5,8 +5,18 @@ något ändras. Variablerna och komponenterna där återanvänds i hela spelet �
 skrivs inte om, de importeras. Den här filen beskriver dem; vid konflikt vinner
 `ui-kit-demo.html`.
 
-Stilgenren är *färgglad, målad hästspelsestetik* för mobil. Vi härmar genren,
-aldrig ett enskilt spels bilder, logotyper eller namn.
+Filen har två delar med olika genre:
+
+- **Gränssnittet** (HUD, menyer, knappar, paneler) är *färgglad, målad
+  hästspelsestetik* för mobil, enligt kitet nedan. Se det öppna beslutet i
+  [Gränssnittet — öppet beslut](#gränssnittet--öppet-beslut).
+- **3D-världen** (ljus, material, miljö, hästar) är *stämningsfull, texturerad
+  semirealism*: varmt ljus i stallet, kallt dis utomhus, ytor med struktur och en
+  plats som ser använd ut. Se [3D-världen](#3d-världen).
+
+Vi härmar en genre, aldrig ett enskilt spels bilder, modeller, texturer,
+logotyper eller namn. Inget material hämtas ur ett annat spel, varken som fil,
+skärmdump eller uttag ur klienten.
 
 Läs också `references/` innan något visuellt görs.
 
@@ -66,10 +76,142 @@ underkanten är en del av uttrycket.
 - All text är fet (800–900) och vit med `--text-outline`.
 - Ikoner är runda med vit kant och skugga under.
 
-## Ljus och känsla
+## Gränssnittet — öppet beslut
 
-Klar solig dag. Höga mättade färger, mjuka skuggor, ingen hård svärta.
-Naturen frodig och överdriven. Varmt, tryggt, drömskt — PEGI 3.
+Kitet ovan gäller tills Tobias bestämt annat. Två vägar finns:
+
+- **A. Behåll kitet:** lila paneler, guldram och glansiga knappar. Det sticker ut
+  mot en mörkare, texturerad 3D-värld, och det kan vara en fördel.
+- **B. Lugnare gränssnitt:** platta paneler i mörkt trä- eller lädertonat brunt,
+  vit fet rundad text och få effekter. Det smälter in i stallmiljön.
+
+Oavsett val gäller formspråket: rundat, fet text och stora träffytor för iPad.
+Gränssnittet ändras inte förrän beslutet finns, och då i båda plattformarna samtidigt.
+
+## 3D-världen
+
+Gäller Roblox och webbens 3D-scen. Spelarens egen figur omfattas inte.
+
+### Grundregler
+
+1. **Verkligheten är facit för vad som finns och var.** Stilen styr ljus,
+   material och detaljnivå. Den flyttar, lägger till eller hittar aldrig på
+   byggnader, öppningar, möbler eller rekvisita. Byggnadskorten och
+   `references/SITEPLAN.md` gäller som förut (`CLAUDE.md`).
+2. **Ljuset är det första verktyget.** Det ger störst skillnad per arbetstimme
+   och ändrar ingen geometri.
+3. **Ytor har struktur.** Trä har ådring, tegel har fogar, gatsten har mönster och
+   djup, sand har korn och spår. Släta enfärgade ytor används bara där
+   verkligheten är slät: glas, lackad metall och plast.
+4. **Platsen ser använd ut.** Detaljer som finns på UBRF i verkligheten visas,
+   till exempel hinkar, sadelbockar, grimskaft, täcken på tork, krukor och
+   lyktor. Saknas evidens: `[REFERENCE GAP]`, inte en påhittad detalj.
+5. **Ingen skakning, ingen överdriven efterbehandling.** Glöd och färgton ska
+   kännas som väder och tid på dagen, inte som ett filter.
+
+### Ljus och stämning
+
+Grundläget är **dag** som i dag. Varmt inomhus och kallare utomhus är
+stilens signatur:
+
+- **Inomhus (stall, sadelkammare, ridhus):** varmt ljus från de lampor som finns
+  på riktigt, med mjuka skuggor. Väggarnas lyktor och taklampor syns som
+  ljuskällor och lyser upp sin närmaste omgivning.
+- **Utomhus:** svalt, klart ljus med lätt dis på avstånd. Träd och berg bleknar
+  mot horisonten. Solens skuggor är tydliga men inte svarta.
+- **Kontrasten** mellan varmt inne och svalt ute ska synas i dörröppningar och
+  genom fönster.
+
+Startvärden i Roblox. De är `[antagande]` och trimmas i Studio mot referensfoton
+från UBRF:
+
+| Inställning | Startvärde | Varför |
+|---|---|---|
+| `Lighting.Technology` | `Future` | lampor kastar skuggor och lyser upp rummet |
+| `Lighting.EnvironmentDiffuseScale` / `EnvironmentSpecularScale` | 1 / 1 | ytor tar färg och glans från himlen |
+| `Lighting.ShadowSoftness` | 0,2 | tydliga men mjuka kanter |
+| `Atmosphere.Density` / `Haze` | 0,30 / 1,0 | dis på avstånd, nära bild orörd |
+| `Atmosphere.Color` / `Decay` | svalt blågrå / något mörkare blå | kall luft utomhus |
+| `ColorCorrectionEffect.Saturation` / `Contrast` | −0,05 / 0,05 | något dämpat, lite djup |
+| `BloomEffect.Intensity` / `Threshold` | 0,4 / 1,8 | lyktor glöder, himlen gör det inte |
+| `SunRaysEffect.Intensity` | 0,03 | knappt synligt, bara i motljus |
+| Lyktor (`PointLight`/`SpotLight`) | varmvit, `Shadows = true` på de som syns | varmt inomhusljus |
+
+Webben har en egen WebGL-motor (`src/gl.js`) med sol, omgivningsljus, dimma och
+plana skuggor, men inga skuggande punktljus. Samma avsikt nås där med:
+
+- en ny förinställning i `src/ljus.js` med svalare dimfärg, kortare dimavstånd
+  och något dämpad mättnad;
+- lyktor som självlysande ytor med glöd, och ett varmare omgivningsljus inne;
+- samma glödtröskel som idag (`bloomTroskel`) så att bara ljuskällor blommar.
+
+**Plattformsskillnad som kräver Tobias godkännande:** lyktors skuggor finns bara i
+Roblox. Spelarutfallet ska ändå vara detsamma: varmt, upplyst stall och svalt
+dis ute.
+
+Webbens provlägen `realUte`, `realStall` och `realInne` (`?realism=1`) ligger
+nära den här riktningen och är en naturlig startpunkt.
+
+### Material
+
+Samma uppsättning ytor på båda plattformarna, med grundfärger från
+byggnadskorten:
+
+| Yta | Struktur som ska synas |
+|---|---|
+| Trä (panel, boxar, balkar) | ådring och plankskarvar |
+| Tegel (sockel, väggar) | fogar och lätt färgvariation |
+| Gatsten och betong | mönster, fogar, slitage |
+| Ridsand och ridhusunderlag | korn och hovspår |
+| Plåt (tak) | falsar |
+| Gräs och mark | variation, inte en jämn färg |
+
+- **Roblox:** egna `MaterialVariant` (PBR: färg, normal, grovhet) för varje yta i
+  tabellen, satta på `MaterialService`. Texturerna görs själva eller licensieras
+  med dokumenterad licens i `references/` eller `assets/`.
+- **Webben:** canvastexturerna i `src/ytmaterial.js` byggs ut till samma ytor,
+  med samma grundfärger.
+- `SmoothPlastic` används bara där verkligheten är slät.
+
+### Miljön
+
+- **Vegetation:** gräs, buskar och träd med variation i färg och höjd. Årstiden
+  följer spelets väder; frost och snö bara när vädret är vinter.
+- **Rekvisita:** bara föremål som finns på UBRF enligt referenserna, placerade
+  där de står.
+- **Avstånd:** dis och förenklade former långt bort. Detaljer läggs där spelaren
+  faktiskt är.
+
+### Hästarna
+
+- Proportioner och färger efter de verkliga hästarna i hästdatan. Ingen
+  fantasipäls.
+- Pälsen har mjukt ljus och lätt glans. Skäck, tigrering och tecken syns tydligt.
+- Man och svans har volym. Hovar, ögon och mule har egen färg.
+- Ändringar i modell eller rigg följer `roblox/docs/HORSE-MODEL-SPEC.md` och får
+  inte ge hovglidning.
+
+### Prestanda
+
+Stilen måste fungera på iPad.
+
+- Högst fyra skuggande punktljus synliga samtidigt i Roblox `[antagande]`.
+  Övriga lampor lyser utan skugga.
+- Texturer högst 1024 × 1024 per yta `[antagande]`.
+- Mät bildfrekvensen på iPad i stallet och på gårdsplanen före och efter varje
+  steg. En ändring som sänker bildfrekvensen märkbart backas eller förenklas.
+
+### Ordning
+
+1. Ljuset: Roblox-inställningarna och webbens förinställning.
+2. Material: trä, tegel, gatsten och ridsand först.
+3. Lyktorna, där de finns på riktigt.
+4. Detaljer och vegetation enligt referenserna.
+5. Hästarnas päls och ljus.
+6. Gränssnittet, när beslutet är fattat.
+
+Varje steg levereras på båda plattformarna i samma leverans, med bilder från
+samma vinkel före och efter och jämförelse mot referensfoton.
 
 ## Arbetsdelning — vad som ritas hur
 
