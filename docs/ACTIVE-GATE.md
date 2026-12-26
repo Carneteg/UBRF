@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · Reservnamnet på spelarens språk i namnfälten (#475)
+
+En engelsk spelare utan eget namn såg «Ryttaren» när hon ändrade sin ryttare och när hon skapade konto. Nu visar skaparens fält, namnet under figuren, kontorutans fält och beskedet efter registreringen «The rider». Sparfilen och kontot bär fortfarande «Ryttaren», och ett eget namn är oförändrat. Bara webben: Roblox har varken namnfält eller kontoruta. `skapartest` och `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och en riktig registrering mot servern. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · Kvittot efter passet på engelska (#473)
 
 Den utfällbara raden på webben hette «Ride details (in Swedish)» fast innehållet är på engelska. Nu heter den «Ride details», och `lang` följer språket så att skärmläsare uttalar rätt. En enda hämtning skrivs i ental på båda språken. Reservordet på knappar i Roblox är rättstavat: «Använd». Roblox har ingen utfällbar rad. `passkvitto-test` och `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
