@@ -693,6 +693,8 @@ const schSv = {
   "schema.skada": [["skav under sadelgjorden", 1], "vila — skav under sadelgjorden (1 pass kvar)"],
   "schema.tillbaka": [[], "Tillbaka till stallet"],
 };
+saga(W.sprakText("schema.skada", "en", "a girth gall", 1) === "resting — a girth gall (sessions left: 1)",
+  `schema.skada: engelskan håller för ett pass (#477)`);
 for (const [n, [a, sv]] of Object.entries(schSv))
   saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
     && schKod.includes(`"${n}"`),
@@ -1392,7 +1394,7 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   ];
   for (const [h, rad] of lagen) {
     const sv = rita("sv", h), en = rita("en", h);
-    saga(sv === `GRUPP · 3 pass · uppflyttning 1/2 · 1 hästar du känner ${rad} Nollställ ryttaren | Säker? Allt raderas`,
+    saga(sv === `GRUPP · 3 pass · uppflyttning 1/2 · hästar du känner: 1 ${rad} Nollställ ryttaren | Säker? Allt raderas`,
       `profilrutan: svenskan är den gamla texten (${rad})`, sv);
     saga(!/[åäöÅÄÖ%]|\b(pass|uppflyttning|Senast|fel|snitt|uteslutning)\b|\d,\d/.test(en)
       && /sessions: 3 · moving up 1\/2 · horses you know: 1/.test(en) && /Reset rider \| Sure\?/.test(en),

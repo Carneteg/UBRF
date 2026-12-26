@@ -5531,7 +5531,7 @@ Sprak.text = {
 	},
 	["schema.skada"] = {
 		sv = "vila — %s (%d pass kvar)",
-		en = "resting — %s (%d sessions left)",
+		en = "resting — %s (sessions left: %d)",
 	},
 	["schema.tillbaka"] = {
 		sv = "Tillbaka till stallet",
@@ -5574,7 +5574,7 @@ Sprak.text = {
 		en = " · the instructor has saddled up for you today",
 	},
 	["profil.rad"] = {
-		sv = " · %d pass · uppflyttning %d/%d · %d hästar du känner",
+		sv = " · %d pass · uppflyttning %d/%d · hästar du känner: %d",
 		en = " · sessions: %d · moving up %d/%d · horses you know: %d",
 	},
 	["profil.forsta"] = {
