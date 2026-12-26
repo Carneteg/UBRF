@@ -1749,6 +1749,12 @@ const SPRAK = {
   "replay.skal.fa_punkter": { sv: "för få punkter", en: "too few points" },
   "replay.skal.rak": { sv: "ingen cirkel går att anpassa — vägen är rak", en: "no circle fits — the path is straight" },
   "replay.skal.ingen_andring": { sv: "ingen gångartsändring", en: "no change of gait" },
+  /* Roblox-panelens statusrad (ReplayController, #467). Den ritar förra
+     försöket som gula punkter; webben har en streckad linje (ovan). */
+  "replay.forsta_forsoket": { sv: "Första försöket — inget tidigare att jämföra med.", en: "First attempt — nothing earlier to compare with." },
+  "replay.forra_i_gult": { sv: "Förra försöket ligger bakom i gult.", en: "The previous attempt is behind, in yellow." },
+  "replay.forra_i_gult_aldre": { sv: "Förra försöket ligger bakom i gult. Det reds på en äldre version av övningen.",
+    en: "The previous attempt is behind, in yellow. It was ridden on an older version of the exercise." },
   "replay.ord_radie": { sv: "Din volt blev %s m i radie", en: "Your circle had a radius of %s m" },
   "replay.ord_storre": { sv: "— större än de %s m övningen ber om", en: "— larger than the %s m the exercise asks for" },
   "replay.ord_mindre": { sv: "— mindre än de %s m övningen ber om", en: "— smaller than the %s m the exercise asks for" },

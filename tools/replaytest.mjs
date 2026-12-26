@@ -33,7 +33,9 @@ const exe = process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux
 const browser = await chromium.launch({ headless: true,
   executablePath: fs.existsSync(exe) ? exe : undefined,
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+/* Språket låses: utan locale följer sidan maskinens språk, och på en
+   engelsk maskin föll tre mätningar som läser svensk text (#467). */
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: "sv-SE" });
 page.on("pageerror", e => console.log("PAGEERROR", e.message, "\n", (e.stack || "").split("\n").slice(0, 4).join("\n")));
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
 await page.waitForTimeout(900);
@@ -264,6 +266,33 @@ console.log("\n── REPLAYEN SOM SPELAREN FAKTISKT ÖPPNAR ──");
   prova("mätvärdena finns som läsbar text bredvid banan, inte bara som bild",
     txt.tabell === true && txt.siffror >= 3,
     `${txt.fel || ""} tabell ${txt.tabell} · ${txt.siffror} mätvärden`);
+
+  /* #467: ETT decimaltecken i hela panelen. Klockan och meningen om volten
+     skrev punkt bredvid en tabell med komma. */
+  const tal = async sprak => evSafe(s => {
+    const forut = window.SPRAKET; window.SPRAKET = s;
+    replaySynk();
+    const ut = { klocka: document.getElementById("replayTid").textContent,
+      text: [...new DOMParser().parseFromString(replayTextHTML(), "text/html").querySelectorAll("p,td")]
+        .map(e => e.textContent).join(" ") };
+    window.SPRAKET = forut; replaySynk();
+    return ut; }, sprak);
+  if (!stangt) {
+    const sv = await tal("sv"), en = await tal("en");
+    const punkt = /\d\.\d/, komma = /\d,\d/;
+    prova("svenska: decimalkomma i klockan, meningen och tabellen",
+      !sv.fel && komma.test(sv.klocka) && komma.test(sv.text) && !punkt.test(sv.klocka + sv.text),
+      sv.fel || `${sv.klocka} · ${sv.text.slice(0, 90)}`);
+    prova("engelska: decimalpunkt på samma ställen",
+      !en.fel && punkt.test(en.klocka) && punkt.test(en.text) && !komma.test(en.klocka + en.text),
+      en.fel || `${en.klocka} · ${en.text.slice(0, 90)}`);
+    const brutna = await evSafe(() => { const r = document.getElementById("replayRutnat"), b = r.style.gridTemplateColumns;
+      r.style.gridTemplateColumns = "1fr 150px";
+      const n = [...r.querySelectorAll("td.num")].filter(e => { const o = document.createRange(); o.selectNodeContents(e);
+        return new Set([...o.getClientRects()].map(q => Math.round(q.top))).size > 1; }).length;
+      r.style.gridTemplateColumns = b; return n; });
+    prova("talet och enheten bryts aldrig isär i en smal kolumn", brutna === 0, `${brutna} brutna`);
+  }
 
   /* Read-only genom UI:t, inte bara genom modulen. */
   const ro = stangt ? { px: 0, py: 0, rikt: 0, forsok: -1 } : await evSafe(() => {

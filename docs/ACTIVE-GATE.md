@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · «Se ritten» på spelarens språk (#467)
+
+Roblox-panelen «Se ritten» var svensk för alla och visade ibland utvecklartext om övningens version. Nu läser den webbens nycklar (`replay.*`) och byter språk medan den står uppe. Decimaltecknet följer språket: komma på svenska, punkt på engelska. Det gäller klockan på båda plattformarna, webbens mening om volten och «Felfritt på … sekunder», och hinderhöjden i Roblox egen bana. På webben bryts ett tal aldrig från sin enhet. `replaytest`, `klient-replay-sprak` och `klient-egen-bana` körs nu i CI. Mätningen och uppspelningen är oförändrade. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-25 · Varje tryck på DRIV räknas på webben (#465)
 
 Tre tryck på DRIV från halt, 0,6 s isär, gav trav på webben och galopp i Roblox. Nu är varje tryck på DRIV, W eller ↑ ett steg upp på båda, när det gått 0,6 s sedan förra hjälpen (`K.TRYCK_SPARR`, delad med BROMS, samma tal som `Config.RIDINPUT.ImpulsSparr`). Hästen går genom varje gångart. Ett tryck räknas även när skänkeln redan ligger på. Hållen skänkel är fortfarande ett steg, och DRIV tar inget steg upp medan stallet stannar hästen vid SITT AV. Roblox ridning är oförändrad; `driv-broms.spec` har fått samma prov. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.

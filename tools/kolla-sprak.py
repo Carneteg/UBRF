@@ -40,6 +40,8 @@ LOKALISERADE = [
     #[[ UI-3 (docs/P2-UGNETA-INSTRUCTION-CONTRACT.md § 5): narpanelen ritar
     #   stegkortet och bar Ugnetas dockade yta. ]]
     "roblox/src/client/Naromrade.luau",
+    #[[ #467: "Se ritten". Panelen ritade svensk text for alla. ]]
+    "roblox/src/client/ReplayController.luau",
     "roblox/src/server/DorrService.luau",
     "roblox/src/server/StallService.luau",
     #[[ Tjansterna och regelmodulerna bar spelarens NEJ sedan reviewen
