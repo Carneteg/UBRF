@@ -107,7 +107,8 @@ async function synkRegistrera(namn,epost,losen){
     }
     synkSparaSession(d); SYNK.status="inne";
     await synkTryck();                    // första raden fylls med det man redan har
-    SYNK.info=synkBesked("konto.inloggad_som","Inloggad som "+namn+".",namn);
+    const visa=typeof jagFaltNamn==="function"?jagFaltNamn(namn):namn;
+    SYNK.info=synkBesked("konto.inloggad_som","Inloggad som "+visa+".",visa);
     return true;
   }catch(e){ SYNK.status="fel"; SYNK.info=synkBesked("konto.ingen_kontakt","Ingen kontakt med servern."); return false; }
 }
@@ -253,7 +254,7 @@ function synkPanelHTML(){
       </div></div>`;
   }
   const ny=SYNK.lage!=="in";
-  const namn=(typeof jagNamn==="function")?jagNamn():"";
+  const namn=(typeof jagVisaNamn==="function")?jagVisaNamn():"";
   return `<div class="note" id="synkRuta" style="font-size:13px">
     <b class="gold">${ny?S("konto.skapa_rubrik","Skapa ett konto"):S("konto.logga_in","Logga in")}</b> ${S("konto.frivilligt","— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut.")}
     <div class="synkFalt">
@@ -293,7 +294,7 @@ function kopplaSynkPanel(){
   const ny=SYNK.lage!=="in";
 
   const kor=async()=>{
-    const namn=v("synkNamn"), epost=v("synkEpost"), losen=v("synkLosen");
+    const namn=typeof jagLasNamn==="function"?jagLasNamn(v("synkNamn")):v("synkNamn"), epost=v("synkEpost"), losen=v("synkLosen");
     const fel=synkGranska(ny,namn,epost,losen);
     SYNK.epost=epost;
     if(fel){ SYNK.status="fel"; SYNK.info=fel; om(); return; }

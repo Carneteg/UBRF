@@ -213,6 +213,58 @@ for (const [width, height] of [[1133, 670], [1180, 820], [744, 1133]]) {
   await page.close();
 }
 
+/* RESERVNAMNET I NAMNFÄLTEN (#475). Den som hoppat över skaparen heter
+   «Ryttaren» i sparfilen. Fälten visar namnet på spelarens språk, men det
+   som sparas och skickas till kontot är fortfarande reservnamnet. */
+for (const [sprak, reserv] of [["en", "The rider"], ["sv", "Ryttaren"]]) {
+  console.log(`\n── reservnamnet (${sprak}) ──`);
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+  page.on("pageerror", e => { console.error("PAGEERROR", e.message); fel++; });
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(async sprak => {
+    window.SPRAKET = sprak;
+    const $ = id => document.getElementById(id), ut = {};
+    const skriv = (id, t) => { $(id).value = t; $(id).dispatchEvent(new Event("input")); };
+    SKAP.utkast = null; visaSkaparen("meny");
+    ut.ny = $("skapNamnFalt").value;
+    $("bSkapHoppa").click();
+    ut.sparat = SPAR.jag.namn;
+    ut.konto = $("synkNamn").value;
+    /* Registreringen med en attrapp för servern: inget lämnar sidan. */
+    const riktig = window.fetch, skickat = [];
+    window.fetch = async (u, o) => { skickat.push([String(u), o && o.body]);
+      return new Response(JSON.stringify(String(u).includes("signup")
+        ? { access_token: "x", user: { id: "1", email: "a@b.se" } } : []), { status: 200 }); };
+    $("synkEpost").value = "a@b.se"; $("synkLosen").value = "hemligt";
+    await $("bSynkNy").onclick();
+    window.fetch = riktig;
+    const kropp = del => JSON.parse((skickat.find(x => x[0].includes(del)) || [0, "null"])[1]);
+    ut.skickat = (kropp("signup") || { data: {} }).data.namn;
+    ut.rad = ((kropp("/ryttare") || [])[0] || {}).namn;
+    ut.besked = synkInfoText();
+    synkSparaSession(null); SYNK.status = "ute";
+    visaSkaparen("meny");
+    ut.andra = $("skapNamnFalt").value;
+    const text = []; ritaSkapNamn({ fillText: t => text.push(t) }, SKAP.utkast, 100, 100);
+    ut.figur = text[0];
+    skriv("skapNamnFalt", ut.andra + "x"); skriv("skapNamnFalt", ut.andra);
+    $("bSkapKlar").click();
+    ut.igen = SPAR.jag.namn;
+    visaSkaparen("meny"); skriv("skapNamnFalt", "Vera"); $("bSkapKlar").click();
+    ut.eget = [SPAR.jag.namn, $("synkNamn").value];
+    return ut;
+  }, sprak);
+  prova(`${sprak}: en ny spelare ser ett tomt namnfält`, r.ny === "", r.ny);
+  prova(`${sprak}: skaparens fält, figuren och kontot visar «${reserv}»`,
+    r.andra === reserv && r.figur === reserv && r.konto === reserv, [r.andra, r.figur, r.konto].join(" · "));
+  prova(`${sprak}: beskedet efter registreringen visar «${reserv}»`, r.besked.includes(reserv), r.besked);
+  prova(`${sprak}: sparfilen och kontot bär «Ryttaren»`,
+    [r.sparat, r.skickat, r.rad, r.igen].every(n => n === "Ryttaren"), [r.sparat, r.skickat, r.rad, r.igen].join(" · "));
+  prova(`${sprak}: ett eget namn är oförändrat`, r.eget.every(n => n === "Vera"), r.eget.join(" · "));
+  await page.close();
+}
+
 console.log(fel ? `\n${fel} FEL` : "\nALLA SKAPARKONTROLLER OK");
 await browser.close(); srv.close();
 process.exit(fel ? 1 : 0);

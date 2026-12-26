@@ -169,6 +169,13 @@ function jagVisaNamn(){
   return typeof tSpr==="function"?tSpr("jag.reservnamn"):"Ryttaren";
 }
 
+/* Samma byte för namnfälten: reservnamnet visas på spelarens språk och
+   blir reservnamnet igen när fältet läses, så att «The rider» aldrig
+   sparas som ett eget namn. Ett tomt namn förblir tomt. */
+function jagFaltNamn(n){ return n==="Ryttaren"?jagVisaReserv():(n||""); }
+function jagLasNamn(n){ return n.trim()===jagVisaReserv()?"Ryttaren":n; }
+function jagVisaReserv(){ return typeof tSpr==="function"?tSpr("jag.reservnamn"):"Ryttaren"; }
+
 /* Färgerna som 3D-delarna byggs av. En enda källa, så klossläget och
    det svepta läget aldrig kan glida isär. */
 function jagFarg(){
@@ -268,7 +275,7 @@ function visaSkaparen(retur){
       <canvas id="skapDuk"></canvas>
       <div class="skapNamn">
         <input id="skapNamnFalt" maxlength="18" placeholder="${T("skapare.namn","Ditt namn")}"
-          value="${(u.namn||"").replace(/"/g,"&quot;")}">
+          value="${jagFaltNamn(u.namn).replace(/"/g,"&quot;")}">
       </div>
     </div>
     <div id="skapVal">
@@ -322,7 +329,7 @@ function kopplaSkaparen(forsta,ny){
       visaSkaparen(SKAP.retur);
     };
   const namn=document.getElementById("skapNamnFalt");
-  if(namn)namn.oninput=()=>{ SKAP.utkast.namn=namn.value; };
+  if(namn)namn.oninput=()=>{ SKAP.utkast.namn=jagLasNamn(namn.value); };
 
   /* Vägen förbi skaparen. En elva-åring som öppnar spelet ska kunna
      rida, inte fylla i ett formulär först: knappen slumpar ett utseende
@@ -520,7 +527,7 @@ function ritaSkapDuk(){
 }
 /* Namnet under figuren. */
 function ritaSkapNamn(cx,u,W,H){
-  const namn=(u.namn||"").trim();
+  const namn=jagFaltNamn(u.namn).trim();
   cx.textAlign="center"; cx.fillStyle="#E6E4DE";
   cx.font=`600 ${Math.max(12,Math.round(H*0.045))}px "IBM Plex Sans", sans-serif`;
   const reserv=typeof tSpr==="function"?tSpr("skapare.namnlos"):"Namnlös ryttare";
