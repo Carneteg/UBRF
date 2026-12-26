@@ -86,7 +86,10 @@ function sprSynk(nyckel,sv,...args){
 function synkBesked(nyckel,sv,...args){ return {k:nyckel,sv,a:args}; }
 function synkInfoText(){
   const i=SYNK.info;
-  return i&&typeof i==="object"?sprSynk(i.k,i.sv,...i.a):(i||"");
+  /* Reservnamnet översätts också först här, så att det följer med ett
+     språkbyte (#475). */
+  const visa=a=>typeof jagFaltNamn==="function"?jagFaltNamn(a):a;
+  return i&&typeof i==="object"?sprSynk(i.k,i.sv,...i.a.map(visa)):(i||"");
 }
 
 /* ── Konto ────────────────────────────────────────────────────────
@@ -253,7 +256,7 @@ function synkPanelHTML(){
       </div></div>`;
   }
   const ny=SYNK.lage!=="in";
-  const namn=(typeof jagNamn==="function")?jagNamn():"";
+  const namn=(typeof jagVisaNamn==="function")?jagVisaNamn():"";
   return `<div class="note" id="synkRuta" style="font-size:13px">
     <b class="gold">${ny?S("konto.skapa_rubrik","Skapa ett konto"):S("konto.logga_in","Logga in")}</b> ${S("konto.frivilligt","— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut.")}
     <div class="synkFalt">
@@ -293,7 +296,7 @@ function kopplaSynkPanel(){
   const ny=SYNK.lage!=="in";
 
   const kor=async()=>{
-    const namn=v("synkNamn"), epost=v("synkEpost"), losen=v("synkLosen");
+    const namn=typeof jagLasNamn==="function"?jagLasNamn(v("synkNamn")):v("synkNamn"), epost=v("synkEpost"), losen=v("synkLosen");
     const fel=synkGranska(ny,namn,epost,losen);
     SYNK.epost=epost;
     if(fel){ SYNK.status="fel"; SYNK.info=fel; om(); return; }
