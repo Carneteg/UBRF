@@ -272,7 +272,8 @@ function efterPassHTML(){
   let loftet=omd?`<p class="eLofte eRad" style="--i:${i++}">${omd}</p>`:"";
   if(L){
     const hN=`<b>${L.hamtningar}</b>`, ute=Math.round(L.tidUte);
-    let txt=eS("efter.hamtningar",`${hN} gånger fick du hämta hem hästen`,hN)
+    let txt=(L.hamtningar===1?eS("efter.hamtning_en","En gång fick du hämta hem hästen")
+        :eS("efter.hamtningar",`${hN} gånger fick du hämta hem hästen`,hN))
       +(L.tidUte>2?eS("efter.utanfor",`, och ${ute} sekunder red du utanför tempobandet`,ute):"")+".";
     if(L.nyborjare&&L.nyborjare>L.hamtningar){
       const b=`<b>${L.nyborjare}</b>`;
