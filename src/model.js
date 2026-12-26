@@ -913,6 +913,6 @@ function domaRitt(handelser,tid,lagKlass){
   }
   if(!r.utesluten&&tid>r.tillatenTid)uteslut("överskriden tillåten tid","dom.ute_tid");
   r.totalfel=r.hinderfel+r.tidsfel;
-  if(!r.utesluten&&r.totalfel===0)rad(`Felfritt på ${tid.toFixed(1)} sekunder.`,"dom.felfritt",tid.toFixed(1));
+  if(!r.utesluten&&r.totalfel===0)rad(`Felfritt på ${tid.toFixed(1).replace(".",",")} sekunder.`,"dom.felfritt",tid.toFixed(1));
   return r;
 }

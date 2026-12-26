@@ -317,7 +317,10 @@ function sprKlubb(nyckel,sv,...args){
    svenska raden står kvar som reserv. */
 function domRad(rad){
   if(!rad||!rad.k||typeof tSpr!=="function")return rad?rad.sv:"";
-  const a=(rad.a||[]).map(x=>x&&typeof x==="object"?sprKlubb(x.k,x.sv):x);
+  /* Ett tal i raden är sparat med punkt; på svenska skrivs decimalkomma. */
+  const eng=typeof window!=="undefined"&&window.SPRAKET==="en";
+  const a=(rad.a||[]).map(x=>x&&typeof x==="object"?sprKlubb(x.k,x.sv)
+    :!eng&&typeof x==="string"&&/^\d+\.\d+$/.test(x)?x.replace(".",","):x);
   return sprKlubb(rad.k,rad.sv,...a);
 }
 /* ── Klubbrummet: rosettväggen och resultatlistan ─────────────── */

@@ -66,6 +66,8 @@ SPECAR="$SPECAR ridefirst-upprepad"
 SPECAR="$SPECAR bygge-dressyrbokstaver"
 # #289 (rattningen): ringen pa mittlinjen ar ingen dressyrbokstav; K ar vastra sargens skylt.
 SPECAR="$SPECAR galopplektion-bokstaver"
+# #467: "Se ritten" pa spelarens sprak, och egna banans hinderhojd.
+SPECAR="$SPECAR klient-replay-sprak klient-egen-bana"
 # #252 DEL B: banken provar SIG SJALV forst, i bada riktningarna. En
 # require av en modul som inte ligger i bunten ska falla bygget — inte
 # bli ett tyst nil (DEL A). Faller provet bygger vi inte en enda spec.

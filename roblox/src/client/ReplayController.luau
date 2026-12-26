@@ -44,6 +44,7 @@ local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 
 local Inspelning = require(game:GetService("ReplicatedStorage").HorseCore.Inspelning)
+local Sprak = require(game:GetService("ReplicatedStorage").HorseCore.Sprak)
 
 local ReplayController = {}
 
@@ -54,6 +55,8 @@ local bana: Frame? = nil
 local markor: Frame? = nil
 local tidLabel: TextLabel? = nil
 local statusLabel: TextLabel? = nil
+local rubrikLabel: TextLabel? = nil
+local fartKnapp: TextButton? = nil
 local spelaKnapp: TextButton? = nil
 local stangKnapp: TextButton? = nil
 local rad: Frame? = nil
@@ -64,6 +67,8 @@ local post: Inspelning.Post? = nil
 local ghost: Inspelning.Post? = nil
 local tid = 0
 local fart = 1
+--[[ Är någon av de två ritterna inspelad på en äldre version av övningen? ]]
+local aldreVersion = false
 local spelar = false
 local conn: RBXScriptConnection? = nil
 local stangFn: (() -> ())? = nil
@@ -217,6 +222,23 @@ local function medLedtext(txt: string, tangent: string, pad: string): string
 	return txt
 end
 
+--[[ TEXTERNA PÅ SPELARENS SPRÅK (#467). Panelen byggs en gång och lever
+     sessionen ut, så orden sätts här — vid varje öppning och när språket
+     byts — och inte i `bygg`. Nycklarna är webbens egna (`replay.*`).
+     Spela/Pausa och Tillbaka ägs av `rita`, som ändå skriver dem om. ]]
+local function sattTexter()
+	local ru = rubrikLabel
+	if ru then ru.Text = Sprak.t("replay.din_ritt") end
+	local fk = fartKnapp
+	if fk then fk.Text = Sprak.tal(0.5, 1) .. "×" end
+	local st = statusLabel
+	if st then
+		st.Text = Sprak.t(if not ghost then "replay.forsta_forsoket"
+			elseif aldreVersion then "replay.forra_i_gult_aldre"
+			else "replay.forra_i_gult")
+	end
+end
+
 local function bygg()
 	if gui then return end
 	local g = Instance.new("ScreenGui")
@@ -242,12 +264,13 @@ local function bygg()
 	rubrik.Size = UDim2.new(1, -24, 0, 30)
 	rubrik.Position = UDim2.fromOffset(12, 8)
 	rubrik.BackgroundTransparency = 1
-	rubrik.Text = "Din ritt"
+	rubrik.Text = ""
 	rubrik.TextColor3 = FARG_TEXT
 	rubrik.TextXAlignment = Enum.TextXAlignment.Left
 	rubrik.Font = Enum.Font.GothamBold
 	rubrik.TextSize = 18
 	rubrik.Parent = panel
+	rubrikLabel = rubrik
 
 	local status = Instance.new("TextLabel")
 	status.Name = "Status"
@@ -323,13 +346,18 @@ local function bygg()
 		return x
 	end
 
-	spelaKnapp = knapp("Spela", "Spela", function() ReplayController.spelaPausa() end)
+	spelaKnapp = knapp("Spela", "", function() ReplayController.spelaPausa() end)
 	knapp("Bak", "−5 s", function() ReplayController.hoppa(-5) end)
 	knapp("Fram", "+5 s", function() ReplayController.hoppa(5) end)
-	knapp("Fart", "0,5×", function() ReplayController.vaxlaFart() end)
-	stangKnapp = knapp("Stang", "Tillbaka", function() ReplayController.stang() end)
+	fartKnapp = knapp("Fart", "", function() ReplayController.vaxlaFart() end)
+	stangKnapp = knapp("Stang", "", function() ReplayController.stang() end)
 
 	ReplayController.tillampaLayout()
+
+	--[[ Språket kan bytas medan panelen står uppe; `rita` tar knapparna. ]]
+	Sprak.vidByte(function()
+		if aktiv then sattTexter() end
+	end)
 
 	--[[ Skärmen kan ändra storlek medan panelen står uppe: rotation på en
 	     telefon, ett fönster som dras. Layouten räknas om då. Signalen
@@ -393,7 +421,7 @@ local function rita()
 		end
 	end
 	local tl = tidLabel
-	if tl then tl.Text = string.format("%.1f / %.1f s", tid, p.sekunder) end
+	if tl then tl.Text = `{Sprak.tal(tid, 1)} / {Sprak.tal(p.sekunder, 1)} s` end
 	--[[ LEDTEXTEN RÄKNAS OM HÄR, inte en gång i `bygg()`. En iPad kan få ett
 	     tangentbord efter att panelen byggts, och en spelare kan koppla in en
 	     handkontroll mitt i ett pass. Byggdes texten en gång låg fel bokstav
@@ -401,10 +429,10 @@ local function rita()
 	     såg det. ]]
 	local sk = spelaKnapp
 	if sk then
-		sk.Text = medLedtext(if spelar then "Pausa" else "Spela", "T", "X")
+		sk.Text = medLedtext(Sprak.t(if spelar then "replay.pausa" else "replay.spela"), "T", "X")
 	end
 	local stk = stangKnapp
-	if stk then stk.Text = medLedtext("Tillbaka", "R", "Y") end
+	if stk then stk.Text = medLedtext(Sprak.t("lektionsval.tillbaka"), "R", "Y") end
 end
 
 --[[ ── Publikt: öppna, stäng, styr ──────────────────────────────── ]]
@@ -446,18 +474,9 @@ function ReplayController.oppna(nyPost: Inspelning.Post?, fore: Inspelning.Post?
 	ritaSpar(ghost, "Fore", FARG_FORE, 0.45, PUNKTER_FORE)
 	ritaSpar(post, "Nu", FARG_NU, 0.15, PUNKTER_NU)
 
-	local st = statusLabel
-	if st then
-		if not ghost then
-			st.Text = "Första försöket — inget tidigare att jämföra med."
-		elseif foreLas and foreLas.lage == "gammal" then
-			st.Text = `Förra försöket ligger bakom i gult ({foreLas.skal}).`
-		elseif las.lage == "gammal" then
-			st.Text = `Förra försöket ligger bakom i gult ({las.skal}).`
-		else
-			st.Text = "Förra försöket ligger bakom i gult."
-		end
-	end
+	aldreVersion = las.lage == "gammal"
+		or (foreLas ~= nil and foreLas.lage == "gammal")
+	sattTexter()
 
 	if conn then conn:Disconnect() end
 	conn = RunService.RenderStepped:Connect(function(dt: number)

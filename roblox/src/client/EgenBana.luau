@@ -338,7 +338,7 @@ rita=function()
 	knapp(v,420,273,120,37,t.rensa,false,function() s.utkast={}; s.vald=nil; rita() end)
 	local d=s.vald and s.utkast[s.vald]
 	local tips=if Sprak.eget()=="en" then "Tap to place. Select an item and tap a new spot to move it." else "Tryck på banan. Välj en del och tryck igen för att flytta den."
-	etikett(v,168,315,372,50,if d then t[d.typ]..(if hinder(d) then string.format(" · %.2f m",d.hojd) else "") else tips)
+	etikett(v,168,315,372,50,if d then t[d.typ]..(if hinder(d) then " · "..Sprak.tal(d.hojd,2).." m" else "") else tips)
 	knapp(v,168,368,90,38,t.vrid,false,function() if d then d.rot+=math.pi/4; rita() end end)
 	knapp(v,262,368,90,38,t.lagre,false,function() if d then d.hojd=math.max(T.minHojd,d.hojd-0.1); rita() end end)
 	knapp(v,356,368,90,38,t.hogre,false,function() if d then d.hojd=math.min(T.maxHojd,d.hojd+0.1); rita() end end)

@@ -715,6 +715,14 @@ jobs:
           test -f tools/uppdragsetikett-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/uppdragsetikett-test.mjs (steget 'Uppdragsetiketten — hela labeln innanför skärmen')" >&2; exit 1; }
           node tools/uppdragsetikett-test.mjs
 
+      # #467: provet fanns men kördes aldrig här, och tre mätningar hade
+      # hunnit bli röda. Det rider två försök genom spelets egen loop.
+      - name: Se ritten — inspelning, uppspelning och språkets decimaltecken
+        run: |
+          set -euo pipefail
+          test -f tools/replaytest.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/replaytest.mjs (steget 'Se ritten — inspelning, uppspelning och språkets decimaltecken')" >&2; exit 1; }
+          node tools/replaytest.mjs
+
       # Replaypanelen (#153 fix 4 / QA-2): rutnätet låg som inline-stil och
       # kunde därför inte tas över av en media query. Kolumnerna låg kvar ner
       # till 320 px, där ritt-canvasen — funktionens hela poäng — blev 122 px.

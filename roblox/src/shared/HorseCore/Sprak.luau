@@ -185,6 +185,14 @@ function Sprak.t(nyckel: string, ...): string
 	return Sprak.iSprak(Sprak.eget(), nyckel, ...)
 end
 
+--[[ Ett tal med fast antal decimaler på spelarens eget språk: decimalkomma
+	på svenska, punkt på engelska. Samma regel som webbens `rTal`. ]]
+function Sprak.tal(x: number, dec: number): string
+	local s = string.format("%." .. tostring(dec) .. "f", x)
+	if Sprak.eget() == "sv" then s = string.gsub(s, "%.", ",") end
+	return s
+end
+
 --[[ Serverns form när den vet vem den talar till. ]]
 function Sprak.forSpelare(player: Player?, nyckel: string, ...): string
 	return Sprak.iSprak(Sprak.sprakForSpelare(player), nyckel, ...)
