@@ -651,7 +651,8 @@ saga(jagKod.includes('function jagNamn(){ return jag().namn||"Ryttaren"; }')
   && /function jagVisaNamn\(\)\{[\s\S]*?tSpr\("jag\.reservnamn"\)/.test(jagKod)
   && jagKod.includes('${jagVisaNamn()}') && !jagKod.includes('<b class="gold">${jagNamn()}</b>')
   && efterKod.includes("jagVisaNamn()") && !efterKod.includes("jagNamn()")
-  && !synkKod.includes("jagVisaNamn"),
+  && /namn:\(typeof jagNamn==="function"\?jagNamn\(\)/.test(synkKod)
+  && !synkKod.slice(synkKod.indexOf("function synkProfilRad"), synkKod.indexOf("function synkHastRader")).includes("jagVisaNamn"),
   "reservnamnet: det sparade namnet är oförändrat, visningen läser nyckeln och synken det sparade");
 /* 22. Hästbytesmenyn hos ridläraren (#383). Svenskan är den gamla
        texten; menyn och promptraden läser nyckeln. */
