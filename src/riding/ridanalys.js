@@ -198,16 +198,21 @@ const RIDANALYS_MARKBAR_M = 0.5;
 function voltIOrd(analys){
   if(!analys||!analys.ok)return null;
   const T=(k,sv,...a)=>typeof tSpr==="function"?tSpr(k,...a):sv;
-  const mal=analys.mal;
-  const bitar=[T("replay.ord_radie",`Din volt blev ${analys.radie.toFixed(1)} m i radie`,analys.radie.toFixed(1))];
-  if(mal!==null&&mal!==undefined){
-    const d=analys.radie-mal;
+  /* Decimalkomma på svenska, punkt på engelska — samma tal som i tabellen
+     bredvid. Utan katalog gäller de svenska orden och därmed kommat. */
+  const engelska=typeof tSpr==="function"&&typeof SPRAKET!=="undefined"&&SPRAKET==="en";
+  const tal=s=>engelska?String(s):String(s).replace(".",",");
+  const mal=analys.mal===null||analys.mal===undefined?null:tal(analys.mal);
+  const radie=tal(analys.radie.toFixed(1)), form=tal(analys.avvikelse.rms.toFixed(2));
+  const bitar=[T("replay.ord_radie",`Din volt blev ${radie} m i radie`,radie)];
+  if(mal!==null){
+    const d=analys.radie-analys.mal;
     if(Math.abs(d)>=RIDANALYS_MARKBAR_M)
       bitar.push(d>0?T("replay.ord_storre",`— större än de ${mal} m övningen ber om`,mal)
                     :T("replay.ord_mindre",`— mindre än de ${mal} m övningen ber om`,mal));
     else bitar.push(T("replay.ord_nara",`— nära de ${mal} m övningen ber om`,mal));
   }
-  return bitar.join(" ")+". "+T("replay.ord_form",`Formen höll sig inom ${(analys.avvikelse.rms).toFixed(2)} m från cirkeln.`,(analys.avvikelse.rms).toFixed(2));
+  return bitar.join(" ")+". "+T("replay.ord_form",`Formen höll sig inom ${form} m från cirkeln.`,form);
 }
 
 if(typeof window!=="undefined"){

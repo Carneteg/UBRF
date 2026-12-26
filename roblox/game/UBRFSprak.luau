@@ -5341,6 +5341,18 @@ Sprak.text = {
 		sv = "ingen gångartsändring",
 		en = "no change of gait",
 	},
+	["replay.forsta_forsoket"] = {
+		sv = "Första försöket — inget tidigare att jämföra med.",
+		en = "First attempt — nothing earlier to compare with.",
+	},
+	["replay.forra_i_gult"] = {
+		sv = "Förra försöket ligger bakom i gult.",
+		en = "The previous attempt is behind, in yellow.",
+	},
+	["replay.forra_i_gult_aldre"] = {
+		sv = "Förra försöket ligger bakom i gult. Det reds på en äldre version av övningen.",
+		en = "The previous attempt is behind, in yellow. It was ridden on an older version of the exercise.",
+	},
 	["replay.ord_radie"] = {
 		sv = "Din volt blev %s m i radie",
 		en = "Your circle had a radius of %s m",

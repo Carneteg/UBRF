@@ -118,7 +118,7 @@ function replaySynk(){
   const spela = document.getElementById("replaySpela");
   if (skjut && document.activeElement !== skjut)
     skjut.value = String(up.langd() > 0 ? (up.lage / up.langd()) * 1000 : 0);
-  if (tid) tid.textContent = `${up.lage.toFixed(1)} / ${up.langd().toFixed(1)} s`;
+  if (tid) tid.textContent = `${rTal(up.lage, 1)} / ${rTal(up.langd(), 1)} s`;
   if (spela) spela.textContent = up.spelar ? rT("replay.pausa") : rT("replay.spela");
 }
 

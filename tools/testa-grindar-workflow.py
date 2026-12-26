@@ -145,6 +145,7 @@ INVENTARIE = [
     ('ridning', 'tools/inputsemantiktest.mjs', ['node tools/inputsemantiktest.mjs']),
     ('ridning', 'tools/valfardstest.mjs', ['node tools/valfardstest.mjs']),
     ('ridning', 'tools/uppdragsetikett-test.mjs', ['node tools/uppdragsetikett-test.mjs']),
+    ('ridning', 'tools/replaytest.mjs', ['node tools/replaytest.mjs']),
     ('ridning', 'tools/replaylayouttest.mjs', ['node tools/replaylayouttest.mjs']),
     ('ridning', 'tools/skapartest.mjs', ['node tools/skapartest.mjs']),
     ('ridning', 'tools/rostgrind.mjs', ['node tools/rostgrind.mjs']),
