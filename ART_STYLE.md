@@ -106,7 +106,8 @@ leverans så att resten av spelet kan importera de nya variablerna.
 
 ## 3D-världen
 
-Gäller Roblox och webbens 3D-scen. Spelarens egen figur omfattas inte.
+**Tobias beslut 2026-12-26: stilen godkänd.** Gäller Roblox och webbens 3D-scen.
+Spelarens egen figur omfattas inte.
 
 ### Grundregler
 
@@ -161,7 +162,7 @@ plana skuggor, men inga skuggande punktljus. Samma avsikt nås där med:
 - lyktor som självlysande ytor med glöd, och ett varmare omgivningsljus inne;
 - samma glödtröskel som idag (`bloomTroskel`) så att bara ljuskällor blommar.
 
-**Plattformsskillnad som kräver Tobias godkännande:** lyktors skuggor finns bara i
+**Godkänd plattformsskillnad (Tobias 2026-12-26):** lyktors skuggor finns bara i
 Roblox. Spelarutfallet ska ändå vara detsamma: varmt, upplyst stall och svalt
 dis ute.
 
