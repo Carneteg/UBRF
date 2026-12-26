@@ -2,9 +2,13 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · «Ingen häst för dig i dag» på spelarens språk (#484)
+
+Beskedet från ridläraren när alla hästar på spelarens nivå vilar var bara på svenska, och det bad spelaren sköta om hästarna fast manuell skötsel är borttagen. Nu läser det språkkanonen, och listan delar text med schemat. Regeln är oförändrad: en vilande häst delas aldrig ut. Roblox har ingen sådan skärm. `sprakgrind` prövar texten och `valfardstest` regeln. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · Ljuset enligt stilen (ART_STYLE steg 1)
 
-Stallet lyser varmare, och gården är svalare med lätt dis på avstånd när vädret är klart. Mulet, regn och ridhuset ser ut som förut på webben. Webben: `src/ljus.js` och pendelskärmarna i `src/varld3d.js`. Roblox: `Belysning.luau` ger stallampan samma ton, låter fyra av trettio stallampor kasta skugga och sätter atmosfär, färgton, glöd och solstrålar. Atmosfären och färgtonen i Roblox gäller hela världen, alltså även inne i ridhuset. Ljusläget som ger lampskuggor måste ställas in i Studio och går inte att sätta från kod. `linjartest` och nya `belysning.spec` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: Roblox Studio och riktig iPad. Alla ljusvärden är `[antagande]`. `JEV_DECISION: JEV_NOT_NEEDED`.
+Stallet lyser varmare, och gården är svalare med lätt dis på avstånd när vädret är klart. Mulet, regn och ridhuset ser ut som förut på webben. Webben: `src/ljus.js` och pendelskärmarna i `src/varld3d.js`. Roblox: `Belysning.luau` ger stallampan samma ton, låter fyra av trettio stallampor kasta skugga och sätter atmosfär, färgton, glöd och solstrålar. Atmosfären och färgtonen i Roblox gäller hela världen, alltså även inne i ridhuset. Ljusläget som ger lampskuggor måste ställas in i Studio och går inte att sätta från kod. `linjartest` och nya `belysning.spec` prövar det. Tobias godkände ljuset på webben och i Roblox Studio 2026-12-26. Inte provat: bildfrekvensen på riktig iPad. Alla ljusvärden är `[antagande]`. `JEV_DECISION: JEV_NOT_NEEDED`.
 
 ## 2026-12-26 · Reservnamnet på spelarens språk i namnfälten (#475)
 
