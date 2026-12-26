@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vaktar hastmodellens vag in i placen -- och sager nar den saknas.
+"""Vaktar hastmodellens vag in i placen -- och faller nar den saknas.
 
 Bakgrund (#264). Tobias speltest visade en LADHAST. Mallen finns
 (`ServerStorage.HastVisualer.k3`, 42 delar, 40 nat, 40 Motor6D) men bara i
@@ -7,11 +7,9 @@ startplacen, och byggaren las forst bara Luau. R3 gav byggaren formagan att
 bara en `.rbxmx`; den har grinden vaktar att formagan ocksa ANVANDS och att
 modellen kommer fram hel.
 
-DEN SLAR PA SIG SJALV. Sa lange projektfilen inte mappar nagon hastmodell
-rapporterar grinden `SAKNAS` och gar igenom -- beroendet ar en KAND
-blockerare, inte ett fel nagon infort. I samma stund mappningen finns blir
-grinden strang, utan att nagon behover komma ihag att skruva pa den. En
-grind man maste minnas att aktivera ar en grind som gloms.
+MAPPNINGEN AR OBLIGATORISK. Sa lange modellen saknades i repot gick
+grinden igenom med `SAKNAS`. Nu finns den, och en projektfil utan mappning
+faller.
 
     python3 tools/kolla-hastmodell.py
 """
@@ -54,20 +52,14 @@ def main():
     vag = mall.get("$path") if isinstance(mall, dict) else None
 
     if vag is None:
-        #[[ INGEN mappning an. Det ar den kanda blockeraren, och den ska
-        #   rapporteras som den ar -- inte som ett PASS och inte som ett
-        #   fel nagon infort. ]]
-        print("  SAKNAS  %s.%s.%s ar inte mappad i default.project.json"
+        #[[ Forr var detta en kand blockerare och gick igenom. Modellen
+        #   finns i repot nu, sa en borttagen mappning ger ladhasten
+        #   tillbaka och ska falla. ]]
+        print("  FEL  %s.%s.%s ar inte mappad i default.project.json"
               % (TJANST, MAPP, MALL))
         print("")
-        print("  Hastmallen finns i startplacen 106030782437053 men har")
-        print("  annu inte kunnat exporteras till repot. Byggaren KAN bara")
-        print("  en .rbxmx sedan #264 R3 -- se tools/testa-modellimport.py.")
-        print("  Den har grinden blir strang av sig sjalv nar mappningen")
-        print("  laggs till; ingen behover komma ihag att aktivera den.")
-        print("")
-        print("HASTMODELL: SAKNAS (kand blockerare, inte ett regressionsfel)")
-        return 0
+        print("HASTMODELL: FEL (hasten i Roblox blir en lada)")
+        return 1
 
     p = (ROBLOX / vag)
     kolla("modellfilen finns", p.is_file(), vag)

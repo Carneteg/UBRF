@@ -11,7 +11,8 @@ async function prova(pek){
   const p=await browser.newPage({viewport:pek?{width:1024,height:768}:{width:1280,height:800},
     hasTouch:pek,serviceWorkers:"block",locale:"sv-SE"});
   const errors=[];
-  p.setDefaultTimeout(12000);
+  // Speltiden går högst 0,05 s per bildruta, så en långsam dator behöver längre tid.
+  p.setDefaultTimeout(60000);
   p.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
   await p.route("**/*",r=>r.request().url()==="http://localhost/"&&r.request().method()==="GET"?
     r.fulfill({contentType:"text/html",body:html}):r.abort());
