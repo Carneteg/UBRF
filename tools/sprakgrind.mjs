@@ -501,6 +501,7 @@ const efSv = {
   "efter.varfor_skotsel": [[], "Skötseln i morse höll måttet."],
   "efter.inget_vaxte": [[], "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker."],
   "efter.hamtningar": [["<b>23</b>"], "<b>23</b> gånger fick du hämta hem hästen"],
+  "efter.hamtning_en": [[], "En gång fick du hämta hem hästen"],
   "efter.utanfor": [[14], ", och 14 sekunder red du utanför tempobandet"],
   "efter.nyborjare": [["<b>31</b>"], "Samma häst, samma dag, utan din sits och känsla: ungefär <b>31</b>."],
   "efter.nasta": [["<b>18</b>"], "Nästa pass, med det du lärde dig idag: ungefär <b>18</b>."],
@@ -514,6 +515,11 @@ for (const [n, [a, sv]] of Object.entries(efSv))
     && (efterKod.includes(`"${n}"`) || (/^efter\.(fard|varfor)_/.test(n)
       && efterKod.includes(`"${n.replace(/_\w+$/, "_")}"+k.id`))),
     `${n}: svenskan är skärmens text, engelskan egen, och efter.js läser nyckeln`);
+/* Kvittots utfällbara rad (#473): innehållet är på spelarens språk, så
+   raden får inte lova svenska, och ett (1) får egen mening. */
+saga(!/swedish/i.test(W.sprakText("hud.ritt_detaljer", "en")), "«Mer om passet» säger inte att innehållet är på svenska");
+saga(/L\.hamtningar===1\?eS\("efter\.hamtning_en"/.test(efterKod), "en enda hämtning skrivs i ental");
+saga(W.sprakText("interaktion.anvand", "sv") === "Använd", "reservordet på knappar är rättstavat");
 /* Färdigheternas namn och skälen: svenskan är källornas text ordagrant. */
 const framKod = fs.readFileSync(path.join(ROT, "src/framsteg.js"), "utf8");
 for (const [, id, namn] of framKod.matchAll(/\{id:"(\w+)",\s*namn:"([^"]+)"/g))

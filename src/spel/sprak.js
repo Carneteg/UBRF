@@ -51,7 +51,7 @@ const SPRAK = {
   /* NAROMRADETS reservetikett (#235). En prompt utan egen ActionText
      ska anda ga att trycka pa; raden far da det neutrala ordet i
      stallet for en tom knapp. */
-  "interaktion.anvand": { sv: "Anvand", en: "Use" },
+  "interaktion.anvand": { sv: "Använd", en: "Use" },
   /* #264 ROBLOX_HUMAN_PLAYTEST_FIX: vänstermenyns rad når en prompt med
      håll-grind. Motorns bubbla ritade en hållring; den bubblan är borta
      när menyn ersätter den, så menyn säger det själv — medan hållet
@@ -339,6 +339,7 @@ const SPRAK = {
   "efter.varfor_skotsel": { sv: "Skötseln i morse höll måttet.", en: "This morning's care was up to standard." },
   "efter.inget_vaxte": { sv: "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker.", en: "Nothing grew this time. Skills don't grow while the horse's tension is above 0.70 — that's when you learn the wrong things." },
   "efter.hamtningar": { sv: "%s gånger fick du hämta hem hästen", en: "%s times you had to bring the horse back" },
+  "efter.hamtning_en": { sv: "En gång fick du hämta hem hästen", en: "You had to bring the horse back once" },
   "efter.utanfor": { sv: ", och %s sekunder red du utanför tempobandet", en: ", and for %s seconds you rode outside the tempo band" },
   "efter.nyborjare": { sv: "Samma häst, samma dag, utan din sits och känsla: ungefär %s.", en: "Same horse, same day, without your seat and feel: about %s." },
   "efter.nasta": { sv: "Nästa pass, med det du lärde dig idag: ungefär %s.", en: "Next session, with what you learned today: about %s." },
@@ -793,7 +794,7 @@ const SPRAK = {
   "hud.passet_sparat": { sv: "Passet är klart och sparat", en: "The session is done and saved" },
   "hud.ritt_samma": { sv: "Samma häst igen", en: "Ride the same horse again" },
   "hud.ritt_ny": { sv: "Rid igen — ny häst", en: "Ride a different horse" },
-  "hud.ritt_detaljer": { sv: "Mer om passet", en: "Ride details (in Swedish)" },
+  "hud.ritt_detaljer": { sv: "Mer om passet", en: "Ride details" },
   "eftervard.delad_klar": { sv: "Du hjälpte till. Stallet tar hand om resten.", en: "You helped out. The stable takes care of the rest." },
   "hud.bra_jobbat": { sv: "Bra jobbat. Du har ridit ditt pass idag.",
     en: "Well done. You have ridden your session today." },
