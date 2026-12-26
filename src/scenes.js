@@ -760,7 +760,7 @@ function visaResultat(dom){
     <button class="btn ghost" id="bSamma">${tSpr("hud.ritt_samma")}</button>
   </div>
   ${p3&&detaljer?`<details id="passDetaljer" class="note"><summary>${tSpr("hud.ritt_detaljer")}</summary>
-    <div lang="sv">${detaljer}</div></details>`:""}`);
+    <div lang="${typeof SPRAKET!=="undefined"&&SPRAKET==="en"?"en":"sv"}">${detaljer}</div></details>`:""}`);
   if(typeof kopplaEfterPass==="function")kopplaEfterPass();
   /* #273 S2 (A3): båda knapparna leder till stegkortet vid boxen. */
   document.getElementById("bIgen").onclick=()=>{

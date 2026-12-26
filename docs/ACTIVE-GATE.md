@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · Kvittot efter passet på engelska (#473)
+
+Den utfällbara raden på webben hette «Ride details (in Swedish)» fast innehållet är på engelska. Nu heter den «Ride details», och `lang` följer språket så att skärmläsare uttalar rätt. En enda hämtning skrivs i ental på båda språken. Reservordet på knappar i Roblox är rättstavat: «Använd». Roblox har ingen utfällbar rad. `passkvitto-test` och `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · «Se ritten» på spelarens språk (#467)
 
 Roblox-panelen «Se ritten» var svensk för alla och visade ibland utvecklartext om övningens version. Nu läser den webbens nycklar (`replay.*`) och byter språk medan den står uppe. Decimaltecknet följer språket: komma på svenska, punkt på engelska. Det gäller klockan på båda plattformarna, webbens mening om volten och «Felfritt på … sekunder», och hinderhöjden i Roblox egen bana. På webben bryts ett tal aldrig från sin enhet. `replaytest`, `klient-replay-sprak` och `klient-egen-bana` körs nu i CI. Mätningen och uppspelningen är oförändrade. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
