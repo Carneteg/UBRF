@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-26 · Ljuset enligt stilen (ART_STYLE steg 1)
+
+Stallet lyser varmare, och gården är svalare med lätt dis på avstånd när vädret är klart. Mulet, regn och ridhuset ser ut som förut på webben. Webben: `src/ljus.js` och pendelskärmarna i `src/varld3d.js`. Roblox: `Belysning.luau` ger stallampan samma ton, låter fyra av trettio stallampor kasta skugga och sätter atmosfär, färgton, glöd och solstrålar. Atmosfären och färgtonen i Roblox gäller hela världen, alltså även inne i ridhuset. Ljusläget som ger lampskuggor måste ställas in i Studio och går inte att sätta från kod. `linjartest` och nya `belysning.spec` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: Roblox Studio och riktig iPad. Alla ljusvärden är `[antagande]`. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · Reservnamnet på spelarens språk i namnfälten (#475)
 
 En engelsk spelare utan eget namn såg «Ryttaren» när hon ändrade sin ryttare och när hon skapade konto. Nu visar skaparens fält, namnet under figuren, kontorutans fält och beskedet efter registreringen «The rider». Sparfilen och kontot bär fortfarande «Ryttaren», och ett eget namn är oförändrat. Bara webben: Roblox har varken namnfält eller kontoruta. `skapartest` och `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och en riktig registrering mot servern. `JEV_DECISION: JEV_NOT_NEEDED`.

@@ -510,6 +510,8 @@ local __tjanster = {
 	     mäter ingenting, och det är just den sortens falska PASS grinden
 	     finns för att hindra. Specen läser bara markplansraden. ]]
 	ServerScriptService = instance("ServerScriptService"),
+	--[[ Belysningen skriver egenskaper och hänger effekter i `Lighting`. ]]
+	Lighting = instance("Lighting"),
 	StarterPlayer = instance("StarterPlayer"),
 	--[[ #171: `Integritet` inventerar ServerStorage också — där låg
 	     `__MCPGeneratedModels`, `__HastGranskning` och en gammal
