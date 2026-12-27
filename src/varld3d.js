@@ -281,15 +281,23 @@ function v3dGard(lagg,opp,ridbana){
      omålade detaljerna — svarta lister, vindskivor, plåtbeslag —
      som ska ligga ovanpå fasadtexturen utan att ta upp den. */
   const husV=new Bygge(), husT=new Bygge(), husP=new Bygge(), husD=new Bygge();
+  /* #496: stallets liggande och stående panel, i fotoläget. */
+  const panL=new Bygge(), panS=new Bygge(); let panB=0;
   for(const bg of ANL.byggnader){
     const r=bg.rekt, hV=bg.hV, hN=bg.hN;
     const vt=bg.plat?husP:husV;
     /* Väggarna med texturen mätt i meter: plåtens korrugering blir
        ~12 cm bred och står upp, träpanelens brädor ~20 cm och ligger. */
     const VARV=bg.plat?1.92:1.80;
-    vt.ladaM(r.w,hV,r.h,bg.fargV,M4.translation(r.x+r.w/2,hV/2,r.y+r.h/2),VARV);
     const cx=r.x+r.w/2, cz=r.y+r.h/2;
     const SVART=bg.svart||"#202022";
+    const PA=V3DREAL&&FASADPANEL[bg.id];
+    if(PA){
+      const z=PA.listZ; panB=PA.bradB;
+      panL.lada(r.w,z,r.h,bg.fargV,M4.translation(cx,z/2,cz));
+      panS.lada(r.w,hV-z,r.h,bg.fargV,M4.translation(cx,(z+hV)/2,cz));
+      husD.lada(r.w+0.08,PA.listH,r.h+0.08,SVART,M4.translation(cx,z,cz));
+    }else vt.ladaM(r.w,hV,r.h,bg.fargV,M4.translation(cx,hV/2,cz),VARV);
     const TAKF=typeof bg.takfot==="string"?bg.takfot:SVART;
     /* Takutsprånget: 25 cm, med en svart vindskiva i kanten. Utan den
        läser plåttaket som en pappskiva ovanpå en låda. */
@@ -305,7 +313,7 @@ function v3dGard(lagg,opp,ridbana){
           M4.mul(M4.translation(cx+s*(halv/2+UT*cv),hV+res/2-UT*sv,cz),M4.rotZ(-s*vin)));
       for(const s of [-1,1]){                 // gavelspetsarna i söder och norr
         const z=s<0?r.y:r.y+r.h;
-        v3dTriangel(vt,[r.x,hV,z],[r.x+r.w,hV,z],[cx,hN,z],bg.fargV,VARV);
+        v3dTriangel(PA?panS:vt,[r.x,hV,z],[r.x+r.w,hV,z],[cx,hN,z],bg.fargV,VARV);
       }
       if(bg.takfot){
         for(const s of [-1,1]){               // takfoten längs långsidorna
@@ -403,7 +411,7 @@ function v3dGard(lagg,opp,ridbana){
         v3dSkarmtak(husD,F(o.z0+o.h+0.30,0.02),o.skarm,0.80,0.42);
     }
     if(bg.detalj==="ridhus")v3dRidhusYttre(bg,husD,opp);
-    else if(bg.detalj==="stall")v3dStallYttre(bg,husD,opp);
+    else if(bg.detalj==="stall")v3dStallYttre(bg,husD,opp,PA?panS:husD);
   }
   /* Med ?realism=1 får fasaderna fotorutor i meter (fasadskalen); utan
      brytaren de målade som förut. Taken har inget rent foto (det enda
@@ -411,6 +419,10 @@ function v3dGard(lagg,opp,ridbana){
   if(V3DREAL){
     S3.statiskt.push({nat:GL.nat(husV), tex:v3dFoto("stallfasad"), varld:V3D_FOTO.stallfasad.meter});
     S3.statiskt.push({nat:GL.nat(husP), tex:v3dFoto("ridhusfasad"), varld:V3D_FOTO.ridhusfasad.meter});
+    const pm=panB*FASADBRADOR;
+    T.panL=T.panL||GL.textur(fasadYta(false),true); T.panS=T.panS||GL.textur(fasadYta(true),true);
+    S3.statiskt.push({nat:GL.nat(panL), tex:T.panL, varld:[pm,pm]});
+    S3.statiskt.push({nat:GL.nat(panS), tex:T.panS, varld:[pm,pm]});
     lagg(husT,T.takplat); lagg(husD,null);
   }else{ lagg(husV,T.falu); lagg(husP,T.ridhusplat); lagg(husT,T.takplat); lagg(husD,null); }
 
@@ -726,7 +738,7 @@ function v3dRidhusYttre(bg,d,opp){
    långsidan och från östra hörnet på norra gaveln — samma u som
    fasadöppningarna i site.js.
    ── */
-function v3dStallYttre(bg,d,opp){
+function v3dStallYttre(bg,d,opp,panel){
   const r=bg.rekt, hV=bg.hV, hN=bg.hN;
   const cx=r.x+r.w/2, cz=r.y+r.h/2, halv=r.w/2, res=hN-hV;
   const SVART=bg.svart||"#26292E", VIT="#EEECE4", GRA=bg.fargT;
@@ -781,7 +793,7 @@ function v3dStallYttre(bg,d,opp){
     d.lada(0.15,be-0.14,0.15,VIT,F2(s*(hh-0.14),(be-0.14)/2+0.14,but-0.20));
   }
   /* Kvistens gavelspets är röd panel med vita vindskivor, inte vit. */
-  v3dPolygon(d,[[-hh,0],[hh,0],[0,br]],bg.fargV,F2(0,be,but+0.06));
+  v3dPolygon(panel,[[-hh,0],[hh,0],[0,br]],bg.fargV,F2(0,be,but+0.06));
   d.lada(bw+0.2,0.13,0.14,VIT,F2(0,be-0.03,but+0.12));   // fris under spetsen
   /* Räcket av liggande ribbor — MED EN ÖPPNING MITT FÖR DÖRREN.
      Det gick tidigare i ett obrutet stycke tvärs hela framsidan, så

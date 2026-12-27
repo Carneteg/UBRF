@@ -590,6 +590,59 @@ function prova(namn, ok, detalj) {
     m.saknas.length ? "saknas: " + m.saknas.join(", ") : `${m.typer.length} marktyper, målade på ${m.ms.toFixed(0)} ms`);
 }
 
+/* ══ 7. STALLETS PANEL LIGGER NEDERST OCH STÅR ÖVERST (#496) ══════
+   Riktningen mäts i de målade rutorna, och höjden i de nät som faktiskt
+   ritas: den liggande rutan får bara finnas under listen, den stående
+   bara över. */
+{
+  const p = await page.evaluate(() => {
+    const st = ANL.byggnader.find(b => b.id === "stall"), T = S3.tex;
+    const mat = staende => {
+      const c = fasadYta(staende), N = c.width, d = c.getContext("2d").getImageData(0, 0, N, N).data;
+      const rad = new Float64Array(N), kol = new Float64Array(N); let sum = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = d[4 * (y * N + x)]; rad[y] += v / N; kol[x] += v / N; sum += v; }
+      const sprid = q => Math.max(...q) - Math.min(...q);
+      const medel = sum / (N * N), tvars = staende ? kol : rad;
+      let fogar = 0; for (let i = 0; i < N; i++) if (tvars[i] < medel - 60 && tvars[(i + N - 1) % N] >= medel - 60) fogar++;
+      return { rad: sprid(rad), kol: sprid(kol), medel, fogar };
+    };
+    /* Samma gård byggd en gång till, med bygget avlyssnat: vilken målad ruta
+       ligger på vilket nät, och mellan vilka höjder går nätet? */
+    const spar = [fasadYta, GL.textur, GL.nat, S3.statiskt, T.panL, T.panS, Bygge.prototype.lada];
+    const riktning = new Map(), duk = new Map(), nat = new Map(), lister = [];
+    S3.statiskt = []; T.panL = T.panS = null; let ytor;
+    try {
+      fasadYta = s => { const c = spar[0](s); riktning.set(c, s ? "stående" : "liggande"); return c; };
+      GL.textur = function (c, u) { const x = spar[1].call(GL, c, u); duk.set(x, c); return x; };
+      GL.nat = function (b) { const x = spar[2].call(GL, b); nat.set(x, b); return x; };
+      Bygge.prototype.lada = function (w, h, d, farg, m) {
+        if (h < 0.2 && w > st.rekt.w && d > st.rekt.h) lister.push(m[13]);
+        return spar[6].apply(this, arguments); };
+      v3dGard(() => {}, new Bygge());
+      ytor = S3.statiskt.filter(s => riktning.has(duk.get(s.tex))).map(s => {
+        /* Förstukvistens spets sticker ut norr om väggen och räknas inte här. */
+        const q = nat.get(s.nat).p, y = q.filter((_, i) => i % 3 === 1 && q[i + 1] < st.rekt.y + st.rekt.h + 0.5);
+        return { typ: riktning.get(duk.get(s.tex)), lagst: Math.min(...y), hogst: Math.max(...y), brada: s.varld && s.varld[0] / 8 }; });
+    } finally { [fasadYta, GL.textur, GL.nat, S3.statiskt, T.panL, T.panS, Bygge.prototype.lada] = spar; }
+    const iBruk = [T.panL, T.panS].every(x => S3.statiskt.filter(s => s.tex === x).length === 1);
+    return { L: mat(false), S: mat(true), ytor, lister, iBruk, P: FASADPANEL.stall, hN: st.hN };
+  });
+  prova("rutorna har åtta bräder, liggande respektive stående",
+    p.L.fogar === 8 && p.S.fogar === 8 && p.L.rad > 5 * p.L.kol && p.S.kol > 5 * p.S.rad,
+    `fogar ${p.L.fogar}/${p.S.fogar}`);
+  prova("rutorna ändrar inte väggens medelfärg", Math.abs(p.L.medel - 237) < 0.6 && Math.abs(p.S.medel - 237) < 0.6,
+    `${p.L.medel.toFixed(1)} och ${p.S.medel.toFixed(1)} mot 237`);
+  const nara = (a, b) => Math.abs(a - b) < 1e-4, yta = typ => p.ytor.find(y => y.typ === typ) || {};
+  prova("gården ritar båda rutorna med källans brädbredd",
+    p.iBruk && p.ytor.length === 2 && p.ytor.every(y => nara(y.brada, p.P.bradB)),
+    `${p.ytor.length} nät, ${p.ytor.map(y => y.brada).join(" och ")} m per bräda`);
+  prova("bräderna ligger under listen och står över den, ända upp i nocken",
+    nara(yta("liggande").lagst, 0) && nara(yta("liggande").hogst, p.P.listZ)
+      && nara(yta("stående").lagst, p.P.listZ) && nara(yta("stående").hogst, p.hN)
+      && p.lister.some(z => nara(z, p.P.listZ)),
+    p.ytor.map(y => `${y.typ} ${y.lagst.toFixed(2)}–${y.hogst.toFixed(2)} m`).join(", "));
+}
+
 await browser.close(); srv.close();
 const fel = resultat.filter(r => !r.ok).length;
 console.log(fel ? `\n${fel} FEL` : `\nALLA OK (${resultat.length} mätningar)`);

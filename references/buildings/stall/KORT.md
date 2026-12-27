@@ -154,6 +154,26 @@ Avstånd mellan huvarna: **~3,5 m**, alltså en per box.
 | Gavel S (mot gårdsplanen från Husbyvägen) | samma (Street View) | samma | valvfönster i två plan | **två entrédörrar under vita spetsiga skärmtak** | **rak ståltrappa** med avsats upp till en dörr i övervåningen `[läst ur Street View på avstånd]` |
 | **Långsida Ö (mot hagarna)** | liggande träpanel, som västra sidan | samma mörka falurött | **rad av valvbågade, flerrutiga fönster med vit karm**, gallrade — minst sex syns till höger om utbyggnaden; ovanför dem ett **sammanhängande lågt fönsterband direkt under takfoten** | **hög grå pardörr av plank med vit karm**, i gaveln på en lägre utbyggnad | **Utbyggnad med eget sadeltak** vinkelrätt ut från långsidan: röd panel, vita knutar och vita vindskivor, ett litet valvfönster på sidoväggen. Svarta stuprör. Hagstaket och körväg direkt utanför. Se noten nedan |
 
+> **Panelen ligger nederst och står överst — tillagt 2026-12-27 (#496).**
+> Raderna ovan säger bara «liggande träpanel». Fotona visar två riktningar på
+> alla sidor som syns:
+>
+> | Del | Riktning | Källa |
+> |---|---|---|
+> | Under listen | **liggande** bräder, mörk skuggfog | `IMG_0250`, `IMG_0251`, `IMG_0284` |
+> | Över listen, upp till takfoten | **stående** bräder | `IMG_0250`, `IMG_0251`, `IMG_0296`, `IMG_0297` |
+> | Klubbgavelns spets och förstukvistens spets | **stående** bräder | `stall-fasad-04`, `IMG_0212`, `IMG_0284` |
+> | Listen | smal, mörkgrå, vågrät, strax över fönsterkarmarna | `IMG_0250`, `IMG_0251` |
+>
+> - **Listens höjd: 3,45 m** `[DERIVED]`, spann 3,3–3,8. Mätt i `IMG_0250` mot
+>   fönsterkarmen (listen 0,1 m över karmen, som i spelet slutar på 3,2–3,3 m)
+>   och mot sockeln (3,8 m). Perspektivet gör talet osäkert.
+> - **Brädbredd: 0,18 m** `[DERIVED]`, spann 0,18–0,19, samma bild. Bräderna är
+>   ungefär lika breda i båda riktningarna.
+> - Södra gavelns spets: `[antagande]`, samma som den norra. `stall-gavel-06-silon`
+>   är för avlägsen för att visa riktningen.
+> - Utbyggnaden åt öster och silon är inte byggda i spelet.
+
 > **Östra långsidan — fylld 2026-11-26 (Batch 1.1).** Raden var `[saknas foto]`
 > och sidan byggdes som en spegling av den västra. Foton som migrerades samma
 > dag visar den på nära håll:
