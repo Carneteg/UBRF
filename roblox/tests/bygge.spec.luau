@@ -266,13 +266,13 @@ check("taken byggdes", raknaNamn("Takfall") == #UBRFKomplex.byggnader * 2,
 	raknaNamn("Takfall") .. " takfall för " .. #UBRFKomplex.byggnader .. " hus")
 
 --[[ ══ STALLETS PANEL (#496) ═══════════════════════════════════════════
-	Listen och de stående skivorna mäts mot `panel` ur src/site.js. Stubbens
+	Listen och de stående skivorna mäts mot FASADPANEL ur src/site.js. Stubbens
 	CFrame bär bara läge och yaw, så VRIDNINGEN mäts på storleken: skivorna
 	har sin höjd på en annan lokal axel än Y. Riktningen på bräderna ser bara Studio. ]]
 do
 	local st
 	for _, b in ipairs(UBRFKomplex.byggnader) do if b.id == "stall" then st = b end end
-	local P = st.panel
+	local P = UBRFKomplex.fasadpanel.stall
 	local listor, langsidor, yta, topp, fel = 0, 0, { syd = 0, norr = 0 }, 0, {}
 	for _, d in ipairs(delar) do
 		local s = { X = d.Size.X / M, Y = d.Size.Y / M, Z = d.Size.Z / M }

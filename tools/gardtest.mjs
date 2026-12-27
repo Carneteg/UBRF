@@ -606,28 +606,41 @@ function prova(namn, ok, detalj) {
       let fogar = 0; for (let i = 0; i < N; i++) if (tvars[i] < medel - 60 && tvars[(i + N - 1) % N] >= medel - 60) fogar++;
       return { rad: sprid(rad), kol: sprid(kol), medel, fogar };
     };
-    const hojd = tex => { const q = S3.statiskt.filter(s => s.tex === tex);
-      return { antal: q.length, varld: q[0] && q[0].varld }; };
-    /* Höjderna läses ur bygget: samma gård byggd en gång till, med Bygge.lada avlyssnad. */
-    const in0 = Bygge.prototype.lada, lador = [];
-    Bygge.prototype.lada = function (w, h, d, farg, m) { if (Math.abs(w - st.rekt.w) < 0.1 && Math.abs(d - st.rekt.h) < 0.1) lador.push([m[13] - h / 2, m[13] + h / 2, farg]); return in0.apply(this, arguments); };
-    const kvar = S3.statiskt; S3.statiskt = [];
-    try { v3dGard(() => {}, new Bygge()); } finally { Bygge.prototype.lada = in0; S3.statiskt = kvar; }
-    return { L: mat(false), S: mat(true), tl: hojd(T.panL), ts: hojd(T.panS), lador, P: st.panel, hV: st.hV, farg: st.fargV };
+    /* Samma gård byggd en gång till, med bygget avlyssnat: vilken målad ruta
+       ligger på vilket nät, och mellan vilka höjder går nätet? */
+    const spar = [fasadYta, GL.textur, GL.nat, S3.statiskt, T.panL, T.panS, Bygge.prototype.lada];
+    const riktning = new Map(), duk = new Map(), nat = new Map(), lister = [];
+    S3.statiskt = []; T.panL = T.panS = null; let ytor;
+    try {
+      fasadYta = s => { const c = spar[0](s); riktning.set(c, s ? "stående" : "liggande"); return c; };
+      GL.textur = function (c, u) { const x = spar[1].call(GL, c, u); duk.set(x, c); return x; };
+      GL.nat = function (b) { const x = spar[2].call(GL, b); nat.set(x, b); return x; };
+      Bygge.prototype.lada = function (w, h, d, farg, m) {
+        if (h < 0.2 && w > st.rekt.w && d > st.rekt.h) lister.push(m[13]);
+        return spar[6].apply(this, arguments); };
+      v3dGard(() => {}, new Bygge());
+      ytor = S3.statiskt.filter(s => riktning.has(duk.get(s.tex))).map(s => {
+        /* Förstukvistens spets sticker ut norr om väggen och räknas inte här. */
+        const q = nat.get(s.nat).p, y = q.filter((_, i) => i % 3 === 1 && q[i + 1] < st.rekt.y + st.rekt.h + 0.5);
+        return { typ: riktning.get(duk.get(s.tex)), lagst: Math.min(...y), hogst: Math.max(...y), brada: s.varld && s.varld[0] / 8 }; });
+    } finally { [fasadYta, GL.textur, GL.nat, S3.statiskt, T.panL, T.panS, Bygge.prototype.lada] = spar; }
+    const iBruk = [T.panL, T.panS].every(x => S3.statiskt.filter(s => s.tex === x).length === 1);
+    return { L: mat(false), S: mat(true), ytor, lister, iBruk, P: FASADPANEL.stall, hN: st.hN };
   });
   prova("rutorna har åtta bräder, liggande respektive stående",
     p.L.fogar === 8 && p.S.fogar === 8 && p.L.rad > 5 * p.L.kol && p.S.kol > 5 * p.S.rad,
     `fogar ${p.L.fogar}/${p.S.fogar}`);
   prova("rutorna ändrar inte väggens medelfärg", Math.abs(p.L.medel - 237) < 0.6 && Math.abs(p.S.medel - 237) < 0.6,
     `${p.L.medel.toFixed(1)} och ${p.S.medel.toFixed(1)} mot 237`);
+  const nara = (a, b) => Math.abs(a - b) < 1e-4, yta = typ => p.ytor.find(y => y.typ === typ) || {};
   prova("gården ritar båda rutorna med källans brädbredd",
-    [p.tl, p.ts].every(t => t.antal === 1 && t.varld && Math.abs(t.varld[0] / 8 - p.P.bradB) < 1e-6),
-    `${p.tl.antal} + ${p.ts.antal} nät, ${p.tl.varld && (p.tl.varld[0] / 8).toFixed(2)} m per bräda`);
-  const vagg = p.lador.filter(l => l[2] === p.farg), nara = (a, b) => Math.abs(a - b) < 1e-4;
-  prova("panelen byter riktning vid listen, och listen sitter där",
-    vagg.length === 2 && nara(vagg[0][0], 0) && nara(vagg[0][1], p.P.listZ) && nara(vagg[1][0], p.P.listZ) && nara(vagg[1][1], p.hV)
-      && p.lador.some(l => l[2] !== p.farg && nara((l[0] + l[1]) / 2, p.P.listZ)),
-    `liggande till ${vagg[0] && vagg[0][1].toFixed(2)} m, stående till ${vagg[1] && vagg[1][1].toFixed(2)} m`);
+    p.iBruk && p.ytor.length === 2 && p.ytor.every(y => nara(y.brada, p.P.bradB)),
+    `${p.ytor.length} nät, ${p.ytor.map(y => y.brada).join(" och ")} m per bräda`);
+  prova("bräderna ligger under listen och står över den, ända upp i nocken",
+    nara(yta("liggande").lagst, 0) && nara(yta("liggande").hogst, p.P.listZ)
+      && nara(yta("stående").lagst, p.P.listZ) && nara(yta("stående").hogst, p.hN)
+      && p.lister.some(z => nara(z, p.P.listZ)),
+    p.ytor.map(y => `${y.typ} ${y.lagst.toFixed(2)}–${y.hogst.toFixed(2)} m`).join(", "));
 }
 
 await browser.close(); srv.close();

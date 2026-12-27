@@ -376,11 +376,6 @@ const ANL = {
      hV:4.4, hN:10.0, nock:"NS",
      fargV:"#6E2F44", fargT:"#5E646C", svart:"#26292E", takfot:"#EEECE4",
      detalj:"stall", sockel:0.35, label:"STALLET",
-     /* PANELEN (#496): liggande bräder upp till en smal mörk list, stående
-        ovanför och i gavelspetsarna. Mätt i IMG_0250 mot fönsterkarmen och
-        sockeln: listen 3,3–3,8 m, bräderna 0,18–0,19 m. Båda plattformarna
-        läser talen. [DERIVED], se stallets KORT.md. */
-     panel:{listZ:3.45, listH:0.06, bradB:0.18},
      oppningar:[
        /* Långsidans dörr. Här satt förstukvisten med sina runda fönster
           fram till 2026-09-02; produktägaren flyttade verandan till gaveln
@@ -2685,6 +2680,13 @@ const INTERIORYTOR = Object.freeze({
     kalla:"ridhus-klubb-20-grona-skapen.jpg, IMG_0268.MOV",
     klass:"FOTO", fargKlass:"UPPSKATTNING"}
 });
+
+/* PANELEN PÅ STALLET (#496): liggande bräder upp till en smal mörk list,
+   stående ovanför och i gavelspetsarna. Mätt i IMG_0250 mot fönsterkarmen
+   och sockeln: listen 3,3–3,8 m, bräderna 0,18–0,19 m. [DERIVED], se
+   stallets KORT.md. Nyckeln är husets id. Bara ytans utseende: husens låsta
+   geometri står i ANL.byggnader. Båda plattformarna läser talen. */
+const FASADPANEL = Object.freeze({stall:{listZ:3.45, listH:0.06, bradB:0.18}});
 
 /* MARKEN UTE (#493) — färg och rutstorlek per marktyp, en sanning för båda
    plattformarna. `UPPMATT` är medelfärgen i en fläck av fotot; fotots ljus

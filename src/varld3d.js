@@ -291,7 +291,7 @@ function v3dGard(lagg,opp,ridbana){
     const VARV=bg.plat?1.92:1.80;
     const cx=r.x+r.w/2, cz=r.y+r.h/2;
     const SVART=bg.svart||"#202022";
-    const PA=V3DREAL&&bg.panel;
+    const PA=V3DREAL&&FASADPANEL[bg.id];
     if(PA){
       const z=PA.listZ; panB=PA.bradB;
       panL.lada(r.w,z,r.h,bg.fargV,M4.translation(cx,z/2,cz));
