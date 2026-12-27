@@ -179,8 +179,9 @@ plana skuggor, men inga skuggande punktljus. Samma avsikt nås där med:
 Roblox. Spelarutfallet ska ändå vara detsamma: varmt, upplyst stall och svalt
 dis ute.
 
-Webbens provlägen `realUte`, `realStall` och `realInne` (`?realism=1`) ligger
-nära den här riktningen och är en naturlig startpunkt.
+Byggt i `src/ljus.js` (`realUte` i klart väder, `realMulet` i mulet och regn,
+`realStall`, `realInne`) och i `roblox/src/server/Belysning.luau`. Stallampans
+färg och disets färg är samma tal på båda, och `tools/linjartest.mjs` jämför dem.
 
 ### Material
 

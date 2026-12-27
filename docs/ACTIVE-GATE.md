@@ -5,10 +5,17 @@ Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test p
 ## 2026-12-27 · Korta besked under spelet på spelarens språk (#488)
 
 Tre korta besked på webben var svenska för alla: när en färdighet växer under ritten («Hand 20 — Mjuk tygelkontakt», redan i första ritten), när ljudet slås av och på, och när ridläraren visar (P). Nu läser de språkkanonen. Ljudbeskedet nämner inte längre tangenten M, som saknas på iPad. När beskeden visas och hur färdigheterna växer är oförändrat. Roblox har inget av beskeden. `sprakgrind` kör funktionerna på båda språken. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+## 2026-12-27 · Inga råd om skötsel och ledning som är borttagen (#486)
+
+Tre texter bad om sådant som togs bort 2026-10-04. Efter ett stopp utan frisk häst stod det att spelaren kunde sköta om hästarna (webben och Roblox), tävlingsdagens hästkort bad om extra noggrann skötsel, och egenskapen Pondus lovade att hästen följer när man leder (båda bara på webben). Regler och effekter är oförändrade. `sprakgrind` prövar texterna. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
 
 ## 2026-12-26 · «Ingen häst för dig i dag» på spelarens språk (#484)
 
 Beskedet från ridläraren när alla hästar på spelarens nivå vilar var bara på svenska, och det bad spelaren sköta om hästarna fast manuell skötsel är borttagen. Nu läser det språkkanonen, och listan delar text med schemat. Regeln är oförändrad: en vilande häst delas aldrig ut. Roblox har ingen sådan skärm. `sprakgrind` prövar texten och `valfardstest` regeln. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
+## 2026-12-26 · Ljuset enligt stilen (ART_STYLE steg 1)
+
+Stallet lyser varmare, och gården är svalare med lätt dis på avstånd när vädret är klart. Mulet, regn och ridhuset ser ut som förut på webben. Webben: `src/ljus.js` och pendelskärmarna i `src/varld3d.js`. Roblox: `Belysning.luau` ger stallampan samma ton, låter fyra av trettio stallampor kasta skugga och sätter atmosfär, färgton, glöd och solstrålar. Atmosfären och färgtonen i Roblox gäller hela världen, alltså även inne i ridhuset. Ljusläget som ger lampskuggor måste ställas in i Studio och går inte att sätta från kod. `linjartest` och nya `belysning.spec` prövar det. Tobias godkände ljuset på webben och i Roblox Studio 2026-12-26. Inte provat: bildfrekvensen på riktig iPad. Alla ljusvärden är `[antagande]`. `JEV_DECISION: JEV_NOT_NEEDED`.
 
 ## 2026-12-26 · Reservnamnet på spelarens språk i namnfälten (#475)
 
