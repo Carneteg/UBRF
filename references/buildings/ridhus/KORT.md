@@ -63,7 +63,7 @@ Kortet är facit för byggfunktionen i `src/varld3d.js`.
 |---|---|---|---|---|---|
 | Gavel mot parkeringen (V) | **vertikalt korrugerad stålplåt**, ribba ~12 cm | **(97, 45, 57)** "mörkt vinröd plåt" | 1 runt ventilationsgaller ~Ø 0,5 m; 1 rektangulärt jalusigaller ~0,6 × 0,9 m | 1 svart ytterdörr under vitt skärmtak med sadelform | Svart list som en låg bruten linje, 3,5–4,6 m, från östra hörnet till cafédörren (se «Listens form»); svart fläktlåda med rund kanal högt upp; skylt "Café Krubban" |
 | Caféannexet (höger gavel) | samma plåt, två våningar | samma | **4 valvbågade vitmålade fönster**, två per våning, flerrutiga | 1 svart dörr på övervåningen, ut mot balkongen | Utvändig ståltrappa med räcken upp till balkongen; balkongräcke i stål; blå skylt vid trappan |
-| **Långsidan mot grusvägen och åkern** (spelets västra; «skyltsidan») | samma vertikalt korrugerade stålplåt, **obruten** — ingen svart vågrät list | samma mörkröda; lyser klarare rött i kvällssol | **ett** litet vitkarmat liggande fönster högt upp, strax ovanför entrétaket. Ingen fönsterrad på resten av sidan | **två svarta släta ståldörrar** under entrétaket; **en svart enkeldörr** nedanför skyltens högra ände; **en mörk enkeldörr** nära bortre hörnet, på en avsats ~1,35 m över mark | Entrétak med ramp närmast cafégaveln; **skyltband «UPPLANDS-BRO RYTTARFÖRENING»** med klubbmärket i mitten; svarta stuprör delar längden i ungefär tre fält; svart takfot; svart hörnbeslag mot cafégaveln; ljus betongsockel ~0,45 m med röd droppbläck; vitt jalusigaller lågt vid var och en av de två bortre dörrarna; värmepump på stativ vid rampen; blå tillgänglighetsskylt |
+| **Långsidan mot grusvägen och åkern** (spelets västra; «skyltsidan») | samma vertikalt korrugerade stålplåt, **obruten** — ingen svart vågrät list | samma mörkröda; lyser klarare rött i kvällssol | **minst tre** vitkarmade fönster i rad högt upp, närmast cafégaveln och ovanför entrétaket (`IMG_0065`). Ett av dem syns nära i `IMG_0066`: liggande, två rutor i bredd. Inga fönster på resten av sidan | **glasad dubbeldörr i ljusgrå metall** under entrétaket, belagd inifrån; **två svarta släta ståldörrar** längre in under samma tak; **en svart enkeldörr** nedanför skyltens högra ände; **en mörk enkeldörr** nära bortre hörnet, på en avsats ~1,35 m över mark | Entrétak med ramp närmast cafégaveln; **skyltband «UPPLANDS-BRO RYTTARFÖRENING»** med klubbmärket i mitten; svarta stuprör delar längden i ungefär tre fält; svart takfot; svart hörnbeslag mot cafégaveln; ljus betongsockel ~0,45 m med röd droppbläck; vitt jalusigaller lågt vid var och en av de två bortre dörrarna; värmepump på stativ vid rampen; blå tillgänglighetsskylt |
 | **Långsidan mot gården och stallet** (spelets östra) | samma plåt | samma | en **rad stående rektangulära fönster högt upp** — minst fyra syns, snett; antalet går inte att räkna | inga synliga i den del som syns | Svart stuprör. Syns bara snett från grusplanen, se nedan. Rak vy: `[saknas foto]` |
 | **Bortre gaveln** (spelets södra, motsatt cafégaveln) | `[saknas foto]` | | | | Bara hörnet syns, med svart stuprör |
 
@@ -93,13 +93,41 @@ Kortet är facit för byggfunktionen i `src/varld3d.js`.
    alls (`IMG_0066`, `IMG_0069`, `IMG_0071`): väggen är obruten röd plåt från
    sockel till takfot. Listen hör till cafégaveln. Rättat i koden 2026-12-27
    (#498), se «Listens form» nedan.
-2. **Dörrarna under entrétaket är svarta, inte vita.** Street View-läsningen
-   nedan säger «vita dubbeldörrar» och «vita stolpar». Närbilden `IMG_0066`
-   visar två svarta släta ståldörrar och galvade stolpar.
-3. **Raden små fyrkantsfönster högt uppe sitter inte på skyltsidan.**
-   Street View-läsningen lägger den «på den bortre delen» av den här sidan.
-   `IMG_0066` visar hela sidan till bortre hörnet utan någon sådan rad. En rad
-   höga fönster finns däremot på **gårdssidan** (`IMG_0210`, `IMG_0211`).
+2. **Under entrétaket finns två svarta släta ståldörrar**, och stolparna är
+   galvade, inte vita (`IMG_0066`). *Rättad 2026-12-27:* punkten sade förut att
+   dörrarna där är svarta «inte vita», alltså att den ljusa dubbeldörren inte
+   finns. Den finns, se nedan.
+3. **Fönsterraden sitter inte på sidans bortre del**, som Street View-läsningen
+   säger. *Rättad 2026-12-27:* punkten sade förut att raden inte alls finns på
+   skyltsidan. Den finns, men närmast cafégaveln, se nedan.
+
+### Skyltsidan närmast cafégaveln — rättad 2026-12-27 (#502)
+
+Batch 1.1 läste sidan ur `IMG_0066`, som är tagen från rampen. Början av väggen
+ligger då bakom kameran, så det som sitter där syns inte i den bilden.
+
+- **Fönsterraden:** `IMG_0065` är tagen från hörnet och visar tre vitkarmade
+  fönster i rad högt upp under takfoten, från hörnet och bort över entrétaket.
+  Fler kan döljas av taket. Fönstret i `IMG_0066` kan vara ett av de tre.
+  Gårdssidan har också en rad (`IMG_0210`, `IMG_0211`); det är två olika rader.
+- **Den glasade dubbeldörren:**
+  `../../video/ridhus-nyckelrutor/IMG_0169-f05-korridoren-mot-entren.jpg` visar
+  den inifrån: två blad i ljusgrå metall med stora glas i två fält och en hel
+  nederdel. Genom glaset syns ett räcke, åkern och en rund grå kruka. Samma
+  slags kruka och räcke står på rampen i `IMG_0065`. Att dörren vetter mot vägen
+  är `[DERIVED]` ur det. Utrymningsplanen har en utgång åt samma håll 2,4–3,8 m
+  från gaveln. Dörren från utsidan: `[saknas foto]`.
+
+| | På fotona | I spelet |
+|---|---|---|
+| Fönsterraden | minst tre, närmast cafégaveln | tre, 14, 22 och 30 m från gaveln |
+| Dubbeldörren | ljusgrå metall med stora glas | vit med små rutor, 9 m från gaveln |
+| Svarta dörrar under taket | två | ingen |
+| Lägen i meter | `[REFERENCE GAP]` | — |
+
+*Koden är inte ändrad.* Husets öppningar är låsta (`docs/F02-INTERIOR-MATRIS.md`,
+«DEFERRED BY EXTERIOR LOCK»), så en flytt kräver Tobias beslut. Ett foto rakt mot
+väggen under entrétaket skulle ge lägena.
 
 ### Listens form — rättad 2026-12-27 (#498)
 
@@ -423,7 +451,7 @@ brukar sluta i ett hörn. En bild rakt på långsidan avgör saken.
 **Löst 2026-11-26:** långsidan mot grusvägen finns nu på nära håll, se
 tabellen under Fasader. Street View-läsningen ovan står kvar som historik; där
 den och närbilderna säger olika gäller närbilderna (punkt 1–3 under «Tre
-uppgifter som de nya fotona rättar»).
+uppgifter som de nya fotona rättar», och «Skyltsidan närmast cafégaveln»).
 
 Kvar att fotografera, i fallande ordning (punkt 2 är delvis löst — listens
 frånvaro och dörrarna är belagda, längdmåttet och en rak vy saknas; nya luckor:
