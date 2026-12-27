@@ -229,6 +229,13 @@ const RID_KANON = {
   namn: "Gate 01 — webbens baseline, kanon sedan 2026-09-05",
   kalla: "src/game.js, src/model.js; PO-beslut på #86",
   KAPPA_MAX: 0.42,
+  /* Sekunder att lägga sig i bågen, och att räta upp sig ur den. */
+  KAPPA_TAU_LAGG: 0.13, KAPPA_TAU_RATA: 0.19,
+  /* Hästens VIGHET skalar kurvaturtaket: VIG_BAS + VIG_UTB × utbildning.
+     En utbildad häst böjer sig snävare. Samma egenskap och samma tal som
+     Roblox (`Agility` är hästens utbildning, se Stallet.luau), Tobias
+     beslut A i #479. Webben läste förut hästens känslighet. */
+  VIG_BAS: 0.70, VIG_UTB: 0.60,
   GANGSVANG: { halt: 1.00, skritt: 1.00, trav: 0.82, galopp: 0.52 },
   galoppMax: 8.00,
   /* G02-A.1 P3: hur trögt kurvaturen följer styrningen, per gångart.
@@ -284,6 +291,28 @@ const RID_KANON = {
      sade 5 s; det räckte inte för det sista fallet. */
   AVSITTNING: { STILLA: 0.05, NODUTGANG_S: 6 },
 };
+
+/* ── SVÄNGEN SOM RENA FUNKTIONER (#479) ─────────────────────────────
+   stegaRitt() i src/game.js svänger hästen med de här två, och
+   tools/exportera-ridkanon.mjs kör samma funktioner för att skriva facit
+   till Roblox (`RidKanon.STYRPROV`). Kedjan går alltså inte att ändra på
+   den ena ytan utan att movement.spec blir röd på den andra. */
+
+/* Hur snävt hästen kan böja sig i den här gångarten, i 1/meter. */
+function kurvaturTak(gangart, utbildning) {
+  const K = RID_KANON, u = Number.isFinite(utbildning) ? Math.max(0, Math.min(1, utbildning)) : 0.5;
+  return K.KAPPA_MAX * (K.GANGSVANG[gangart] || 1) * (K.VIG_BAS + K.VIG_UTB * u);
+}
+/* Ett steg av bågen: `kappa` nu, `begard` det styrningen ber om. */
+function stegaKurvatur(kappa, begard, tak, gangart, dt) {
+  const K = RID_KANON;
+  const tau = (Math.abs(begard) > Math.abs(kappa) ? K.KAPPA_TAU_LAGG : K.KAPPA_TAU_RATA)
+    * (K.SVANGTAU[gangart] || 1);
+  const steg = tak / K.KAPPA_RAT_TID * dt;
+  const d = Math.max(-steg, Math.min(steg, (begard - kappa) * (1 - Math.exp(-dt / tau))));
+  const ny = kappa + d;
+  return Math.abs(ny) < 0.0015 ? 0 : ny;
+}
 
 /* Läsare. Fanns som `ridAB()` medan A/B levde; namnet säger nu vad det
    är, och det finns ingen motsvarande skrivare. */

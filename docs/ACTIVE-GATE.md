@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Samma sväng på webben som i Roblox (#479)
+
+Tobias beslut A: Roblox styrning är facit. Webben når nu full sväng (förut 72 %), svarar lika snabbt och låter hästens utbildning avgöra hur snävt hon kan svänga, som i Roblox. Den tidigare dämpningen av korta tryck på webben (Batch 0.3, D3) är borta; ett kort tryck är fortfarande en liten rättning för att det är kort. Tangent och pekspak går genom samma filter. Roblox ridning är oförändrad. Styrningens matematik ligger i rena funktioner som webben kör, och `RidKanon.STYRPROV` är facit ur dem: `movement.spec` rider 15 ritter och jämför bågen bildruta för bildruta. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Kvittot skyller inte på en lugn häst (#490)
 
 När inget växte under ritten sa webbens kvitto alltid att hästen var för spänd, även när den stod lugn hela tiden. Nu står det bara när spänningen varit över 0,70. Annars säger kvittot vad som får färdigheterna att växa. Hur de växer är oförändrat. Roblox har ingen sådan rad. `passkvitto-test` prövar båda fallen. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.

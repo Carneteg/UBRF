@@ -141,6 +141,13 @@ check("kurvaturens tidskonstant, räta upp sig ur bågen",
 	nara(RidKanon.KAPPA_TAU_RATA, Config.MOVEMENT.CurvatureTauRelease),
 	string.format("(%.2f = %.2f s)", RidKanon.KAPPA_TAU_RATA, Config.MOVEMENT.CurvatureTauRelease))
 
+check("styrfiltret in i svängen är detsamma (#479)",
+	nara(RidKanon.STYR_TAU_PRESS, Config.MOVEMENT.SteerTauPress),
+	string.format("(%.2f = %.2f s)", RidKanon.STYR_TAU_PRESS, Config.MOVEMENT.SteerTauPress))
+check("styrfiltret ut ur svängen är detsamma (#479)",
+	nara(RidKanon.STYR_TAU_SLAPP, Config.MOVEMENT.SteerTauRelease),
+	string.format("(%.2f = %.2f s)", RidKanon.STYR_TAU_SLAPP, Config.MOVEMENT.SteerTauRelease))
+
 --[[ 6b. Svängfaktorn per gångart. Skritt och trav är porterade rakt av och
      måste stämma; galoppens skiljer sig och står under B. ]]
 for _, webbnamn in { "halt", "skritt", "trav" } do

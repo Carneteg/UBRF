@@ -28,7 +28,7 @@ const las = f => fs.readFileSync(path.join(ROT, f), "utf8");
 
 const ctx = { console, Math, JSON, window: {} };
 vm.createContext(ctx);
-vm.runInContext(las("src/model.js") + "\n" + las("src/riding/hjalper.js")
+vm.runInContext(las("src/input-feel.js") + "\n" + las("src/model.js") + "\n" + las("src/riding/hjalper.js")
   + "\n" + las("src/riding/svar.js") + "\n" + las("src/riding/telemetri.js")
   /* G02-D: övningsdefinitionen. Måste laddas FÖRE src/larare.js, precis
      som i index.html — larare.js bygger UGNETA_OVNING_DIM ur den. */
@@ -123,10 +123,8 @@ const str = s => '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '
    Hette `RID_AB.A` medan review-lägets A/B levde. Efter PO-beslutet
    2026-09-05 finns bara en uppsättning, och namnet säger det.
 
-   Tidskonstanterna står fortfarande som literaler inne i stegaRitt() och
-   läses som text. Mönstret är avsiktligt strikt och exporten FALLER om
-   det försvinner: en tyst nolla vore värre än ett stopp, eftersom
-   paritetsspecen då skulle jämföra mot ingenting och bli grön. */
+   Tidskonstanterna och vighetens formel ligger också där (#479), och
+   styrfiltrets tal i InputFeel.RIDE. */
 function styrkanon() {
   const AB = vm.runInContext("(typeof RID_KANON!=='undefined')?{A:RID_KANON}:null", ctx);
   if (!AB || !AB.A) {
@@ -134,18 +132,44 @@ function styrkanon() {
     console.error("     styrkanonen kan inte exporteras");
     process.exit(1);
   }
-  /* Mönstret tål nu att uttrycket är inklamrat och skalas per gångart
-     (G02-A.1 P3: `(...?0.13:0.19)*svangTau`). Baskonstanterna är vad som
-     exporteras; gångartsfaktorn ligger i SVANGTAU och speglas separat. */
-  const tm = las("src/game.js").match(/const kappaTau=\(?[^?]*\?\s*([0-9.]+)\s*:\s*([0-9.]+)\)?/);
-  if (!tm) {
-    console.error("FEL  hittar inte kappaTau i src/game.js");
-    console.error("     rätta mönstret i den här filen");
-    process.exit(1);
-  }
+  const F = vm.runInContext("InputFeel.RIDE", ctx);
+  const tal_ = [AB.A.KAPPA_TAU_LAGG, AB.A.KAPPA_TAU_RATA, AB.A.VIG_BAS, AB.A.VIG_UTB, F.press, F.release];
+  if (!tal_.every(Number.isFinite)) { console.error("FEL  styrkanonen är ofullständig: " + tal_); process.exit(1); }
   return { svang: AB.A.GANGSVANG, kappaMax: AB.A.KAPPA_MAX, svangTau: AB.A.SVANGTAU,
     ratTid: AB.A.KAPPA_RAT_TID,
-    tauPress: Number(tm[1]), tauRelease: Number(tm[2]) };
+    tauPress: AB.A.KAPPA_TAU_LAGG, tauRelease: AB.A.KAPPA_TAU_RATA,
+    vigBas: AB.A.VIG_BAS, vigUtb: AB.A.VIG_UTB, inPress: F.press, inRelease: F.release };
+}
+
+/* FACIT FÖR HELA STYRKEDJAN (#479): från utslag till båge, bildruta för
+   bildruta, räknat av de funktioner spelet kör (InputFeel.ride,
+   kurvaturTak, stegaKurvatur). movement.spec rider samma inmatning i
+   MovementController och jämför. Att bara jämföra konstanter räckte inte:
+   KAPPA_MAX var lika på båda ytorna medan webben bara nådde 72 % av det.
+   Hästen är i balans (inget infall), så det är styrningen som mäts. */
+function styrprov() {
+  const W = vm.runInContext("({InputFeel, kurvaturTak, stegaKurvatur})", ctx);
+  const FALL = [
+    { namn: "hållen tangent", steg: [[0, 1]] },
+    { namn: "kort tryck", steg: [[0, 1], [6, 0]] },
+    { namn: "halv spak", steg: [[0, 0.5]] },
+    { namn: "släpp", steg: [[0, 1], [60, 0]] },
+    { namn: "byte åt andra hållet", steg: [[0, 1], [60, -1]] },
+  ];
+  const MAT = [6, 12, 18, 30, 45, 60, 66, 75, 90, 120], ut = [];
+  for (const [gangart, utbildning] of [["skritt", 0.5], ["trav", 0.9], ["galopp", 0.3]]) {
+    const tak = W.kurvaturTak(gangart, utbildning);
+    for (const f of FALL) {
+      const kansla = { v: 0 }; let kappa = 0; const matt = [];
+      for (let i = 0; i < 120; i++) {
+        const raw = f.steg.filter(s => s[0] <= i).pop()[1];
+        kappa = W.stegaKurvatur(kappa, W.InputFeel.ride(raw, 1 / 60, kansla) * tak, tak, gangart, 1 / 60);
+        if (MAT.includes(i + 1)) matt.push({ i: i + 1, kappa });
+      }
+      ut.push({ ...f, gangart, utbildning, matt });
+    }
+  }
+  return ut;
 }
 
 /* Kameraläget per gångart ur src/scen3d.js (G02-A.1 P6). Läses som
@@ -542,6 +566,13 @@ rader.push("     att lägga sig i respektive räta upp sig ur en båge. ]]");
 rader.push(`RidKanon.KAPPA_MAX = ${tal(styr.kappaMax)}`);
 rader.push(`RidKanon.KAPPA_TAU_LAGG = ${tal(styr.tauPress)}`);
 rader.push(`RidKanon.KAPPA_TAU_RATA = ${tal(styr.tauRelease)}`);
+rader.push("--[[ Styrfiltret (InputFeel.RIDE), speglas i Config.MOVEMENT.SteerTau*. ]]");
+rader.push(`RidKanon.STYR_TAU_PRESS = ${tal(styr.inPress)}`);
+rader.push(`RidKanon.STYR_TAU_SLAPP = ${tal(styr.inRelease)}`);
+rader.push("--[[ Vigheten: kurvaturtaket skalas med VIG_BAS + VIG_UTB × utbildning,");
+rader.push("     där utbildningen är `Agility` i Roblox. ]]");
+rader.push(`RidKanon.VIG_BAS = ${tal(styr.vigBas)}`);
+rader.push(`RidKanon.VIG_UTB = ${tal(styr.vigUtb)}`);
 rader.push("RidKanon.SVANGFAKTOR = {");
 for (const namn of RID_ORDNING) rader.push(`\t${namn} = ${tal(styr.svang[namn])},`);
 rader.push("}");
@@ -557,6 +588,16 @@ rader.push("--[[ Sekunder från rakt till full båge (G02-A.1 P4). Kurvaturen f�
 rader.push("     inte ändras fortare än gångartens kurvaturtak delat med den här");
 rader.push("     tiden. Speglas i Config.MOVEMENT.CurvatureRateTime. ]]");
 rader.push(`RidKanon.KAPPA_RAT_TID = ${tal(styr.ratTid)}`);
+rader.push("");
+rader.push("--[[ Facit för hela styrkedjan (#479): `steg` är utslaget från och med en");
+rader.push("     bildruta i 60 Hz, `matt` webbens kurvatur efter så många rutor.");
+rader.push("     Positiv är höger. Körs av movement.spec. ]]");
+rader.push("RidKanon.STYRPROV = {");
+for (const p of styrprov())
+  rader.push(`\t{ namn = ${str(p.namn)}, gangart = ${str(p.gangart)}, utbildning = ${tal(p.utbildning)}, `
+    + `steg = { ${p.steg.map(s => `{ ${s[0]}, ${tal(s[1])} }`).join(", ")} }, `
+    + `matt = { ${p.matt.map(m => `{ ${m.i}, ${m.kappa.toFixed(6)} }`).join(", ")} } },`);
+rader.push("}");
 rader.push("");
 rader.push("--[[ Bomkameran per gångart ur src/scen3d.js (G02-A.1 P6). bak i");
 rader.push("     meter bakom hästen, hojd i meter, fov som tillägg i radianer.");
