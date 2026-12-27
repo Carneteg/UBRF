@@ -9,12 +9,12 @@
    Justera här, ingen annanstans. Varje värde har en kommentar om vad
    det gör så att det går att skruva utan att läsa shadern.
 
-   PROVFÖRINSTÄLLNINGARNA (Batch 1.5, Tobias 2026-11-27). Det ovan gäller
-   standardutseendet och är oförändrat. `realUte`, `realStall` och
-   `realInne` längst ner är ett medvetet och PROVISORISKT undantag: mulet,
-   omättat, neutralt ljus räknat i linjär färg. De nås bara med
-   `?realism=1` och finns för jämförelsen mot fotona (Batch 1.10). Att de
-   provas är inte ett beslut om att de ska bli standard.
+   FOTOLÄGET (Batch 1.5) är standard sedan 2026-12-10. Det använder
+   `real…`-förinställningarna längst ner, räknade i linjär färg. Stilen
+   för dem står i ART_STYLE.md, «Ljus och stämning» (Tobias 2026-12-26):
+   svalt och klart ute, varmt i stallet, dagsljus i ridhuset. De fyra
+   första förinställningarna hör till det gamla utseendet (`?realism=0`)
+   och är oförändrade.
    ══════════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -102,15 +102,33 @@ const LJUS={
     mattnad:1.12, exponering:1.04, bloomTroskel:0.84, bloomStyrka:0.22,
   },
 
-  /* ══ PROV, bara med `?realism=1` ═══════════════════════════════
+  /* ══ FOTOLÄGET, standard sedan 2026-12-10 (`?realism=0` slår av) ═══
      Gemensamt: `linjar:true` (belysningen räknas i linjärt ljus),
      ingen höjd mättnad, ingen extra exponering, och ett omgivningsljus
      utan grönt återsken — skuggsidan är grå, inte grön. Alla tal är
      [antagande], trimmade mot skärmdumpar från STALL-GANG-A bredvid
      references/buildings/stall/stall-inne-05-stallgangen.jpg. */
 
-  /* Mulet ute: jämnt ljus från hela himlen, svag sol, ljusgrå himmel. */
+  /* Klart väder ute (ART_STYLE «Ljus och stämning», Tobias 2026-12-26):
+     svalt, klart ljus med lätt dis på avstånd. Solen ger tydliga skuggor
+     som aldrig blir svarta, och det som ligger långt bort bleknar i en
+     sval blågrå ton. Nära bilden är diset orört. */
   realUte:{
+    linjar:true,
+    sol:[-0.42,0.66,0.52], solFarg:"#FFF6E8", solStyrka:0.62, halvskugga:0.46,
+    himmel:"#D3DFEC", mark:"#9C9FA2", ambient:0.80,
+    himmelTopp:"#7F9DBC", himmelMitt:"#A9BFD3", himmelBotten:"#CFDBE6",
+    solskiva:"#FFF9EC", solGloria:"#E9EEF2",
+    dimFarg:"#C3D1E0", dimNara:28, dimFjarr:150, dimStyrka:0.94,
+    skuggAlfa:0.34, skuggFarg:"#2F3640", skuggMjukhet:0.07,
+    aoHojd:0.90, aoStyrka:0.26,
+    kantFarg:"#E6EEF5", kant:0.06,
+    mattnad:1.00, exponering:1.00, bloomTroskel:0.92, bloomStyrka:0.10,
+  },
+
+  /* Mulet och regn ute: jämnt ljus från hela himlen, svag sol, ljusgrå
+     himmel. Talen är de som `realUte` hade för allt väder före 2026-12-26. */
+  realMulet:{
     linjar:true,
     sol:[-0.28,0.84,0.46], solFarg:"#F4F2EC", solStyrka:0.42, halvskugga:0.60,
     himmel:"#E2E5E8", mark:"#A3A29C", ambient:0.92,
@@ -123,18 +141,23 @@ const LJUS={
     mattnad:1.00, exponering:1.00, bloomTroskel:0.92, bloomStyrka:0.10,
   },
 
-  /* Stallet invändigt: dagsljus från lanterninen och pendlar i gången. */
+  /* Stallet invändigt: VARM STÄMNING STYR (Tobias 2026-12-26, ART_STYLE).
+     Pendlarna lyser varmare än i verkligheten. Undantaget gäller bara
+     ljusets färg och styrka: lamporna sitter där de sitter på UBRF och
+     ytorna bär sina egna färger. Himmelsljuset är varmt men blekare än
+     lamporna, så att en vit skylt fortfarande läses som vit och en brun
+     häst som brun. Motsvaras av `Stallarmatur` i Belysning.luau. */
   realStall:{
     linjar:true,
-    sol:[0.10,0.97,0.22], solFarg:"#FFF8EC", solStyrka:0.38, halvskugga:0.62,
-    himmel:"#E4E3DE", mark:"#BDBAB2", ambient:0.90,
+    sol:[0.10,0.97,0.22], solFarg:"#FFD9B0", solStyrka:0.54, halvskugga:0.48,
+    himmel:"#F0DECF", mark:"#BFB8B1", ambient:0.78,
     himmelTopp:"#E6E6E2", himmelMitt:"#EAEAE6", himmelBotten:"#EEEEEA",
     solskiva:"#EEEEEA", solGloria:"#EEEEEA",
-    dimFarg:"#CFCDC6", dimNara:40, dimFjarr:160, dimStyrka:0.35,
-    skuggAlfa:0.26, skuggFarg:"#3A3835", skuggMjukhet:0.06,
-    aoHojd:1.00, aoStyrka:0.26,
-    kantFarg:"#F2EEE4", kant:0.04,
-    mattnad:1.00, exponering:1.00, bloomTroskel:0.90, bloomStyrka:0.12,
+    dimFarg:"#CDBDAC", dimNara:40, dimFjarr:160, dimStyrka:0.35,
+    skuggAlfa:0.32, skuggFarg:"#3A3028", skuggMjukhet:0.06,
+    aoHojd:1.00, aoStyrka:0.30,
+    kantFarg:"#FFE9C8", kant:0.05,
+    mattnad:1.00, exponering:1.00, bloomTroskel:0.90, bloomStyrka:0.30,
   },
 
   /* Ridhuset invändigt: fönsterband och lysrör, svalt och jämnt. */
@@ -176,8 +199,8 @@ const REALLJUS=(typeof REALISM!=="undefined")&&REALISM.pa;
 
 /* Vilket ljus som gäller just nu. */
 function ljusFor(plats,vader){
-  if(REALLJUS){                                   // PROVFÖRINSTÄLLNINGARNA
-    if(plats!=="ridhus")return LJUS.realUte;
+  if(REALLJUS){                                   // FOTOLÄGET
+    if(plats!=="ridhus")return (vader==="mulet"||vader==="regn")?LJUS.realMulet:LJUS.realUte;
     return (typeof G!=="undefined"&&G&&G.scen==="stallinne")?LJUS.realStall:LJUS.realInne;
   }
   if(plats==="ridhus")return LJUS.ridhus;
