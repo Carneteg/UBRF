@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Stallets panel ligger nederst och står överst (#496)
+
+Material, steg 2 i `ART_STYLE.md`, för stallets ytterväggar. Fotona visar liggande bräder upp till en smal mörk list på cirka 3,45 m, och stående bräder ovanför och i gavelspetsarna. Webben hade liggande panel överallt och Roblox släta väggar. Höjden och brädbredden står i `FASADPANEL` i `src/site.js` och är `[DERIVED]`; kortet har källorna. Webben målar bräderna i verkliga mått (`src/fasadyta.js`). Roblox får det inbyggda trämaterialet, med vridna skivor utanpå väggen över listen; brädbredden där är materialets egen. Väggfärg, öppningar, mått och kollision är oförändrade. `gardtest` och `bygge.spec` prövar det. Status: **READY_FOR_REVIEW**, väntar på Tobias bildgodkännande. Inte provat: riktig iPad och Roblox Studio, där brädernas riktning måste ses. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Marken ute som på UBRF (#493)
 
 Material, steg 2 i `ART_STYLE.md`, för marken på gården och utebanorna. Färgen står i `MARKYTOR` (`src/site.js`) och läses av båda plattformarna; förut hade Roblox en egen handskriven lista. Sand, grus och gräs är mätta ur foton: grå till beige sand, ljusgrått grus, olivgrönt gräs. Åker, asfalt och betong är `[antagande]`. Webben målar korn, hovspår, sten och tuvor i verkliga mått (`src/markyta.js`); Roblox behåller sina inbyggda material med struktur. Hagarnas gräs är inte mätt för sig. Ingen geometri och inget ljus är ändrat. `gardtest` och `mark.spec` prövar det. Status: **READY_FOR_REVIEW**, väntar på Tobias bildgodkännande. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.

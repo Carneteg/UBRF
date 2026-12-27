@@ -5255,4 +5255,11 @@ return {
 			kalla = "[antagande]",
 		},
 	},
+	fasadpanel = {
+		stall = {
+			listZ = 3.45,
+			listH = 0.06,
+			bradB = 0.18,
+		},
+	},
 }

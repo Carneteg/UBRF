@@ -398,7 +398,7 @@ end
 	`langd` löper längs `along`; `x`/`z` är väggens hörn som i `BK.wall`. ]]
 local function vaggMedLuckor(model: Model, base: CFrame, namn: string,
 	x: number, z: number, langd: number, hojd: number, t: number,
-	along: "X" | "Z", farg: Color3, hal: { { number } })
+	along: "X" | "Z", farg: Color3, hal: { { number } }, material: Enum.Material?)
 	local start = if along == "X" then x else z
 	local slut = start + langd
 	local kant = start
@@ -406,9 +406,9 @@ local function vaggMedLuckor(model: Model, base: CFrame, namn: string,
 	local function segment(fran: number, till: number)
 		if till - fran <= 0.001 then return end
 		if along == "X" then
-			BK.wall(model, base, namn, fran, z, till - fran, hojd, t, "X", farg)
+			BK.wall(model, base, namn, fran, z, till - fran, hojd, t, "X", farg, material)
 		else
-			BK.wall(model, base, namn, x, fran, till - fran, hojd, t, "Z", farg)
+			BK.wall(model, base, namn, x, fran, till - fran, hojd, t, "Z", farg, material)
 		end
 	end
 
@@ -423,16 +423,89 @@ local function vaggMedLuckor(model: Model, base: CFrame, namn: string,
 			if hojd > h + 0.001 then
 				if along == "X" then
 					BK.box(model, base, namn .. " överstycke", a0, h, z,
-						a1 - a0, hojd - h, t, farg)
+						a1 - a0, hojd - h, t, farg, material)
 				else
 					BK.box(model, base, namn .. " överstycke", x, h, a0,
-						t, hojd - h, a1 - a0, farg)
+						t, hojd - h, a1 - a0, farg, material)
 				end
 			end
 			kant = math.max(kant, a1)
 		end
 	end
 	segment(kant, slut)
+end
+
+--[[ ══ STALLETS STÅENDE PANEL (#496) ═══════════════════════════════════
+
+	Under listen ligger panelen, över listen och i gavelspetsarna står den
+	(IMG_0250, stall-fasad-04). Höjden kommer ur FASADPANEL i src/site.js.
+
+	Ett inbyggt material följer delens egna axlar. Den stående panelen är
+	därför tunna skivor VRIDNA ett kvarts varv kring väggens normal, utanpå
+	den vanliga väggen. Väggen själv är orörd: samma mått, dörrluckor och
+	kollision. Skivorna är 2 cm och går inte att ta i; fönster och dörrar
+	sticker ut 6 cm och ligger alltså kvar ovanpå.
+
+	Att bräderna går vågrätt på en ovriden del kan bara Studio visa. ]]
+local PANELSKIVA = 0.02
+local function byggStaendePanel(model: Model, base: CFrame, b)
+	local P = G.fasadpanel[b.id]
+	local r, z = b.rekt, P.listZ
+	local M, h = BK.M, b.hV - z
+	assert(b.nock == "NS", "Den stående panelen är byggd för en nock i nord–syd")
+
+	local function skiva(namn: string, storlek: Vector3, cf: CFrame)
+		local del = Instance.new("Part")
+		del.Name = "Stående panel " .. namn
+		del.Anchored = true
+		del.Color = b.fargV
+		del.Material = Enum.Material.WoodPlanks
+		del.Size = storlek * M
+		del.CFrame = base * cf
+		del.CanCollide, del.CanTouch, del.CanQuery = false, false, false
+		del.Parent = model
+	end
+
+	--[[ Gavlarna: remsor om två bräder, från listen upp till takfallet. Varje
+		remsa når takfallets högsta punkt inom sin bredd, så att ingen slät
+		vägg syns. Yttre hörnet når då 19 cm över linjen och döljs i taket,
+		som ligger 13–30 cm ovanför den. Remsor i stället för kilar: då
+		hänger formen inte på hur en WedgePart är vänd. ]]
+	local antal = math.floor(r.w / (2 * P.bradB) + 0.5)
+	local bredd = r.w / antal
+	for _, s in ipairs({
+		{ "syd", r.y - PANELSKIVA / 2 }, { "norr", r.y + r.h + PANELSKIVA / 2 },
+	}) do
+		for i = 1, antal do
+			local u = (i - 0.5) * bredd
+			local franMitt = math.max(0, math.abs(u - r.w / 2) - bredd / 2)
+			local hojd = h + (b.hN - b.hV) * (1 - franMitt / (r.w / 2))
+			-- Lokala X pekar uppåt, lokala Y längs väggen.
+			skiva(s[1], Vector3.new(hojd, bredd, PANELSKIVA),
+				CFrame.new((r.x + u) * M, (z + hojd / 2) * M, s[2] * M)
+					* CFrame.Angles(0, 0, math.pi / 2))
+		end
+	end
+	for _, s in ipairs({
+		{ "vast", r.x - PANELSKIVA / 2 },
+		{ "ost", r.x + r.w + PANELSKIVA / 2 },
+	}) do
+		-- Lokala Z pekar nedåt, lokala Y längs väggen.
+		skiva(s[1], Vector3.new(PANELSKIVA, r.h, h),
+			CFrame.new(s[2] * M, (z + h / 2) * M, (r.y + r.h / 2) * M)
+				* CFrame.Angles(math.pi / 2, 0, 0))
+	end
+
+	-- Listen runt huset, 4 cm ut: utanpå skivorna, innanför fönstren.
+	local ut, lh = 0.04, P.listH
+	for _, l in ipairs({
+		{ r.x - ut, r.y - ut, r.w + 2 * ut, ut }, { r.x - ut, r.y + r.h, r.w + 2 * ut, ut },
+		{ r.x - ut, r.y, ut, r.h }, { r.x + r.w, r.y, ut, r.h },
+	}) do
+		local d = BK.box(model, base, "Panellist", l[1], z - lh / 2, l[2], l[3], lh, l[4],
+			b.svart, Enum.Material.Metal)
+		d.CanCollide = false
+	end
 end
 
 local function byggHus(model: Model, base: CFrame, b)
@@ -443,10 +516,12 @@ local function byggHus(model: Model, base: CFrame, b)
 	BK.box(model, base, b.id .. " grund", r.x, -0.25, r.y, r.w, 0.25, r.h,
 		Color3.fromRGB(120, 120, 115), Enum.Material.Concrete)
 
-	vaggMedLuckor(model, base, b.id .. " syd",  r.x, r.y, r.w, b.hV, VAGGT, "X", fasad, luckor(b, "S"))
-	vaggMedLuckor(model, base, b.id .. " norr", r.x, r.y + r.h - VAGGT, r.w, b.hV, VAGGT, "X", fasad, luckor(b, "N"))
-	vaggMedLuckor(model, base, b.id .. " vast", r.x, r.y, r.h, b.hV, VAGGT, "Z", fasad, luckor(b, "W"))
-	vaggMedLuckor(model, base, b.id .. " ost",  r.x + r.w - VAGGT, r.y, r.h, b.hV, VAGGT, "Z", fasad, luckor(b, "E"))
+	-- #496: bara stallet står i `fasadpanel`. Övriga hus behåller den släta väggen.
+	local vaggmaterial: Enum.Material? = if G.fasadpanel[b.id] then Enum.Material.WoodPlanks else nil
+	vaggMedLuckor(model, base, b.id .. " syd",  r.x, r.y, r.w, b.hV, VAGGT, "X", fasad, luckor(b, "S"), vaggmaterial)
+	vaggMedLuckor(model, base, b.id .. " norr", r.x, r.y + r.h - VAGGT, r.w, b.hV, VAGGT, "X", fasad, luckor(b, "N"), vaggmaterial)
+	vaggMedLuckor(model, base, b.id .. " vast", r.x, r.y, r.h, b.hV, VAGGT, "Z", fasad, luckor(b, "W"), vaggmaterial)
+	vaggMedLuckor(model, base, b.id .. " ost",  r.x + r.w - VAGGT, r.y, r.h, b.hV, VAGGT, "Z", fasad, luckor(b, "E"), vaggmaterial)
 
 	for _, o in ipairs(b.oppningar or {}) do
 		byggOppning(model, base, b, o)
@@ -458,6 +533,7 @@ local function byggHus(model: Model, base: CFrame, b)
 	BK.gableRoof(model, base, r.x, r.y, r.w, r.h, b.hV,
 		GEO.taklutning(r, b.hV, b.hN, b.nock),
 		if b.nock == "NS" then "Z" else "X", 0.4, tak)
+	if G.fasadpanel[b.id] then byggStaendePanel(model, base, b) end
 end
 
 --[[ ══ IGENKÄNNINGSDRAGEN ═══════════════════════════════════════════

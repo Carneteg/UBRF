@@ -265,6 +265,65 @@ end
 check("taken byggdes", raknaNamn("Takfall") == #UBRFKomplex.byggnader * 2,
 	raknaNamn("Takfall") .. " takfall för " .. #UBRFKomplex.byggnader .. " hus")
 
+--[[ ══ STALLETS PANEL (#496) ═══════════════════════════════════════════
+	Listen och de stående skivorna mäts mot FASADPANEL ur src/site.js. Stubbens
+	CFrame bär bara läge och yaw, så VRIDNINGEN mäts på storleken: skivorna
+	har sin höjd på en annan lokal axel än Y. Riktningen på bräderna ser bara Studio. ]]
+do
+	local st
+	for _, b in ipairs(UBRFKomplex.byggnader) do if b.id == "stall" then st = b end end
+	local P = UBRFKomplex.fasadpanel.stall
+	local listor, langsidor, tackt, fel = 0, 0, { syd = 0, norr = 0 }, {}
+	for _, d in ipairs(delar) do
+		local s = { X = d.Size.X / M, Y = d.Size.Y / M, Z = d.Size.Z / M }
+		local y = d.CFrame.Position.Y / M
+		if d.Name == "Panellist" then
+			listor += 1
+			if math.abs(y - P.listZ) > 0.001 then table.insert(fel, "listens höjd") end
+		elseif d.Name:sub(1, #"Stående panel ") == "Stående panel " then
+			local sida = d.Name:sub(#"Stående panel " + 1)
+			local gavel = tackt[sida] ~= nil
+			local hojd = if gavel then s.X else s.Z
+			if math.abs(y - hojd / 2 - P.listZ) > 0.001 then table.insert(fel, sida .. " underkant") end
+			if gavel then
+				--[[ Remsan ska nå takfallet i sin HÖGSTA punkt (annars syns
+					släta kilar), men inte sticka upp genom taket: dess
+					översida ligger 0,30 m över linjen (utsprång 0,4 m). ]]
+				tackt[sida] += s.Y
+				local x = BuildKit.tomtkoord(bas, d.CFrame.Position) - st.rekt.x
+				local lut = (st.hN - st.hV) / (st.rekt.w / 2)
+				local mitt = math.abs(x - st.rekt.w / 2)
+				local hogst = st.hN - lut * math.max(0, mitt - s.Y / 2)
+				local lagst = st.hN - lut * (mitt + s.Y / 2)
+				local topp = y + hojd / 2
+				if topp < hogst - 0.001 then table.insert(fel, sida .. " lämnar en slät kil") end
+				if topp > lagst + 0.28 then table.insert(fel, sida .. " sticker upp genom taket") end
+			else
+				langsidor += 1
+				if math.abs(s.Y - st.rekt.h) > 0.001 or math.abs(y + hojd / 2 - st.hV) > 0.001 then
+					table.insert(fel, sida .. " mått")
+				end
+			end
+			if d.CanCollide or d.CanQuery then table.insert(fel, sida .. " går att ta i") end
+			if d.Color ~= st.fargV then table.insert(fel, sida .. " färg") end
+			if d.Material ~= Enum.Material.WoodPlanks then table.insert(fel, sida .. " material") end
+		end
+	end
+	check("stallets stående panel täcker allt över listen, på alla sidor",
+		listor == 4 and langsidor == 2 and #fel == 0
+			and math.abs(tackt.syd - st.rekt.w) < 0.001 and math.abs(tackt.norr - st.rekt.w) < 0.001,
+		("%d lister, %d långsidor, gavlar %.2f och %.2f av %.2f m%s"):format(listor, langsidor,
+			tackt.syd, tackt.norr, st.rekt.w, if #fel > 0 then (", %d FEL, första: %s"):format(#fel, fel[1]) else ""))
+	local slata = 0
+	for _, d in ipairs(delar) do
+		for _, sida in pairs(SIDNAMN) do
+			if d.Name == "stall " .. sida and d.Material ~= Enum.Material.WoodPlanks then slata += 1 end
+			if d.Name == "ridhus " .. sida and d.Material == Enum.Material.WoodPlanks then slata += 1 end
+		end
+	end
+	check("bara stallets väggar är av trä, inte ridhusets plåt", slata == 0, slata .. " fel")
+end
+
 check("dörrmarkörerna byggdes", raknaNamn("Dörr ") == #UBRFKomplex.dorrar,
 	raknaNamn("Dörr ") .. " st")
 
