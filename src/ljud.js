@@ -222,7 +222,11 @@ function ljudToggle(){
      ridlärarrösten när ljudet slogs av. Rösten finns inte längre — se
      filhuvudet — så det finns inget att avbryta. */
   if(!LJUD.pa)ljudAmbiens(null);
-  if(typeof saga==="function")saga(LJUD.pa?"Ljudet är på. M stänger av.":"Ljudet är av.",2);
+  if(typeof saga==="function"){
+    /* Ingen tangent i texten: på iPad är det knappen LJUD (#488). */
+    const S=(n,sv)=>typeof tSpr==="function"?tSpr(n):sv;
+    saga(LJUD.pa?S("ljud.pa","Ljudet är på."):S("ljud.av","Ljudet är av."),2);
+  }
 }
 
 /* En kort brusstöt genom filter — grunden för slag och steg. */

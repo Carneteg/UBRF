@@ -6,6 +6,17 @@ Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test p
 
 Tobias beslut A: Roblox styrning är facit. Webben når nu full sväng (förut 72 %), svarar lika snabbt och låter hästens utbildning avgöra hur snävt hon kan svänga, som i Roblox. Den tidigare dämpningen av korta tryck på webben (Batch 0.3, D3) är borta; ett kort tryck är fortfarande en liten rättning för att det är kort. Tangent och pekspak går genom samma filter. Roblox ridning är oförändrad. Styrningens matematik ligger i rena funktioner som webben kör, och `RidKanon.STYRPROV` är facit ur dem: `movement.spec` rider 15 ritter och jämför bågen bildruta för bildruta. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
 
+## 2026-12-27 · Kvittot skyller inte på en lugn häst (#490)
+
+När inget växte under ritten sa webbens kvitto alltid att hästen var för spänd, även när den stod lugn hela tiden. Nu står det bara när spänningen varit över 0,70. Annars säger kvittot vad som får färdigheterna att växa. Hur de växer är oförändrat. Roblox har ingen sådan rad. `passkvitto-test` prövar båda fallen. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
+## 2026-12-27 · Korta besked under spelet på spelarens språk (#488)
+
+Tre korta besked på webben var svenska för alla: när en färdighet växer under ritten («Hand 20 — Mjuk tygelkontakt», redan i första ritten), när ljudet slås av och på, och när ridläraren visar (P). Nu läser de språkkanonen. Ljudbeskedet nämner inte längre tangenten M, som saknas på iPad. När beskeden visas och hur färdigheterna växer är oförändrat. Roblox har inget av beskeden. `sprakgrind` kör funktionerna på båda språken. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+## 2026-12-27 · Inga råd om skötsel och ledning som är borttagen (#486)
+
+Tre texter bad om sådant som togs bort 2026-10-04. Efter ett stopp utan frisk häst stod det att spelaren kunde sköta om hästarna (webben och Roblox), tävlingsdagens hästkort bad om extra noggrann skötsel, och egenskapen Pondus lovade att hästen följer när man leder (båda bara på webben). Regler och effekter är oförändrade. `sprakgrind` prövar texterna. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · «Ingen häst för dig i dag» på spelarens språk (#484)
 
 Beskedet från ridläraren när alla hästar på spelarens nivå vilar var bara på svenska, och det bad spelaren sköta om hästarna fast manuell skötsel är borttagen. Nu läser det språkkanonen, och listan delar text med schemat. Regeln är oförändrad: en vilande häst delas aldrig ut. Roblox har ingen sådan skärm. `sprakgrind` prövar texten och `valfardstest` regeln. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.

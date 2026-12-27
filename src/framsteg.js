@@ -309,7 +309,9 @@ function visaFardighetsSteg(id){
     el=document.createElement("div"); el.id="fardBlixt"; document.body.appendChild(el);
   }
   const v=Math.round(fard()[id]*100);
-  el.textContent=`${k.namn} ${v} — ${k.text}`;
+  /* På spelarens språk (#488). Namnet är samma ord som i kvittot. */
+  const S=(n,sv)=>typeof tSpr==="function"?tSpr(n):sv;
+  el.textContent=`${S("efter.fard_"+id,k.namn)} ${v} — ${S("fard.steg_"+id,k.text)}`;
   el.classList.add("pa"); _blixtT=performance.now();
   /* Två stötar en kvint isär — kort, och bara när något faktiskt hänt. */
   if(typeof ljudTon==="function"){

@@ -981,6 +981,38 @@ Sprak.text = {
 		sv = "Hästkunskap",
 		en = "Horse knowledge",
 	},
+	["fard.steg_sits"] = {
+		sv = "Lugn i sadeln",
+		en = "Calm in the saddle",
+	},
+	["fard.steg_hand"] = {
+		sv = "Mjuk tygelkontakt",
+		en = "Soft rein contact",
+	},
+	["fard.steg_kansla"] = {
+		sv = "Timing och halvhalter",
+		en = "Timing and half-halts",
+	},
+	["fard.steg_skotsel"] = {
+		sv = "Skötsel och omvårdnad",
+		en = "Horse care",
+	},
+	["ljud.pa"] = {
+		sv = "Ljudet är på.",
+		en = "Sound is on.",
+	},
+	["ljud.av"] = {
+		sv = "Ljudet är av.",
+		en = "Sound is off.",
+	},
+	["ritt.visar"] = {
+		sv = "Jag visar. Titta på vägen jag väljer.",
+		en = "I'll show you. Watch the path I choose.",
+	},
+	["ritt.din_tur"] = {
+		sv = "Din tur.",
+		en = "Your turn.",
+	},
 	["efter.varfor_sits"] = {
 		sv = "Du satt still. Mjukheten låg över 0,62 stora delar av passet.",
 		en = "You sat still. Softness stayed above 0.62 for much of the session.",
@@ -1000,6 +1032,10 @@ Sprak.text = {
 	["efter.inget_vaxte"] = {
 		sv = "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker.",
 		en = "Nothing grew this time. Skills don't grow while the horse's tension is above 0.70 — that's when you learn the wrong things.",
+	},
+	["efter.inget_vaxte_lugn"] = {
+		sv = "Ingenting växte den här gången. Färdigheterna växer när hästen går framåt i lagom tempo en stund.",
+		en = "Nothing grew this time. Your skills grow when the horse moves forward at a steady pace for a while.",
 	},
 	["efter.hamtningar"] = {
 		sv = "%s gånger fick du hämta hem hästen",
@@ -1162,8 +1198,8 @@ Sprak.text = {
 		en = "Ride the way you rode last time — only better.",
 	},
 	["tilldel.tav_hopp"] = {
-		sv = "Tävlingsdag — %s i Påskhoppet. Du rider %s. Sköt om %s extra noga, domarna ser allt.",
-		en = "Competition day — %s in the Easter jumping show. You're riding %s. Take extra good care of %s, the judges see everything.",
+		sv = "Tävlingsdag — %s i Påskhoppet. Du rider %s. Stallet gör %s redo — du rider lugnt och rakt mot varje hinder.",
+		en = "Competition day — %s in the Easter jumping show. You're riding %s. The stable gets %s ready — you ride calmly and straight to every fence.",
 	},
 	["tilldel.tav_dressyr"] = {
 		sv = "Tävlingsdag — dressyr LC i ridhuset. Du rider %s. Ren ridning slår djärv ridning i dag.",
@@ -2510,8 +2546,8 @@ Sprak.text = {
 		en = "There is no stop to continue from",
 	},
 	["forb.stopp_ingen_frisk"] = {
-		sv = "Ridläraren har ingen frisk häst åt dig just nu. Kom tillbaka nästa dag — du kan fortfarande sköta om hästarna i stallet.",
-		en = "The instructor has no healthy horse for you right now. Come back tomorrow — you can still look after the horses in the stable.",
+		sv = "Ridläraren har ingen frisk häst åt dig just nu. Kom tillbaka nästa dag.",
+		en = "The instructor has no healthy horse for you right now. Come back tomorrow.",
 	},
 	["hud.ta_hand_om_henne"] = {
 		sv = "Ta hand om hästen",
@@ -6566,8 +6602,8 @@ Sprak.text = {
 		en = "Presence",
 	},
 	["egenskap.pondus_kort"] = {
-		sv = "Hästen följer när du leder",
-		en = "The horse follows when you lead",
+		sv = "Lugn och tydlig nära hästen",
+		en = "Calm and clear around the horse",
 	},
 	["egenskap.pondus_effekt"] = {
 		sv = "En skygg häst blir mindre skygg av dig. Märks mest på de nervösa.",

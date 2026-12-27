@@ -132,7 +132,7 @@ const EGENSKAP=[
    mod:{larande:0.15}},
 
   {id:"pondus", namn:"Pondus",
-   kort:"Hästen följer när du leder",
+   kort:"Lugn och tydlig nära hästen",
    effekt:"En skygg häst blir mindre skygg av dig. Märks mest på de nervösa.",
    varfor:"Rätt hantering är den viktigaste olycksförebyggande åtgärd som finns. "+
      "Led i grimskaft med handen nära grimman, och låt hästen veta var du är.",
