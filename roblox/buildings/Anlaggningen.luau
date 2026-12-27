@@ -466,18 +466,20 @@ local function byggStaendePanel(model: Model, base: CFrame, b)
 		del.Parent = model
 	end
 
-	--[[ Gavlarna: remsor om tre bräder, från listen upp till takfallet. Varje
-		remsa kapas mitt på sin bredd; hörnet som når över linjen (14 cm)
-		döljs av taket, som ligger 13–30 cm ovanför den. Remsor i stället för
-		kilar: då hänger formen inte på hur en WedgePart är vänd. ]]
-	local antal = math.floor(r.w / (3 * P.bradB) + 0.5)
+	--[[ Gavlarna: remsor om två bräder, från listen upp till takfallet. Varje
+		remsa når takfallets högsta punkt inom sin bredd, så att ingen slät
+		vägg syns. Yttre hörnet når då 19 cm över linjen och döljs i taket,
+		som ligger 13–30 cm ovanför den. Remsor i stället för kilar: då
+		hänger formen inte på hur en WedgePart är vänd. ]]
+	local antal = math.floor(r.w / (2 * P.bradB) + 0.5)
 	local bredd = r.w / antal
 	for _, s in ipairs({
 		{ "syd", r.y - PANELSKIVA / 2 }, { "norr", r.y + r.h + PANELSKIVA / 2 },
 	}) do
 		for i = 1, antal do
 			local u = (i - 0.5) * bredd
-			local hojd = h + (b.hN - b.hV) * (1 - math.abs(u - r.w / 2) / (r.w / 2))
+			local franMitt = math.max(0, math.abs(u - r.w / 2) - bredd / 2)
+			local hojd = h + (b.hN - b.hV) * (1 - franMitt / (r.w / 2))
 			-- Lokala X pekar uppåt, lokala Y längs väggen.
 			skiva(s[1], Vector3.new(hojd, bredd, PANELSKIVA),
 				CFrame.new((r.x + u) * M, (z + hojd / 2) * M, s[2] * M)
