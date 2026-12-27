@@ -54,6 +54,8 @@ import urllib.error
 import urllib.request
 
 ROT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROT / "tools"))
+import lasforsok  # noqa: E402
 SMOKE = ROT / "qa" / "runtime" / "smoke.luau"
 IDENTITET = ROT / "roblox" / "game" / "UBRFBuild.luau"
 HORSESERVICE = ROT / "roblox" / "src" / "server" / "HorseService.luau"
@@ -94,6 +96,14 @@ def krav(namn):
 # ── Open Cloud ─────────────────────────────────────────────────────────
 
 def anrop(metod, url, nyckel, kropp=None, typ="application/json", tak=60):
+    """En lasning far nya forsok vid tillfalliga fel. En skrivning skickas
+    exakt en gang: den kan ha gatt igenom trots felsvaret (#499)."""
+    def en_gang():
+        return _anrop(metod, url, nyckel, kropp, typ, tak)
+    return lasforsok.med_status(en_gang) if metod == "GET" else en_gang()
+
+
+def _anrop(metod, url, nyckel, kropp, typ, tak):
     huvud = {"x-api-key": nyckel}
     if kropp is not None:
         huvud["Content-Type"] = typ
@@ -122,9 +132,11 @@ def jsonsvar(status, text, vad):
 def rootplace(universe):
     """Universumets STARTPLACE. Oautentiserat; ingen nyckel lacker ut."""
     url = "%s/v1/games?universeIds=%s" % (GAMES, universe)
-    try:
+    def las():
         with urllib.request.urlopen(url, timeout=30) as svar:
-            data = json.loads(svar.read().decode("utf-8", "replace"))
+            return json.loads(svar.read().decode("utf-8", "replace"))
+    try:
+        data = lasforsok.med_undantag(las)
     except Exception as e:                      # noqa: BLE001
         #[[ Gar uppslaget inte att gora KAN vi inte veta att vi skriver pa
         #   ratt place. Da publicerar vi ingenting. ]]
