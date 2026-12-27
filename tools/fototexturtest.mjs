@@ -1,7 +1,8 @@
 /* STALLGÅNGENS FOTOMATERIAL — Batch 1.4.
 
-   Med `?realism=1` får fem ytor i stallgången en ruta ur ett riktigt foto
-   från UBRF: marksten, boxpanel, galvad ram, takplåt och limträ. Rutorna
+   Med `?realism=1` får fem ytor i stallgången en egen ritad ruta
+   (tools/gor-egna-material.py, 2026-12-27; tidigare ur foton): marksten,
+   boxpanel, galvad ram, takplåt och limträ. Rutorna
    ligger i assets/textures/, bakas in i den enda HTML-filen och har var sin
    rad i KALLOR.tsv. Utan brytaren ska ingenting av det synas eller begäras.
 
@@ -16,7 +17,8 @@
        när rutan saknas och reserven (kortets färg rakt av) ritas — men
        betydligt mer struktur. Det visar att fotot syns och att färgen inte
        räknas två gånger.
-   KÄLLOR  varje ruta har en källrad som pekar på ett foto som finns i repot
+   KÄLLOR  stallgångens fem är `egen-syntetisk` och pekar inte på något foto;
+       varje annan ruta har en källrad som pekar på ett foto som finns i repot
        och som Drive-manifestet säger är utan personer, registreringsskyltar
        och läsbara namn, och samtyckesfilen finns.
 
@@ -80,7 +82,7 @@ const FILER = { marksten: "stall-marksten.jpg", boxpanel: "stall-boxpanel.jpg", 
   takplat: "stall-takplat.jpg", limtra: "stall-limtra.jpg" };
 
 /* ── 0. Källorna, utan webbläsare ─────────────────────────────── */
-console.log("0  KÄLLOR: varje ruta ur ett foto utan personer");
+console.log("0  KÄLLOR: egna rutor i stallgången, övriga ur foton utan personer");
 {
   const kallor = fs.readFileSync(path.join(ROT, "assets/textures/KALLOR.tsv"), "utf8").split("\n").slice(1).filter(r => r.trim())
     .map(r => r.split("\t"));
@@ -90,7 +92,7 @@ console.log("0  KÄLLOR: varje ruta ur ett foto utan personer");
   const drive = rader.slice(1).map(r => Object.fromEntries(r.split("\t").map((v, i) => [kol[i], v])));
   if (arg.has("--muter-kalla")) {
     const med = drive.find(d => d.personer === "ja" && d.slag === "foto") || drive.find(d => d.personer === "ja");
-    const k = kallor.find(r => r[0] === FILER.marksten);
+    const k = kallor.find(r => r[0] === RIDFILER.ridsand);
     console.log(`MUTATION: ${k[0]} pekar på ${med.drive_sokvag} (personer: ja)`);
     k[1] = (med.repo_sokvag || med.drive_sokvag) + ", " + k[1].split(", ").slice(1).join(", ");
   }
@@ -98,11 +100,24 @@ console.log("0  KÄLLOR: varje ruta ur ett foto utan personer");
     Object.values(RIDFILER).filter(f => !kallor.some(r => r[0] === f)).join(", ") || "alla fyra");
   prova("varje fotomaterial i koden har en källrad", Object.values(FILER).every(f => kallor.some(r => r[0] === f)),
     Object.values(FILER).filter(f => !kallor.some(r => r[0] === f)).join(", ") || "alla fem");
+  for (const f of Object.values(FILER)) {
+    const r = kallor.find(k => k[0] === f) || [];
+    prova(`${f}: egen ritad ruta, inget foto som källa`, r[2] === "egen-syntetisk" && !/references\//.test(r[1]), `${r[2]} · ${r[1]}`);
+  }
+  /* Samma fil och samma rutstorlek på båda plattformarna. */
+  const webb = fs.readFileSync(path.join(ROT, "src/varld3d.js"), "utf8");
+  const rbx = fs.readFileSync(path.join(ROT, "roblox/src/server/Ytmaterial.luau"), "utf8");
+  for (const f of Object.values(FILER)) {
+    const w = webb.match(new RegExp(`fil:"${f}",[^}]*meter:\\[([\\d.]+),([\\d.]+)\\]`));
+    const r = rbx.match(new RegExp(`fil = "${f}", meter = ([\\d.]+)`));
+    prova(`${f}: samma rutstorlek på webben och i Roblox`, !!w && !!r && +w[1] === +r[1] && +w[2] === +r[1],
+      `webb ${w ? w[1] + "×" + w[2] : "saknas"} · Roblox ${r ? r[1] : "saknas"}`);
+  }
   /* Bara fotorutorna: varje rad som påstår sig vara ett UBRF-foto, och
      varje fotomaterial koden använder. Andra rader (t.ex. Jacks
      Tripo-textur, `tripo-genererad`) är inga foton och prövas av
      tools/hastmodelltest.mjs och byggets egen källkontroll. */
-  const foton = new Set([...Object.values(FILER), ...Object.values(RIDFILER)]);
+  const foton = new Set(Object.values(RIDFILER));
   const ovriga = kallor.filter(r => r[2] !== "ubrf-foto" && !foton.has(r[0])).map(r => `${r[0]} (${r[2]})`);
   console.log(`     inte fotorutor, prövas inte här: ${ovriga.join(", ") || "inga"}`);
   for (const r of kallor.filter(r => r[2] === "ubrf-foto" || foton.has(r[0]))) {

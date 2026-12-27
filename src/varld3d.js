@@ -853,17 +853,20 @@ function v3dStallYttre(bg,d,opp){
 }
 
 /* ── Stallgångens fotomaterial (Batch 1.4) ────────────────────── */
-/* Fem rutor ur stallfotona (tools/gor-stalltexturer.py; källor och samtycke
-   i assets/textures/KALLOR.tsv). Medelfärgen i varje ruta är satt till
+/* Stallgångens fem rutor är EGNA, ritade av tools/gor-egna-material.py
+   (2026-12-27, ART_STYLE steg 2) — samma filer används i Roblox. Övriga
+   rutor kommer ur fotona (tools/gor-stalltexturer.py; källor och samtycke i
+   assets/textures/KALLOR.tsv) och ersätts i den publicerade webben av
+   src/ytmaterial.js. Medelfärgen i varje ruta är satt till
    kortets uppmätta värde, så ytan som bär rutan ritas VIT — annars räknas
    färgen två gånger. `meter` är rutans storlek i världen [antagande].
    Bara med brytaren; utan den används de målade texturerna som förut. */
 const V3D_FOTO={
-  marksten:{fil:"stall-marksten.jpg", kort:"#867D6C", meter:[0.90,0.45]},
+  marksten:{fil:"stall-marksten.jpg", kort:"#867D6C", meter:[1.0,1.0]},
   boxpanel:{fil:"stall-boxpanel.jpg", kort:"#454A4F", meter:[0.72,0.72]},
-  galv:    {fil:"stall-galv.jpg",     kort:"#9A9B93", meter:[0.12,0.48]},
+  galv:    {fil:"stall-galv.jpg",     kort:"#9A9B93", meter:[0.48,0.48]},
   takplat: {fil:"stall-takplat.jpg",  kort:"#70716E", meter:[3.0,3.0]},
-  limtra:  {fil:"stall-limtra.jpg",   kort:"#AD8A70", meter:[1.6,0.4]},
+  limtra:  {fil:"stall-limtra.jpg",   kort:"#AD8A70", meter:[1.6,1.6]},
   /* Ridhuset (2026-12-06), ur ridhus-inne-26 — se tools/gor-stalltexturer.py. */
   ridsand: {fil:"ridhus-sand.jpg",    kort:"#6F5D4D", meter:[1.6,1.6]},
   sarg:    {fil:"ridhus-sarg.jpg",    kort:"#E9E5DC", meter:[1.2,0.9]},

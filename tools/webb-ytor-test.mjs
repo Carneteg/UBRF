@@ -12,11 +12,21 @@ try{
   await p.route("**/*",r=>r.request().url()==="http://localhost/"&&r.request().method()==="GET"?
     r.fulfill({contentType:"text/html",body:html}):r.abort());
   await p.goto("http://localhost/");
-  const ytor=await p.evaluate(()=>{
+  const ytor=await p.evaluate(async()=>{
+    /* Stallgångens fem har egna ritade filer; resten ritas i sidan. Inget av
+       det kommer ur ett foto. */
+    const egna=["marksten","boxpanel","galv","takplat","limtra"];
     const resultat={};
     for(const [id,f] of Object.entries(V3D_FOTO)){
-      if(TEXTUR_DATA[f.fil])throw Error(f.fil);
-      const c=egenYta(f.fil), data=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+      const inbakad=TEXTUR_DATA[f.fil];
+      if(!!inbakad!==egna.includes(id))throw Error(f.fil);
+      let c;
+      if(inbakad){
+        const img=new Image();img.src=inbakad.uri;await img.decode();
+        c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+        c.getContext("2d").drawImage(img,0,0);
+      }else c=egenYta(f.fil);
+      const data=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
       const n=data.length/4;
       const sum=[0,0,0];
       let kvadrat=0;
@@ -45,9 +55,9 @@ try{
     const gang=Object.values(STALLINNE.gangar).sort((a,b)=>avstand(a)-avstand(b))[0];
     gaTill("stallinne",{x:mitt(gang),y:b.y,rikt:b.y<STALLINNE.langd/2?Math.PI/2:-Math.PI/2});
   });
-  await p.waitForFunction(()=>G.scen==="stallinne"&&GL._bild["stall-marksten.jpg"]?.lage==="ritad");
+  await p.waitForFunction(()=>G.scen==="stallinne"&&GL._bild["stall-marksten.jpg"]?.lage==="klar");
   for(const fil of ["stall-boxpanel.jpg","stall-galv.jpg","stall-limtra.jpg","stall-takplat.jpg"])
-    assert.equal(await p.evaluate(f=>GL._bild[f]?.lage,fil),"ritad",fil);
+    await p.waitForFunction(f=>GL._bild[f]?.lage==="klar",fil);
   // Teorisalens egna illustrationer ska sitta på rätt tavlor i webbpaketet.
   const planscher=["plansch-1.jpg","plansch-2.jpg"];
   assert.deepEqual(await p.evaluate(()=>V3D.inredModeller
@@ -56,5 +66,5 @@ try{
   await p.waitForFunction(filer=>filer.every(f=>GL._bild[f]?.lage==="klar"),planscher);
   if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+"/stall.png"});
   assert.deepEqual(errors,[]);
-  console.log("OK · 14 ritade ytor, färger, struktur och stallgång");
+  console.log("OK · 14 egna ytor (fem ur fil), färger, struktur och stallgång");
 }finally{await browser.close()}

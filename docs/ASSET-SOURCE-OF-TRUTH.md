@@ -141,10 +141,13 @@ ingenting över nätet när det körs.
 - **Läget 2026-11-28:** klubbens samtycke finns
   (`references/licenses/SAMTYCKE-UBRF-2026-11-28.md`, noterat enligt Tobias). Stallgångens material (Batch 1.4) är de
   första UBRF-fotorutorna.
-- **Stallgångens fem rutor (Batch 1.4):** `stall-marksten.jpg`,
-  `stall-boxpanel.jpg`, `stall-galv.jpg`, `stall-takplat.jpg`,
-  `stall-limtra.jpg`. De görs om ur källfotona med
-  `tools/gor-stalltexturer.py`, som också skriver deras rader i
+- **Stallgångens fem rutor är egna sedan 2026-12-27** (`egen-syntetisk`):
+  `stall-marksten.jpg`, `stall-boxpanel.jpg`, `stall-galv.jpg`,
+  `stall-takplat.jpg`, `stall-limtra.jpg`, ritade av
+  `tools/gor-egna-material.py`. Samma filer används på webben och i Roblox
+  (`roblox/src/server/Ytmaterial.luau`). De tidigare fotorutorna är borta.
+- **Kvarvarande fotorutor** (ridhuset, fasaderna och interiörerna) görs om ur
+  källfotona med `tools/gor-stalltexturer.py`, som också skriver deras rader i
   `KALLOR.tsv` (källfoto och utsnittets fyrhörning i originalets pixlar).
   En ruta får bara skäras ur ett foto som ligger i repot och som
   Drive-manifestet anger utan personer, registreringsskyltar och läsbara

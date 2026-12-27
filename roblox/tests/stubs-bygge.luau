@@ -512,6 +512,8 @@ local __tjanster = {
 	ServerScriptService = instance("ServerScriptService"),
 	--[[ Belysningen skriver egenskaper och hänger effekter i `Lighting`. ]]
 	Lighting = instance("Lighting"),
+	--[[ Ytmaterial letar upp sina varianter här. ]]
+	MaterialService = instance("MaterialService"),
 	StarterPlayer = instance("StarterPlayer"),
 	--[[ #171: `Integritet` inventerar ServerStorage också — där låg
 	     `__MCPGeneratedModels`, `__HastGranskning` och en gammal

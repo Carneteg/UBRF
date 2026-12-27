@@ -70,6 +70,8 @@ SPECAR="$SPECAR galopplektion-bokstaver"
 SPECAR="$SPECAR klient-replay-sprak klient-egen-bana"
 # Ljuset: varmt stall, svalt ute, hogst fyra skugglampor (ART_STYLE).
 SPECAR="$SPECAR belysning"
+# Stallgangens egna ytor: samma rutor som webben (ART_STYLE steg 2).
+SPECAR="$SPECAR ytmaterial"
 # #252 DEL B: banken provar SIG SJALV forst, i bada riktningarna. En
 # require av en modul som inte ligger i bunten ska falla bygget — inte
 # bli ett tyst nil (DEL A). Faller provet bygger vi inte en enda spec.

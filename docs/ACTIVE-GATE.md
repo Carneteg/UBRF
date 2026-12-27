@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Stallgångens egna ytor (ART_STYLE steg 2, första delen)
+
+Marksten, boxpanel, galvad stål, takplåt och limträ i stallgången är nu egna ritade rutor (`tools/gor-egna-material.py`), samma filer för webben och Roblox. De ersätter fem fotoutsnitt i repot och de tidigare kodritade ytorna i den publicerade webben. Markstenen har fotots I-form i förskjutna rader, och takplåtens vågor löper längs med stallet som på `stall-inne-05` och `IMG_0153` (de gick förut åt fel håll). Färgerna är kortens, oförändrade. Roblox: `Ytmaterial.luau` lägger rutorna på 944 delar när fem `MaterialVariant` finns i platsen. Tills bilderna är uppladdade till ägarens Roblox-konto ser Roblox ut som förut, och **PR:en mergas inte innan det är gjort** (paritetsregeln). `fototexturtest`, `webb-ytor-test` och nya `ytmaterial.spec` prövar det. Inte provat: Roblox Studio, mönstrets riktning där och riktig iPad. Rutstorlekar är `[antagande]`. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Samma sväng på webben som i Roblox (#479)
 
 Tobias beslut A: Roblox styrning är facit. Webben når nu full sväng (förut 72 %), svarar lika snabbt och låter hästens utbildning avgöra hur snävt hon kan svänga, som i Roblox. Den tidigare dämpningen av korta tryck på webben (Batch 0.3, D3) är borta; ett kort tryck är fortfarande en liten rättning för att det är kort. Tangent och pekspak går genom samma filter. Roblox ridning är oförändrad. Styrningens matematik ligger i rena funktioner som webben kör, och `RidKanon.STYRPROV` är facit ur dem: `movement.spec` rider 15 ritter och jämför bågen bildruta för bildruta. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.

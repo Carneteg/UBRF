@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gör stallgångens (Batch 1.4) och ridhusets fototexturer ur fotona i references/.
+"""Gör ridhusets, fasadernas och interiörernas fototexturer ur fotona i references/.
 
 Varje material tas ur ETT foto i repot, ur ett parti som ligger så nära rakt
 framifrån som möjligt, och görs till en sömlös ruta:
@@ -37,36 +37,8 @@ SAMTYCKE = "references/licenses/SAMTYCKE-UBRF-2026-11-28.md"
 # nere-höger, nere-vänster. `meter` är rutans storlek i världen (bredd, höjd)
 # — skuggaren lägger den efter läget i meter. Alla mått är [antagande],
 # lästa ur bilderna (räknade plattor, brädor och korrugeringar).
-MATERIAL = [
-    {"fil": "stall-marksten.jpg", "kalla": STALL + "stall-inne-05-stallgangen.jpg",
-     # Gångens marksten nära kameran, där plattraderna är minst förkortade:
-     # fyra plattor i bredd, fyra rader i höjd (plattan ≈ 0,22 × 0,11 m).
-     "quad": [(600, 1280), (1040, 1280), (1040, 1500), (600, 1500)],
-     "storlek": (512, 256), "meter": (0.90, 0.45), "kort": "#867D6C",
-     "vad": "markstensgången (STALLINNE.gangSten)"},
-    {"fil": "stall-boxpanel.jpg", "kalla": STALL + "drive-2026-11-26/IMG_0153-stall-boxgangar.jpg",
-     # Den täta panelen under kappregeln, rakt framifrån: sex brädor i bredd.
-     "quad": [(1150, 880), (1958, 880), (1958, 1530), (1150, 1530)],
-     "storlek": (256, 256), "meter": (0.72, 0.72), "kort": "#454A4F",
-     "vad": "boxfrontens täta panel (IDENTITET.stall.boxfront.heldel)"},
-    {"fil": "stall-galv.jpg", "kalla": STALL + "drive-2026-11-26/IMG_0153-stall-boxgangar.jpg",
-     # Mittpartiet av en galvad stolpe — kanterna, där röret böjer av
-     # och mörknar, är bortskurna.
-     "quad": [(1062, 880), (1118, 880), (1118, 1500), (1062, 1500)],
-     "storlek": (64, 512), "meter": (0.12, 0.48), "kort": "#9A9B93",
-     "vad": "boxfrontens galvade ram, stolpar och reglar (IDENTITET.stall.boxfront.ram)"},
-    {"fil": "stall-takplat.jpg", "kalla": STALL + "drive-2026-11-26/IMG_0153-stall-boxgangar.jpg",
-     # Takplåten mellan två rör, sedd underifrån nästan rakt.
-     "quad": [(676, 4), (1003, 4), (1003, 248), (676, 248)],
-     "storlek": (256, 256), "meter": (3.0, 3.0), "kort": "#70716E",
-     "vad": "takplåten (IDENTITET.stall.stallgang.takplat)"},
-    {"fil": "stall-limtra.jpg", "kalla": STALL + "stall-inne-05-stallgangen.jpg",
-     # En sparre längs sin sida: fyrhörningen följer balken, så att
-     # fibrerna blir vågräta i rutan.
-     "quad": [(1367, 111), (1622, 211), (1622, 283), (1367, 194)],
-     "storlek": (512, 128), "meter": (1.6, 0.4), "kort": "#AD8A70",
-     "vad": "limträsparrarna (IDENTITET.stall.stallgang.limtra)"},
-]
+# Stallgångens fem rutor är egna sedan 2026-12-27: tools/gor-egna-material.py.
+MATERIAL = []
 
 # RIDHUSET (2026-12-06, webben bakom ?realism=1). Samma metod. Alla fyra
 # rutor kommer ur ridhus-inne-26 (rakt mot F-långsidan, utan personer,

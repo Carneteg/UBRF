@@ -1,4 +1,6 @@
-/* Egna sömlösa spelmaterial till den fristående webbversionen.
+/* Egna sömlösa spelmaterial till den fristående webbversionen: de ytor som
+   ännu saknar en egen ritad fil. Stallgångens fem har filer sedan 2026-12-27
+   (tools/gor-egna-material.py) och ritas inte här.
    Källor och gränser i docs/ACTIVE-GATE.md. Färger från byggnadskorten via
    V3D_FOTO. Skarvar, struktur och slitage är illustration [ASSUMPTION].
    Ingen avläsning av foton, inga externa bildanrop eller slump i spelet. */
@@ -36,17 +38,8 @@ function egenYta(fil){
       ljus=56*g+32*fin+15*grov+14*falt(u,v,123,91);
       if(g>.477)ljus+=44;
       varm=fin*11+grov*6;
-    }else if(id==="marksten"){
-      const rad=Math.floor(v*4), a=u*4+(rad%2)*.5;
-      const d=Math.min(kant(a)*2,kant(v*4));
-      // Kompensera mörka fogar så stenens medelton följer kortet.
-      ljus=8+21*g+13*fin+7*grov+brus(Math.floor(a)%4,rad)*18;
-      if(d<.035)ljus-=32;
-      else if(d<.08)ljus+=frak(v*4)<.5?11:-8;
-    }else if(id==="galv"){
-      ljus=14*g+17*fin+30*falt(u,v,26,10)+11*Math.cos(2*Math.PI*u);
-    }else if(id==="takplat"||id==="ridhusfasad"){
-      const a=frak((id==="takplat"?v:u)*12);
+    }else if(id==="ridhusfasad"){
+      const a=frak(u*12);
       ljus+=a<.2?14:a<.28?-20:a<.41?-9:0;
     }else if(id==="sockel"){
       const nott=falt(u,v,45,12)+.52*fin+.18*g;
@@ -55,15 +48,13 @@ function egenYta(fil){
     }else if(id==="inneBetong"||id==="innePlast"){
       ljus+=id==="innePlast"?g*12:grov*8;
     }else{
-      const lod=id==="boxpanel"||id==="parlspont";
+      const lod=id==="parlspont";
       const a=lod?v:u, b=lod?u:v;
       const j=b*(id==="panel"?2:id==="sarg"?6:7);
       const fibrer=falt(a,b+grov*.009,6,96);
       ljus+=12*fibrer+8*falt(a,b,11,45)+brus(Math.floor(j),7)*8;
-      if(id!=="limtra"){
-        if(kant(j)<.02)ljus-=id==="sarg"?19:32;
-        else if(frak(j)<.05)ljus+=10;
-      }
+      if(kant(j)<.02)ljus-=id==="sarg"?19:32;
+      else if(frak(j)<.05)ljus+=10;
     }
     bild.data[i]=bas[0]+ljus+varm;
     bild.data[i+1]=bas[1]+ljus;
