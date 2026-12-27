@@ -981,6 +981,38 @@ Sprak.text = {
 		sv = "Hästkunskap",
 		en = "Horse knowledge",
 	},
+	["fard.steg_sits"] = {
+		sv = "Lugn i sadeln",
+		en = "Calm in the saddle",
+	},
+	["fard.steg_hand"] = {
+		sv = "Mjuk tygelkontakt",
+		en = "Soft rein contact",
+	},
+	["fard.steg_kansla"] = {
+		sv = "Timing och halvhalter",
+		en = "Timing and half-halts",
+	},
+	["fard.steg_skotsel"] = {
+		sv = "Skötsel och omvårdnad",
+		en = "Horse care",
+	},
+	["ljud.pa"] = {
+		sv = "Ljudet är på.",
+		en = "Sound is on.",
+	},
+	["ljud.av"] = {
+		sv = "Ljudet är av.",
+		en = "Sound is off.",
+	},
+	["ritt.visar"] = {
+		sv = "Jag visar. Titta på vägen jag väljer.",
+		en = "I'll show you. Watch the path I choose.",
+	},
+	["ritt.din_tur"] = {
+		sv = "Din tur.",
+		en = "Your turn.",
+	},
 	["efter.varfor_sits"] = {
 		sv = "Du satt still. Mjukheten låg över 0,62 stora delar av passet.",
 		en = "You sat still. Softness stayed above 0.62 for much of the session.",

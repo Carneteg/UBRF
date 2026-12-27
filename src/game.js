@@ -195,7 +195,7 @@ addEventListener("keydown",e=>{
     case"KeyG":IN.spo=true;break;
     case"KeyE":if(iSadeln()&&!wasDown&&!overlayUppe()&&typeof ridAvsittning==="function")ridAvsittning();break;
     case"KeyN":G.hoppaMoment=true;break;
-    case"KeyP":G.auto=!G.auto;saga(G.auto?"Jag visar. Titta på vägen jag väljer.":"Din tur.",2.5);break;
+    case"KeyP":G.auto=!G.auto;saga(G.auto?sprBesked("ritt.visar","Jag visar. Titta på vägen jag väljer."):sprBesked("ritt.din_tur","Din tur."),2.5);break;
     case"KeyV":if(!overlayUppe())vaxlaVy();break;
     /* #399: K byter kameravy under ritten. Tangenten var fri; C är sits. */
     case"KeyK":if(!overlayUppe()&&typeof ridVyNasta==="function")ridVyNasta();break;
