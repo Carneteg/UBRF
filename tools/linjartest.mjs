@@ -54,14 +54,33 @@ console.log("1  de fyra gamla förinställningarna");
   prova("utan brytare (ingen REALISM alls) väljer ljusFor som förut",
     ctx.ljusFor("ridhus", "sol") === ctx.LJUS.ridhus && ctx.ljusFor("ute", "sol") === ctx.LJUS.dag &&
     ctx.ljusFor("ute", "mulet") === ctx.LJUS.mulet && ctx.ljusFor("ute", "regn") === ctx.LJUS.regn);
-  const prov = ["realUte", "realStall", "realInne"];
-  prova("de tre provförinställningarna räknar linjärt, utan höjd mättnad eller exponering",
+  const prov = ["realUte", "realMulet", "realStall", "realInne"];
+  prova("de fyra provförinställningarna räknar linjärt, utan höjd mättnad eller exponering",
     prov.every(n => ctx.LJUS[n] && ctx.LJUS[n].linjar === true && ctx.LJUS[n].mattnad === 1 && ctx.LJUS[n].exponering === 1),
     prov.map(n => `${n}: mättnad ${ctx.LJUS[n] && ctx.LJUS[n].mattnad}`).join(" · "));
   const gra = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return Math.max(r, g, b) - Math.min(r, g, b); };
   prova("och deras återsken underifrån är grått, inte grönt (kanalspridning ≤ 14)",
     prov.every(n => gra(ctx.LJUS[n].mark) <= 14) && gra(ctx.LJUS.dag.mark) > 40,
     prov.map(n => `${n} ${ctx.LJUS[n].mark}`).join(" · ") + ` · dag ${ctx.LJUS.dag.mark}`);
+
+  /* ART_STYLE «Ljus och stämning» (Tobias 2026-12-26): varmt i stallet,
+     svalt ute, och ridhuset utanför undantaget. Värme = rött − blått. */
+  const L = ctx.LJUS, varme = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) - (n & 255); };
+  prova("stallets ljus är varmt, ridhusets nästan neutralt", varme(L.realStall.solFarg) >= 60 && Math.abs(varme(L.realInne.solFarg)) <= 15,
+    `stall ${varme(L.realStall.solFarg)} · ridhus ${varme(L.realInne.solFarg)}`);
+  prova("himmelsljuset och diset ute är svala", varme(L.realUte.himmel) < 0 && varme(L.realUte.dimFarg) < 0,
+    `himmel ${varme(L.realUte.himmel)} · dis ${varme(L.realUte.dimFarg)}`);
+  const med = vm.createContext({ REALISM: { pa: true }, G: { scen: "gard" } });
+  vm.runInContext(fs.readFileSync(path.join(ROT, "src/ljus.js"), "utf8") + ";this.LJUS=LJUS;this.ljusFor=ljusFor;", med);
+  prova("mulet och regn får gråväder, sol får klart ljus", med.ljusFor("ute", "sol") === med.LJUS.realUte &&
+    med.ljusFor("ute", "mulet") === med.LJUS.realMulet && med.ljusFor("ute", "regn") === med.LJUS.realMulet);
+
+  /* Paritet: Roblox bär samma lampton och samma dis som webben. */
+  const lua = fs.readFileSync(path.join(ROT, "roblox/src/server/Belysning.luau"), "utf8");
+  const rgb = (fran, falt) => { const m = lua.slice(lua.indexOf(fran)).match(new RegExp(falt + "\\s*=\\s*Color3\\.fromRGB\\((\\d+), (\\d+), (\\d+)\\)"));
+    return m ? "#" + m.slice(1).map(v => (+v).toString(16).padStart(2, "0")).join("").toUpperCase() : "(saknas)"; };
+  prova("stallampans färg är densamma i Roblox", rgb("Stallarmatur = {", "farg") === L.realStall.solFarg, `${rgb("Stallarmatur = {", "farg")} · ${L.realStall.solFarg}`);
+  prova("disets färg är densamma i Roblox", rgb('klass = "Atmosphere"', "Color") === L.realUte.dimFarg, `${rgb('klass = "Atmosphere"', "Color")} · ${L.realUte.dimFarg}`);
 }
 
 /* ── Webbläsaren ─────────────────────────────────────────────────── */
@@ -125,8 +144,9 @@ try {
   {
     const pa = await oppna("?realism=1");
     const s = await scen(pa.page, "stallinne"), r = await scen(pa.page, "ridhusinne"), g = await scen(pa.page, "gard");
-    prova("stallet får «realStall», ridhuset «realInne», gården «realUte»",
-      s.ljus === "realStall" && r.ljus === "realInne" && g.ljus === "realUte", `${s.ljus} · ${r.ljus} · ${g.ljus}`);
+    const uteVantat = g.vader === "sol" ? "realUte" : "realMulet";
+    prova("stallet får «realStall», ridhuset «realInne», gården det som hör till vädret",
+      s.ljus === "realStall" && r.ljus === "realInne" && g.ljus === uteVantat, `${s.ljus} · ${r.ljus} · ${g.ljus} (väder: ${g.vader})`);
     prova("alla tre ritas med provskuggaren", s.skuggare === "prov" && r.skuggare === "prov" && g.skuggare === "prov",
       `${s.skuggare} · ${r.skuggare} · ${g.skuggare}`);
     prova("inga fel på sidan med brytaren på", pa.sidfel.length === 0, pa.sidfel.join(" | ") || "inga");

@@ -2165,7 +2165,7 @@ function v3dStall(lagg,opp){
   const sken=new Bygge();
   for(const p of v3dStallLampor(S).pendlar){
     lykt.cyl(0.012,0.012,0.16,"#8E939B",M4.translation(p.x,S.tak-0.16,p.z),5);
-    (V3DREAL?sken:lykt).cyl(0.20,0.20,0.09,"#FBF6E4",M4.translation(p.x,p.y,p.z),10);
+    (V3DREAL?sken:lykt).cyl(0.20,0.20,0.09,V3DREAL?"#FFEBCB":"#FBF6E4",M4.translation(p.x,p.y,p.z),10);
   }
   lagg(lykt,null);
   if(V3DREAL){                                                  // LJUSKARTAN RÄKNAS
