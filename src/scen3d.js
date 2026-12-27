@@ -1914,7 +1914,7 @@ function s3ByggPlats(plats){
      Den generiska banan på 20 × 60 nedan är reserv utan varld3d.js. */
   if((plats==="utebana"||plats==="stor")&&typeof v3dGard==="function"&&typeof UTEBANA!=="undefined"){
     v3dTexturer(); if(!S3.tex.skyltar)s3Texturer();
-    const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex});
+    const lagg=(bygge,tex)=>S3.statiskt.push({nat:GL.nat(bygge),tex,varld:tex&&V3D_VARLD.get(tex)});
     const opp=new Bygge();
     const ute=plats==="stor"?PADDOCK:UTEBANA;
     S3.ridMarkY=v3dGard(lagg,opp,ute);

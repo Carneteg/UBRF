@@ -32,8 +32,8 @@ vm.createContext(ctx);
    möblerna i STALLINNE/RIDHUSINNE) — samma ordning som index.html. */
 vm.runInContext(las("src/model.js") + "\n" + las("src/data.js") + "\n" + las("src/site.js")
   + "\n" + las("src/inredning.js"), ctx);
-const { egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR } =
-  vm.runInContext("({egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR})", ctx);
+const { egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR, MARKYTOR } =
+  vm.runInContext("({egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR, MARKYTOR})", ctx);
 
 /* ── Luau-serialisering ────────────────────────────────────────────────
    Två fällor som redan slagit till i det här repot (roblox/buildings/README):
@@ -215,6 +215,7 @@ const ut = {
      webbkoden" gällde tills det fanns verifierad inredning att dela. */
   inredning: INREDNING,
   interiorytor: INTERIORYTOR,
+  markytor: MARKYTOR,
 };
 
 const huvud = `--!strict

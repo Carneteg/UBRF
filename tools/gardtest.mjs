@@ -560,6 +560,36 @@ function prova(namn, ok, detalj) {
     s.m >= 2.5, `närmast ${s.typ} på ${s.m.toFixed(1)} m från siktlinjen`);
 }
 
+/* ══ 6. MARKEN HAR KORTETS FÄRG OCH STRUKTUR (#493) ═══════════════
+   Medelfärgen läses ur den målade rutan och jämförs med MARKYTOR, och
+   scenen ska faktiskt rita marken med rutorna i världens mått. */
+{
+  const m = await page.evaluate(() => {
+    const ut = {}, t0 = performance.now();
+    for (const typ of Object.keys(MARKYTOR)) {
+      const c = markYta(typ), N = c.width, d = c.getContext("2d").getImageData(0, 0, N, N).data;
+      const sum = [0, 0, 0]; let kv = 0, fog = 0, inne = 0;
+      for (let i = 0; i < d.length; i += 4) { for (let j = 0; j < 3; j++) sum[j] += d[i + j]; kv += d[i] * d[i]; }
+      for (let y = 0; y < N; y++) { const r = y * N * 4;
+        fog += Math.abs(d[r] - d[r + (N - 1) * 4]); inne += Math.abs(d[r + N * 2] - d[r + N * 2 - 4]); }
+      const n = N * N, bas = [1, 3, 5].map(i => parseInt(MARKYTOR[typ].farg.slice(i, i + 2), 16));
+      ut[typ] = { fel: Math.max(...sum.map((v, j) => Math.abs(v / n - bas[j]))),
+        spridning: Math.sqrt(Math.max(0, kv / n - (sum[0] / n) ** 2)), fog: fog / inne };
+    }
+    const ms = performance.now() - t0, tex = S3.tex.markyta || {};
+    const typer = [...new Set(ANL.mark.map(q => q.typ))];
+    return { ut, ms, typer, saknas: typer.filter(t => !S3.statiskt.some(s => s.tex && s.tex === tex[t]
+      && s.varld && s.varld.join() === MARKYTOR[t].meter.join())) };
+  });
+  for (const [typ, v] of Object.entries(m.ut)) {
+    prova(`${typ}: medelfärgen är tabellens`, v.fel < 1.5, `som mest ${v.fel.toFixed(2)} av 255 fel`);
+    prova(`${typ}: ytan har struktur och ingen synlig fog`, v.spridning > 3 && v.fog < 2,
+      `spridning ${v.spridning.toFixed(1)}, fog ${v.fog.toFixed(2)} ggr ett vanligt steg`);
+  }
+  prova("gården ritas med rutorna, i världens mått", m.typer.length >= 6 && !m.saknas.length,
+    m.saknas.length ? "saknas: " + m.saknas.join(", ") : `${m.typer.length} marktyper, målade på ${m.ms.toFixed(0)} ms`);
+}
+
 await browser.close(); srv.close();
 const fel = resultat.filter(r => !r.ok).length;
 console.log(fel ? `\n${fel} FEL` : `\nALLA OK (${resultat.length} mätningar)`);

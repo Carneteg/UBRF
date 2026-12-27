@@ -315,6 +315,22 @@ do
 		unika == #lista, ("%d nivåer för %d lager"):format(unika, #lista))
 end
 
+--[[ ══ FÄRGEN ÄR DEN DELADE TABELLENS (#493) ═══════════════════════════
+	Webben målar marken ur samma MARKYTOR. Mäts på de byggda delarna. ]]
+do
+	local fel, n = {}, 0
+	for _, d in ipairs(modell:GetDescendants()) do
+		local typ = d.GetAttribute and d:GetAttribute("UBRFMark")
+		if typeof(typ) == "string" then
+			n += 1
+			local yta = UBRFKomplex.markytor[typ]
+			if yta == nil or d.Color ~= yta.farg then table.insert(fel, typ) end
+		end
+	end
+	check("varje marklager har den delade tabellens färg", n > 0 and #fel == 0,
+		#fel > 0 and ("avviker: " .. table.concat(fel, ", ")) or ("%d lager"):format(n))
+end
+
 if fails > 0 then
 	print(string.format("\n%d mätning(ar) föll.", fails))
 	local avsluta = (os :: any).exit
