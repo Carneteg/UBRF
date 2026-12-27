@@ -1162,8 +1162,8 @@ Sprak.text = {
 		en = "Ride the way you rode last time — only better.",
 	},
 	["tilldel.tav_hopp"] = {
-		sv = "Tävlingsdag — %s i Påskhoppet. Du rider %s. Sköt om %s extra noga, domarna ser allt.",
-		en = "Competition day — %s in the Easter jumping show. You're riding %s. Take extra good care of %s, the judges see everything.",
+		sv = "Tävlingsdag — %s i Påskhoppet. Du rider %s. Stallet gör %s redo — du rider lugnt och rakt mot varje hinder.",
+		en = "Competition day — %s in the Easter jumping show. You're riding %s. The stable gets %s ready — you ride calmly and straight to every fence.",
 	},
 	["tilldel.tav_dressyr"] = {
 		sv = "Tävlingsdag — dressyr LC i ridhuset. Du rider %s. Ren ridning slår djärv ridning i dag.",
@@ -2510,8 +2510,8 @@ Sprak.text = {
 		en = "There is no stop to continue from",
 	},
 	["forb.stopp_ingen_frisk"] = {
-		sv = "Ridläraren har ingen frisk häst åt dig just nu. Kom tillbaka nästa dag — du kan fortfarande sköta om hästarna i stallet.",
-		en = "The instructor has no healthy horse for you right now. Come back tomorrow — you can still look after the horses in the stable.",
+		sv = "Ridläraren har ingen frisk häst åt dig just nu. Kom tillbaka nästa dag.",
+		en = "The instructor has no healthy horse for you right now. Come back tomorrow.",
 	},
 	["hud.ta_hand_om_henne"] = {
 		sv = "Ta hand om hästen",
@@ -6566,8 +6566,8 @@ Sprak.text = {
 		en = "Presence",
 	},
 	["egenskap.pondus_kort"] = {
-		sv = "Hästen följer när du leder",
-		en = "The horse follows when you lead",
+		sv = "Lugn och tydlig nära hästen",
+		en = "Calm and clear around the horse",
 	},
 	["egenskap.pondus_effekt"] = {
 		sv = "En skygg häst blir mindre skygg av dig. Märks mest på de nervösa.",
