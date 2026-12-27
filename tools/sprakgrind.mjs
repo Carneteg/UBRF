@@ -500,6 +500,7 @@ const efSv = {
   "efter.varfor_kansla": [[], "Du fick ned hästens spänning medan du red. Det är timing."],
   "efter.varfor_skotsel": [[], "Skötseln i morse höll måttet."],
   "efter.inget_vaxte": [[], "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker."],
+  "efter.inget_vaxte_lugn": [[], "Ingenting växte den här gången. Färdigheterna växer när hästen går framåt i lagom tempo en stund."],
   "efter.hamtningar": [["<b>23</b>"], "<b>23</b> gånger fick du hämta hem hästen"],
   "efter.hamtning_en": [[], "En gång fick du hämta hem hästen"],
   "efter.utanfor": [[14], ", och 14 sekunder red du utanför tempobandet"],

@@ -347,6 +347,7 @@ const SPRAK = {
   "efter.varfor_kansla": { sv: "Du fick ned hästens spänning medan du red. Det är timing.", en: "You brought the horse's tension down while riding. That's timing." },
   "efter.varfor_skotsel": { sv: "Skötseln i morse höll måttet.", en: "This morning's care was up to standard." },
   "efter.inget_vaxte": { sv: "Ingenting växte den här gången. Färdigheter växer inte medan hästen är spänd över 0,70 — då lär man sig fel saker.", en: "Nothing grew this time. Skills don't grow while the horse's tension is above 0.70 — that's when you learn the wrong things." },
+  "efter.inget_vaxte_lugn": { sv: "Ingenting växte den här gången. Färdigheterna växer när hästen går framåt i lagom tempo en stund.", en: "Nothing grew this time. Your skills grow when the horse moves forward at a steady pace for a while." },
   "efter.hamtningar": { sv: "%s gånger fick du hämta hem hästen", en: "%s times you had to bring the horse back" },
   "efter.hamtning_en": { sv: "En gång fick du hämta hem hästen", en: "You had to bring the horse back once" },
   "efter.utanfor": { sv: ", och %s sekunder red du utanför tempobandet", en: ", and for %s seconds you rode outside the tempo band" },

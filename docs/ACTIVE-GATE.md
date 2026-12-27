@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Kvittot skyller inte på en lugn häst (#490)
+
+När inget växte under ritten sa webbens kvitto alltid att hästen var för spänd, även när den stod lugn hela tiden. Nu står det bara när spänningen varit över 0,70. Annars säger kvittot vad som får färdigheterna att växa. Hur de växer är oförändrat. Roblox har ingen sådan rad. `passkvitto-test` prövar båda fallen. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Korta besked under spelet på spelarens språk (#488)
 
 Tre korta besked på webben var svenska för alla: när en färdighet växer under ritten («Hand 20 — Mjuk tygelkontakt», redan i första ritten), när ljudet slås av och på, och när ridläraren visar (P). Nu läser de språkkanonen. Ljudbeskedet nämner inte längre tangenten M, som saknas på iPad. När beskeden visas och hur färdigheterna växer är oförändrat. Roblox har inget av beskeden. `sprakgrind` kör funktionerna på båda språken. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
