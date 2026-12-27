@@ -376,6 +376,11 @@ const ANL = {
      hV:4.4, hN:10.0, nock:"NS",
      fargV:"#6E2F44", fargT:"#5E646C", svart:"#26292E", takfot:"#EEECE4",
      detalj:"stall", sockel:0.35, label:"STALLET",
+     /* PANELEN (#496): liggande bräder upp till en smal mörk list, stående
+        ovanför och i gavelspetsarna. Mätt i IMG_0250 mot fönsterkarmen och
+        sockeln: listen 3,3–3,8 m, bräderna 0,18–0,19 m. Båda plattformarna
+        läser talen. [DERIVED], se stallets KORT.md. */
+     panel:{listZ:3.45, listH:0.06, bradB:0.18},
      oppningar:[
        /* Långsidans dörr. Här satt förstukvisten med sina runda fönster
           fram till 2026-09-02; produktägaren flyttade verandan till gaveln

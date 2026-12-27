@@ -590,6 +590,46 @@ function prova(namn, ok, detalj) {
     m.saknas.length ? "saknas: " + m.saknas.join(", ") : `${m.typer.length} marktyper, målade på ${m.ms.toFixed(0)} ms`);
 }
 
+/* ══ 7. STALLETS PANEL LIGGER NEDERST OCH STÅR ÖVERST (#496) ══════
+   Riktningen mäts i de målade rutorna, och höjden i de nät som faktiskt
+   ritas: den liggande rutan får bara finnas under listen, den stående
+   bara över. */
+{
+  const p = await page.evaluate(() => {
+    const st = ANL.byggnader.find(b => b.id === "stall"), T = S3.tex;
+    const mat = staende => {
+      const c = fasadYta(staende), N = c.width, d = c.getContext("2d").getImageData(0, 0, N, N).data;
+      const rad = new Float64Array(N), kol = new Float64Array(N); let sum = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = d[4 * (y * N + x)]; rad[y] += v / N; kol[x] += v / N; sum += v; }
+      const sprid = q => Math.max(...q) - Math.min(...q);
+      const medel = sum / (N * N), tvars = staende ? kol : rad;
+      let fogar = 0; for (let i = 0; i < N; i++) if (tvars[i] < medel - 60 && tvars[(i + N - 1) % N] >= medel - 60) fogar++;
+      return { rad: sprid(rad), kol: sprid(kol), medel, fogar };
+    };
+    const hojd = tex => { const q = S3.statiskt.filter(s => s.tex === tex);
+      return { antal: q.length, varld: q[0] && q[0].varld }; };
+    /* Höjderna läses ur bygget: samma gård byggd en gång till, med Bygge.lada avlyssnad. */
+    const in0 = Bygge.prototype.lada, lador = [];
+    Bygge.prototype.lada = function (w, h, d, farg, m) { if (Math.abs(w - st.rekt.w) < 0.1 && Math.abs(d - st.rekt.h) < 0.1) lador.push([m[13] - h / 2, m[13] + h / 2, farg]); return in0.apply(this, arguments); };
+    const kvar = S3.statiskt; S3.statiskt = [];
+    try { v3dGard(() => {}, new Bygge()); } finally { Bygge.prototype.lada = in0; S3.statiskt = kvar; }
+    return { L: mat(false), S: mat(true), tl: hojd(T.panL), ts: hojd(T.panS), lador, P: st.panel, hV: st.hV, farg: st.fargV };
+  });
+  prova("rutorna har åtta bräder, liggande respektive stående",
+    p.L.fogar === 8 && p.S.fogar === 8 && p.L.rad > 5 * p.L.kol && p.S.kol > 5 * p.S.rad,
+    `fogar ${p.L.fogar}/${p.S.fogar}`);
+  prova("rutorna ändrar inte väggens medelfärg", Math.abs(p.L.medel - 237) < 0.6 && Math.abs(p.S.medel - 237) < 0.6,
+    `${p.L.medel.toFixed(1)} och ${p.S.medel.toFixed(1)} mot 237`);
+  prova("gården ritar båda rutorna med källans brädbredd",
+    [p.tl, p.ts].every(t => t.antal === 1 && t.varld && Math.abs(t.varld[0] / 8 - p.P.bradB) < 1e-6),
+    `${p.tl.antal} + ${p.ts.antal} nät, ${p.tl.varld && (p.tl.varld[0] / 8).toFixed(2)} m per bräda`);
+  const vagg = p.lador.filter(l => l[2] === p.farg), nara = (a, b) => Math.abs(a - b) < 1e-4;
+  prova("panelen byter riktning vid listen, och listen sitter där",
+    vagg.length === 2 && nara(vagg[0][0], 0) && nara(vagg[0][1], p.P.listZ) && nara(vagg[1][0], p.P.listZ) && nara(vagg[1][1], p.hV)
+      && p.lador.some(l => l[2] !== p.farg && nara((l[0] + l[1]) / 2, p.P.listZ)),
+    `liggande till ${vagg[0] && vagg[0][1].toFixed(2)} m, stående till ${vagg[1] && vagg[1][1].toFixed(2)} m`);
+}
+
 await browser.close(); srv.close();
 const fel = resultat.filter(r => !r.ok).length;
 console.log(fel ? `\n${fel} FEL` : `\nALLA OK (${resultat.length} mätningar)`);

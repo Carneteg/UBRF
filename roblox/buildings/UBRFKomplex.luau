@@ -338,6 +338,11 @@ return {
 			detalj = "stall",
 			sockel = 0.35,
 			label = "STALLET",
+			panel = {
+				listZ = 3.45,
+				listH = 0.06,
+				bradB = 0.18,
+			},
 			oppningar = {
 				{
 					sida = "W",
