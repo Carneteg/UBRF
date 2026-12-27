@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Marken ute som på UBRF (#493)
+
+Material, steg 2 i `ART_STYLE.md`, för marken på gården och utebanorna. Färgen står i `MARKYTOR` (`src/site.js`) och läses av båda plattformarna; förut hade Roblox en egen handskriven lista. Sand, grus och gräs är mätta ur foton: grå till beige sand, ljusgrått grus, olivgrönt gräs. Åker, asfalt och betong är `[antagande]`. Webben målar korn, hovspår, sten och tuvor i verkliga mått (`src/markyta.js`); Roblox behåller sina inbyggda material med struktur. Hagarnas gräs är inte mätt för sig. Ingen geometri och inget ljus är ändrat. `gardtest` och `mark.spec` prövar det. Status: **READY_FOR_REVIEW**, väntar på Tobias bildgodkännande. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Samma sväng på webben som i Roblox (#479)
 
 Tobias beslut A: Roblox styrning är facit. Webben når nu full sväng (förut 72 %), svarar lika snabbt och låter hästens utbildning avgöra hur snävt hon kan svänga, som i Roblox. Den tidigare dämpningen av korta tryck på webben (Batch 0.3, D3) är borta; ett kort tryck är fortfarande en liten rättning för att det är kort. Tangent och pekspak går genom samma filter. Roblox ridning är oförändrad. Styrningens matematik ligger i rena funktioner som webben kör, och `RidKanon.STYRPROV` är facit ur dem: `movement.spec` rider 15 ritter och jämför bågen bildruta för bildruta. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
