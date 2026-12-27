@@ -62,11 +62,6 @@ const IN={
      bildrutorna, så att ett håll räknas även när bildtakten är låg. */
   nedT:{},slappt:{},
   styrDigital:null,styrKansla:{v:0},
-  /* D3: ackumulerad hålltid (simulerad tid, se stegaInput) för den
-     nuvarande styrDigital-riktningen, och vilken riktning den gällde
-     förra bildrutan — så ett riktningsbyte kan upptäckas och nollställa
-     rampen. */
-  styrHallt:0,_styrForra:null,
   joy:null,          // pekskärmens analoga spak: {x,y,styrka} eller null
 };
 
@@ -80,7 +75,6 @@ const IN={
 function ridNollstallHjalp(){
   RIDIN.skankel=0; RIDIN.tygel=0; RIDIN.sits=0; RIDIN.styr=0; RIDIN.parad=0; RIDIN.pek=false;
   IN.styrDigital=null; IN.styrKansla.v=0;
-  IN.styrHallt=0; IN._styrForra=null;
   IN.broms=false; IN.bromsTryck=false; IN.hhTryck=false; IN.driv=0; IN.drivTryck=false;
   ridAvsiktTillHjalp();
   for(const n in IN.kan)IN.kan[n].v=IN.kan[n].mal;
@@ -112,6 +106,8 @@ function ridDriv(){
   return true;
 }
 
+/* Hjälpens värde vid fullt styrutslag. */
+const styrFullt=()=>(typeof HJALP_KANON!=="undefined")?HJALP_KANON.STYR_FULLT:0.72;
 function ridAvsiktTillHjalp(){
   const r=RIDIN, k=IN.kan;
   /* DRIV håller skänkeln på så länge impulsen varar (#273). */
@@ -124,7 +120,7 @@ function ridAvsiktTillHjalp(){
   /* Fullt styrutslag ligger i HJALP_KANON.STYR_FULLT — samma tal som
      hjälpsemantiken normaliserar böjkravet mot. Låg förut som en
      literal på båda ställena. */
-  k.styrning.mal= clamp(r.styr,-1,1)*((typeof HJALP_KANON!=="undefined")?HJALP_KANON.STYR_FULLT:0.72);
+  k.styrning.mal= clamp(r.styr,-1,1)*styrFullt();
 }
 /* Och sätt filtret i neutralläge NU, vid inläsningen. Utan den här raden
    startar hjälpen på noll och rampar upp till sitt mittvärde av sig
@@ -259,24 +255,15 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 function stegaInput(dt){
-  // Forma digital A/D före det befintliga hjälp- och kurvaturfiltret.
-  // Direkta modellprov och analog spak behåller hela sitt omfång.
-  if(RIDIN.pek){IN.styrDigital=null;IN.styrKansla.v=RIDIN.styr;}
-  else if(IN.styrDigital!==null){
-    /* D3: hur länge den nuvarande styrriktningen hållits, räknat i
-       SIMULERAD tid (ackumulerad dt) — inte väggklocka. Allt annat i
-       den här kedjan är dt-drivet och bildrutetaksoberoende (CLAUDE.md:s
-       släppspärr), och väggklocka hade gjort rampen beroende av hur
-       snabbt bildrutor faktiskt hinner köras, inte hur länge spelaren
-       bett om styrning. Byter riktning (eller släpper) nollställs
-       räknaren — ett nytt tryck startar alltid om på digitalGain. */
-    if(IN.styrDigital!==IN._styrForra)IN.styrHallt=0;
-    IN.styrHallt=IN.styrDigital===0?0:(IN.styrHallt||0)+dt;
-    IN._styrForra=IN.styrDigital;
-    RIDIN.styr=InputFeel.ride(IN.styrDigital,dt,IN.styrKansla,IN.styrHallt);
-  }
+  /* A/D är av eller på; pekspaken och proven skriver sitt utslag direkt.
+     Båda går genom samma filter nedan (#479). */
+  if(RIDIN.pek)IN.styrDigital=null;
+  else if(IN.styrDigital!==null)RIDIN.styr=IN.styrDigital;
   ridAvsiktTillHjalp();          // avsikt → hjälpmål, en gång per bildruta
   for(const n in IN.kan){const k=IN.kan[n];
+    /* Styrningen har sitt eget filter, det Roblox använder. De andra
+       hjälperna rampas linjärt som förut. */
+    if(n==="styrning"){k.v=InputFeel.ride(RIDIN.styr,dt,IN.styrKansla)*styrFullt();continue;}
     const fart=(k.mal>k.v?1/STIG:1/FALL)*dt;
     if(Math.abs(k.mal-k.v)<=fart)k.v=k.mal;else k.v+=k.mal>k.v?fart:-fart;}
   /* ── PARADEN: EN KANAL, INTE TRE KNUFFAR (G02-B punkt 1) ─────────
@@ -632,16 +619,13 @@ function stegaRitt(dt){
      Roblox-spårets turn-faktorer, så designen bara översätts. */
   /* STYRKANONEN ligger i RID_KANON i src/riding/telemetri.js. Värdena är
      Gate 01:s, oförändrade sedan 33559d9 — PO-beslutet 2026-09-05 valde
-     dem till kanon, det ändrade dem inte. Fallbacken finns kvar för att
-     modellen ska gå att köra utan telemetrimodulen. */
-  const KAN=(typeof ridKanon==="function")?ridKanon():null;
-  const GANGSVANG=KAN?KAN.GANGSVANG:{halt:1.00, skritt:1.00, trav:0.82, galopp:0.52};
-  const KAPPA_MAX=KAN?KAN.KAPPA_MAX:0.42;   // 1/m vid full styrning i skritt ≈ 2,4 m radie
-  const gv=GANGSVANG[G.ride.gangart]||1.00;
-  /* Smidigheten sitter i hästen och i ryttarens hand: en vig häst böjer
-     sig snävare, och den som rider mjukt får mer båge för samma utslag. */
-  const kappaTak=KAPPA_MAX*gv*(0.78+0.44*clamp(h.kanslighet,0,1));
-  let kappaBegard=clamp(G.aids.styrning,-1,1)*kappaTak;
+     dem till kanon, det ändrade dem inte. Själva bågen räknas av
+     kurvaturTak och stegaKurvatur i samma fil. */
+  /* Vigheten sitter i hästens utbildning, som i Roblox (#479). Full
+     styrning ger hela kurvaturtaket: hjälpen normaliseras mot sitt eget
+     fulla utslag, samma tal som böjkravet nedan. */
+  const kappaTak=kurvaturTak(G.ride.gangart,h.utbildning);
+  let kappaBegard=clamp(G.aids.styrning/styrFullt(),-1,1)*kappaTak;
   /* ── HÄSTEN FALLER IN (G02-B punkt 2) ────────────────────────────
      Den enda plats i hela G02-B där hästens tillstånd ändrar VAR hon
      hamnar och inte bara vad hon får för betyg. En häst som tappat
@@ -658,8 +642,7 @@ function stegaRitt(dt){
      Infallet kan därför inte göra styrningen ryckig; det flyttar var
      bågen hamnar, inte hur snabbt den ändras. */
   if(typeof svarInfall==="function"&&G.ride){
-    const bojkrav=Math.min(1,Math.abs(G.aids.styrning)/
-      ((typeof HJALP_KANON!=="undefined")?HJALP_KANON.STYR_FULLT:0.72));
+    const bojkrav=Math.min(1,Math.abs(G.aids.styrning)/styrFullt());
     kappaBegard*=1+svarInfall(G.ride.balans===undefined?1:G.ride.balans,bojkrav);
   }
   /* Kurvaturen tar tag och släpper mjukt, dt-baserat. Utan den snäpper
@@ -668,9 +651,8 @@ function stegaRitt(dt){
      det är så en häst gör, och det är också vad som känns rätt. */
   /* Gångartens egen tröghet i svängen (G02-A.1 P3). Galoppen lägger sig
      i bågen långsammare och känns därför vidare, skritten rättar sig
-     kvickast. Faktorn ligger i kanonen så Roblox speglar samma tal. */
-  const svangTau=(KAN&&KAN.SVANGTAU&&KAN.SVANGTAU[G.ride.gangart])||1.00;
-  const kappaTau=(Math.abs(kappaBegard)>Math.abs(G.kappa)?0.13:0.19)*svangTau;
+     kvickast. Faktorn ligger i kanonen så Roblox speglar samma tal.
+     Tidskonstanterna och takten står i stegaKurvatur (telemetri.js). */
   /* ── BÅGEN MÅSTE UR KROPPEN INNAN DEN LÄGGS ÅT ANDRA HÅLLET (P4) ──
      Kurvaturen får inte ändras fortare än hästen lägger sig i en båge
      från rakt. Taket är gångartens kurvaturtak delat med KAPPA_RAT_TID
@@ -683,12 +665,7 @@ function stegaRitt(dt){
      det enda i styrningen som gjorde det.
 
      En vanlig insvängning ligger under taket och rörs inte. */
-  const kappaRat=kappaTak/((KAN&&KAN.KAPPA_RAT_TID)||0.32);
-  let dKappa=(kappaBegard-G.kappa)*(1-Math.exp(-dt/kappaTau));
-  const takSteg=kappaRat*dt;
-  if(Math.abs(dKappa)>takSteg)dKappa=dKappa>0?takSteg:-takSteg;
-  G.kappa+=dKappa;
-  if(Math.abs(G.kappa)<0.0015)G.kappa=0;
+  G.kappa=stegaKurvatur(G.kappa,kappaBegard,kappaTak,G.ride.gangart,dt);
   const omega=G.kappa*G.ride.tempo;
   const radie=Math.abs(G.kappa)>0.002?1/Math.abs(G.kappa):1000;
   /* Utomhus väger skyggheten tyngre (modellen har faktorn), och regn
@@ -1003,7 +980,7 @@ function autopilot(dt){
   /* Minustecknet följer av rättningen ovan: d är hur mycket kursen ska
      ÖKA för att peka på målet, och sedan kursen räknas moturs betyder en
      ökning vänster — alltså negativ styrning. */
-  G.aids.styrning=clamp(-d*1.4,-0.8,0.8);
+  G.aids.styrning=clamp(-d*1.4,-0.8,0.8)*styrFullt();   // andel av fullt utslag
   G.aids.skankel=0.62; G.aids.tygel=0.37; G.aids.sits=0.2;
   G.aids.lattridning=true; G.aids.diagonal=1; G.aids.spo=false;
 }

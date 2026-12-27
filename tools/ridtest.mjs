@@ -1021,18 +1021,16 @@ prova("halt: hästen rör sig mindre än 1 cm på 30 sekunder utan hjälper",
    minst ~15,7 m i diameter. En 10 m volt (radie 5 m) gick aldrig att
    rida på tangentbord, hur länge man än höll.
 
-   Fixen i src/input-feel.js låter ett HÅLLET tryck trappa upp mot full
-   styrka (digitalGain → 1,0) efter 0,3 s. Med full styrning blir
-   kappaBegard 0,72×kappaTak — i skritt ~0,30 (radie ~3,3 m) och i trav
-   ~0,25 (radie ~4,0 m), båda klart innanför en 10 m volt.
+   Sedan #479 (Tobias beslut A 2026-12-27) finns inget sådant tak: en
+   hållen tangent ger hela kurvaturtaket, som i Roblox — i skritt
+   ~0,42 1/m (radie ~2,4 m) för en häst med medelgod utbildning.
 
    Provet rider DIGITALT — IN.styrDigital sätts direkt, som ett riktigt
    tangenttryck, i stället för att skriva RIDIN.styr rakt av (som
    volt20/ridVolt ovan gör) — så att HELA kedjan mäts (InputFeel.ride →
    RIDIN.styr → ridAvsiktTillHjalp → G.aids.styrning → kappaBegard),
    inte bara styrlagret isolerat (det gör redan
-   tools/control-feel-test.mjs, som också vaktar att korta tryck
-   fortfarande bara ger den lilla nyansen). ══════════════════════════ */
+   tools/control-feel-test.mjs). ══════════════════════════ */
 const digitalVolt = await page.evaluate(() => {
   G.hastId = G.hastId || Object.keys(HORSES)[0]; G.hastPlats = "box"; G.npcs = [];
   const dt = 1 / 60;
@@ -1057,44 +1055,30 @@ const digitalVolt = await page.evaluate(() => {
     IN.styrDigital = 0;
     return { pts, gangart: G.ride.gangart, kappa: G.kappa, styrning: G.aids.styrning };
   };
-  /* Den lösa cirkeln rids med UPPREPADE KORTA tryck (på/av, aldrig över
-     rampens 0,3 s-tröskel i ett svep) genom HELA varvet, i stället för
-     ett enda långt håll avbrutet av en kort väntan — annars mäter
-     "kort" bara en fördröjd start på samma långa håll, och provet mäter
-     exakt samma sak som voltarna ovan (fånget en gång: 0,15 s "väntan"
-     följt av 10 s FORTSATT hållet A/D gav samma diameter som ett fullt
-     håll). Varje släpp nollställer IN.styrHallt (src/game.js), så
-     styrkan stannar på digitalGain hela varvet — precis det oförändrade
-     "korta tryck ger små korrigeringar"-kontraktet. */
-  const figurPuls = (gangarter, paSek, avSek, varvSek) => {
+  /* Ett enda kort tryck: hur snäv bågen blir som mest, hur mycket kursen
+     ändras och när hästen är rak igen. */
+  const figurKort = (gangarter, paSek) => {
     nyRitt();
     for (let k = 0; k < gangarter; k++) impuls();
     RIDIN.skankel = 0.35; RIDIN.tygel = 0.20;
-    const pts = []; let maxStyrning = 0;
-    const total = Math.round(varvSek * 60);
-    for (let i = 0; i < total;) {
-      IN.styrDigital = 1;
-      for (let j = 0; j < Math.round(paSek * 60) && i < total; j++, i++) {
-        stegaRitt(dt); maxStyrning = Math.max(maxStyrning, Math.abs(G.aids.styrning));
-        if (i % 4 === 0) pts.push([G.px, G.py]);
-      }
-      IN.styrDigital = 0;
-      for (let j = 0; j < Math.round(avSek * 60) && i < total; j++, i++) {
-        stegaRitt(dt); maxStyrning = Math.max(maxStyrning, Math.abs(G.aids.styrning));
-        if (i % 4 === 0) pts.push([G.px, G.py]);
-      }
+    const fran = G.rikt; let mest = 0, rak = null;
+    for (let i = 0; i < 120; i++) {
+      IN.styrDigital = i < Math.round(paSek * 60) ? 1 : 0;
+      stegaRitt(dt);
+      mest = Math.max(mest, Math.abs(G.kappa));
+      if (i > 6 && rak === null && Math.abs(G.kappa) < 0.02) rak = (i + 1) * dt;
     }
-    return { pts, gangart: G.ride.gangart, kappa: G.kappa, styrning: G.aids.styrning, maxStyrning };
+    return { gangart: G.ride.gangart, mest, rak, grader: Math.abs(G.rikt - fran) * 180 / Math.PI };
   };
   const skritt = figur(1, 3, 20);                    // halt→skritt, hållet länge
   const trav = figur(2, 3, 15);                      // halt→skritt→trav, hållet länge
-  const los = figurPuls(2, 0.2, 0.15, 14);            // trav, upprepade korta tryck
+  const kort = figurKort(2, 0.1);                     // trav, ett kort tryck
   const galopp = figur(3, 3, 8);                      // halt→skritt→trav→galopp, hållet länge
-  return { skritt, trav, los, galopp };
+  return { skritt, trav, kort, galopp };
 });
 {
   const d = digitalVolt;
-  const skritt = cirkel(d.skritt.pts), trav = cirkel(d.trav.pts), los = cirkel(d.los.pts);
+  const skritt = cirkel(d.skritt.pts), trav = cirkel(d.trav.pts);
   prova("tangentbordet: 10 m volt går att rida i skritt (hållet A/D)",
     d.skritt.gangart === "skritt" && 2 * skritt.r < 10.5 && skritt.max < 0.3,
     `diameter ${nf(2 * skritt.r, 2)} m · avvikelse ${nf(skritt.max * 100, 1)} cm · ` +
@@ -1103,18 +1087,15 @@ const digitalVolt = await page.evaluate(() => {
     d.trav.gangart === "trav" && 2 * trav.r < 10.5 && trav.max < 0.3,
     `diameter ${nf(2 * trav.r, 2)} m · avvikelse ${nf(trav.max * 100, 1)} cm · ` +
     `styrning ${nf(d.trav.styrning, 3)} · κ ${nf(Math.abs(d.trav.kappa), 4)}`);
-  /* Den fitta cirkeln genom ett pulsat spår är i sig naturligt flikig
-     (styrningen kopplas av och på var 0,2–0,35 s, inte ett jämnt
-     svep), så los.max (avvikelsen mot en perfekt cirkel) mäter inte
-     mjukhet här — det gör i stället TAKET på styrningen under hela
-     passet: håller sig den vid digitalGain-nivån (inget tryck hinner
-     över rampens 0,3 s-tröskel innan det släpps) är kontraktet "korta
-     tryck förblir små korrigeringar" intakt. */
-  const korttryckTak = 0.42 * 0.72;
-  prova("tangentbordet: upprepade korta tryck förblir små korrigeringar (ingen smygramp)",
-    d.los.gangart === "trav" && d.los.maxStyrning < korttryckTak + 0.05 && 2 * los.r > 10.5,
-    `störst styrning under passet ${nf(d.los.maxStyrning, 3)} (taket för korta tryck är ` +
-    `${nf(korttryckTak, 3)}) · diameter ${nf(2 * los.r, 2)} m, lösare än de hållna voltarna ovan`);
+  /* #479, beslut A: korta tryck har ingen egen dämpning längre. De är små
+     för att de är korta — det är det som mäts här. */
+  prova("tangentbordet: ett kort tryck (0,1 s) är en liten rättning, och hästen rätar upp sig",
+    d.kort.gangart === "trav" && d.kort.mest < 0.45 * Math.abs(d.trav.kappa) && d.kort.rak !== null && d.kort.rak < 1.2,
+    `som mest ${nf(d.kort.mest / Math.abs(d.trav.kappa) * 100, 0)} % av den hållna bågen · kursen ${nf(d.kort.grader, 1)}° · ` +
+    `rak efter ${nf(d.kort.rak ?? NaN, 2)} s`);
+  /* Beslutets kärna: hållen tangent når hela taket, och snabbt. */
+  prova("tangentbordet: full sväng i skritt är snävare än 6 m i diameter",
+    2 * skritt.r < 6, `diameter ${nf(2 * skritt.r, 2)} m`);
   prova("tangentbordet: ett galoppvarv hålls stabilt och i gångart",
     d.galopp.gangart === "galopp" && d.galopp.pts.length > 100,
     `${d.galopp.pts.length} punkter i galopp · styrning ${nf(d.galopp.styrning, 3)} · ` +
@@ -1759,7 +1740,7 @@ async function ridVolt(styrutslag, skankel, marginal) {
         && G.py > 0.8 + marginal && G.py < 59.2 - marginal) fria.push([G.px, G.py]);
     }
     return { gangart, tempo, kappa, alla, fria,
-      kanslighet: h.kanslighet, styrning: G.aids.styrning };
+      utbildning: h.utbildning, styrning: G.aids.styrning };
   }, [styrutslag, skankel, marginal]);
 }
 
@@ -1791,7 +1772,9 @@ async function ridVolt(styrutslag, skankel, marginal) {
   const c = cirkel(v.fria);
   const vantad = 1 / Math.abs(v.kappa);
   const gv = { halt: 1.00, skritt: 1.00, trav: 0.82, galopp: 0.52 }[v.gangart] || 1.00;
-  const tak = 0.42 * gv * (0.78 + 0.44 * Math.min(Math.max(v.kanslighet, 0), 1));
+  /* #479: vigheten är hästens utbildning och full hjälp (0,72) ger hela
+     taket — samma formel som Roblox, skriven för hand här med flit. */
+  const tak = 0.42 * gv * (0.70 + 0.60 * v.utbildning), andel = v.styrning / 0.72;
 
   prova("volten vid 0,45 styrutslag: fri båge följer samma cirkellag",
     v.fria.length > 40 && Math.abs(c.r - vantad) / vantad < 0.05,
@@ -1801,8 +1784,8 @@ async function ridVolt(styrutslag, skankel, marginal) {
      det här är ingen dubblering utan en OBEROENDE kontroll: går taket isär
      från den ridna banan har styrningen slutat följa sin egen design. */
   prova("volten: kurvaturen är styrutslaget × gångartens tak, inte något annat",
-    Math.abs(Math.abs(v.kappa) - v.styrning * tak) < 5e-3,
-    `κ ${Math.abs(v.kappa).toFixed(4)} ≈ ${v.styrning.toFixed(3)} × ${tak.toFixed(4)} = ${(v.styrning * tak).toFixed(4)} 1/m (${v.gangart})`);
+    Math.abs(Math.abs(v.kappa) - andel * tak) < 5e-3,
+    `κ ${Math.abs(v.kappa).toFixed(4)} ≈ ${andel.toFixed(3)} × ${tak.toFixed(4)} = ${(andel * tak).toFixed(4)} 1/m (${v.gangart})`);
 }
 
 /* ── DEN VERTIKALA SLICEN (PO 2026-09-05) ──────────────────────────
@@ -2089,7 +2072,12 @@ const kam = await page.evaluate(() => {
     nyRitt();
     for (let n = 0; n < tryck; n++) { kor({ skankel: 1 }, 1.5); kor({}, 1.0); }
     kor({}, 2);
+    /* Mitt på banan, och släppet längs den långa leden: annars hinner
+       hästen fram till sargen, som vrider henne, och då mäts sargens
+       styrning i stället för kamerans eftersläpning. */
+    G.px = 10; G.py = 30;
     kor({ styr: 1 }, 4);                     // etablerad sväng
+    for (let i = 0; i < 600 && Math.abs(Math.cos(G.rikt)) > 0.15; i++) kor({ styr: 1 }, dt);
     const diff = () => { let d = G.rikt - S3.kam.yaw;
       while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
     const staende = Math.abs(diff());

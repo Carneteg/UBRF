@@ -1932,6 +1932,43 @@ do
 	end
 end
 
+--[[ ══ SAMMA INMATNING GER SAMMA SVÄNG SOM PÅ WEBBEN (#479) ════════
+     Tobias beslut A 2026-12-27. Facit är räknat av webbens egna funktioner
+     (`RidKanon.STYRPROV`) och rids här genom hela `step()`: utslag, filter,
+     hästens utbildning, gångartens tak, tröghet och takt. Hästen hålls i
+     balans, så att det är styrningen som mäts och inte infallet. ]]
+do
+	print("\n── Samma inmatning ger samma sväng som på webben ──")
+	local STEG = { skritt = 1, trav = 2, galopp = 3 }
+	local storst, matta = 0, 0
+	for _, p in RidKanon.STYRPROV do
+		local stats = table.clone(STATS)
+		stats.Agility = p.utbildning
+		local mc = MovementController.new(__makeRig(), stats)
+		upToGait(mc, STEG[p.gangart], 1 / 60)
+		local avvikelse, nasta, gangart = 0, 1, mc.loco.gait
+		mc.curvature, mc.steerInput = 0, 0
+		for i = 0, 119 do
+			local raw = 0
+			for _, s in p.steg do if s[1] <= i then raw = s[2] end end
+			mc.loco.balans = 1
+			mc:step(intent({ steer = raw }), 1 / 60)
+			local m = p.matt[nasta]
+			if m and m[1] == i + 1 then
+				avvikelse = math.max(avvikelse, math.abs(-mc.curvature - m[2]))
+				nasta += 1
+				matta += 1
+			end
+		end
+		storst = math.max(storst, avvikelse)
+		check(string.format("%s, %s (utbildning %.1f)", p.namn, p.gangart, p.utbildning),
+			avvikelse < 1e-3 and mc.loco.gait == gangart,
+			string.format("(största avvikelse %.5f 1/m, %s)", avvikelse, gangart))
+	end
+	check("facit är inte tomt", #RidKanon.STYRPROV == 15 and matta == 150,
+		string.format("(%d ritter, %d mätpunkter, som mest %.5f 1/m isär)", #RidKanon.STYRPROV, matta, storst))
+end
+
 if fails > 0 then
 	print(string.format("%d mätning(ar) föll.", fails))
 else

@@ -3,18 +3,17 @@
 "use strict";
 const InputFeel = Object.freeze({
   WALK: Object.freeze({turn:3.0, accel:5.5, brake:9.0, tau:0.12, dead:0.12}),
-  /* D3 (ridmekanik-grind 0.3): digitalGain (0,42) var en FAST nivå för
-     tangentbordsstyrning, oavsett hur länge tangenten hölls — en 10 m
-     volt går inte att rida på 42 % av full styrning, hur länge man än
-     håller A/D, eftersom kurvaturtaket (kappaTak i src/game.js) aldrig
-     nås. holdThreshold/holdRampTau lägger till trappningen: ett kort
-     tryck (under holdThreshold) ger fortfarande bara digitalGain — en
-     liten korrigering, precis som förut — men ett tryck som HÅLLS
-     trappar upp mot full styrka. [ANTAGANDE] Exakt ramptid är
-     designintention (DERIVED), inte en enhetsmätning — se
-     tools/control-feel-test.mjs. */
-  RIDE: Object.freeze({digitalGain:0.42, tau:0.16, release:0.10,
-    holdThreshold:0.3, holdRampTau:0.25}),
+  /* STYRNINGEN I SADELN (#479, Tobias beslut A 2026-12-27): samma känsla
+     som Roblox. Ett enda filter för tangent och pekspak: utslaget går
+     exponentiellt mot det spelaren ber om, snabbare in i svängen än ur
+     den, och når alltid hela vägen. Talen är Config.MOVEMENT.SteerTauPress
+     och SteerTauRelease; paritetsprovet i movement.spec kör båda kedjorna.
+
+     Före beslutet låg här en egen nivå för korta tryck (42 % de första
+     0,3 s, D3). Den gjorde att hästen svängde vidare och senare på webben.
+     Ett kort tryck blir fortfarande en liten rättning, men för att det är
+     kort och inte för att det dämpas. */
+  RIDE: Object.freeze({press:0.11, release:0.17, noll:0.004}),
   axis(v,target,dt,tau){
     const t=Math.max(0,Number.isFinite(dt)?dt:0);
     const goal=Number.isFinite(target)?Math.max(-1,Math.min(1,target)):0;
@@ -35,22 +34,13 @@ const InputFeel = Object.freeze({
     state.y=this.axis(state.y||0,y,dt,this.WALK.tau);
     return {x:state.x,y:state.y,strength:Math.min(1,Math.hypot(state.x,state.y)),moving:true};
   },
-  /* Hur stor andel av full styrka ett hållet tryck ger just nu. Ett
-     kort tryck (heldSeconds under holdThreshold) ligger kvar på
-     digitalGain — bara en nyansering, precis som förut, så korta tryck
-     förblir små korrigeringar. Hålls tangenten längre trappar den
-     exponentiellt upp mot 1,0. */
-  digitalStyrka(heldSeconds){
-    const R=this.RIDE;
-    if(!Number.isFinite(heldSeconds)||heldSeconds<=R.holdThreshold)return R.digitalGain;
-    const u=1-Math.exp(-(heldSeconds-R.holdThreshold)/R.holdRampTau);
-    return R.digitalGain+(1-R.digitalGain)*u;
-  },
-  ride(raw,dt,state,heldSeconds){
-    const styrka=this.digitalStyrka(heldSeconds);
-    const target=Math.max(-1,Math.min(1,raw))*styrka;
-    state.v=this.axis(state.v||0,target,dt,target===0?this.RIDE.release:this.RIDE.tau);
-    if(target===0&&Math.abs(state.v)<1e-4)state.v=0;
+  /* Ett steg av styrfiltret. `raw` är −1…1, `state.v` det filtrerade
+     utslaget. Växer utslaget gäller press, annars release — ett byte till
+     andra hållet går alltså ur bågen i släppets takt, som i Roblox. */
+  ride(raw,dt,state){
+    const mal=Number.isFinite(raw)?Math.max(-1,Math.min(1,raw)):0, v=state.v||0;
+    state.v=this.axis(v,mal,dt,Math.abs(mal)>Math.abs(v)?this.RIDE.press:this.RIDE.release);
+    if(Math.abs(state.v)<this.RIDE.noll)state.v=0;
     return state.v;
   }
 });

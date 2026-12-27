@@ -662,7 +662,7 @@ function MovementController:step(intent: Types.Intent, dt: number)
 	     bildrutans. Webben har exakt samma förhållande: GANGSVANG läses i
 	     stegaRitt() innan stepRide() uppdaterar gångarten. ]]
 	local svangGait = Gaits.get(loco.gait)
-	local kappaCeiling = M.CurvatureMax * svangGait.turn * (0.70 + 0.60 * stats.Agility)
+	local kappaCeiling = M.CurvatureMax * svangGait.turn * (RidKanon.VIG_BAS + RidKanon.VIG_UTB * stats.Agility)
 	--[[ ── SVÄNGENS TECKEN ──────────────────────────────────────────
 
 	     `heading = atan2(Look.X, Look.Z)` är en VÄNSTERHÄNT bäring: ökar
@@ -718,7 +718,7 @@ function MovementController:step(intent: Types.Intent, dt: number)
 	if speedAbs < M.TurnInPlaceBelow then
 		local andel = 1 - speedAbs / M.TurnInPlaceBelow
 		loco.turnRate -= steer * M.TurnInPlaceRate
-			* (0.70 + 0.60 * stats.Agility) * andel
+			* (RidKanon.VIG_BAS + RidKanon.VIG_UTB * stats.Agility) * andel
 	end
 	loco.heading = (loco.heading + loco.turnRate * dt) % (2 * math.pi)
 

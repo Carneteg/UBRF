@@ -85,6 +85,13 @@ RidKanon.TROSKLAR = {
 RidKanon.KAPPA_MAX = 0.42
 RidKanon.KAPPA_TAU_LAGG = 0.13
 RidKanon.KAPPA_TAU_RATA = 0.19
+--[[ Styrfiltret (InputFeel.RIDE), speglas i Config.MOVEMENT.SteerTau*. ]]
+RidKanon.STYR_TAU_PRESS = 0.11
+RidKanon.STYR_TAU_SLAPP = 0.17
+--[[ Vigheten: kurvaturtaket skalas med VIG_BAS + VIG_UTB × utbildning,
+     där utbildningen är `Agility` i Roblox. ]]
+RidKanon.VIG_BAS = 0.7
+RidKanon.VIG_UTB = 0.6
 RidKanon.SVANGFAKTOR = {
 	halt = 1,
 	skritt = 1,
@@ -106,6 +113,27 @@ RidKanon.SVANGTAU = {
      inte ändras fortare än gångartens kurvaturtak delat med den här
      tiden. Speglas i Config.MOVEMENT.CurvatureRateTime. ]]
 RidKanon.KAPPA_RAT_TID = 0.32
+
+--[[ Facit för hela styrkedjan (#479): `steg` är utslaget från och med en
+     bildruta i 60 Hz, `matt` webbens kurvatur efter så många rutor.
+     Positiv är höger. Körs av movement.spec. ]]
+RidKanon.STYRPROV = {
+	{ namn = "hållen tangent", gangart = "skritt", utbildning = 0.5, steg = { { 0, 1 } }, matt = { { 6, 0.105575 }, { 12, 0.233072 }, { 18, 0.321265 }, { 30, 0.396322 }, { 45, 0.416566 }, { 60, 0.419543 }, { 66, 0.419799 }, { 75, 0.419942 }, { 90, 0.419993 }, { 120, 0.420000 } } },
+	{ namn = "kort tryck", gangart = "skritt", utbildning = 0.5, steg = { { 0, 1 }, { 6, 0 } }, matt = { { 6, 0.105575 }, { 12, 0.145961 }, { 18, 0.123497 }, { 30, 0.063074 }, { 45, 0.021190 }, { 60, 0.005925 }, { 66, 0.003190 }, { 75, 0.000000 }, { 90, 0.000000 }, { 120, 0.000000 } } },
+	{ namn = "halv spak", gangart = "skritt", utbildning = 0.5, steg = { { 0, 0.5 } }, matt = { { 6, 0.053850 }, { 12, 0.118146 }, { 18, 0.161284 }, { 30, 0.198268 }, { 45, 0.208294 }, { 60, 0.209772 }, { 66, 0.209900 }, { 75, 0.209971 }, { 90, 0.209996 }, { 120, 0.210000 } } },
+	{ namn = "släpp", gangart = "skritt", utbildning = 0.5, steg = { { 0, 1 }, { 60, 0 } }, matt = { { 6, 0.105575 }, { 12, 0.233072 }, { 18, 0.321265 }, { 30, 0.396322 }, { 45, 0.416566 }, { 60, 0.419543 }, { 66, 0.361316 }, { 75, 0.226158 }, { 90, 0.079564 }, { 120, 0.006342 } } },
+	{ namn = "byte åt andra hållet", gangart = "skritt", utbildning = 0.5, steg = { { 0, 1 }, { 60, -1 } }, matt = { { 6, 0.105575 }, { 12, 0.233072 }, { 18, 0.321265 }, { 30, 0.396322 }, { 45, 0.416566 }, { 60, 0.419543 }, { 66, 0.300144 }, { 75, 0.103269 }, { 90, -0.224856 }, { 120, -0.417407 } } },
+	{ namn = "hållen tangent", gangart = "trav", utbildning = 0.9, steg = { { 0, 1 } }, matt = { { 6, 0.097395 }, { 12, 0.221209 }, { 18, 0.310283 }, { 30, 0.394518 }, { 45, 0.421303 }, { 60, 0.426112 }, { 66, 0.426604 }, { 75, 0.426907 }, { 90, 0.427033 }, { 120, 0.427055 } } },
+	{ namn = "kort tryck", gangart = "trav", utbildning = 0.9, steg = { { 0, 1 }, { 6, 0 } }, matt = { { 6, 0.097395 }, { 12, 0.140061 }, { 18, 0.123409 }, { 30, 0.068952 }, { 45, 0.026050 }, { 60, 0.008398 }, { 66, 0.004961 }, { 75, 0.002253 }, { 90, 0.000000 }, { 120, 0.000000 } } },
+	{ namn = "halv spak", gangart = "trav", utbildning = 0.9, steg = { { 0, 0.5 } }, matt = { { 6, 0.048697 }, { 12, 0.110605 }, { 18, 0.155141 }, { 30, 0.197259 }, { 45, 0.210651 }, { 60, 0.213056 }, { 66, 0.213302 }, { 75, 0.213454 }, { 90, 0.213517 }, { 120, 0.213528 } } },
+	{ namn = "släpp", gangart = "trav", utbildning = 0.9, steg = { { 0, 1 }, { 60, 0 } }, matt = { { 6, 0.097395 }, { 12, 0.221209 }, { 18, 0.310283 }, { 30, 0.394518 }, { 45, 0.421303 }, { 60, 0.426112 }, { 66, 0.374362 }, { 75, 0.247309 }, { 90, 0.096906 }, { 120, 0.010065 } } },
+	{ namn = "byte åt andra hållet", gangart = "trav", utbildning = 0.9, steg = { { 0, 1 }, { 60, -1 } }, matt = { { 6, 0.097395 }, { 12, 0.221209 }, { 18, 0.310283 }, { 30, 0.394518 }, { 45, 0.421303 }, { 60, 0.426112 }, { 66, 0.309298 }, { 75, 0.109116 }, { 90, -0.224522 }, { 120, -0.422204 } } },
+	{ namn = "hållen tangent", gangart = "galopp", utbildning = 0.3, steg = { { 0, 1 } }, matt = { { 6, 0.032824 }, { 12, 0.079781 }, { 18, 0.118544 }, { 30, 0.163701 }, { 45, 0.184198 }, { 60, 0.190025 }, { 66, 0.190912 }, { 75, 0.191612 }, { 90, 0.192038 }, { 120, 0.192181 } } },
+	{ namn = "kort tryck", gangart = "galopp", utbildning = 0.3, steg = { { 0, 1 }, { 6, 0 } }, matt = { { 6, 0.032824 }, { 12, 0.052459 }, { 18, 0.050311 }, { 30, 0.033873 }, { 45, 0.016579 }, { 60, 0.007254 }, { 66, 0.005046 }, { 75, 0.002927 }, { 90, 0.000000 }, { 120, 0.000000 } } },
+	{ namn = "halv spak", gangart = "galopp", utbildning = 0.3, steg = { { 0, 0.5 } }, matt = { { 6, 0.015677 }, { 12, 0.039458 }, { 18, 0.059018 }, { 30, 0.081762 }, { 45, 0.092076 }, { 60, 0.095007 }, { 66, 0.095452 }, { 75, 0.095804 }, { 90, 0.096018 }, { 120, 0.096091 } } },
+	{ namn = "släpp", gangart = "galopp", utbildning = 0.3, steg = { { 0, 1 }, { 60, 0 } }, matt = { { 6, 0.032824 }, { 12, 0.079781 }, { 18, 0.118544 }, { 30, 0.163701 }, { 45, 0.184198 }, { 60, 0.190025 }, { 66, 0.173552 }, { 75, 0.127924 }, { 90, 0.063399 }, { 120, 0.011905 } } },
+	{ namn = "byte åt andra hållet", gangart = "galopp", utbildning = 0.3, steg = { { 0, 1 }, { 60, -1 } }, matt = { { 6, 0.032824 }, { 12, 0.079781 }, { 18, 0.118544 }, { 30, 0.163701 }, { 45, 0.184198 }, { 60, 0.190025 }, { 66, 0.144582 }, { 75, 0.054492 }, { 90, -0.093816 }, { 120, -0.184942 } } },
+}
 
 --[[ Bomkameran per gångart ur src/scen3d.js (G02-A.1 P6). bak i
      meter bakom hästen, hojd i meter, fov som tillägg i radianer.
