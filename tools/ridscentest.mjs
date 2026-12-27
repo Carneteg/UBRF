@@ -146,6 +146,10 @@ try {
     const m = await mark(plats);
     prova(plats+" har sand på hovarnas nollplan och skuggan ovanför",
       m.plats === plats && m.sand.length === 1 && Math.abs(m.sand[0])<1e-5 && m.skugga > m.sand[0], JSON.stringify(m));
+    /* #493: samma rutstorlek i sadeln som till fots. */
+    const y = await page.evaluate(() => [...new Set(ANL.mark.map(q => q.typ))].filter(t =>
+      !S3.statiskt.some(q => q.tex && q.tex === (S3.tex.markyta || {})[t] && q.varld && q.varld.join() === MARKYTOR[t].meter.join())));
+    prova(plats+": marken har världens mått också i sadeln", y.length === 0, y.length ? "saknas: "+y.join(", ") : "alla marktyper");
   }
   await sitt("ridhus");
   prova("ingen utomhusförskjutning följer med till ridhuset",
