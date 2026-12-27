@@ -38,9 +38,13 @@ grind som tyst pekas om mot startplacen.
 import argparse
 import json
 import os
+import pathlib
 import sys
 import urllib.error
 import urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lasforsok  # noqa: E402
 
 APIS = "https://apis.roblox.com"
 GAMES = "https://games.roblox.com"
@@ -50,8 +54,10 @@ NAMN = "UBRF CI"
 
 
 def hamta(url, tak=30):
-    with urllib.request.urlopen(url, timeout=tak) as svar:
-        return json.loads(svar.read().decode("utf-8", "replace"))
+    def las():
+        with urllib.request.urlopen(url, timeout=tak) as svar:
+            return json.loads(svar.read().decode("utf-8", "replace"))
+    return lasforsok.med_undantag(las)
 
 
 def anrop(metod, url, nyckel, kropp=None):

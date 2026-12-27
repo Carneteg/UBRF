@@ -456,6 +456,90 @@ def smoken_raknar_noll_som_fel():
         "smoken har ingen sparr mot noll matningar"
 
 
+# ── Tillfalliga fel hos Roblox (#499) ──────────────────────────────────
+
+class _Svar(io.BytesIO):
+    status = 200
+
+
+def _med_natet(svaren, f):
+    """Kor f med urlopen utbytt. `svaren` ar en kod (int), ett undantag
+    eller en text per anrop; det sista upprepas. Ger (utfall, anrop, vilor)."""
+    import urllib.error
+    import urllib.request
+    anropen, vilor = [], []
+
+    def natet(begaran, timeout=None):
+        url = begaran if isinstance(begaran, str) else begaran.full_url
+        anropen.append(url)
+        s = svaren[min(len(anropen), len(svaren)) - 1]
+        if isinstance(s, int):
+            raise urllib.error.HTTPError(url, s, "fel", {}, io.BytesIO(b"nej"))
+        if isinstance(s, Exception):
+            raise s
+        return _Svar(s.encode("utf-8"))
+
+    spar = urllib.request.urlopen, rg.lasforsok.time.sleep
+    urllib.request.urlopen = natet
+    rg.lasforsok.time.sleep = vilor.append
+    try:
+        try:
+            ut = f()
+        except (Exception, SystemExit) as e:    # noqa: BLE001
+            ut = e
+    finally:
+        urllib.request.urlopen, rg.lasforsok.time.sleep = spar
+    return ut, len(anropen), vilor
+
+
+def _ci_place():
+    s = importlib.util.spec_from_file_location("cp", HAR / "skapa-ci-place.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def lasning_gors_om_vid_tillfalligt_fel():
+    for fel in (503, 429, OSError("avbruten")):
+        ut, n, vilor = _med_natet([fel, fel, "{}"],
+                                  lambda: rg.anrop("GET", "http://x", "k"))
+        assert ut == (200, "{}") and n == 3 and len(vilor) == 2, (fel, ut, n)
+    post = '{"data": [{"rootPlaceId": 7}]}'
+    ut, n, _ = _med_natet([503, post], lambda: rg.rootplace("1"))
+    assert ut == 7 and n == 2, (ut, n)
+    ut, n, _ = _med_natet([503, '{"data": []}'],
+                          lambda: _ci_place().inventera("1"))
+    assert ut == [] and n == 2, (ut, n)
+
+
+def bestaende_fel_ar_rott():
+    antal = len(rg.lasforsok.VILOR) + 1
+    ut, n, _ = _med_natet([503], lambda: rg.anrop("GET", "http://x", "k"))
+    assert ut[0] == 503 and n == antal, (ut, n)
+    ut, n, _ = _med_natet([503], lambda: rg.rootplace("1"))
+    assert isinstance(ut, SystemExit) and n == antal, (ut, n)
+    ut, n, _ = _med_natet([503], lambda: _ci_place().inventera("1"))
+    assert isinstance(ut, Exception) and n == antal, (ut, n)
+
+
+def riktiga_nej_gors_inte_om():
+    for kod in (400, 401, 403, 404):
+        ut, n, _ = _med_natet([kod], lambda: rg.anrop("GET", "http://x", "k"))
+        assert ut[0] == kod and n == 1, (kod, ut, n)
+        ut, n, _ = _med_natet([kod], lambda: rg.rootplace("1"))
+        assert isinstance(ut, SystemExit) and n == 1, (kod, ut, n)
+
+
+def skrivning_skickas_exakt_en_gang():
+    for fel in (503, OSError("avbruten")):
+        ut, n, _ = _med_natet([fel, "{}"],
+                              lambda: rg.anrop("POST", "http://x", "k", b"{}"))
+        assert n == 1 and ut[0] != 200, (fel, ut, n)
+        ut, n, _ = _med_natet([fel, "{}"],
+                              lambda: _ci_place().anrop("POST", "http://x", "k", {}))
+        assert n == 1 and ut[0] != 200, (fel, ut, n)
+
+
 if __name__ == "__main__":
     skriv("RUNTIME-GRINDENS SJALVPROV (#252 DEL C)")
     for fn in (utan_head_sha, head_sha_ur_egen_variabel, saknad_nyckel, saknat_universe, saknat_placeid,
@@ -468,7 +552,9 @@ if __name__ == "__main__":
                okant_tasklage_ar_inte_klart, smoken_har_alla_avsnitt,
                fokuserad_del_kor_sina_forutsattningar,
                voltlektion_utan_forberedelse_faller,
-               smoken_raknar_noll_som_fel):
+               smoken_raknar_noll_som_fel,
+               lasning_gors_om_vid_tillfalligt_fel, bestaende_fel_ar_rott,
+               riktiga_nej_gors_inte_om, skrivning_skickas_exakt_en_gang):
         prov(fn.__name__, fn)
     if fynd:
         skriv("SJALVPROVET: %d av %d prov foll" % (len(fynd), gjorda))
