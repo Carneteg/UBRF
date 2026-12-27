@@ -257,8 +257,10 @@ function v3dGard(lagg,opp,ridbana){
   const T=S3.tex;
   const markTex={gras:T.gras, aker:T.aker, asfalt:T.asfalt, grus:T.grus,
     betong:T.betong, sand:T.sand, slant:T.gras};
+  /* #493: i fotoläget är marken målad ur MARKYTOR, i världens mått. */
+  if(V3DREAL){for(const typ of Object.keys(MARKYTOR))markTex[typ]=v3dMarkTex(typ);markTex.slant=markTex.gras;}
   /* Marken: gräs överallt, sedan ytorna i ordning. */
-  lagg(new Bygge().yta(420,420,"#FFFFFF",M4.translation(105,0,85),84),T.gras);
+  lagg(new Bygge().yta(420,420,"#FFFFFF",M4.translation(105,0,85),84),markTex.gras);
   // Gårdens tunna ritlager är inte höjdskillnader i anläggningen.
   // Vid ridning ska den valda sandytan ligga i hovarnas nollplan.
   let niva=0.01, sandY=0;
@@ -273,7 +275,7 @@ function v3dGard(lagg,opp,ridbana){
   }
   for(const c of (ANL.cirklar||[])){
     const b=new Bygge().cyl(c.r,c.r,0.05,"#FFFFFF",M4.translation(c.c[0],niva,c.c[1]),20);
-    lagg(b,T.sand); niva+=0.008;
+    lagg(b,markTex.sand); niva+=0.008;
   }
   /* Byggnaderna: väggar, sadeltak, gavelspetsar. husD samlar de
      omålade detaljerna — svarta lister, vindskivor, plåtbeslag —
@@ -886,6 +888,15 @@ const V3D_FOTO={
    så att de byggare som får en textur som parameter (v3dVaggarOchRum,
    lagg) kan lägga den i världens mått utan att känna till namnet. */
 const V3D_VARLD=new WeakMap();
+/* Markens textur för en typ ur MARKYTOR, målad en gång per GL-start. */
+function v3dMarkTex(typ){
+  const T=S3.tex; T.markyta=T.markyta||{};
+  if(!T.markyta[typ]){
+    T.markyta[typ]=GL.textur(markYta(typ),true);
+    if(T.markyta[typ]&&typeof T.markyta[typ]==="object")V3D_VARLD.set(T.markyta[typ],MARKYTOR[typ].meter);
+  }
+  return T.markyta[typ];
+}
 /* Texturen för ett fotomaterial. Reserven — det som syns tills fotot är
    avkodat, eller om det saknas — är kortets färg rakt av. */
 function v3dFoto(namn){

@@ -5199,4 +5199,60 @@ return {
 			fargKlass = "UPPSKATTNING",
 		},
 	},
+	markytor = {
+		sand = {
+			farg = Color3.fromRGB(197, 186, 171),
+			meter = {
+				4,
+				4,
+			},
+			fargKlass = "UPPMATT",
+			kalla = "IMG_0301-utebana-hagar.jpg, banan-01-fran-grusvagen.jpg",
+		},
+		grus = {
+			farg = Color3.fromRGB(154, 154, 152),
+			meter = {
+				4,
+				4,
+			},
+			fargKlass = "UPPMATT",
+			kalla = "IMG_0286-utebana-hagar.jpg",
+		},
+		gras = {
+			farg = Color3.fromRGB(123, 120, 81),
+			meter = {
+				6,
+				6,
+			},
+			fargKlass = "UPPMATT",
+			kalla = "IMG_0301-utebana-hagar.jpg, IMG_0302-utebana-hagar.jpg",
+		},
+		aker = {
+			farg = Color3.fromRGB(150, 138, 96),
+			meter = {
+				8,
+				8,
+			},
+			fargKlass = "ANTAGANDE",
+			kalla = "[antagande]",
+		},
+		asfalt = {
+			farg = Color3.fromRGB(78, 78, 82),
+			meter = {
+				4,
+				4,
+			},
+			fargKlass = "ANTAGANDE",
+			kalla = "[antagande]",
+		},
+		betong = {
+			farg = Color3.fromRGB(150, 150, 146),
+			meter = {
+				3,
+				3,
+			},
+			fargKlass = "ANTAGANDE",
+			kalla = "[antagande]",
+		},
+	},
 }

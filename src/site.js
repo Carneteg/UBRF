@@ -2681,6 +2681,24 @@ const INTERIORYTOR = Object.freeze({
     klass:"FOTO", fargKlass:"UPPSKATTNING"}
 });
 
+/* MARKEN UTE (#493) — färg och rutstorlek per marktyp, en sanning för båda
+   plattformarna. `UPPMATT` är medelfärgen i en fläck av fotot; fotots ljus
+   och vitbalans följer med, så den är ingen exakt materialkod. `meter` är
+   hur stor del av marken en texturruta täcker (bara webben; Roblox egna
+   material har fast skala). Ingen geometri: ytorna ligger i ANL.mark. */
+const MARKYTOR = Object.freeze({
+  /* Mitt emellan mulet (#C8C3BB, IMG_0301) och kvällssol (#C2B09A, banan-01). */
+  sand:  {farg:"#C5BAAB", meter:[4,4], fargKlass:"UPPMATT", kalla:"IMG_0301-utebana-hagar.jpg, banan-01-fran-grusvagen.jpg"},
+  /* Mitt emellan blött nära kameran (#888989) och torrt längre bort (#ABAAA7). */
+  grus:  {farg:"#9A9A98", meter:[4,4], fargKlass:"UPPMATT", kalla:"IMG_0286-utebana-hagar.jpg"},
+  /* Slänten vid utebanan: #7F7952 och #77764F. Hagarnas gräs är inte mätt. */
+  gras:  {farg:"#7B7851", meter:[6,6], fargKlass:"UPPMATT", kalla:"IMG_0301-utebana-hagar.jpg, IMG_0302-utebana-hagar.jpg"},
+  /* Inget mätt foto: Roblox tidigare tal gäller på båda. */
+  aker:  {farg:"#968A60", meter:[8,8], fargKlass:"ANTAGANDE", kalla:"[antagande]"},
+  asfalt:{farg:"#4E4E52", meter:[4,4], fargKlass:"ANTAGANDE", kalla:"[antagande]"},
+  betong:{farg:"#969692", meter:[3,3], fargKlass:"ANTAGANDE", kalla:"[antagande]"},
+});
+
 /* ── UNDERLAGET UNDER EN PUNKT (ljud-grind 0.8, F3) ────────────────
    Ljudet ska fråga SAMMA markdata som ritas, så att det hon hör är det
    hon går på. Förut visste fotstegen bara «sten» i stallet och «grus»

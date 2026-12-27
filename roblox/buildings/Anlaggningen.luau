@@ -57,14 +57,12 @@ local VAGGT = 0.3               -- väggtjocklek, rendering
 local M3 = BK.M                 -- studs per meter, för passen som läser byggd geometri
 local MARKT = 0.2               -- marklagrets tjocklek
 
-local MARKFARG: { [string]: Color3 } = {
-	gras   = Color3.fromRGB(104, 152, 68),
-	grus   = Color3.fromRGB(176, 168, 150),
-	asfalt = Color3.fromRGB(78, 78, 82),
-	sand   = Color3.fromRGB(206, 186, 148),
-	betong = Color3.fromRGB(150, 150, 146),
-	aker   = Color3.fromRGB(150, 138, 96),
-}
+--[[ Markens färg kommer ur MARKYTOR i src/site.js, samma tabell som webben
+	målar av. En handskriven lista här gled isär från webbens (#493). ]]
+local MARKFARG: { [string]: Color3 } = {}
+for typ, yta in pairs(G.markytor) do
+	MARKFARG[typ] = yta.farg
+end
 
 local MARKMATERIAL: { [string]: Enum.Material } = {
 	gras   = Enum.Material.Grass,
