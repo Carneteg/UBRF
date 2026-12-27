@@ -180,7 +180,11 @@ async function prova(pek){
     await p.waitForFunction(mal=>G.ride.gangart===mal,g);
     await p.evaluate(()=>new Promise(r=>{let i=10;function frame(){if(--i)requestAnimationFrame(frame);else r();}frame();}));
     assert.equal(await p.evaluate(()=>S3.hastModell.inst.ut.p.every(Number.isFinite)),true);
-    await p.evaluate(()=>Kameralage.begar(Kameralage.ritten,"sits","prov"));
+    /* Nollställ först. Begärs vinkeln medan den förra tonar ut når den aldrig
+       full vikt (tidstaket räknas från första begäran), och på en långsam
+       dator stod provet då stilla tills tiden gick ut. */
+    await p.evaluate(()=>{Kameralage.nollstall(Kameralage.ritten,"prov");
+      Kameralage.begar(Kameralage.ritten,"sits","prov");});
     await p.waitForFunction(()=>Kameralage.las(Kameralage.ritten).vikt>0.95);
     if(g==="trav"){
       assert.equal(await p.evaluate(()=>G.aids.lattridning),false);

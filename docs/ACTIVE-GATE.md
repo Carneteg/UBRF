@@ -2,6 +2,9 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Korta besked under spelet på spelarens språk (#488)
+
+Tre korta besked på webben var svenska för alla: när en färdighet växer under ritten («Hand 20 — Mjuk tygelkontakt», redan i första ritten), när ljudet slås av och på, och när ridläraren visar (P). Nu läser de språkkanonen. Ljudbeskedet nämner inte längre tangenten M, som saknas på iPad. När beskeden visas och hur färdigheterna växer är oförändrat. Roblox har inget av beskeden. `sprakgrind` kör funktionerna på båda språken. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
 ## 2026-12-27 · Inga råd om skötsel och ledning som är borttagen (#486)
 
 Tre texter bad om sådant som togs bort 2026-10-04. Efter ett stopp utan frisk häst stod det att spelaren kunde sköta om hästarna (webben och Roblox), tävlingsdagens hästkort bad om extra noggrann skötsel, och egenskapen Pondus lovade att hästen följer när man leder (båda bara på webben). Regler och effekter är oförändrade. `sprakgrind` prövar texterna. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.

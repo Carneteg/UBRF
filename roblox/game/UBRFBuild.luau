@@ -23,12 +23,12 @@
 	`modeller` ar de mappade filer som INTE ar Luau. De raknas for
 	sig, sa att en tappad modell fortfarande syns. Se punkt 9f. ]]
 return {
-	kallhash = "c74ea30bfec0f462613c692cebb144a9e95e5c4d7f7d4e60e1ecd78945a82edd",
+	kallhash = "150ca4b28430b1c2028da01790e427cd4b88a45865c8ab9b3cc8c25baa8e6f31",
 	lage = "rojo",
 	kallor = 114,
 	modeller = 1,
-	sha = "bc7c0c97eda52389d770efec466eb8f064f93fb4",
-	miljo_sha = "bc7c0c97eda52389d770efec466eb8f064f93fb4",
+	sha = "27619cfd40d1bbc2abfda4c895de32bee5b63d87",
+	miljo_sha = "27619cfd40d1bbc2abfda4c895de32bee5b63d87",
 	genererad = "2026-12-27T06:45:20Z",
 	vag = "tools/bygg-identitet.py ur roblox/default.project.json",
 

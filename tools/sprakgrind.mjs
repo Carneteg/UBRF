@@ -520,6 +520,39 @@ for (const [n, [a, sv]] of Object.entries(efSv))
 saga(!/swedish/i.test(W.sprakText("hud.ritt_detaljer", "en")), "«Mer om passet» säger inte att innehållet är på svenska");
 saga(/L\.hamtningar===1\?eS\("efter\.hamtning_en"/.test(efterKod), "en enda hämtning skrivs i ental");
 saga(W.sprakText("interaktion.anvand", "sv") === "Använd", "reservordet på knappar är rättstavat");
+/* Korta besked mitt i spelet (#488): färdighetssteget, ljudknappen och «ridläraren
+   visar». Spelets egna funktioner körs på båda språken och texten de skriver läses. */
+{
+  const las = f => fs.readFileSync(path.join(ROT, f), "utf8");
+  const bit = (k, fran, till) => { const i = k.indexOf(fran), j = k.indexOf(till, i);
+    if (i < 0 || j < 0) throw new Error("hittar inte " + fran); return k.slice(i, j + till.length); };
+  const fram = las("src/framsteg.js"), ljud = las("src/ljud.js"), spel = las("src/game.js");
+  const besked = sprak => {
+    const t = (n, ...a) => W.sprakText(n, sprak, ...a);
+    const el = { classList: { add() {} } }, sagt = [];
+    const steg = new Function("tSpr", "sparaRyttare", "document", "fard", "performance", "id",
+      `let _blixtT; ${bit(fram, "const FARDIGHETER=[", "];")} ${bit(fram, "function visaFardighetsSteg", "\n}")}
+       if(id===null)return FARDIGHETER.map(f=>f.id); visaFardighetsSteg(id);`);
+    const kor = id => steg(t, () => {}, { getElementById: () => el }, () => ({ [id]: 0.2 }), { now: () => 0 }, id);
+    const rader = {};
+    for (const id of kor(null)) { kor(id); rader[id] = el.textContent; }
+    new Function("tSpr", "saga", "ljudAmbiens",
+      `const LJUD={pa:true}; ${bit(ljud, "function ljudToggle", "\n}")} ljudToggle(); ljudToggle();`)(t, x => sagt.push(x), () => {});
+    new Function("tSpr", "saga", `const G={auto:false}; ${bit(spel, "function sprBesked", "\n}")}
+      const kor=c=>{switch(c){${bit(spel, 'case"KeyP":', "break;")}}}; kor("KeyP"); kor("KeyP");`)(t, x => sagt.push(x));
+    return { rader, sagt };
+  };
+  const sv = besked("sv"), en = besked("en"), ider = Object.keys(sv.rader);
+  saga(ider.length === 4 && sv.rader.hand === "Hand 20 — Mjuk tygelkontakt" && en.rader.hand === "Hands 20 — Soft rein contact",
+    "färdighetssteget under ritten följer spelarens språk", en.rader.hand);
+  for (const id of ider) saga(en.rader[id].startsWith(W.sprakText("efter.fard_" + id, "en") + " 20 — ")
+    && en.rader[id].split("— ")[1] !== sv.rader[id].split("— ")[1] && !/[åäöÅÄÖ]|fard\./.test(en.rader[id]),
+    `färdighetssteget ${id}: kvittots namn och egen engelska`, en.rader[id]);
+  saga(sv.sagt.join("|") === "Ljudet är av.|Ljudet är på.|Jag visar. Titta på vägen jag väljer.|Din tur.",
+    "ljudet och «ridläraren visar» på svenska, utan tangent", sv.sagt.join(" | "));
+  saga(en.sagt.join("|") === "Sound is off.|Sound is on.|I'll show you. Watch the path I choose.|Your turn.",
+    "ljudet och «ridläraren visar» på engelska, utan tangent", en.sagt.join(" | "));
+}
 /* Färdigheternas namn och skälen: svenskan är källornas text ordagrant. */
 const framKod = fs.readFileSync(path.join(ROT, "src/framsteg.js"), "utf8");
 for (const [, id, namn] of framKod.matchAll(/\{id:"(\w+)",\s*namn:"([^"]+)"/g))
