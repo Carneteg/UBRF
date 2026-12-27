@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Inga råd om skötsel och ledning som är borttagen (#486)
+
+Tre texter bad om sådant som togs bort 2026-10-04. Efter ett stopp utan frisk häst stod det att spelaren kunde sköta om hästarna (webben och Roblox), tävlingsdagens hästkort bad om extra noggrann skötsel, och egenskapen Pondus lovade att hästen följer när man leder (båda bara på webben). Regler och effekter är oförändrade. `sprakgrind` prövar texterna. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad och Roblox Studio. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-26 · «Ingen häst för dig i dag» på spelarens språk (#484)
 
 Beskedet från ridläraren när alla hästar på spelarens nivå vilar var bara på svenska, och det bad spelaren sköta om hästarna fast manuell skötsel är borttagen. Nu läser det språkkanonen, och listan delar text med schemat. Regeln är oförändrad: en vilande häst delas aldrig ut. Roblox har ingen sådan skärm. `sprakgrind` prövar texten och `valfardstest` regeln. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.

@@ -572,7 +572,7 @@ const tilSv = {
   "tilldel.framat": [[], "Framåt"], "tilldel.maxhojd": [[], "Maxhöjd"],
   "tilldel.motiv_forsta": [[], "Din första dag. Jack är känslig men ärlig — är du lugn, är Jack lugn."],
   "tilldel.motiv_std": [[], "Rid som du red senast — fast bättre."],
-  "tilldel.tav_hopp": [["Klass 1 · 0,60 m", "Jack", "Jack"], "Tävlingsdag — Klass 1 · 0,60 m i Påskhoppet. Du rider Jack. Sköt om Jack extra noga, domarna ser allt."],
+  "tilldel.tav_hopp": [["Klass 1 · 0,60 m", "Jack", "Jack"], "Tävlingsdag — Klass 1 · 0,60 m i Påskhoppet. Du rider Jack. Stallet gör Jack redo — du rider lugnt och rakt mot varje hinder."],
   "tilldel.tav_dressyr": [["Jack"], "Tävlingsdag — dressyr LC i ridhuset. Du rider Jack. Ren ridning slår djärv ridning i dag."],
   "tilldel.minne": [[3, "Jack", "0,40", " · dagsform senast 0,70"], "Ni har ridit 3 pass ihop — Jack minns dig (rang 0,40) · dagsform senast 0,70."],
   "tilldel.minne_form": [["0,70"], " · dagsform senast 0,70"],
@@ -1416,6 +1416,23 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
       && /sessions: 3 · moving up 1\/2 · horses you know: 1/.test(en) && /Reset rider \| Sure\?/.test(en),
       "profilrutan: engelskan är egen, utan svenska ord eller decimalkomma", en);
   }
+}
+
+/* 40. Ledning och manuell skötsel är borttagna (produktbeslut 2026-10-04).
+       Texterna nedan når spelaren och bad henne om det ändå (#486). */
+{
+  const forbjudet = {
+    sv: /sköt(a|er|t)? om|\b(led|leda|leder|rykta|borsta|mocka|fodra)\b/i,
+    en: /(look|looking) after|(take|taking) (\w+ )*care|\b(lead|leading|groom|brush|muck|feed)\b/i,
+  };
+  const Aldrig = (n, ...a) => { for (const sp of ["sv", "en"])
+    saga(!!W.SPRAK[n] && !forbjudet[sp].test(W.sprakText(n, sp, ...a)),
+      `${n} (${sp}): ber inte om ledning eller manuell skötsel`, W.sprakText(n, sp, ...a)); };
+  Aldrig("forb.stopp_ingen_frisk");
+  Aldrig("tilldel.tav_hopp", "Klass 1", "Jack", "Jack");
+  Aldrig("tilldel.ingen_text");
+  Aldrig("egenskap.pondus_kort");
+  Aldrig("egenskap.pondus_effekt");
 }
 
 console.log(fel ? `\n${fel} FEL` : "\nSpråkgrinden (webb): katalogen är EN sanning på båda ytorna.");
