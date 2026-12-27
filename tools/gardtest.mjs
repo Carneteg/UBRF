@@ -643,6 +643,52 @@ function prova(namn, ok, detalj) {
     p.ytor.map(y => `${y.typ} ${y.lagst.toFixed(2)}–${y.hogst.toFixed(2)} m`).join(", "));
 }
 
+/* ══ 8. RIDHUSETS SVARTA LIST FÖLJER GAVELN (#498) ═════════════════
+   Mäts i det nät som faktiskt ritas: gården byggs en gång till med
+   Bygge.lada avlyssnad, och varje svart smal låda på ridhusets utsida
+   räknas om till sina ändpunkter. */
+{
+  const q = await page.evaluate(() => {
+    const bg = ANL.byggnader.find(b => b.id === "ridhus"), r = bg.rekt, L = FASADLIST.ridhus;
+    const lada = Bygge.prototype.lada, spar = S3.statiskt, strackor = [], ovriga = [];
+    S3.statiskt = [];
+    try {
+      Bygge.prototype.lada = function (w, h, d, farg, m) {
+        if (farg === bg.svart && m) {
+          const pa = (x, y) => [r.x + r.w - (m[0] * x + m[4] * y + m[12]), m[1] * x + m[5] * y + m[13]];
+          if (h === L.listH && d === L.ut) strackor.push({ a: pa(-w / 2, 0), b: pa(w / 2, 0),
+            y: m[14] - r.y - r.h });
+          /* En list runt huset vore en låda längs en hel sida, i vägghöjd. */
+          else if (m[13] > 3 && m[13] < 5.5 && (w > 20 || d > 20) && h < 0.4
+            && m[12] > r.x - 1 && m[12] < r.x + r.w + 1 && m[14] > r.y - 1 && m[14] < r.y + r.h + 1)
+            ovriga.push([w, h, d, m[13]]);
+        }
+        return lada.apply(this, arguments);
+      };
+      v3dGard(() => {}, new Bygge());
+    } finally { Bygge.prototype.lada = lada; S3.statiskt = spar; }
+    /* Avståndet mellan listen och varje öppning på gaveln, karmen inräknad. */
+    const krock = bg.oppningar.filter(o => o.sida === "N").filter(o => {
+      for (let u = o.u - 0.12; u <= o.u + o.b + 0.12; u += 0.02)
+        for (let i = 1; i < L.punkter.length; i++) {
+          const [u0, z0] = L.punkter[i - 1], [u1, z1] = L.punkter[i];
+          if (u < u0 || u > u1) continue;
+          const z = z0 + (z1 - z0) * (u - u0) / (u1 - u0);
+          if (z + L.listH / 2 > o.z0 - 0.04 && z - L.listH / 2 < o.z0 + o.h + 0.12) return true;
+        }
+      return false;
+    }).map(o => `${o.typ} u=${o.u}`);
+    return { s: strackor, ovriga, krock, L };
+  });
+  const nara = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-3;
+  prova("ridhusets list går genom källans punkter, på norra gaveln",
+    q.s.length === q.L.punkter.length - 1 && q.s.every((s, i) => nara(s.a, q.L.punkter[i])
+      && nara(s.b, q.L.punkter[i + 1]) && Math.abs(s.y - q.L.ut / 2) < 1e-3),
+    q.s.map(s => `${s.a.map(v => v.toFixed(2))} → ${s.b.map(v => v.toFixed(2))}`).join(", "));
+  prova("ridhuset har ingen svart list på någon annan sida", q.ovriga.length === 0, `${q.ovriga.length} funna`);
+  prova("listen korsar ingen dörr och inget fönster", q.krock.length === 0, q.krock.join(", "));
+}
+
 await browser.close(); srv.close();
 const fel = resultat.filter(r => !r.ok).length;
 console.log(fel ? `\n${fel} FEL` : `\nALLA OK (${resultat.length} mätningar)`);

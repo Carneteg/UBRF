@@ -293,8 +293,9 @@ const ANL = {
            alla tre fotona är (97,45,57) — mörkare och blåare än kortets
            första avläsning (138,34,40), som togs i en dager. Färgen här
            är råvaran (135,47,64); belysningen tar ner den till fotots.
-         · svart list runt hela huset vid 4,1 m: övre bjälklaget, och
-           det första man ser från parkeringen
+         · svart list på cafégaveln, det första man ser från
+           parkeringen. Den ritas ur FASADLIST (#498); `list` nedan ritas
+           inte längre och står kvar bara för att geometrin är låst
          · sadeltak med 13° resning (kortets ~14°, spann 11–17°),
            svart plåt och svarta vindskivor
          · norra gaveln mot parkeringen: dubbeldörren med
@@ -2687,6 +2688,16 @@ const INTERIORYTOR = Object.freeze({
    stallets KORT.md. Nyckeln är husets id. Bara ytans utseende: husens låsta
    geometri står i ANL.byggnader. Båda plattformarna läser talen. */
 const FASADPANEL = Object.freeze({stall:{listZ:3.45, listH:0.06, bradB:0.18}});
+
+/* DEN SVARTA LISTEN PÅ RIDHUSETS NORRA GAVEL (#498). Den är en bruten linje:
+   stiger från östra hörnet till strax väster om svarta dörrens skärmtak,
+   faller svagt och slutar vid cafédörren. Ingen annan sida har den.
+   `punkter` är [u, höjd] för listens mitt, u från östra hörnet som gavelns
+   öppningar. [DERIVED] ur ridhus-gavel-04: uppmätt 3,50 · 4,64 · 3,70 m,
+   här lyft 0,2–0,4 m eftersom spelets fönster sitter så mycket högre än de
+   uppmätta. Källor och spann: ridhusets KORT.md. */
+const FASADLIST = Object.freeze({ridhus:{listH:0.16, ut:0.07,
+  punkter:[[0,3.70],[10.3,5.05],[22.15,4.06]]}});
 
 /* MARKEN UTE (#493) — färg och rutstorlek per marktyp, en sanning för båda
    plattformarna. `UPPMATT` är medelfärgen i en fläck av fotot; fotots ljus

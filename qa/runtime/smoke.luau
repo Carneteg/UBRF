@@ -503,6 +503,24 @@ skyddat("varldsintegritet", function()
 		#felAntal == 0, table.concat(felAntal, " "))
 	kolla("ingen sadel- eller tränsprompt finns kvar (KONTROLLMATRIS)",
 		#felPrompter == 0, table.concat(felPrompter, " | "))
+
+	--[[ RIDHUSETS LIST (#498) är en bruten linje. Byggbänkens CFrame bär
+		inte lutningen, så bara motorn kan se att de två sträckorna möts i
+		brytpunkten — och att den ligger högst. ]]
+	local lister = {}
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name == "Fasadlist" then table.insert(lister, d) end
+	end
+	table.sort(lister, function(a, b) return a.Position.X > b.Position.X end)
+	local besked, mots = #lister .. " sträckor", false
+	if #lister == 2 then
+		local ost, vast = lister[1], lister[2]
+		local a = (ost.CFrame * CFrame.new(-ost.Size.X / 2, 0, 0)).Position
+		local b = (vast.CFrame * CFrame.new(vast.Size.X / 2, 0, 0)).Position
+		mots = (a - b).Magnitude < 0.05 and a.Y > ost.Position.Y and b.Y > vast.Position.Y
+		besked = ("glapp %.3f studs"):format((a - b).Magnitude)
+	end
+	kolla("ridhusets svarta list är hel och högst i brytpunkten", mots, besked)
 end)
 
 --[[ ══════════════════════════════════════════════════════════════════

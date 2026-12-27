@@ -31,7 +31,8 @@ Kortet är facit för byggfunktionen i `src/varld3d.js`.
   övre bjälklaget, se nedan. Takfotens höjd går inte att mäta ur något foto
   eftersom ingen bild visar var taket möter långsidan; 6,2 m är valt för att en
   20×60-bana ska ha fri höjd och för att stämma med nocken.
-- Höjd till svarta listen: **4,1 m**. Tre avläsningar ur bild 03 ger 3,5 / 3,8 /
+- Höjd till svarta listen: **3,5–4,6 m, den lutar** — se «Listens form» under
+  Fasader. Äldre läsning: 4,1 m. Tre avläsningar ur bild 03 ger 3,5 / 3,8 /
   4,5 m beroende på om skalan tas ur dörrhöjden, ur höjdförhållandet list–takfot
   eller ur nocken. 4,1 är medianen. Kortets första siffra 4,2 m låg inom spannet.
 - Höjd till nock: **9,2 m** (hur: nocken mäter 683 px över marklinjen i bild 03,
@@ -60,7 +61,7 @@ Kortet är facit för byggfunktionen i `src/varld3d.js`.
 ## Fasader
 | Sida | Material | Färg RGB / namn | Fönster | Dörrar/portar | Övrigt |
 |---|---|---|---|---|---|
-| Gavel mot parkeringen (V) | **vertikalt korrugerad stålplåt**, ribba ~12 cm | **(97, 45, 57)** "mörkt vinröd plåt" | 1 runt ventilationsgaller ~Ø 0,5 m; 1 rektangulärt jalusigaller ~0,6 × 0,9 m | 1 svart ytterdörr under vitt skärmtak med sadelform | Svart list horisontellt vid ~4,2 m över hela bredden; svart fläktlåda med rund kanal högt upp; skylt "Café Krubban" |
+| Gavel mot parkeringen (V) | **vertikalt korrugerad stålplåt**, ribba ~12 cm | **(97, 45, 57)** "mörkt vinröd plåt" | 1 runt ventilationsgaller ~Ø 0,5 m; 1 rektangulärt jalusigaller ~0,6 × 0,9 m | 1 svart ytterdörr under vitt skärmtak med sadelform | Svart list som en låg bruten linje, 3,5–4,6 m, från östra hörnet till cafédörren (se «Listens form»); svart fläktlåda med rund kanal högt upp; skylt "Café Krubban" |
 | Caféannexet (höger gavel) | samma plåt, två våningar | samma | **4 valvbågade vitmålade fönster**, två per våning, flerrutiga | 1 svart dörr på övervåningen, ut mot balkongen | Utvändig ståltrappa med räcken upp till balkongen; balkongräcke i stål; blå skylt vid trappan |
 | **Långsidan mot grusvägen och åkern** (spelets västra; «skyltsidan») | samma vertikalt korrugerade stålplåt, **obruten** — ingen svart vågrät list | samma mörkröda; lyser klarare rött i kvällssol | **ett** litet vitkarmat liggande fönster högt upp, strax ovanför entrétaket. Ingen fönsterrad på resten av sidan | **två svarta släta ståldörrar** under entrétaket; **en svart enkeldörr** nedanför skyltens högra ände; **en mörk enkeldörr** nära bortre hörnet, på en avsats ~1,35 m över mark | Entrétak med ramp närmast cafégaveln; **skyltband «UPPLANDS-BRO RYTTARFÖRENING»** med klubbmärket i mitten; svarta stuprör delar längden i ungefär tre fält; svart takfot; svart hörnbeslag mot cafégaveln; ljus betongsockel ~0,45 m med röd droppbläck; vitt jalusigaller lågt vid var och en av de två bortre dörrarna; värmepump på stativ vid rampen; blå tillgänglighetsskylt |
 | **Långsidan mot gården och stallet** (spelets östra) | samma plåt | samma | en **rad stående rektangulära fönster högt upp** — minst fyra syns, snett; antalet går inte att räkna | inga synliga i den del som syns | Svart stuprör. Syns bara snett från grusplanen, se nedan. Rak vy: `[saknas foto]` |
@@ -90,8 +91,8 @@ Kortet är facit för byggfunktionen i `src/varld3d.js`.
 1. **Den svarta listen går INTE runt huset.** «Fotobrist» nedan lämnade frågan
    öppen och modellen lät listen gå runt. På skyltsidan finns ingen vågrät list
    alls (`IMG_0066`, `IMG_0069`, `IMG_0071`): väggen är obruten röd plåt från
-   sockel till takfot. Listen hör till cafégaveln. *Koden är inte ändrad i den
-   här batchen* — det är en avvikelse att rätta när ridhusets exteriör byggs om.
+   sockel till takfot. Listen hör till cafégaveln. Rättat i koden 2026-12-27
+   (#498), se «Listens form» nedan.
 2. **Dörrarna under entrétaket är svarta, inte vita.** Street View-läsningen
    nedan säger «vita dubbeldörrar» och «vita stolpar». Närbilden `IMG_0066`
    visar två svarta släta ståldörrar och galvade stolpar.
@@ -99,6 +100,35 @@ Kortet är facit för byggfunktionen i `src/varld3d.js`.
    Street View-läsningen lägger den «på den bortre delen» av den här sidan.
    `IMG_0066` visar hela sidan till bortre hörnet utan någon sådan rad. En rad
    höga fönster finns däremot på **gårdssidan** (`IMG_0210`, `IMG_0211`).
+
+### Listens form — rättad 2026-12-27 (#498)
+
+Listen på cafégaveln är **inte vågrät**. Den är en bruten linje, som en låg
+gavel: den stiger från östra hörnet till strax väster om den svarta dörrens
+skärmtak, faller svagt därifrån och **slutar vid cafédörrens östra karm**.
+Väster om dörren finns ingen list. Syns i `ridhus-gavel-01`, `-03`, `-04` och
+`drive-2026-11-26/IMG_0206`–`IMG_0209`.
+
+Mätt i `ridhus-gavel-04`, med gavelns fyra hörn som kända mått (25 m bred,
+väggens överkant 5,5 m). `u` räknas från östra hörnet:
+
+| Punkt | u i spelet | Höjd uppmätt | Höjd i spelet |
+|---|---|---|---|
+| Östra hörnet | 0 m | 3,5 m | 3,70 m |
+| Brytpunkten | 10,3 m (uppmätt 9,9–10,7) | 4,6 m | 5,05 m |
+| Cafédörrens östra karm | 22,15 m | 3,7 m | 4,06 m |
+
+- Allt är `[DERIVED]`. Kontroll av mätningen: svarta dörrens överkant blir 2,2 m
+  och nocken 8,8 m.
+- Spelets höjder är lyfta 0,2–0,4 m. Spelets fönster på gaveln sitter 0,3–0,5 m
+  högre än de uppmätta, och listen ska gå strax under fönstren som på fotona.
+- Cafédörren mäts till cirka 20 m från hörnet men sitter i spelet på 22,3 m.
+  Listen följer spelets dörr. Dörrens läge är inte ändrat här.
+- Listen är cirka 0,16 m hög.
+- Den tidigare uppgiften, 4,1 m och vågrät, var medianen av tre avläsningar av
+  en linje som lutar. Den gäller inte längre.
+- Gårdssidan har ingen list (`../stall/drive-2026-11-26/IMG_0210-stall-exterior.jpg`).
+  Södra gaveln är `[antagande]`: ingen list.
 
 ### Takfotens höjd — nu mätt
 
@@ -132,7 +162,7 @@ Detaljfärger:
 
 ## Kännetecken (det som gör att man känner igen den)
 1. **Vinröd korrugerad plåt med svarta beslag** — inte falurött trä. Den svarta
-   horisontella listen vid ~4,2 m delar fasaden i två våder och är det första ögat
+   listen, en låg bruten linje, delar fasaden i två våder och är det första ögat
    fastnar på.
 2. **Den vita skärmtakskuren över den svarta dörren** — en liten spetsig gaveltriangel
    mitt på en annars slät plåtvägg.
@@ -427,8 +457,8 @@ Det som rättades mellan omgångarna, med felet först:
    ett blekt block. Nu är det en ram runt öppningen.
 
 - Medvetna avvikelser från verkligheten:
-  - Långsidorna och östra gaveln har inget fotounderlag. De får husets färg, den
-    svarta listen och takfoten, men portar och fönster där är `[antagande]`.
+  - Långsidorna och östra gaveln har inget fotounderlag. De får husets färg och
+    takfoten, men portar och fönster där är `[antagande]`.
   - Takytan syns inte på något foto. Svart plåt, `[antagande]`.
   - Caféannexet är byggt som en balkong med pulpettak mot gaveln, inte som en
     egen huskropp. I bild 03 ser man en mörk takkant över balkongen och en lägre

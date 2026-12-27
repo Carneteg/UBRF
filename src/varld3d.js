@@ -199,6 +199,16 @@ function v3dFasadMat(p0,ux,uy,u,z,ut){
     p0[0]+ux*u+nx*ut, z, p0[1]+uy*u+nz*ut, 1]);
 }
 
+/* Listen på norra gaveln (#498): en rak låda per sträcka mellan punkterna. */
+function v3dFasadlist(b,r,L,farg){
+  for(let i=1;i<L.punkter.length;i++){
+    const [u0,z0]=L.punkter[i-1], [u1,z1]=L.punkter[i];
+    b.lada(Math.hypot(u1-u0,z1-z0),L.listH,L.ut,farg,
+      M4.mul(v3dFasadMat([r.x+r.w,r.y+r.h],-1,0,(u0+u1)/2,(z0+z1)/2,L.ut/2),
+             M4.rotZ(Math.atan2(z1-z0,u1-u0))));
+  }
+}
+
 /* En plan polygon i sitt eget XY-plan, vänd mot +Z. Bygge har bara
    slutna kroppar och rektangulära paneler; valvbågarna och skärm-
    takens gavelspetsar behöver en fri kontur. */
@@ -340,16 +350,8 @@ function v3dGard(lagg,opp,ridbana){
       husD.lada(r.w+2*u,bg.sockel,r.h+2*u,"#B8B4AA",
         M4.translation(cx,bg.sockel/2,cz));
     }
-    /* Den svarta listen som delar plåtfasaden i två våder. På
-       ridhuset är den det första ögat fastnar på från parkeringen —
-       den ligger i övre bjälklagets höjd, samma nivå som balkongen. */
-    if(bg.list){
-      const u=0.07, lh=0.22;
-      husD.lada(r.w+2*u,lh,u,SVART,M4.translation(cx,bg.list,r.y-u/2));
-      husD.lada(r.w+2*u,lh,u,SVART,M4.translation(cx,bg.list,r.y+r.h+u/2));
-      husD.lada(u,lh,r.h,SVART,M4.translation(r.x-u/2,bg.list,cz));
-      husD.lada(u,lh,r.h,SVART,M4.translation(r.x+r.w+u/2,bg.list,cz));
-    }
+    /* Den svarta listen på norra gaveln, en bruten linje ur FASADLIST. */
+    if(FASADLIST[bg.id])v3dFasadlist(husD,r,FASADLIST[bg.id],SVART);
     /* Vita knutar på trähusen. */
     if(!bg.plat)for(const[dx,dz]of[[0,0],[r.w,0],[0,r.h],[r.w,r.h]])
       husV.lada(0.18,hV,0.18,"#EEECE4",M4.translation(r.x+dx,hV/2,r.y+dz));

@@ -32,8 +32,8 @@ vm.createContext(ctx);
    möblerna i STALLINNE/RIDHUSINNE) — samma ordning som index.html. */
 vm.runInContext(las("src/model.js") + "\n" + las("src/data.js") + "\n" + las("src/site.js")
   + "\n" + las("src/inredning.js"), ctx);
-const { egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR, MARKYTOR, FASADPANEL } =
-  vm.runInContext("({egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR, MARKYTOR, FASADPANEL})", ctx);
+const { egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR, MARKYTOR, FASADPANEL, FASADLIST } =
+  vm.runInContext("({egenTraning, DRESSYRBOKSTAVER, ANL, STALLINNE, RIDHUSINNE, STALL_BAND, IDENTITET, BANOMRADE, UTEBANA, PADDOCK, FALTSPAR, TRANINGSYTOR, INREDNING, SPELABSTRAKTIONER, INTERIORYTOR, MARKYTOR, FASADPANEL, FASADLIST})", ctx);
 
 /* ── Luau-serialisering ────────────────────────────────────────────────
    Två fällor som redan slagit till i det här repot (roblox/buildings/README):
@@ -217,6 +217,7 @@ const ut = {
   interiorytor: INTERIORYTOR,
   markytor: MARKYTOR,
   fasadpanel: FASADPANEL,
+  fasadlist: FASADLIST,
 };
 
 const huvud = `--!strict

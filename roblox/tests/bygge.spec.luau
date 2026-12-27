@@ -324,6 +324,38 @@ do
 	check("bara stallets väggar är av trä, inte ridhusets plåt", slata == 0, slata .. " fel")
 end
 
+--[[ ══ RIDHUSETS LIST (#498) ═══════════════════════════════════════════
+	Läge och längd mäts mot FASADLIST. LUTNINGENS riktning kan stubben inte
+	bära (dess CFrame har bara läge och yaw); den mäts i den riktiga motorn,
+	i qa/runtime/smoke.luau. ]]
+do
+	local rh
+	for _, b in ipairs(UBRFKomplex.byggnader) do if b.id == "ridhus" then rh = b end end
+	local L, r = UBRFKomplex.fasadlist.ridhus, rh.rekt
+	local fel, antal = {}, 0
+	for _, d in ipairs(delar) do
+		if d.Name == "Fasadlist" then
+			antal += 1
+			local a, b = L.punkter[antal], L.punkter[antal + 1]
+			if not b then break end
+			local x, y = BuildKit.tomtkoord(bas, d.CFrame.Position)
+			local z = d.CFrame.Position.Y / M
+			local langd = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			if math.abs(r.x + r.w - x - (a[1] + b[1]) / 2) > 0.001 or math.abs(z - (a[2] + b[2]) / 2) > 0.001 then
+				table.insert(fel, "läge " .. antal)
+			end
+			if math.abs(y - (r.y + r.h + L.ut / 2)) > 0.001 then table.insert(fel, "sitter inte på norra gaveln") end
+			if math.abs(d.Size.X / M - langd) > 0.001 or math.abs(d.Size.Y / M - L.listH) > 0.001 then
+				table.insert(fel, "mått " .. antal)
+			end
+			if d.CanCollide or d.CanQuery or d.CanTouch then table.insert(fel, "går att ta i") end
+			if d.Color ~= rh.svart then table.insert(fel, "färg") end
+		end
+	end
+	check("ridhusets svarta list sitter på norra gaveln, efter punkterna i site.js",
+		antal == #L.punkter - 1 and #fel == 0, antal .. " sträckor " .. table.concat(fel, ", "))
+end
+
 check("dörrmarkörerna byggdes", raknaNamn("Dörr ") == #UBRFKomplex.dorrar,
 	raknaNamn("Dörr ") .. " st")
 
