@@ -42,6 +42,11 @@ BYGGE = GEOMETRI + [
     ("Anlaggningen", "buildings/Anlaggningen.luau"),
 ]
 
+#[[ Ljuset: den byggda varlden plus modulen som tander den. ]]
+BELYSNING = BYGGE + [
+    ("Belysning", "src/server/Belysning.luau"),
+]
+
 #[[ Spelbarhetsbanken: varlden, dorrtjansten OCH speldatan, sa att den
 #   gangbara kedjan spawn -> dorr -> Jacks box kan matas i EN korning.
 #   Det ar den grind som saknades nar Tobias fick hitta felen fysiskt. ]]
@@ -1019,6 +1024,8 @@ def valjBunt(spec_rel: str):
     #   "mark" i namnet, sa grenen kan sta har. ]]
     #[[ Handighetsgrinden: samma bank som markgrinden — den byggda varlden
     #   och inget mer. Ingen annan spec har "handighet" i namnet. ]]
+    elif "belysning" in spec_rel:
+        moduler, stubbar = BELYSNING, "tests/stubs-bygge.luau"
     elif "handighet" in spec_rel:
         moduler, stubbar = BYGGE, "tests/stubs-bygge.luau"
     elif "mark" in spec_rel:
