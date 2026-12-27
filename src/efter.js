@@ -259,9 +259,14 @@ function efterPassHTML(){
         +`<u style="left:${(r.fore*100).toFixed(1)}%"></u></span>`
         +`<span class="eTal upp">${r.tal}</span>`
         +`<span class="eTxt">${r.txt}</span>`,"vaxte")).join("")
-    : rad(`<span class="eTxt">${eS("efter.inget_vaxte","Ingenting växte den här gången. "
-        +"Färdigheter växer inte medan hästen är spänd över 0,70 — "
-        +"då lär man sig fel saker.")}</span>`,"in");
+    /* Spänningen får bara skulden när hästen faktiskt var spänd (#490).
+       0,70 är gränsen i stegaFardighet (src/framsteg.js). */
+    : rad(`<span class="eTxt">${PASS.spanningTopp>0.70
+        ?eS("efter.inget_vaxte","Ingenting växte den här gången. "
+          +"Färdigheter växer inte medan hästen är spänd över 0,70 — "
+          +"då lär man sig fel saker.")
+        :eS("efter.inget_vaxte_lugn","Ingenting växte den här gången. "
+          +"Färdigheterna växer när hästen går framåt i lagom tempo en stund.")}</span>`,"in");
 
   /* Ridlärarens omdöme om dagens tema. Står först i den breda spalten,
      före siffrorna: det är hennes lektion man just ridit, och det är

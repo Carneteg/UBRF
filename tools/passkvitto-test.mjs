@@ -43,6 +43,13 @@ try {
     const ental=fel?/bring the horse back once/:/En gång fick du hämta hem hästen/;
     assert.deepEqual(gang.map(x=>ental.test(x)),[false,true,false]);
     assert.match(gang[2],fel?/2 times you had to/:/2 gånger fick du/);
+    /* Inget växte: en lugn häst får inte skulden (#490). Första kvittot är ritten
+       ovan, där hästen aldrig blev spänd; sedan prövas gränsen 0,70. */
+    const spand=fel?/tension is above 0\.70/:/spänd över 0,70/, lugn=fel?/at a steady pace/:/i lagom tempo/;
+    const orsak=[await page.locator("#efterPass").innerText(),...await page.evaluate(()=>[0.70,0.71].map(x=>{
+      PASS.spanningTopp=x;PASS.fardEfter={...PASS.fardFore};const d=document.createElement("div");
+      d.innerHTML=efterPassHTML();return d.textContent;}))];
+    assert.deepEqual(orsak.map(x=>[spand.test(x),lugn.test(x)]),[[false,true],[false,true],[true,false]]);
     assert.match(await page.locator("#nastaPass").innerText(),fel?/Practice start and halt/:/Träna start och halt/);
     const kvitto=await page.evaluate(()=>({
       pass:SPAR.pass, sparat:G.passRes.sparat,
