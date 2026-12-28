@@ -47,6 +47,11 @@ BELYSNING = BYGGE + [
     ("Belysning", "src/server/Belysning.luau"),
 ]
 
+#[[ Stallgangens ytor: den byggda varlden plus modulen som lagger dem. ]]
+YTMATERIAL = BYGGE + [
+    ("Ytmaterial", "src/server/Ytmaterial.luau"),
+]
+
 #[[ Spelbarhetsbanken: varlden, dorrtjansten OCH speldatan, sa att den
 #   gangbara kedjan spawn -> dorr -> Jacks box kan matas i EN korning.
 #   Det ar den grind som saknades nar Tobias fick hitta felen fysiskt. ]]
@@ -1026,6 +1031,8 @@ def valjBunt(spec_rel: str):
     #   och inget mer. Ingen annan spec har "handighet" i namnet. ]]
     elif "belysning" in spec_rel:
         moduler, stubbar = BELYSNING, "tests/stubs-bygge.luau"
+    elif "ytmaterial" in spec_rel:
+        moduler, stubbar = YTMATERIAL, "tests/stubs-bygge.luau"
     elif "handighet" in spec_rel:
         moduler, stubbar = BYGGE, "tests/stubs-bygge.luau"
     elif "mark" in spec_rel:

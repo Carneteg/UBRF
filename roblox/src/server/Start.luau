@@ -27,6 +27,7 @@ local LedService = require(script.Parent.LedService)
 local TackService = require(script.Parent.TackService)
 local TackForradService = require(script.Parent.TackForradService)
 local Belysning = require(script.Parent.Belysning)
+local Ytmaterial = require(script.Parent.Ytmaterial)
 local Markkontakt = require(script.Parent.Markkontakt)
 local HastRigg = require(script.Parent.HastRigg)
 local Preflight = require(script.Parent.Preflight)
@@ -215,6 +216,9 @@ function Start.kor(): boolean
 	     ingen geometri. Faller den blir det mörkt, inte ospelbart — därav
 	     `fas` och inte `kritisk`. ]]
 	fas("belysningen", Belysning.start)
+
+	--[[ Ytorna efter världsbygget, av samma skäl: utseende, inte spelbarhet. ]]
+	fas("ytorna", Ytmaterial.start)
 
 	--[[ Markkontakten EFTER hästarna: ridbanans sand är ett dekorlager på
 	     0,18 studs utan kollision, och utan den här justeringen står hovarna

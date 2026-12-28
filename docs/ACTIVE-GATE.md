@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-27 · Stallgångens egna ytor (ART_STYLE steg 2, första delen)
+
+Marksten, boxpanel, galvad stål, takplåt och limträ i stallgången är nu egna ritade rutor (`tools/gor-egna-material.py`), samma filer för webben och Roblox. De ersätter fem fotoutsnitt i repot och de tidigare kodritade ytorna i den publicerade webben. Markstenen har fotots I-form i förskjutna rader, och takplåtens vågor löper längs med stallet som på `stall-inne-05` och `IMG_0153` (de gick förut åt fel håll). Färgerna är kortens, oförändrade. Roblox: `Ytmaterial.luau` lägger rutorna på 944 delar när fem `MaterialVariant` finns i platsen. Tills bilderna är uppladdade till ägarens Roblox-konto ser Roblox ut som förut, och **PR:en mergas inte innan det är gjort** (paritetsregeln). `fototexturtest`, `webb-ytor-test` och nya `ytmaterial.spec` prövar det. Inte provat: Roblox Studio, mönstrets riktning där och riktig iPad. Rutstorlekar är `[antagande]`. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Stallets panel ligger nederst och står överst (#496)
 
 Material, steg 2 i `ART_STYLE.md`, för stallets ytterväggar. Fotona visar liggande bräder upp till en smal mörk list på cirka 3,45 m, och stående bräder ovanför och i gavelspetsarna. Webben hade liggande panel överallt och Roblox släta väggar. Höjden och brädbredden står i `FASADPANEL` i `src/site.js` och är `[DERIVED]`; kortet har källorna. Webben målar bräderna i verkliga mått (`src/fasadyta.js`). Roblox får det inbyggda trämaterialet, med vridna skivor utanpå väggen över listen; brädbredden där är materialets egen. Väggfärg, öppningar, mått och kollision är oförändrade. `gardtest` och `bygge.spec` prövar det. Status: **READY_FOR_REVIEW**, väntar på Tobias bildgodkännande. Inte provat: riktig iPad och Roblox Studio, där brädernas riktning måste ses. `JEV_DECISION: JEV_NOT_NEEDED`.

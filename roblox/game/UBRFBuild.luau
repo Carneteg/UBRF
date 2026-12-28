@@ -23,13 +23,13 @@
 	`modeller` ar de mappade filer som INTE ar Luau. De raknas for
 	sig, sa att en tappad modell fortfarande syns. Se punkt 9f. ]]
 return {
-	kallhash = "a604ff324fc167f71ecaab12e1fa96b4ec6a753fb5163dabee3c1c52c88771da",
+	kallhash = "d5580bd237e1c51dee7d60a2db3706ed062316c76dbe25e347a2d2da732f47e4",
 	lage = "rojo",
-	kallor = 114,
+	kallor = 115,
 	modeller = 1,
-	sha = "7afb7dd72363b8d824cf5b60f66e6ce2cafd1caa",
-	miljo_sha = "7afb7dd72363b8d824cf5b60f66e6ce2cafd1caa",
-	genererad = "2026-12-27T12:44:59Z",
+	sha = "915f4ba52c21e4626a084887003625ca1e692543",
+	miljo_sha = "915f4ba52c21e4626a084887003625ca1e692543",
+	genererad = "2026-12-27T14:45:40Z",
 	vag = "tools/bygg-identitet.py ur roblox/default.project.json",
 
 	--[[ Vad Rojo AGER per tjanst. Integritet.luau skiljer kallstyrt
