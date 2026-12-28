@@ -177,6 +177,22 @@ jobs:
           test -f tools/handighetsgrind.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/handighetsgrind.mjs (steget 'Handigheten på webben')" >&2; exit 1; }
           node tools/handighetsgrind.mjs
 
+      # Ett kort tryck på ANVÄND eller E får inte tappas mellan två
+      # bildrutor, och inte räknas två gånger (#146). Proven låg i ett eget
+      # arbetsflöde som bara startade när vissa filer ändrades. Trycket på
+      # den riktiga knappen prövas i jobbet ridning (inputsemantiktest).
+      - name: Korta tryck — ett tryck väntar på nästa bildruta
+        run: |
+          set -euo pipefail
+          test -f tools/input-impulse-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/input-impulse-test.mjs (steget 'Korta tryck — ett tryck väntar på nästa bildruta')" >&2; exit 1; }
+          node tools/input-impulse-test.mjs
+
+      - name: Korta tryck — exakt en handling per tryck
+        run: |
+          set -euo pipefail
+          test -f tools/input-interaction-test.mjs || { echo "OBLIGATORISK KONTROLL SAKNAS: tools/input-interaction-test.mjs (steget 'Korta tryck — exakt en handling per tryck')" >&2; exit 1; }
+          node tools/input-interaction-test.mjs
+
       # Kulningen (motor-engineering 0.1 / A1). Ett annat varv-fel än
       # handigheten ovan: inte spegelvänd anläggning, utan svepta nät
       # (s3Svep) och klossläget (glPlatta) vars LJUSNORMAL pekade inåt

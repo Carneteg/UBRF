@@ -260,6 +260,39 @@ for (const vy of vyer) {
     }
   }
 
+  /* ── ETT KORT TRYCK MELLAN TVÅ BILDRUTOR (#146) ────────────────────
+     En trög dator eller surfplatta kan hinna få både tryck och släpp
+     mellan två bildrutor. Bildrutorna hålls inne medan det riktiga
+     reglaget trycks och släpps, och släpps sedan fram igen. Dörren ska
+     öppnas en gång: ett tryck som räknas dubbelt leder ut igen genom
+     samma dörr. */
+  await ev(() => { overlay(false); startaVandring(); gaTill("gard");
+    const d = interaktioner()[0]; VD.px = d.pos[0]; VD.py = d.pos[1]; });
+  await page.waitForFunction(() => VD.prompt && document.getElementById("approach").textContent, null, { timeout: 10000 }).catch(() => {});
+  if (vy.hasTouch) await page.waitForFunction(() => document.querySelector("#pekGang .stor").getBoundingClientRect().width > 0,
+    null, { timeout: 5000 }).catch(() => {});
+  await ev(() => {
+    const P = window.__prov = { riktig: window.requestAnimationFrame, ko: [], ned: 0, upp: 0, byten: [] };
+    window.requestAnimationFrame = f => { P.ko.push(f); return 0; };
+    addEventListener("keydown", e => { if (e.code === "KeyE") P.ned++; });
+    addEventListener("keyup", e => { if (e.code === "KeyE") P.upp++; });
+    const ga = window.gaTill;
+    window.gaTill = function (scen) { P.byten.push(scen); return ga.apply(this, arguments); };
+  });
+  /* De bildrutor som redan var beställda ska hinna fram till kön först. */
+  await ev(() => new Promise(r => __prov.riktig.call(window, () => __prov.riktig.call(window, r))));
+  if (vy.hasTouch) await page.tap("#pekGang .stor"); else await page.keyboard.press("KeyE");
+  await page.waitForFunction(() => __prov.upp > 0, null, { polling: 20, timeout: 5000 }).catch(() => {});
+  const mellan = await ev(() => ({ ned: __prov.ned, upp: __prov.upp, nere: !!IN.ned.KeyE, ko: __prov.ko.length, scen: G.scen }));
+  prova(`${vy.namn}: trycket började och slutade medan ingen bildruta ritades`,
+    mellan.ned === 1 && mellan.upp === 1 && !mellan.nere && mellan.ko > 0 && mellan.scen === "gard", JSON.stringify(mellan));
+  await ev(() => { const P = __prov; window.requestAnimationFrame = P.riktig; for (const f of P.ko) P.riktig.call(window, f); });
+  await page.waitForFunction(() => G.scen !== "gard", null, { polling: 20, timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const efterKort = await ev(() => ({ byten: __prov.byten, scen: G.scen }));
+  prova(`${vy.namn}: det korta trycket öppnar dörren exakt en gång`,
+    efterKort.byten.length === 1 && efterKort.scen === "ridhusinne", JSON.stringify(efterKort));
+
   await page.close();
 }
 
