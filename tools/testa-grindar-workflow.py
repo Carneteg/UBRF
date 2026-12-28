@@ -84,6 +84,9 @@ INVENTARIE = [
     ('grindar', 'tools/kolla-nyckelbilder.py', ['python3 tools/kolla-nyckelbilder.py']),
     ('grindar', 'roblox/tests/kor.sh', ['bash roblox/tests/kor.sh']),
     ('grindar', 'tools/handighetsgrind.mjs', ['node tools/handighetsgrind.mjs']),
+    # #146: korta tryck mellan bildrutor. Lades till, inget annat andrat.
+    ('grindar', 'tools/input-impulse-test.mjs', ['node tools/input-impulse-test.mjs']),
+    ('grindar', 'tools/input-interaction-test.mjs', ['node tools/input-interaction-test.mjs']),
     ('grindar', 'tools/kullningsgrind.mjs', ['node tools/kullningsgrind.mjs']),
     ('grindar', 'tools/testa-texturbygge.py', ['python3 tools/testa-texturbygge.py']),
     ('grindar', 'tools/gangposetest.mjs', ['node tools/gangposetest.mjs']),
