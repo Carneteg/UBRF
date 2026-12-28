@@ -940,15 +940,15 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
   const kKod = fs.readFileSync(path.join(ROT, "src/synk.js"), "utf8");
   const kSv = {
     "konto.pa_rubrik": [[], "Molnet är på."],
-    "konto.pa_text": [["a@b.se"], "Inloggad som a@b.se. Framstegen följer med till mobilen och tillbaka."],
+    "konto.pa_text": [["a@b.se"], "Inloggad som a@b.se. Framstegen följer med mellan dator och surfplatta."],
     "konto.hamta": [[], "Hämta senaste"],
     "konto.logga_ut": [[], "Logga ut"],
     "konto.skapa_rubrik": [[], "Skapa ett konto"],
     "konto.logga_in": [[], "Logga in"],
-    "konto.frivilligt": [[], "— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut."],
+    "konto.frivilligt": [[], "— frivilligt. Med konto följer framstegen med mellan dator och surfplatta. Utan konto sparas allt i den här webbläsaren, precis som förut."],
     "konto.ph_namn": [[], "Ditt namn"],
     "konto.ph_epost": [[], "E-post"],
-    "konto.ph_losen_ny": [[], "Lösenord (minst 6 tecken)"],
+    "konto.ph_losen_ny": [[], "Lösenord (minst 6)"],
     "konto.ph_losen": [[], "Lösenord"],
     "konto.skapa": [[], "Skapa konto"],
     "konto.har_konto": [[], "Jag har redan ett konto"],
@@ -976,6 +976,12 @@ saga(!/>(inga egenskaper valda|Ändra ryttare)</.test(jpKod),
     saga(W.sprakText(n, "sv", ...a) === sv && W.sprakText(n, "en", ...a) !== sv
       && kKod.includes(`"${n}"`),
       `${n}: svenskan är kontopanelens gamla text, engelskan egen, och panelen läser nyckeln`);
+  /* Webbspelet är spärrat på telefon (Tobias 2026-12-06, src/enhet.js), så
+     rutan får inte locka till ett konto för att spela där. */
+  const lovarTelefon = Object.keys(W.SPRAK).filter(k => k.startsWith("konto."))
+    .filter(k => /mobil|telefon|phone/i.test(W.SPRAK[k].sv + " " + W.SPRAK[k].en));
+  saga(lovarTelefon.length === 0 && !/mobilen|telefonen/i.test(kKod),
+    "kontopanelen lovar inte spel på telefon", lovarTelefon.join(", "));
   const pKod = kKod.slice(kKod.indexOf("function synkPanelHTML"), kKod.indexOf("function kopplaSynkPanel"));
   saga(!/>\s*(Skapa konto|Logga in|Logga ut|Hämta senaste|Jag har redan ett konto)\s*</.test(pKod)
     && !/placeholder="[A-ZÅÄÖ]/.test(pKod),

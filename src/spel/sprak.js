@@ -1902,15 +1902,15 @@ const SPRAK = {
   /* Kontopanelen i menyn (src/synk.js, #410). Fel som servern själv
      skickar visas som de kommer. */
   "konto.pa_rubrik": { sv: "Molnet är på.", en: "Cloud saving is on." },
-  "konto.pa_text": { sv: "Inloggad som %s. Framstegen följer med till mobilen och tillbaka.", en: "Logged in as %s. Your progress follows you to your phone and back." },
+  "konto.pa_text": { sv: "Inloggad som %s. Framstegen följer med mellan dator och surfplatta.", en: "Logged in as %s. Your progress follows you between computer and tablet." },
   "konto.hamta": { sv: "Hämta senaste", en: "Fetch latest" },
   "konto.logga_ut": { sv: "Logga ut", en: "Log out" },
   "konto.skapa_rubrik": { sv: "Skapa ett konto", en: "Create an account" },
   "konto.logga_in": { sv: "Logga in", en: "Log in" },
-  "konto.frivilligt": { sv: "— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut.", en: "— optional. With an account your progress follows you between computer and phone. Without one, everything is saved in this browser, just as before." },
+  "konto.frivilligt": { sv: "— frivilligt. Med konto följer framstegen med mellan dator och surfplatta. Utan konto sparas allt i den här webbläsaren, precis som förut.", en: "— optional. With an account your progress follows you between computer and tablet. Without one, everything is saved in this browser, just as before." },
   "konto.ph_namn": { sv: "Ditt namn", en: "Your name" },
   "konto.ph_epost": { sv: "E-post", en: "Email" },
-  "konto.ph_losen_ny": { sv: "Lösenord (minst 6 tecken)", en: "Password (at least 6 characters)" },
+  "konto.ph_losen_ny": { sv: "Lösenord (minst 6)", en: "Password (min. 6)" },
   "konto.ph_losen": { sv: "Lösenord", en: "Password" },
   "konto.skapa": { sv: "Skapa konto", en: "Create account" },
   "konto.har_konto": { sv: "Jag har redan ett konto", en: "I already have an account" },
