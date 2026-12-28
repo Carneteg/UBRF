@@ -508,6 +508,26 @@ local function byggStaendePanel(model: Model, base: CFrame, b)
 	end
 end
 
+--[[ LISTEN PÅ RIDHUSETS NORRA GAVEL (#498), samma punkter som webben ritar.
+	u mäts från östra hörnet, alltså mot fallande x. Listen går inte att ta i. ]]
+local function byggFasadlist(model: Model, base: CFrame, b)
+	local L, r, M = G.fasadlist[b.id], b.rekt, BK.M
+	for i = 2, #L.punkter do
+		local u0, z0 = L.punkter[i - 1][1], L.punkter[i - 1][2]
+		local u1, z1 = L.punkter[i][1], L.punkter[i][2]
+		local del = Instance.new("Part")
+		del.Name = "Fasadlist"
+		del.Anchored = true
+		del.Color = b.svart
+		del.Material = Enum.Material.Metal
+		del.Size = Vector3.new(math.sqrt((u1 - u0) ^ 2 + (z1 - z0) ^ 2), L.listH, L.ut) * M
+		del.CFrame = base * CFrame.new((r.x + r.w - (u0 + u1) / 2) * M, (z0 + z1) / 2 * M,
+			(r.y + r.h + L.ut / 2) * M) * CFrame.Angles(0, 0, math.atan2(z0 - z1, u1 - u0))
+		del.CanCollide, del.CanTouch, del.CanQuery = false, false, false
+		del.Parent = model
+	end
+end
+
 local function byggHus(model: Model, base: CFrame, b)
 	local r = b.rekt
 	local fasad = b.fargV
@@ -534,6 +554,7 @@ local function byggHus(model: Model, base: CFrame, b)
 		GEO.taklutning(r, b.hV, b.hN, b.nock),
 		if b.nock == "NS" then "Z" else "X", 0.4, tak)
 	if G.fasadpanel[b.id] then byggStaendePanel(model, base, b) end
+	if G.fasadlist[b.id] then byggFasadlist(model, base, b) end
 end
 
 --[[ ══ IGENKÄNNINGSDRAGEN ═══════════════════════════════════════════
