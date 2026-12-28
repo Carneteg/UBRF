@@ -2,6 +2,10 @@
 
 Read [WORKING-AGREEMENT](WORKING-AGREEMENT.md) for roles, permissions and test policy.
 
+## 2026-12-28 · Kontorutan lovar inte spel på mobilen (#506)
+
+Webbens kontoruta sa att framstegen följer med mellan datorn och mobilen, fast webbspelet är spärrat på telefon sedan 2026-12-06. Nu säger den dator och surfplatta, på båda språken. Ledtexten i lösenordsfältet är kortad så att den ryms på stående iPad mini. Konton, synkning och telefonspärren är oförändrade. Roblox har ingen kontoruta. `sprakgrind` prövar det. Status: **READY_FOR_REVIEW**. Inte provat: riktig iPad. `JEV_DECISION: JEV_NOT_NEEDED`.
+
 ## 2026-12-27 · Stallets panel ligger nederst och står överst (#496)
 
 Material, steg 2 i `ART_STYLE.md`, för stallets ytterväggar. Fotona visar liggande bräder upp till en smal mörk list på cirka 3,45 m, och stående bräder ovanför och i gavelspetsarna. Webben hade liggande panel överallt och Roblox släta väggar. Höjden och brädbredden står i `FASADPANEL` i `src/site.js` och är `[DERIVED]`; kortet har källorna. Webben målar bräderna i verkliga mått (`src/fasadyta.js`). Roblox får det inbyggda trämaterialet, med vridna skivor utanpå väggen över listen; brädbredden där är materialets egen. Väggfärg, öppningar, mått och kollision är oförändrade. `gardtest` och `bygge.spec` prövar det. Status: **READY_FOR_REVIEW**, väntar på Tobias bildgodkännande. Inte provat: riktig iPad och Roblox Studio, där brädernas riktning måste ses. `JEV_DECISION: JEV_NOT_NEEDED`.

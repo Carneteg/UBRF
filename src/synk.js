@@ -7,7 +7,7 @@
    REST- och auth-slutpunkterna i stället för att dra in supabase-js
    från en CDN. Ett bibliotek till skulle bryta regeln om en enda fil.
 
-   Vad synken är till för: kunna rida på mobilen i stallet och fortsätta
+   Vad synken är till för: kunna rida på surfplattan i stallet och fortsätta
    på datorn hemma, och kunna se sin utveckling över fler pass än den
    kväll man råkar sitta vid. Hästminnet är eget per spelare — var och
    en har sin egen relation till varje häst.
@@ -248,7 +248,7 @@ function synkPanelHTML(){
   if(synkInne()){
     const e=(SYNK.session.user&&SYNK.session.user.email)||"";
     return `<div class="note" id="synkRuta" style="font-size:13px">
-      <b class="gold">${S("konto.pa_rubrik","Molnet är på.")}</b> ${S("konto.pa_text","Inloggad som "+e+". Framstegen följer med till mobilen och tillbaka.",e)}
+      <b class="gold">${S("konto.pa_rubrik","Molnet är på.")}</b> ${S("konto.pa_text","Inloggad som "+e+". Framstegen följer med mellan dator och surfplatta.",e)}
       ${SYNK.info?`<br><span class="dim">${synkInfoText()}</span>`:""}
       <div class="btnrow" style="margin-top:8px">
         <button class="btn ghost" id="bSynkDra" style="padding:6px 12px;font-size:12px">${S("konto.hamta","Hämta senaste")}</button>
@@ -258,13 +258,13 @@ function synkPanelHTML(){
   const ny=SYNK.lage!=="in";
   const namn=(typeof jagVisaNamn==="function")?jagVisaNamn():"";
   return `<div class="note" id="synkRuta" style="font-size:13px">
-    <b class="gold">${ny?S("konto.skapa_rubrik","Skapa ett konto"):S("konto.logga_in","Logga in")}</b> ${S("konto.frivilligt","— frivilligt. Med konto följer framstegen med mellan datorn och mobilen. Utan konto sparas allt i den här webbläsaren, precis som förut.")}
+    <b class="gold">${ny?S("konto.skapa_rubrik","Skapa ett konto"):S("konto.logga_in","Logga in")}</b> ${S("konto.frivilligt","— frivilligt. Med konto följer framstegen med mellan dator och surfplatta. Utan konto sparas allt i den här webbläsaren, precis som förut.")}
     <div class="synkFalt">
       ${ny?`<input id="synkNamn" placeholder="${S("konto.ph_namn","Ditt namn")}" maxlength="18"
         value="${namn.replace(/"/g,"&quot;")}">`:""}
       <input id="synkEpost" placeholder="${S("konto.ph_epost","E-post")}" type="email" autocomplete="email"
         value="${(SYNK.epost||"").replace(/"/g,"&quot;")}">
-      <input id="synkLosen" placeholder="${ny?S("konto.ph_losen_ny","Lösenord (minst 6 tecken)"):S("konto.ph_losen","Lösenord")}"
+      <input id="synkLosen" placeholder="${ny?S("konto.ph_losen_ny","Lösenord (minst 6)"):S("konto.ph_losen","Lösenord")}"
         type="password" autocomplete="${ny?"new-password":"current-password"}">
     </div>
     ${SYNK.info?`<div class="synkBesked ${SYNK.status==="fel"?"bad":""}">${synkInfoText()}</div>`:""}
